@@ -712,4 +712,29 @@ const labPolicyController = require('../controllers/labPolicyController');
 router.get('/:id/policies', checkPermission('VIEW_LAB_POLICIES'), labPolicyController.getPolicies);
 router.patch('/:id/policies', checkPermission('MANAGE_LAB_POLICIES'), labPolicyController.updatePolicies);
 
+// ─── GET /api/labs/:id/readiness ─── Read-only setup checklist (setup wizard)
+router.get('/:id/readiness', async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        if (!await readiness.canView(req.user, req.params.id)) {
+            return res.status(403).json({ error: 'You cannot view setup progress for this laboratory.', code: 'READINESS_FORBIDDEN' });
+        }
+        res.json(await readiness.evaluate(req.params.id));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[GET /api/labs/${req.params.id}/readiness]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to check laboratory setup', code: err.code || 'READINESS_FAILED' });
+    }
+});
+
+// ─── POST /api/labs/:id/setup/label-test ─── Record the setup wizard's printer and scanner test
+router.post('/:id/setup/label-test', checkPermission('MANAGE_BRANDING'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        res.json(await readiness.recordLabelTest(req.user, req.params.id, req.body || {}));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[POST /api/labs/${req.params.id}/setup/label-test]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to record the label test', code: err.code || 'LABEL_TEST_FAILED' });
+    }
+});
+
 module.exports = router;

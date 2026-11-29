@@ -368,6 +368,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/labs/:id/readiness",
+    "registration": 1
+  },
+  {
     "key": "GET /api/labs/:id/staff",
     "registration": 1
   },
@@ -1169,6 +1173,10 @@
   },
   {
     "key": "POST /api/labs/:id/lifecycle-preview",
+    "registration": 1
+  },
+  {
+    "key": "POST /api/labs/:id/setup/label-test",
     "registration": 1
   },
   {

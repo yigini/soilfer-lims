@@ -1,0 +1,48 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const clientRoot = path.resolve(__dirname, '../../../client/src');
+const read = file => fs.readFileSync(path.join(clientRoot, file), 'utf8');
+const LOCALES = ['en', 'fr', 'pt', 'es', 'es-419'];
+const lookup = (tree, key) => key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), tree);
+
+describe('setup wizard screens', () => {
+    const steps = read('components/setup/wizardSteps.jsx');
+    const shell = read('pages/SetupWizard.jsx');
+    const labelTest = read('components/setup/LabelTest.jsx');
+
+    test('the wizard has its own route, open to people who manage the lab', () => {
+        expect(read('App.jsx')).toMatch(/path="\/setup\/wizard" element={<RequireAuth permission="MANAGE_BRANDING"><SetupWizard \/>/);
+        expect(read('components/setup/SetupProgressCard.jsx')).toContain('to="/setup/wizard"');
+    });
+
+    test('every sentence the wizard shows is translated in every language', () => {
+        const keys = new Set();
+        for (const source of [steps, shell, labelTest]) {
+            for (const match of source.matchAll(/t\('(setupWizard\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
+        }
+        const stepKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*Component:/g)].map(match => match[1]);
+        expect(stepKeys).toEqual(['welcome', 'lab', 'rules', 'tests', 'qc', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'ready']);
+        for (const key of stepKeys) for (const part of ['short', 'question', 'why']) keys.add(`setupWizard.steps.${key}.${part}`);
+        for (const code of ['BASIC', 'ISO17025_STRICT', 'ADVISORY']) for (const part of ['title', 'body']) keys.add(`setupWizard.rules.${code}.${part}`);
+        for (const role of ['LAB_MANAGER', 'SAMPLE_RECEPTION', 'LAB_TECHNICIAN', 'AUDIT_USER']) keys.add(`setupWizard.team.jobs.${role}`);
+        expect(keys.size).toBeGreaterThan(90);
+        for (const locale of LOCALES) {
+            const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
+            const missing = [...keys].filter(key => typeof lookup(tree, key) !== 'string');
+            expect({ locale, missing }).toEqual({ locale, missing: [] });
+        }
+    });
+
+    test('rule choices are saved through the audited policy route with a reason', () => {
+        expect(steps).toMatch(/axios\.patch\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/policies`/);
+        expect(steps).toContain('expectedVersion');
+        expect(steps).toContain('WIZARD_REASON');
+    });
+
+    test('the printer test records only a matching scan and creates no sample', () => {
+        expect(labelTest).toMatch(/axios\.post\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/label-test`, \{ code, scanned: value \}\)/);
+        expect(labelTest).toContain('if (value !== code)');
+        expect(labelTest).not.toMatch(/\/api\/samples/);
+    });
+});

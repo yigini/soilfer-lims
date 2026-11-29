@@ -8,6 +8,7 @@ for (const [key, path] of [['GET /api/labs/directory', '/api/labs/directory'], [
 add('GET /api/labs/:id/staff', '/api/labs/{labA}/staff');
 add('GET /api/labs/:id/workspace', '/api/labs/{labA}/workspace');
 add('GET /api/labs/:id/policies', '/api/labs/{labA}/policies');
+cases.push({ key: 'GET /api/labs/:id/readiness', path: '/api/labs/{labA}/readiness', mustDeny: true });
 add('PATCH /api/labs/:id/policies', '/api/labs/{labA}/policies', { expectedVersion: 1, changes: { 'workflow.requireQcForApproval': true }, reason: 'Synthetic policy change' });
 add('GET /api/labs/:labId/appearance', '/api/labs/{labA}/appearance');
 add('PATCH /api/labs/:labId/appearance', '/api/labs/{labA}/appearance', { themeId: 'soilfer', defaultMode: 'light', expectedRevision: 0 });
@@ -19,6 +20,7 @@ add('POST /api/labs', '/api/labs', { code: '{labA}', name: 'Synthetic duplicate 
 add('PUT /api/labs/:id', '/api/labs/{labA}', { name: 'Synthetic changed laboratory' });
 add('POST /api/labs/:id/lifecycle-preview', '/api/labs/{labA}/lifecycle-preview', { targetState: 'PAUSED' });
 add('POST /api/labs/:id/lifecycle', '/api/labs/{labA}/lifecycle', { targetState: 'PAUSED', reason: 'Synthetic lifecycle change' });
+cases.push({ key: 'POST /api/labs/:id/setup/label-test', path: '/api/labs/{labA}/setup/label-test', body: { code: 'TEST-ABC123', scanned: 'TEST-ABC123' }, mustDeny: true });
 
 add('GET /api/kobo/configs', '/api/kobo/configs', null, { labId: '{labA}' });
 add('GET /api/kobo/config/:labId', '/api/kobo/config/{labA}');

@@ -5602,5 +5602,299 @@
     "reviewImport": "Revisar importación ({{count}})",
     "commitScans": "Registrar {{count}} espectros en la biblioteca",
     "closeWorkbench": "Cerrar y volver al banco de trabajo"
+  },
+  "setupReadiness": {
+    "title": "¿Está listo su laboratorio?",
+    "subtitle": "Comprobamos su configuración con lo que necesita una muestra real, desde la recepción hasta el certificado firmado.",
+    "laboratory": "Laboratorio",
+    "noLab": "Todavía no hay ningún laboratorio que comprobar.",
+    "loading": "Comprobando su configuración…",
+    "error": "No pudimos comprobar su configuración. Inténtelo de nuevo.",
+    "checkAgain": "Comprobar de nuevo",
+    "fix": "Corregir",
+    "andMore": "y {count} más",
+    "status": {
+      "block": "Pendiente antes de la primera muestra real",
+      "later": "Puede esperar"
+    },
+    "result": {
+      "ready": "Su laboratorio está listo. Todo está configurado.",
+      "readyWithLater": "Su laboratorio está listo. {count, plural, one {1 cosa pequeña} other {# cosas pequeñas}} para terminar más tarde.",
+      "almost": "Casi listo. {count, plural, one {1 cosa} other {# cosas}} por hacer antes de su primera muestra real."
+    },
+    "card": {
+      "titleAlmost": "Termine de configurar su laboratorio",
+      "titleLater": "Algunas cosas para terminar más tarde",
+      "open": "Continuar la configuración"
+    },
+    "steps": {
+      "lab": "Su laboratorio",
+      "rules": "Qué tan estricto debe ser el sistema",
+      "tests": "Los análisis que hace",
+      "instruments": "Sus instrumentos",
+      "referenceSoils": "Suelos de control",
+      "team": "Su equipo",
+      "tryIt": "Pruébelo"
+    },
+    "checks": {
+      "LAB_NAME": {
+        "done": "Nombre del laboratorio: {name}",
+        "todo": "Dé a su laboratorio su nombre real. Aparece en cada certificado."
+      },
+      "LAB_TIMEZONE": {
+        "done": "Zona horaria: {timezone}",
+        "todo": "Elija su zona horaria, para que las fechas y horas coincidan con el reloj del laboratorio."
+      },
+      "SUPPORT_CONTACT": {
+        "done": "El personal sabe a quién pedir ayuda.",
+        "todo": "Añada un correo de soporte, para que el personal sepa a quién pedir ayuda."
+      },
+      "LAB_LOGO": {
+        "done": "Su logotipo aparece en sus certificados.",
+        "todo": "Añada su logotipo a sus certificados."
+      },
+      "RULE_SET_CHOSEN": {
+        "done": "Eligió qué tan estricto debe ser el sistema.",
+        "todo": "Elija qué tan estricto debe ser el sistema: flexible mientras el equipo aprende, o estricto como en una auditoría ISO 17025."
+      },
+      "TEST_GROUP": {
+        "done": "{count, plural, one {1 grupo de análisis está listo} other {# grupos de análisis están listos}} para recepción.",
+        "todo": "Cree al menos un grupo de análisis, para que recepción pueda pedirlos con un clic."
+      },
+      "TEST_GROUP_NOT_ORDERABLE": {
+        "done": "El grupo «{name}» está listo.",
+        "todo": "El grupo «{name}» todavía no se puede pedir. Ábralo para ver qué falta."
+      },
+      "INSTRUMENT_LINKED": {
+        "done": "{test} tiene un instrumento.",
+        "todo": "{test} necesita un instrumento, pero todavía no tiene ninguno asociado."
+      },
+      "INSTRUMENT_READY": {
+        "done": "{test} tiene un instrumento en servicio y calibrado.",
+        "todo": "El instrumento de {test} está fuera de servicio o su calibración está vencida."
+      },
+      "INSTRUMENTS_ADDED": {
+        "done": "{count, plural, one {1 instrumento está} other {# instrumentos están}} en uso.",
+        "todo": "Añada sus instrumentos y la fecha de la última calibración de cada uno."
+      },
+      "CHECK_SOIL_VALUE": {
+        "done": "Su suelo de control tiene un valor conocido para cada análisis.",
+        "todo": "Su suelo de control necesita un valor conocido para {count, plural, one {1 análisis} other {# análisis}}: {list}."
+      },
+      "CERTIFIED_SOIL_VALUE": {
+        "done": "Su suelo certificado tiene un valor para cada análisis.",
+        "todo": "Su suelo certificado necesita el valor de su certificado para {count, plural, one {1 análisis} other {# análisis}}: {list}."
+      },
+      "PERSON_SIGNS": {
+        "done": "{count, plural, one {1 persona revisa y firma} other {# personas revisan y firman}} los resultados.",
+        "todo": "Añada un responsable de laboratorio que revise y firme los resultados."
+      },
+      "PERSON_RECEIVES": {
+        "done": "{count, plural, one {1 persona recibe} other {# personas reciben}} las muestras.",
+        "todo": "Añada a las personas que reciben las muestras. Por ahora solo el responsable puede hacerlo."
+      },
+      "PERSON_TESTS": {
+        "done": "{count, plural, one {1 persona hace} other {# personas hacen}} los análisis.",
+        "todo": "Añada a las personas que hacen los análisis. Por ahora solo el responsable puede hacerlo."
+      },
+      "SECOND_SIGNER": {
+        "done": "Dos personas pueden revisar los resultados.",
+        "todo": "Sus reglas piden una segunda persona para revisar los resultados. Añada otro responsable."
+      },
+      "EVERYONE_SIGNED_IN": {
+        "done": "Todos han entrado y han elegido su contraseña.",
+        "todo": "{count, plural, one {1 persona todavía no ha entrado} other {# personas todavía no han entrado}}. Envíeles de nuevo su enlace."
+      },
+      "LABEL_PRINTED": {
+        "done": "Imprimió una etiqueta, así que su impresora funciona.",
+        "todo": "Imprima una etiqueta y escanéela, para probar su impresora y su lector."
+      }
+    },
+    "openWizard": "Configurar paso a paso"
+  },
+  "setupWizard": {
+    "saveFailed": "No se guardó. Revise e inténtelo de nuevo.",
+    "whereYouAre": "Dónde está",
+    "welcome": {
+      "language": "¿Qué idioma quiere usar?",
+      "point1": "Hacemos una pregunta sencilla cada vez sobre cómo funciona su laboratorio.",
+      "point2": "La mayoría de las respuestas ya están rellenas. Si le parecen bien, pulse Siguiente.",
+      "point3": "Todo se guarda sobre la marcha. Puede parar y volver más tarde.",
+      "point4": "Puede cambiar cada respuesta más tarde.",
+      "start": "Empezar"
+    },
+    "saved": "Guardado.",
+    "lab": {
+      "name": "El nombre de su laboratorio, tal como debe aparecer en los certificados",
+      "city": "Ciudad",
+      "timezone": "Zona horaria",
+      "chooseTimezone": "Elija su zona horaria",
+      "email": "Correo al que su personal puede escribir para pedir ayuda",
+      "logoHint": "Puede añadir su logotipo más tarde desde",
+      "logoLink": "Imagen de marca"
+    },
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "rules": {
+      "changeLater": "Puede cambiar esto en cualquier momento. Cada cambio queda registrado con un motivo.",
+      "BASIC": {
+        "title": "Flexible",
+        "body": "Le avisa cuando un control parece incorrecto, pero le deja continuar. Bueno mientras el equipo aprende.",
+        "tag": "Bueno para aprender"
+      },
+      "ISO17025_STRICT": {
+        "title": "Estricto",
+        "body": "Detiene el lote cuando un control falla y pide un suelo de control y un suelo certificado, como espera una auditoría ISO 17025."
+      },
+      "ADVISORY": {
+        "title": "Solo registrar",
+        "body": "Registra sus controles y da consejos, pero nunca detiene su trabajo."
+      }
+    },
+    "tests": {
+      "make": "Crear un nuevo grupo de análisis",
+      "groupName": "Nombre del grupo, por ejemplo \"Fertilidad básica\"",
+      "search": "Buscar un análisis",
+      "save": "Guardar el grupo ({count, plural, one {1 análisis} other {# análisis}})"
+    },
+    "cancel": "Cancelar",
+    "qc": {
+      "batch": "Un lote tiene hasta {count} muestras.",
+      "blank": "{count, plural, one {1 blanco} other {# blancos}} en cada lote.",
+      "duplicate": "Un duplicado cada {count} muestras.",
+      "lrm": "{count, plural, one {1 suelo de control} other {# suelos de control}} en cada lote.",
+      "crm": "Un suelo certificado cada {count} lotes, empezando por el primero.",
+      "modeBlock": "Si un control falla, el lote se detiene hasta que alguien decida qué hacer.",
+      "modeWarn": "Si un control falla, verá un aviso y podrá continuar.",
+      "modeAdvice": "Los controles se registran como consejo y nunca detienen su trabajo.",
+      "none": "No se piden controles en un lote.",
+      "perTest": "Algunos análisis tienen sus propios números. Puede verlos y cambiarlos en la página Políticas.",
+      "yes": "Sí, así trabajamos",
+      "change": "Cambiar"
+    },
+    "instruments": {
+      "lastCalibrated": "Última calibración el {date}",
+      "noCalibration": "Aún no hay calibración registrada",
+      "recordCalibration": "Registrar una calibración",
+      "add": "Añadir un instrumento"
+    },
+    "soils": {
+      "which": "¿Para qué suelo son estos valores?",
+      "newSoil": "Un suelo nuevo",
+      "crmName": "Nombre del suelo certificado",
+      "lrmName": "Nombre de su suelo de control",
+      "lot": "Número de frasco o de lote",
+      "test": "Análisis",
+      "value": "Valor conocido",
+      "partial": "Rellene los valores que tenga. Puede añadir el resto más tarde.",
+      "notNeeded": "Con las reglas que eligió, sus lotes no necesitan suelo de control. Nada que hacer aquí.",
+      "explain": "Un suelo de control es un suelo cuyo resultado ya conoce. Lo analiza con cada lote para comprobar que sus resultados son correctos."
+    },
+    "team": {
+      "add": "Añadir una persona",
+      "linkHint": "Cada persona recibe un enlace que funciona una sola vez. Envíelo por correo o mensaje. La persona elige su propia contraseña.",
+      "jobs": {
+        "LAB_MANAGER": "Revisa y firma resultados",
+        "SAMPLE_RECEPTION": "Recibe muestras",
+        "LAB_TECHNICIAN": "Hace los análisis",
+        "AUDIT_USER": "Control de calidad"
+      }
+    },
+    "connections": {
+      "kobo": "Si recoge muestras en el campo con KoboToolbox, conecte su formulario desde la página del proyecto. Las muestras llegarán solas a recepción.",
+      "open": "Abrir proyectos",
+      "skip": "Si no, pulse Siguiente."
+    },
+    "tryIt": {
+      "step1": "Elija el tamaño de etiqueta que usa e imprima la etiqueta de prueba de abajo.",
+      "step2": "Haga clic en el cuadro bajo la etiqueta y escanee la etiqueta impresa con su lector.",
+      "step3": "Si el código coincide, su impresora y su lector están listos.",
+      "size": "Tamaño de etiqueta",
+      "standard": "Estándar (101 × 54 mm)",
+      "compact": "Pequeña (50 × 25 mm)",
+      "print": "Imprimir la etiqueta de prueba",
+      "printAgain": "Imprimir otra vez",
+      "labelNote": "Prueba de impresora. No es una muestra.",
+      "scanHere": "Escanee aquí la etiqueta impresa",
+      "scanPlaceholder": "El código aparece aquí al escanear",
+      "scanHint": "La mayoría de los lectores pulsan Intro solos. Si el suyo no lo hace, pulse Intro.",
+      "mismatch": "Ese no es el código de la etiqueta de prueba. Compruebe que escaneó la etiqueta nueva e inténtelo de nuevo.",
+      "passed": "Su impresora y su lector funcionan. Está listo para muestras reales.",
+      "realSample": "¿Quiere probar también con una muestra real? Puede recibir una en",
+      "reception": "Recepción de muestras"
+    },
+    "ready": {
+      "mustDo": "Aún por hacer antes de la primera muestra real",
+      "goThere": "Ir a este paso",
+      "later": "Puede terminar esto más tarde",
+      "reminder": "Seguirán en su panel hasta que estén hechos."
+    },
+    "progress": "Paso {current} de {total}",
+    "minutesLeft": "Faltan unos {minutes} minutos",
+    "allSteps": "Todos los pasos",
+    "stepDone": "Este paso está hecho. Puede cambiarlo o seguir.",
+    "navigation": "Navegación del asistente",
+    "back": "Atrás",
+    "later": "Lo haré más tarde",
+    "skip": "Omitir por ahora",
+    "next": "Siguiente",
+    "openLab": "Abrir el laboratorio",
+    "steps": {
+      "welcome": {
+        "short": "Bienvenida",
+        "question": "Preparemos su laboratorio",
+        "why": "Unos 30 a 45 minutos. Al terminar, una muestra real puede ir de recepción a un certificado firmado."
+      },
+      "lab": {
+        "short": "Su laboratorio",
+        "question": "Cuéntenos sobre su laboratorio",
+        "why": "Este nombre aparece en cada certificado que envía."
+      },
+      "rules": {
+        "short": "Exigencia",
+        "question": "¿Qué tan exigente debe ser el sistema?",
+        "why": "Esto decide qué pasa cuando un control de un lote parece incorrecto."
+      },
+      "tests": {
+        "short": "Análisis",
+        "question": "¿Qué análisis hace?",
+        "why": "Agrupe los análisis que suele hacer juntos, para que recepción los pida en un clic."
+      },
+      "qc": {
+        "short": "Controles",
+        "question": "¿Cómo controla sus resultados?",
+        "why": "Esto viene de la elección que acaba de hacer. Si coincide con su forma de trabajar, diga que sí."
+      },
+      "instruments": {
+        "short": "Instrumentos",
+        "question": "¿Qué instrumentos usa?",
+        "why": "Añada su balanza, su pH-metro, etc., y cuándo se calibró cada uno por última vez."
+      },
+      "referenceSoils": {
+        "short": "Suelos de control",
+        "question": "¿Usa un suelo de control?",
+        "why": "Sus lotes lo usan para demostrar que los resultados son correctos."
+      },
+      "team": {
+        "short": "Equipo",
+        "question": "¿Quién trabaja en su laboratorio?",
+        "why": "Añada a cada persona y lo que hace. Cada uno tiene su propio acceso."
+      },
+      "connections": {
+        "short": "Conexiones",
+        "question": "¿Recoge muestras con KoboToolbox?",
+        "why": "Solo algunos laboratorios lo usan."
+      },
+      "tryIt": {
+        "short": "Pruébelo",
+        "question": "Probémoslo",
+        "why": "Imprima una etiqueta y escanéela. Si funciona, su impresora y su lector están listos."
+      },
+      "ready": {
+        "short": "Listo",
+        "question": "¿Está listo su laboratorio?",
+        "why": "Esto es lo que está hecho y lo que falta."
+      }
+    }
   }
 }

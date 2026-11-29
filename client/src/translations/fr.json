@@ -5602,5 +5602,299 @@
     "reviewImport": "Examiner l’importation ({{count}})",
     "commitScans": "Enregistrer {{count}} spectres dans la bibliothèque",
     "closeWorkbench": "Fermer et revenir au poste de travail"
+  },
+  "setupReadiness": {
+    "title": "Votre laboratoire est-il prêt ?",
+    "subtitle": "Nous vérifions votre configuration par rapport à ce dont un vrai échantillon a besoin, de la réception au certificat signé.",
+    "laboratory": "Laboratoire",
+    "noLab": "Il n'y a pas encore de laboratoire à vérifier.",
+    "loading": "Vérification de votre configuration…",
+    "error": "Impossible de vérifier votre configuration. Veuillez réessayer.",
+    "checkAgain": "Vérifier à nouveau",
+    "fix": "Corriger",
+    "andMore": "et {count} de plus",
+    "status": {
+      "block": "À faire avant le premier vrai échantillon",
+      "later": "Peut attendre"
+    },
+    "result": {
+      "ready": "Votre laboratoire est prêt. Tout est configuré.",
+      "readyWithLater": "Votre laboratoire est prêt. {count, plural, one {1 petite chose} other {# petites choses}} à terminer plus tard.",
+      "almost": "Presque prêt. {count, plural, one {1 chose} other {# choses}} à faire avant votre premier vrai échantillon."
+    },
+    "card": {
+      "titleAlmost": "Terminez la configuration de votre laboratoire",
+      "titleLater": "Quelques points à terminer plus tard",
+      "open": "Continuer la configuration"
+    },
+    "steps": {
+      "lab": "Votre laboratoire",
+      "rules": "Le niveau d'exigence du système",
+      "tests": "Les analyses que vous faites",
+      "instruments": "Vos instruments",
+      "referenceSoils": "Sols de contrôle",
+      "team": "Votre équipe",
+      "tryIt": "Essayez"
+    },
+    "checks": {
+      "LAB_NAME": {
+        "done": "Nom du laboratoire : {name}",
+        "todo": "Donnez à votre laboratoire son vrai nom. Il figure sur chaque certificat."
+      },
+      "LAB_TIMEZONE": {
+        "done": "Fuseau horaire : {timezone}",
+        "todo": "Choisissez votre fuseau horaire, pour que les dates et heures correspondent à l'horloge du laboratoire."
+      },
+      "SUPPORT_CONTACT": {
+        "done": "Le personnel sait à qui demander de l'aide.",
+        "todo": "Ajoutez une adresse e-mail d'assistance, pour que le personnel sache à qui demander de l'aide."
+      },
+      "LAB_LOGO": {
+        "done": "Votre logo figure sur vos certificats.",
+        "todo": "Ajoutez votre logo à vos certificats."
+      },
+      "RULE_SET_CHOSEN": {
+        "done": "Vous avez choisi le niveau d'exigence du système.",
+        "todo": "Choisissez le niveau d'exigence du système : souple pendant que l'équipe apprend, ou strict comme lors d'un audit ISO 17025."
+      },
+      "TEST_GROUP": {
+        "done": "{count, plural, one {1 groupe d'analyses est prêt} other {# groupes d'analyses sont prêts}} pour la réception.",
+        "todo": "Créez au moins un groupe d'analyses, pour que la réception puisse les commander en un clic."
+      },
+      "TEST_GROUP_NOT_ORDERABLE": {
+        "done": "Le groupe « {name} » est prêt.",
+        "todo": "Le groupe « {name} » ne peut pas encore être commandé. Ouvrez-le pour voir ce qui manque."
+      },
+      "INSTRUMENT_LINKED": {
+        "done": "{test} a un instrument.",
+        "todo": "{test} a besoin d'un instrument, mais aucun ne lui est encore associé."
+      },
+      "INSTRUMENT_READY": {
+        "done": "{test} a un instrument en service et étalonné.",
+        "todo": "L'instrument pour {test} est hors service ou son étalonnage est dépassé."
+      },
+      "INSTRUMENTS_ADDED": {
+        "done": "{count, plural, one {1 instrument est} other {# instruments sont}} en service.",
+        "todo": "Ajoutez vos instruments et la date du dernier étalonnage de chacun."
+      },
+      "CHECK_SOIL_VALUE": {
+        "done": "Votre sol de contrôle a une valeur connue pour chaque analyse.",
+        "todo": "Votre sol de contrôle a besoin d'une valeur connue pour {count, plural, one {1 analyse} other {# analyses}} : {list}."
+      },
+      "CERTIFIED_SOIL_VALUE": {
+        "done": "Votre sol certifié a une valeur pour chaque analyse.",
+        "todo": "Votre sol certifié a besoin de la valeur de son certificat pour {count, plural, one {1 analyse} other {# analyses}} : {list}."
+      },
+      "PERSON_SIGNS": {
+        "done": "{count, plural, one {1 personne vérifie et signe} other {# personnes vérifient et signent}} les résultats.",
+        "todo": "Ajoutez un responsable de laboratoire qui vérifie et signe les résultats."
+      },
+      "PERSON_RECEIVES": {
+        "done": "{count, plural, one {1 personne reçoit} other {# personnes reçoivent}} les échantillons.",
+        "todo": "Ajoutez les personnes qui reçoivent les échantillons. Pour l'instant, seul le responsable peut le faire."
+      },
+      "PERSON_TESTS": {
+        "done": "{count, plural, one {1 personne fait} other {# personnes font}} les analyses.",
+        "todo": "Ajoutez les personnes qui font les analyses. Pour l'instant, seul le responsable peut le faire."
+      },
+      "SECOND_SIGNER": {
+        "done": "Deux personnes peuvent vérifier les résultats.",
+        "todo": "Vos règles demandent qu'une deuxième personne vérifie les résultats. Ajoutez un autre responsable."
+      },
+      "EVERYONE_SIGNED_IN": {
+        "done": "Tout le monde s'est connecté et a choisi son mot de passe.",
+        "todo": "{count, plural, one {1 personne ne s'est pas encore connectée} other {# personnes ne se sont pas encore connectées}}. Renvoyez-leur leur lien."
+      },
+      "LABEL_PRINTED": {
+        "done": "Vous avez imprimé une étiquette : votre imprimante fonctionne.",
+        "todo": "Imprimez une étiquette et scannez-la, pour tester votre imprimante et votre lecteur."
+      }
+    },
+    "openWizard": "Configurer pas à pas"
+  },
+  "setupWizard": {
+    "saveFailed": "Ça n'a pas été enregistré. Vérifiez et réessayez.",
+    "whereYouAre": "Où vous en êtes",
+    "welcome": {
+      "language": "Quelle langue voulez-vous utiliser ?",
+      "point1": "Nous posons une question simple à la fois sur le fonctionnement de votre laboratoire.",
+      "point2": "La plupart des réponses sont déjà remplies. Si elles vous conviennent, appuyez simplement sur Suivant.",
+      "point3": "Tout s'enregistre au fur et à mesure. Vous pouvez vous arrêter et revenir plus tard.",
+      "point4": "Vous pourrez modifier chaque réponse plus tard.",
+      "start": "Commencer"
+    },
+    "saved": "Enregistré.",
+    "lab": {
+      "name": "Le nom de votre laboratoire, tel qu'il doit figurer sur les certificats",
+      "city": "Ville",
+      "timezone": "Fuseau horaire",
+      "chooseTimezone": "Choisissez votre fuseau horaire",
+      "email": "E-mail auquel votre personnel peut écrire pour obtenir de l'aide",
+      "logoHint": "Vous pourrez ajouter votre logo plus tard depuis",
+      "logoLink": "Identité visuelle"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "rules": {
+      "changeLater": "Vous pouvez changer cela à tout moment. Chaque changement est enregistré avec une raison.",
+      "BASIC": {
+        "title": "Souple",
+        "body": "Vous avertit quand un contrôle semble faux, mais vous laisse continuer. Idéal pendant que l'équipe apprend.",
+        "tag": "Idéal pour apprendre"
+      },
+      "ISO17025_STRICT": {
+        "title": "Strict",
+        "body": "Arrête le lot quand un contrôle échoue, et demande un sol de contrôle et un sol certifié, comme l'attend un audit ISO 17025."
+      },
+      "ADVISORY": {
+        "title": "Simple suivi",
+        "body": "Enregistre vos contrôles et donne des conseils, mais n'arrête jamais votre travail."
+      }
+    },
+    "tests": {
+      "make": "Créer un nouveau groupe d'analyses",
+      "groupName": "Nom du groupe, par exemple « Fertilité de base »",
+      "search": "Trouver une analyse",
+      "save": "Enregistrer le groupe ({count, plural, one {1 analyse} other {# analyses}})"
+    },
+    "cancel": "Annuler",
+    "qc": {
+      "batch": "Un lot contient jusqu'à {count} échantillons.",
+      "blank": "{count, plural, one {1 blanc} other {# blancs}} dans chaque lot.",
+      "duplicate": "Un duplicata tous les {count} échantillons.",
+      "lrm": "{count, plural, one {1 sol de contrôle} other {# sols de contrôle}} dans chaque lot.",
+      "crm": "Un sol certifié tous les {count} lots, en commençant par le premier.",
+      "modeBlock": "Si un contrôle échoue, le lot s'arrête jusqu'à ce que quelqu'un décide quoi faire.",
+      "modeWarn": "Si un contrôle échoue, vous voyez un avertissement et pouvez continuer.",
+      "modeAdvice": "Les contrôles sont enregistrés comme conseils et n'arrêtent jamais votre travail.",
+      "none": "Aucun contrôle n'est demandé dans un lot.",
+      "perTest": "Certaines analyses ont leurs propres chiffres. Vous pouvez les voir et les modifier sur la page Politiques.",
+      "yes": "Oui, c'est comme ça que nous travaillons",
+      "change": "Modifier"
+    },
+    "instruments": {
+      "lastCalibrated": "Dernier étalonnage le {date}",
+      "noCalibration": "Aucun étalonnage enregistré",
+      "recordCalibration": "Enregistrer un étalonnage",
+      "add": "Ajouter un instrument"
+    },
+    "soils": {
+      "which": "Pour quel sol sont ces valeurs ?",
+      "newSoil": "Un nouveau sol",
+      "crmName": "Nom du sol certifié",
+      "lrmName": "Nom de votre sol de contrôle",
+      "lot": "Numéro de flacon ou de lot",
+      "test": "Analyse",
+      "value": "Valeur connue",
+      "partial": "Remplissez les valeurs que vous avez. Vous pourrez ajouter le reste plus tard.",
+      "notNeeded": "Avec les règles choisies, vos lots n'ont pas besoin de sol de contrôle. Rien à faire ici.",
+      "explain": "Un sol de contrôle est un sol dont vous connaissez déjà le résultat. Vous le passez avec chaque lot pour vérifier que vos résultats sont justes."
+    },
+    "team": {
+      "add": "Ajouter une personne",
+      "linkHint": "Chaque personne reçoit un lien à usage unique. Envoyez-le par e-mail ou par message. Elle choisit son propre mot de passe.",
+      "jobs": {
+        "LAB_MANAGER": "Vérifie et signe les résultats",
+        "SAMPLE_RECEPTION": "Reçoit les échantillons",
+        "LAB_TECHNICIAN": "Fait les analyses",
+        "AUDIT_USER": "Contrôle qualité"
+      }
+    },
+    "connections": {
+      "kobo": "Si vous collectez des échantillons sur le terrain avec KoboToolbox, connectez votre formulaire depuis la page du projet. Les échantillons arrivent alors d'eux-mêmes à la réception.",
+      "open": "Ouvrir les projets",
+      "skip": "Sinon, appuyez simplement sur Suivant."
+    },
+    "tryIt": {
+      "step1": "Choisissez la taille d'étiquette que vous utilisez et imprimez l'étiquette de test ci-dessous.",
+      "step2": "Cliquez dans la case sous l'étiquette, puis scannez l'étiquette imprimée avec votre scanner.",
+      "step3": "Si le code correspond, votre imprimante et votre scanner sont prêts.",
+      "size": "Taille d'étiquette",
+      "standard": "Standard (101 × 54 mm)",
+      "compact": "Petite (50 × 25 mm)",
+      "print": "Imprimer l'étiquette de test",
+      "printAgain": "Imprimer à nouveau",
+      "labelNote": "Test d'imprimante. Pas un échantillon.",
+      "scanHere": "Scannez l'étiquette imprimée ici",
+      "scanPlaceholder": "Le code apparaît ici quand vous scannez",
+      "scanHint": "La plupart des scanners appuient sur Entrée tout seuls. Sinon, appuyez sur Entrée.",
+      "mismatch": "Ce n'est pas le code de l'étiquette de test. Vérifiez que vous avez scanné la nouvelle étiquette et réessayez.",
+      "passed": "Votre imprimante et votre scanner fonctionnent. Vous êtes prêt pour de vrais échantillons.",
+      "realSample": "Vous voulez aussi essayer avec un vrai échantillon ? Vous pouvez en recevoir un dans",
+      "reception": "Réception des échantillons"
+    },
+    "ready": {
+      "mustDo": "Encore à faire avant le premier vrai échantillon",
+      "goThere": "Aller à cette étape",
+      "later": "Vous pourrez terminer ceci plus tard",
+      "reminder": "Ces points restent sur votre tableau de bord jusqu'à ce qu'ils soient faits."
+    },
+    "progress": "Étape {current} sur {total}",
+    "minutesLeft": "Environ {minutes} minutes restantes",
+    "allSteps": "Toutes les étapes",
+    "stepDone": "Cette étape est faite. Vous pouvez la modifier ou continuer.",
+    "navigation": "Navigation de l'assistant",
+    "back": "Retour",
+    "later": "Je le ferai plus tard",
+    "skip": "Passer pour le moment",
+    "next": "Suivant",
+    "openLab": "Ouvrir le laboratoire",
+    "steps": {
+      "welcome": {
+        "short": "Bienvenue",
+        "question": "Préparons votre laboratoire",
+        "why": "Environ 30 à 45 minutes. À la fin, un vrai échantillon peut aller de la réception jusqu'au certificat signé."
+      },
+      "lab": {
+        "short": "Votre labo",
+        "question": "Parlez-nous de votre laboratoire",
+        "why": "Ce nom figure sur chaque certificat que vous envoyez."
+      },
+      "rules": {
+        "short": "Exigence",
+        "question": "Quel niveau d'exigence pour le système ?",
+        "why": "Cela décide de ce qui se passe quand un contrôle d'un lot semble faux."
+      },
+      "tests": {
+        "short": "Analyses",
+        "question": "Quelles analyses faites-vous ?",
+        "why": "Regroupez les analyses que vous faites habituellement ensemble, pour que la réception les commande en un clic."
+      },
+      "qc": {
+        "short": "Contrôles",
+        "question": "Comment contrôlez-vous vos résultats ?",
+        "why": "Ceci découle du choix que vous venez de faire. Si cela correspond à votre façon de travailler, dites simplement oui."
+      },
+      "instruments": {
+        "short": "Instruments",
+        "question": "Quels instruments utilisez-vous ?",
+        "why": "Ajoutez votre balance, votre pH-mètre, etc., et la date du dernier étalonnage de chacun."
+      },
+      "referenceSoils": {
+        "short": "Sols de contrôle",
+        "question": "Utilisez-vous un sol de contrôle ?",
+        "why": "Vos lots l'utilisent pour montrer que les résultats sont justes."
+      },
+      "team": {
+        "short": "Équipe",
+        "question": "Qui travaille dans votre laboratoire ?",
+        "why": "Ajoutez chaque personne et ce qu'elle fait. Chacun a son propre identifiant."
+      },
+      "connections": {
+        "short": "Connexions",
+        "question": "Collectez-vous des échantillons avec KoboToolbox ?",
+        "why": "Seuls certains laboratoires l'utilisent."
+      },
+      "tryIt": {
+        "short": "Essayez",
+        "question": "Essayons",
+        "why": "Imprimez une étiquette et scannez-la. Si cela marche, votre imprimante et votre scanner sont prêts."
+      },
+      "ready": {
+        "short": "Prêt",
+        "question": "Votre laboratoire est-il prêt ?",
+        "why": "Voici ce qui est fait et ce qui reste."
+      }
+    }
   }
 }
