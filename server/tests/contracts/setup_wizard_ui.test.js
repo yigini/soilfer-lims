@@ -12,8 +12,15 @@ describe('setup wizard screens', () => {
     const labelTest = read('components/setup/LabelTest.jsx');
 
     test('the wizard has its own route, open to people who manage the lab', () => {
-        expect(read('App.jsx')).toMatch(/path="\/setup\/wizard" element={<RequireAuth permission="MANAGE_BRANDING"><SetupWizard \/>/);
+        expect(read('App.jsx')).toMatch(/path="\/setup\/wizard" element={<RequireAuth permission="MANAGE_BRANDING" bare><SetupWizard \/>/);
         expect(read('components/setup/SetupProgressCard.jsx')).toContain('to="/setup/wizard"');
+    });
+
+    test('a manager of a lab that is not ready lands in the wizard, until they choose later', () => {
+        const card = read('components/setup/SetupProgressCard.jsx');
+        expect(card).toMatch(/if \(almost && !setupLaterChosen\(user\.labId\)\) return <Navigate to="\/setup\/wizard" replace \/>;/);
+        expect(shell).toMatch(/const later = \(\) => \{ markSetupLater\(labId\); navigate\('\/'\); \};/);
+        expect(read('components/setup/setupLater.js')).toContain('sessionStorage');
     });
 
     test('every sentence the wizard shows is translated in every language', () => {

@@ -5895,6 +5895,9 @@
         "question": "Is your lab ready?",
         "why": "Here is what is done and what is left."
       }
-    }
+    },
+    "settingUp": "Setting up your lab",
+    "signOut": "Sign out",
+    "leave": "Leave setup and go to the dashboard"
   }
 }

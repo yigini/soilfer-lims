@@ -5895,6 +5895,9 @@
         "question": "O seu laboratório está pronto?",
         "why": "Eis o que está feito e o que falta."
       }
-    }
+    },
+    "settingUp": "A preparar o seu laboratório",
+    "signOut": "Terminar sessão",
+    "leave": "Sair da configuração e ir para o painel"
   }
 }
