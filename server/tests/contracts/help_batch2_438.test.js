@@ -111,7 +111,7 @@ test('Portuguese prose uses Bancada de trabalho with feminine grammar and transl
 
 test('the release manifest binds every new guide to all five source translations and route links', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, 'RELEASE_MANIFEST_v1.json'), 'utf8'));
-    expect(manifest.releaseVersion).toBe('v1.5.0');
+    expect(manifest.releaseVersion).toBe('v1.5.1');
     expect(manifest.totalArticles).toBe(121);
     for (const id of newIds) {
         const entry = manifest.articles.find(a => a.id === id);

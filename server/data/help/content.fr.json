@@ -6747,7 +6747,7 @@
       "category": "connect",
       "kind": "guide",
       "title": "Importer et inspecter les relevés de terrain KoBo",
-      "summary": "Synchroniser les relevés d’enquête de terrain KoboToolbox et comprendre pourquoi les échantillons synchronisés débutent au statut Attendu jusqu’à leur réception physique.",
+      "summary": "Relier un formulaire KoboToolbox à un projet, synchroniser les relevés de terrain, lire le message de Synchroniser maintenant et comprendre pourquoi les échantillons synchronisés débutent au statut Attendu jusqu’à leur réception physique.",
       "roles": [
         "PROJECT_MANAGER",
         "MASTER_USER",
@@ -6761,24 +6761,37 @@
         "projects",
         "reception"
       ],
-      "minutes": 3,
-      "quick": "La synchronisation d’un formulaire KoboToolbox importe les données de prélèvement de terrain dans le système avec le statut Attendu. La synchronisation ne marque jamais un échantillon comme reçu : le personnel de réception doit toujours inspecter le sac physique dans Réception d'échantillons et cliquer sur Finaliser la Réception (ou Accepter et imprimer l'étiquette).",
+      "minutes": 4,
+      "quick": "Dans l’onglet Connexions de données du projet, ouvrez Relier un formulaire Kobo, saisissez l’URL du serveur Kobo, l’ID du formulaire et un jeton API du même serveur, puis cliquez sur Relier et tester. Cliquez sur Synchroniser maintenant pour importer les nouveaux relevés : le message indique combien d’échantillons sont arrivés et pourquoi certains ne l’ont pas été. Les échantillons synchronisés débutent au statut Attendu. La synchronisation ne marque jamais un échantillon comme reçu : l’équipe de réception doit toujours inspecter le sac physique dans Réception d’échantillons et cliquer sur Terminer la réception (ou Accepter et imprimer l’étiquette).",
       "before": [
         "Vérifiez que vous êtes connecté avec les permissions de Chef de Projet, Responsable de Laboratoire ou administrateur.",
-        "Assurez-vous que la connexion KoboToolbox du projet et la correspondance des champs sont configurées dans Projets."
+        "Ayez sous la main l’URL du serveur Kobo, l’ID du formulaire et un jeton API venant du même serveur Kobo. Seul un responsable du laboratoire du projet (ou un administrateur) peut relier, modifier ou synchroniser la connexion."
       ],
       "sections": [
         {
-          "title": "1. Synchronisation et limites de statut",
+          "title": "1. Relier le formulaire Kobo",
           "steps": [
             {
-              "action": "Ouvrez Projets, sélectionnez le projet lié à KoboToolbox et lancez une synchronisation manuelle (ou attendez la synchronisation automatique planifiée).",
-              "expected": "Les nouvelles soumissions d’enquête de terrain apparaissent dans le système avec le statut Attendu et sans date de réception. La synchronisation importe les données de terrain . Elle ne confirme jamais l’arrivée d’un sac de sol physique."
+              "action": "Ouvrez Projets, ouvrez le projet et choisissez l’onglet Connexions de données. Sur la carte Collecte de terrain Kobo, ouvrez Relier un formulaire Kobo, saisissez l’URL du serveur Kobo, l’ID du formulaire et le jeton API, puis cliquez sur Relier et tester.",
+              "expected": "La carte affiche Configurée. Si Kobo refuse ces informations, le message indique que la connexion reste désactivée : vérifiez que le jeton vient du même serveur que le formulaire."
+            },
+            {
+              "action": "Pour changer plus tard le serveur, le formulaire ou le jeton, ouvrez Paramètres de connexion sur la même carte et cliquez sur Enregistrer et tester. Laissez la case du jeton vide pour garder le jeton actuel.",
+              "expected": "Le message donne le nom du formulaire relié. Après un changement de formulaire, la synchronisation suivante relit le nouveau formulaire depuis le début."
             }
           ]
         },
         {
-          "title": "2. Dates distinctes et traçabilité",
+          "title": "2. Synchroniser et lire le message",
+          "steps": [
+            {
+              "action": "Cliquez sur Synchroniser maintenant dans l’onglet Connexions de données (ou sur Synchroniser Tous les Projets dans la page Échantillons), ou attendez la synchronisation automatique.",
+              "expected": "Le message indique combien de nouveaux échantillons ont été importés et à partir de combien de nouvelles soumissions Kobo. Les soumissions sans identifiant de site ni code-barres reconnu sont comptées, avec les champs trouvés dans le formulaire, et seront relues à la prochaine synchronisation une fois le formulaire ou la correspondance corrigé. Les nouvelles soumissions d’enquête de terrain apparaissent dans le système avec le statut Attendu et sans date de réception. La synchronisation importe les données de terrain . Elle ne confirme jamais l’arrivée d’un sac de sol physique."
+            }
+          ]
+        },
+        {
+          "title": "3. Dates distinctes et traçabilité",
           "steps": [
             {
               "action": "Ouvrez un échantillon importé dans Registre des échantillons. Inspectez ses dates dans l’onglet Vue d’ensemble.",
@@ -6787,7 +6800,7 @@
           ]
         },
         {
-          "title": "3. Disponibilité en aval et formulaires de réception futurs",
+          "title": "4. Disponibilité en aval et formulaires de réception futurs",
           "steps": [
             {
               "action": "Consultez Poste de travail pour confirmer que les échantillons au statut Attendu restent absents des files de paillasse tant qu’ils n’ont pas été réceptionnés dans Réception d'échantillons.",
@@ -6821,16 +6834,24 @@
           "symptom": "Un coordinateur de projet voit 30 fiches KoboToolbox synchronisées et se demande pourquoi le compteur des réceptions du jour reste à zéro.",
           "why": "Les fiches KoboToolbox synchronisées représentent des échantillons de terrain en transit (Attendu) . Le compteur des réceptions du jour ne comptabilise que les sacs physiques acceptés dans Réception d'échantillons.",
           "action": "À l’arrivée des sacs physiques, ouvrez Réception d'échantillons, scannez chaque sac en mode Échantillon de projet. Cliquez sur Finaliser la Réception (ou Accepter et imprimer l'étiquette)."
+        },
+        {
+          "symptom": "Synchroniser maintenant indique que Kobo n’a renvoyé aucune nouvelle soumission, ou que des soumissions n’ont aucun identifiant de site ni code-barres reconnu.",
+          "why": "L’équipe de terrain n’a pas encore envoyé de nouveaux formulaires, le mauvais formulaire est relié, ou le formulaire utilise des noms de champs que le LIMS n’attend pas.",
+          "action": "Vérifiez l’ID du formulaire dans Paramètres de connexion. Si le message liste les champs trouvés dans le formulaire, corrigez le formulaire ou la correspondance des champs du profil de sol : ces soumissions seront relues à la prochaine synchronisation."
         }
       ],
       "sources": [
+        "client/src/components/projects/KoboConnectionSettings.jsx",
+        "client/src/components/projects/DataConnectionsTab.jsx",
         "client/src/pages/Projects.jsx",
         "client/src/pages/DataResults.jsx",
         "client/src/pages/CountryData.jsx",
         "docs/book/src/usage/kobotoolbox.md"
       ],
       "steps": [
-        "Ouvrez Projets, sélectionnez le projet lié à KoboToolbox et lancez une synchronisation manuelle (ou attendez la synchronisation automatique planifiée). (Attendu : Les nouvelles soumissions d’enquête de terrain apparaissent dans le système avec le statut Attendu et sans date de réception. La synchronisation importe les données de terrain . Elle ne confirme jamais l’arrivée d’un sac de sol physique.)",
+        "Ouvrez Projets, ouvrez le projet et choisissez l’onglet Connexions de données. Ouvrez Relier un formulaire Kobo, saisissez l’URL du serveur, l’ID du formulaire et le jeton API, puis cliquez sur Relier et tester. (Attendu : La carte Collecte de terrain Kobo affiche Configurée.)",
+        "Cliquez sur Synchroniser maintenant dans l’onglet Connexions de données, ou attendez la synchronisation automatique. (Attendu : Le message indique combien de nouveaux échantillons ont été importés. Ils apparaissent au statut Attendu, sans date de réception. La synchronisation importe les données de terrain ; elle ne confirme jamais l’arrivée d’un sac de sol physique.)",
         "Ouvrez un échantillon importé dans Registre des échantillons. Inspectez ses dates dans l’onglet Vue d’ensemble. (Attendu : Quatre dates distinctes sont conservées séparément : la date de prélèvement sur le terrain, l’heure de soumission KoboToolbox, l’heure de synchronisation dans le système et la date de réception au laboratoire.)",
         "Consultez Poste de travail pour confirmer que les échantillons au statut Attendu restent absents des files de paillasse tant qu’ils n’ont pas été réceptionnés dans Réception d'échantillons. (Attendu : Les tâches de séchage et de paillasse restent verrouillées jusqu’à ce que le personnel de réception inspecte le sac physique et clique sur Finaliser la Réception (ou Accepter et imprimer l'étiquette).)"
       ],

@@ -33,7 +33,7 @@ export default function KoboConnectionSettings({ projectId, config = {}, destina
                 setMessage({ ok: false, text: t('projects.connections.settingsSavedTestFailed', 'Saved, but Kobo did not accept these details, so the connection stays disabled. Check that the token comes from the same server as the form.') });
             } else {
                 setMessage({ ok: true, text: test?.formName
-                    ? t('projects.connections.settingsSavedConnected', 'Saved and connected to form "{name}".').replace('{name}', test.formName)
+                    ? t('projects.connections.settingsSavedConnected', { name: test.formName }, 'Saved and connected to form "{name}".')
                     : t('projects.connections.settingsSaved', 'Connection settings saved.') });
             }
             if (typeof onSaved === 'function') await onSaved();

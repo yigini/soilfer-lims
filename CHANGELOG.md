@@ -17,6 +17,12 @@ Already live on the server since 2026-11-29 (#494), but not yet given a version 
 - "Finish setting up your lab" card on the lab manager's dashboard until setup is complete (#494).
 - Printer and scanner test in the wizard: print a test label and scan it back, without creating a sample (#494).
 
+### Fixed
+- Kobo screens in the selected language: the Data connections card (Link a Kobo form, Connection settings, Sync Now and its summary, Enable/Disable) and the Kobo fields on Create Project are now translated in all five screen languages; French and Portuguese no longer show English there. Portuguese uses European wording (Ligações de dados).
+
+### Changed
+- Help v1.5.1: the KoboToolbox guide now explains how to link a form, change the connection and read the Sync Now message, in all five languages.
+
 ## [1.16.5] - 2026-11-27
 
 ### Fixed

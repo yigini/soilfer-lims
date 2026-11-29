@@ -6747,7 +6747,7 @@
       "category": "connect",
       "kind": "guide",
       "title": "Importar e inspeccionar registros de campo de KoBo",
-      "summary": "Sincroniza los registros de encuestas de campo de KoboToolbox y comprende por qué las muestras sincronizadas comienzan en estado Esperado hasta su recepción física.",
+      "summary": "Vincula un formulario de KoboToolbox a un proyecto, sincroniza los registros de campo, lee el mensaje de Sincronizar ahora y comprende por qué las muestras sincronizadas comienzan en estado Esperado hasta su recepción física.",
       "roles": [
         "PROJECT_MANAGER",
         "MASTER_USER",
@@ -6761,24 +6761,37 @@
         "projects",
         "reception"
       ],
-      "minutes": 3,
-      "quick": "Al sincronizar un formulario de KoboToolbox, los datos de recogida en campo se importan al LIMS con el estado Esperado. La sincronización nunca marca una muestra como recibida. El personal de recepción debe inspeccionar igualmente la bolsa física en Recepción de muestras y hacer clic en Completar Recepción (o en Aceptar e imprimir etiqueta).",
+      "minutes": 4,
+      "quick": "En la pestaña Conexiones de datos del proyecto, abre Vincular un formulario Kobo, escribe la URL del servidor Kobo, el ID del formulario y un token de API del mismo servidor, y haz clic en Vincular y probar. Haz clic en Sincronizar ahora para traer los registros nuevos: el mensaje dice cuántas muestras entraron y por qué algunas no. Las muestras sincronizadas comienzan en estado Esperado. La sincronización nunca marca una muestra como recibida: el personal de recepción debe inspeccionar la bolsa física en Recepción de muestras y hacer clic en Completar Recepción (o Aceptar e imprimir etiqueta).",
       "before": [
         "Confirma que has iniciado sesión con permisos de Gerente de Proyecto, Gerente de Laboratorio o administrador.",
-        "Comprueba que la conexión de KoboToolbox del proyecto y la asignación de campos estén configuradas en Proyectos."
+        "Ten a mano la URL del servidor Kobo, el ID del formulario y un token de API del mismo servidor Kobo. Solo un gerente del laboratorio del proyecto (o un administrador) puede vincular, cambiar o sincronizar la conexión."
       ],
       "sections": [
         {
-          "title": "1. Sincronización y límites de estado",
+          "title": "1. Vincular el formulario Kobo",
           "steps": [
             {
-              "action": "Abre Proyectos, selecciona el proyecto vinculado a KoboToolbox e inicia una sincronización manual (o espera a la sincronización automática en segundo plano).",
-              "expected": "Los nuevos envíos de encuestas de campo aparecen en el LIMS con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo. Nunca confirma que haya llegado una bolsa física de suelo."
+              "action": "Abre Proyectos, abre el proyecto y elige la pestaña Conexiones de datos. En la tarjeta de recolección de campo Kobo, abre Vincular un formulario Kobo, escribe la URL del servidor Kobo, el ID del formulario y el token de API, y haz clic en Vincular y probar.",
+              "expected": "La tarjeta muestra Configurado. Si Kobo rechaza los datos, el mensaje dice que la conexión sigue desactivada: comprueba que el token viene del mismo servidor que el formulario."
+            },
+            {
+              "action": "Para cambiar más tarde el servidor, el formulario o el token, abre Ajustes de la conexión en la misma tarjeta y haz clic en Guardar y probar. Deja vacía la casilla del token para mantener el token actual.",
+              "expected": "El mensaje indica el nombre del formulario conectado. Después de cambiar de formulario, la siguiente sincronización lee el formulario nuevo desde el principio."
             }
           ]
         },
         {
-          "title": "2. Fechas diferenciadas y trazabilidad",
+          "title": "2. Sincronizar y leer el mensaje",
+          "steps": [
+            {
+              "action": "Haz clic en Sincronizar ahora en la pestaña Conexiones de datos (o en Sincronizar Todos los Proyectos en la página Muestras), o espera a la sincronización automática.",
+              "expected": "El mensaje dice cuántas muestras nuevas se importaron y a partir de cuántos envíos nuevos de Kobo. Los envíos sin ID de sitio ni código de barras reconocido se cuentan, con los campos encontrados en el formulario, y se vuelven a leer en la próxima sincronización cuando se corrige el formulario o la correspondencia. Los nuevos envíos de encuestas de campo aparecen en el LIMS con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo. Nunca confirma que haya llegado una bolsa física de suelo."
+            }
+          ]
+        },
+        {
+          "title": "3. Fechas diferenciadas y trazabilidad",
           "steps": [
             {
               "action": "Abre una muestra importada en Registro de muestras e inspecciona sus fechas en la pestaña Resumen.",
@@ -6787,7 +6800,7 @@
           ]
         },
         {
-          "title": "3. Disponibilidad posterior y futuros formularios de recepción",
+          "title": "4. Disponibilidad posterior y futuros formularios de recepción",
           "steps": [
             {
               "action": "Comprueba Mesa de trabajo para confirmar que las muestras en estado Esperado permanecen fuera de las colas de mesa hasta que se recepcionan en Recepción de muestras.",
@@ -6821,16 +6834,24 @@
           "symptom": "Un coordinador de proyecto ve 30 registros sincronizados de KoboToolbox y se pregunta por qué Recibidas hoy sigue en cero.",
           "why": "Los registros sincronizados de KoboToolbox representan muestras de campo en tránsito (Esperado); Recibidas hoy solo contabiliza las bolsas físicas aceptadas en Recepción de muestras.",
           "action": "Cuando lleguen las bolsas físicas, abre Recepción de muestras, escanea cada bolsa en el modo Muestra de proyecto. Haz clic en Completar Recepción (o en Aceptar e imprimir etiqueta)."
+        },
+        {
+          "symptom": "Sincronizar ahora dice que Kobo no devolvió envíos nuevos, o que algunos envíos no tienen un ID de sitio ni un código de barras reconocido.",
+          "why": "El equipo de campo aún no ha enviado formularios nuevos, está vinculado el formulario equivocado o el formulario usa nombres de campo que el LIMS no espera.",
+          "action": "Comprueba el ID del formulario en Ajustes de la conexión. Si el mensaje lista los campos encontrados en el formulario, corrige el formulario o la correspondencia de campos del perfil de suelo: esos envíos se vuelven a leer en la próxima sincronización."
         }
       ],
       "sources": [
+        "client/src/components/projects/KoboConnectionSettings.jsx",
+        "client/src/components/projects/DataConnectionsTab.jsx",
         "client/src/pages/Projects.jsx",
         "client/src/pages/DataResults.jsx",
         "client/src/pages/CountryData.jsx",
         "docs/book/src/usage/kobotoolbox.md"
       ],
       "steps": [
-        "Abre Proyectos, selecciona el proyecto vinculado a KoboToolbox e inicia una sincronización manual (o espera a la sincronización automática en segundo plano). (Esperado: Los nuevos envíos de encuestas de campo aparecen en el LIMS con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo. Nunca confirma que haya llegado una bolsa física de suelo.)",
+        "Abre Proyectos, abre el proyecto y elige la pestaña Conexiones de datos. Abre Vincular un formulario Kobo, escribe la URL del servidor, el ID del formulario y el token de API, y haz clic en Vincular y probar. (Esperado: La tarjeta de recolección de campo Kobo muestra Configurado.)",
+        "Haz clic en Sincronizar ahora en la pestaña Conexiones de datos, o espera a la sincronización automática. (Esperado: El mensaje dice cuántas muestras nuevas se importaron. Aparecen con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo; nunca confirma que haya llegado una bolsa física de suelo.)",
         "Abre una muestra importada en Registro de muestras e inspecciona sus fechas en la pestaña Resumen. (Esperado: Se mantienen diferenciadas cuatro fechas distintas: fecha de muestreo en campo, hora de envío en KoboToolbox, hora de sincronización en el LIMS y fecha de recepción en el laboratorio.)",
         "Comprueba Mesa de trabajo para confirmar que las muestras en estado Esperado permanecen fuera de las colas de mesa hasta que se recepcionan en Recepción de muestras. (Esperado: Las tareas de secado y de mesa permanecen bloqueadas hasta que el personal de recepción inspecciona la bolsa física y hace clic en Completar Recepción (o en Aceptar e imprimir etiqueta).)"
       ],

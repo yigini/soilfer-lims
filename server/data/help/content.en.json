@@ -6747,7 +6747,7 @@
       "category": "connect",
       "kind": "guide",
       "title": "Import and inspect KoBo field records",
-      "summary": "Sync KoboToolbox field survey records and understand why synced samples start as Expected until physical intake.",
+      "summary": "Link a KoboToolbox form to a project, sync field records, read the Sync Now message, and understand why synced samples start as Expected until physical intake.",
       "roles": [
         "PROJECT_MANAGER",
         "MASTER_USER",
@@ -6761,24 +6761,37 @@
         "projects",
         "reception"
       ],
-      "minutes": 3,
-      "quick": "Syncing a KoboToolbox form imports field collection details into the LIMS with status Expected. Syncing never marks a sample as received—reception staff must still inspect the physical bag in Sample Reception and click Complete Intake (or Accept & Print Label).",
+      "minutes": 4,
+      "quick": "On the project's Data connections tab, open Link a Kobo form, enter the Kobo server URL, form ID and an API token from the same server, and click Link and test. Click Sync Now to bring in new field records; the message says how many samples came in and why any did not. Synced samples start as Expected. Syncing never marks a sample as received—reception staff must still inspect the physical bag in Sample Reception and click Complete Intake (or Accept & Print Label).",
       "before": [
         "Confirm you are signed in with Project Manager, Laboratory Manager, or administrator permissions.",
-        "Check that the project's KoboToolbox connection and field mapping are configured in Projects."
+        "Have the Kobo server URL, the form ID and an API token from the same Kobo server. Only a lab manager of the project's lab (or an administrator) can link, change or sync the connection."
       ],
       "sections": [
         {
-          "title": "1. Synchronization and status boundaries",
+          "title": "1. Link the Kobo form",
           "steps": [
             {
-              "action": "Open Projects, select the project linked to KoboToolbox, and trigger a manual sync (or wait for the scheduled background sync).",
-              "expected": "New field survey submissions appear in the LIMS with status Expected and no reception date. Syncing imports field data; it never confirms that a physical soil bag arrived."
+              "action": "Open Projects, open the project and select the Data connections tab. On the Kobo field collection card, open Link a Kobo form, enter the Kobo server URL, Form / asset ID and API Token, then click Link and test.",
+              "expected": "The card shows Configured. If Kobo refuses the details, the message says the connection stays disabled: check that the token comes from the same server as the form."
+            },
+            {
+              "action": "To change the server, form or token later, open Connection settings on the same card and click Save and test. Leave the token box empty to keep the current token.",
+              "expected": "The message names the form you are connected to. After a form change, the next sync reads the new form from the start."
             }
           ]
         },
         {
-          "title": "2. Distinct dates and traceability",
+          "title": "2. Sync and read the message",
+          "steps": [
+            {
+              "action": "Click Sync Now on the Data connections tab (or Sync All Projects on the Samples page), or wait for the automatic sync.",
+              "expected": "The message says how many new samples were imported from how many new Kobo submissions. Submissions with no site ID or barcode the LIMS recognises are counted, with the fields found in the form, and are read again on the next sync once the form or mapping is fixed. New field survey submissions appear in the LIMS with status Expected and no reception date. Syncing imports field data; it never confirms that a physical soil bag arrived."
+            }
+          ]
+        },
+        {
+          "title": "3. Distinct dates and traceability",
           "steps": [
             {
               "action": "Open an imported sample in Sample Registry and inspect its dates on the Overview tab.",
@@ -6787,7 +6800,7 @@
           ]
         },
         {
-          "title": "3. Downstream readiness and future reception forms",
+          "title": "4. Downstream readiness and future reception forms",
           "steps": [
             {
               "action": "Check Workbench to confirm that Expected samples remain out of bench queues until checked in at Sample Reception.",
@@ -6821,16 +6834,24 @@
           "symptom": "A project coordinator sees 30 synced KoboToolbox records and wonders why Received Today is still zero.",
           "why": "Synced KoboToolbox records represent field samples in transit (Expected); Received Today only counts physical bags accepted at Sample Reception.",
           "action": "When the physical bags arrive, open Sample Reception, scan each bag in Project Sample mode, and click Complete Intake (or Accept & Print Label)."
+        },
+        {
+          "symptom": "Sync Now says Kobo returned no new submissions, or that some submissions have no site ID or barcode the LIMS recognises.",
+          "why": "Either the field team has not sent new forms yet, the wrong form is linked, or the form uses field names the LIMS does not expect.",
+          "action": "Check the form ID under Connection settings. If the message lists the fields found in the form, fix the form or the Soil profile field mapping; those submissions are read again on the next sync."
         }
       ],
       "sources": [
+        "client/src/components/projects/KoboConnectionSettings.jsx",
+        "client/src/components/projects/DataConnectionsTab.jsx",
         "client/src/pages/Projects.jsx",
         "client/src/pages/DataResults.jsx",
         "client/src/pages/CountryData.jsx",
         "docs/book/src/usage/kobotoolbox.md"
       ],
       "steps": [
-        "Open Projects, select the project linked to KoboToolbox, and trigger a manual sync (or wait for the scheduled background sync). (Expected: New field survey submissions appear in the LIMS with status Expected and no reception date. Syncing imports field data; it never confirms that a physical soil bag arrived.)",
+        "Open Projects, open the project and select the Data connections tab. Open Link a Kobo form, enter the server URL, form ID and API token, and click Link and test. (Expected: The Kobo field collection card shows Configured.)",
+        "Click Sync Now on the Data connections tab, or wait for the automatic sync. (Expected: The message says how many new samples were imported. New samples appear with status Expected and no reception date. Syncing imports field data; it never confirms that a physical soil bag arrived.)",
         "Open an imported sample in Sample Registry and inspect its dates on the Overview tab. (Expected: Four separate dates are kept distinct: field collection date, KoboToolbox submission time, LIMS sync time, and laboratory reception date.)",
         "Check Workbench to confirm that Expected samples remain out of bench queues until checked in at Sample Reception. (Expected: Drying and bench tasks stay locked until reception staff inspect the physical bag and click Complete Intake (or Accept & Print Label).)"
       ],
