@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+Already live on the server since 2026-11-29 (#494), but not yet given a version number. It should ship as the next release.
+
+### Added
+- "Is your lab ready?" page at `/setup`: checks a lab's own setup against what a real sample needs (lab profile, rule set, test groups, instruments, check soils, team, first printed label) and links each open item to the screen that fixes it (#494).
+- Step-by-step setup wizard at `/setup/wizard` for lab managers: 11 short steps from welcome to a final ready check, each saving through the existing screens, in all five screen languages (#494).
+- "Finish setting up your lab" card on the lab manager's dashboard until setup is complete (#494).
+- Printer and scanner test in the wizard: print a test label and scan it back, without creating a sample (#494).
+
 ## [1.16.5] - 2026-11-27
 
 ### Fixed

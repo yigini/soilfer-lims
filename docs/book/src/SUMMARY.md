@@ -66,6 +66,7 @@
 # Setting Up Your Lab (Lab Admin)
 
 - [Your First Day as a Laboratory Administrator](./start/first-day-admin.md)
+- [Set Up Your Lab with the Setup Wizard](./admin/setup-wizard.md)
 - [Lab Go-Live Checklist](./admin/go-live-checklist.md)
 - [Users, Roles & Separation of Duties](./usage/roles.md)
   - [Create Staff Accounts, Assign Roles, and Reset Passwords](./admin/manage-users-and-roles.md)

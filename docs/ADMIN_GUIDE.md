@@ -140,10 +140,12 @@ See [NSIS Data Exchange Specification V2](data-exchange-api-v2.md) and the [NSIS
 Connect field sampling campaigns directly with the laboratory reception desk:
 
 1. Open **Projects** (`/projects`) and select your target project.
-2. Open **KoboToolbox Settings** within the project configuration.
-3. Enter your KoboToolbox server endpoint (e.g. `https://kf.kobotoolbox.org`) and your API Account Token.
-4. Select the active sampling survey form.
-5. Field records, geographic GPS coordinates, depth horizons ($0\text{--}20\text{ cm}$, $20\text{--}50\text{ cm}$), and bag photographs will synchronize automatically into the **Reception** queue as expected arrivals.
+2. Open the **Data connections** tab. On the **Kobo field collection** card, open **Link a Kobo form** (or **Connection settings** if the project is already linked).
+3. Enter the **Kobo server URL** (e.g. `https://kf.kobotoolbox.org`, or your own server), the **Form / asset ID** and an **API Token** from the same server as the form.
+4. Click **Link and test** (or **Save and test**). The card shows **Configured** when KoboToolbox accepts the details.
+5. Field records, GPS coordinates, depths and bag photographs then sync automatically into the **Reception** queue as expected arrivals. Click **Sync Now** to sync straight away; the message explains how many samples were imported and why any submissions were not.
+
+Full guide: [KoboToolbox Field Integration](book/src/usage/kobotoolbox.md).
 
 ---
 

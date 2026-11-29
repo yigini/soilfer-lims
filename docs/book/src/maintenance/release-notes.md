@@ -1,10 +1,31 @@
 # Release Notes (1.11–1.16)
 
-This page summarizes what laboratory staff, managers, and server administrators will notice in SoilFER-LIMS **1.16.3**, followed by earlier updates.
+This page summarizes what laboratory staff, managers, and server administrators will notice in SoilFER-LIMS **1.16.5**, followed by earlier updates.
 
 For step-by-step update instructions, see [Updating SoilFER-LIMS](./updates.md).
 
 ---
+
+## Already live, next version number — 2026-11-29
+
+- **Setup wizard:** a lab manager can now set up a new lab step by step in the setup wizard (open **Continue setup** on the dashboard, or go to `/setup/wizard`). It asks one simple question per screen: your lab's name and time zone, how careful the system should be, which tests you run, your batch checks, instruments, check soils, your team, KoboToolbox (optional) and a printer test. Most answers are already filled in, everything saves as you go, and you can stop and come back later. See [Set Up Your Lab with the Setup Wizard](../admin/setup-wizard.md).
+- **Is your lab ready?** The page at `/setup` lists what is done, what must be done before the first real sample, and what can wait. Each item has a **Fix this** link.
+- **Dashboard card:** lab managers see **Finish setting up your lab** on their dashboard until setup is complete. **Continue setup** opens the wizard.
+
+## Version 1.16.5 — 2026-11-27
+
+- **Link a Kobo form to an existing project:** on the project's **Data connections** tab, a lab manager can open **Link a Kobo form**, enter the Kobo server URL, form ID and API token, and press **Link and test**. Before this, a Kobo form could only be added when the project was created.
+- **Clearer Kobo messages:** instead of a vague "no longer authorized", the screen now says what is wrong, for example a token from a different server than the form.
+- **Nothing skipped silently:** Kobo submissions with no site ID or barcode the LIMS recognises are counted in the **Sync Now** message, with the field names found in the form. They are read again on the next sync once the form or field mapping is fixed.
+- **Changing the form starts fresh:** when you change the form on a connection, the next sync reads that form from the beginning.
+- **Sync Now summary:** after **Sync Now** you see how many new samples were imported, from how many new Kobo submissions, and why any were skipped.
+
+## Version 1.16.4 — 2026-11-27
+
+- **Kobo server URL on New project:** when you create a Kobo project you can enter your own Kobo server (for example `https://kf.soilfer-data.fao.org`). The API token must come from the same server.
+- **Connection settings:** on **Data connections**, **Connection settings** lets a lab manager change the Kobo server, form or token of an existing connection and press **Save and test**. Leave the token box empty to keep the current token.
+- **Enable / Disable:** the status badge and the **Enable** / **Disable** button now always match the saved state.
+- **Sync Now errors:** a failed sync shows a clear reason instead of a bare server error.
 
 ## Version 1.16.3 — 2026-11-26
 
