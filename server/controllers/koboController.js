@@ -1363,8 +1363,26 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         unrecognized: unrecognized.length,
         unrecognizedFieldNames: unrecognized.length > 0 ? unrecognizedFieldNames : undefined,
         lastSubmissionId: lastCommittedSubmissionId || currentConfig.lastSubmissionId,
-        skippedReasons: skippedReasons.length > 0 ? skippedReasons : undefined
+        skippedReasons: skippedReasons.length > 0 ? skippedReasons : undefined,
+        collisionOwners: summarizeCollisionOwners(skippedReasons)
     };
+}
+
+// Groups FOREIGN_SCOPE_COLLISION skips by the project and lab that already
+// hold those sample IDs, so the person can see where they went.
+function summarizeCollisionOwners(skippedReasons) {
+    const owners = new Map();
+    for (const row of skippedReasons) {
+        const reason = String(row?.reason || '');
+        if (!reason.startsWith('FOREIGN_SCOPE_COLLISION')) continue;
+        const m = reason.match(/lab '([^']*)', project '([^']*)'/);
+        const key = m ? `${m[2]}|${m[1]}` : 'unknown|unknown';
+        const entry = owners.get(key) || { projectCode: m ? m[2] : null, labId: m ? m[1] : null, count: 0, examples: [] };
+        entry.count++;
+        if (entry.examples.length < 3 && row.originalId) entry.examples.push(row.originalId);
+        owners.set(key, entry);
+    }
+    return owners.size ? [...owners.values()].sort((x, y) => y.count - x.count) : undefined;
 }
 
 // Helper: categorize photo by Kobo question_xpath

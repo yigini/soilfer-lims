@@ -41,6 +41,10 @@ export default function DataConnectionsTab({
             if (d.skipped > 0) {
                 const reasons = Array.isArray(d.skippedReasons) ? [...new Set(d.skippedReasons.map(r => String(r.reason || '').split(':')[0]).filter(Boolean))] : [];
                 parts.push(`${d.skipped} sample${d.skipped === 1 ? ' was' : 's were'} skipped${reasons.length ? ` (${reasons.join(', ')})` : ''}.`);
+                if (Array.isArray(d.collisionOwners) && d.collisionOwners.length) {
+                    const owners = d.collisionOwners.map(o => `${o.count} already belong to project ${o.projectCode && o.projectCode !== 'null' ? o.projectCode : '(none)'}, lab ${o.labId && o.labId !== 'null' ? o.labId : '(none)'}${o.examples?.length ? ` (e.g. ${o.examples.join(', ')})` : ''}`);
+                    parts.push(`These sample IDs are already in the LIMS under another project or lab, so they were not imported again: ${owners.join('; ')}. This usually means this form is a copy of a form already linked to that project, or barcodes were reused. Use new barcodes for new samples.`);
+                }
             }
             const warn = (d.newSamples || 0) === 0 && (d.unrecognized > 0 || d.skipped > 0 || (d.message && d.message !== 'No new submissions'));
             setActionMsg({ type: warn ? 'error' : 'success', text: parts.join(' ') });

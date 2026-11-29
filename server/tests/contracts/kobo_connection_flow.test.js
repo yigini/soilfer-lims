@@ -102,6 +102,20 @@ describe('Kobo connection flow', () => {
         expect(await prisma.sample.count({ where: { originalId: 'KCF-MIX-302-' + SUFFIX } })).toBe(1);
     });
 
+    it('says which project already holds a sample ID that a copied form sends again', async () => {
+        const otherCode = 'OTHER-' + SUFFIX.slice(-6);
+        await prisma.sample.create({ data: { id: 'SMP-FSC-' + SUFFIX, originalId: 'KCF-FSC-' + SUFFIX, status: 'EXPECTED', assignedLab: labDest.id, projectCode: otherCode } });
+        const sub = { _id: 9001, _uuid: 'u-9001', site_id: 'S-9001' };
+        koboService.fetchSubmissions.mockResolvedValueOnce([sub]);
+        koboService.transformSubmission.mockReturnValueOnce([{ original_id: 'KCF-FSC-' + SUFFIX, site_id: 'S-9001', depth: 'D1', kobo_submission_id: 9001, kobo_uuid: 'u-9001', raw_data: sub, attachments: [] }]);
+        const res = await request(app).post(`/api/kobo/sync/${labOwner.id}?configId=${config.id}`).set('Authorization', tokenAdmin);
+        expect(res.status).toBe(200);
+        expect(res.body.newSamples).toBe(0);
+        expect(res.body.collisionOwners).toEqual([{ projectCode: otherCode, labId: labDest.id, count: 1, examples: ['KCF-FSC-' + SUFFIX] }]);
+        const still = await prisma.sample.findUnique({ where: { originalId: 'KCF-FSC-' + SUFFIX } });
+        expect(still.projectCode).toBe(otherCode);
+    });
+
     it('starts reading from the beginning when the form changes', async () => {
         const res = await request(app).put(`/api/projects/${project.code}/kobo-connections/${config.id}`)
             .set('Authorization', tokenAdmin).send({ formId: 'form_new_' + SUFFIX, isActive: true });
