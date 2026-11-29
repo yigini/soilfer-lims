@@ -7,6 +7,8 @@ const prisma = require('../../prisma');
 const locales = ['en', 'fr', 'pt', 'es', 'es-419'];
 const newIds = ['start-messages', 'quality-qc-failed', 'quality-pilot-help',
     'assets-technician-events', 'assets-prepared-lots', 'assets-inventory-import', 'assets-equipment-import'];
+// Guides added after batch 2 have their own contract tests.
+const laterIds = ['admin-setup-wizard'];
 const user = { id: 'help-batch2-reader', role: 'LAB_TECHNICIAN', labId: 'DEMO' };
 const dataDir = path.resolve(__dirname, '../../data/help');
 const registry = locale => JSON.parse(fs.readFileSync(path.join(dataDir, `content.${locale}.json`), 'utf8'));
@@ -32,8 +34,8 @@ afterAll(async () => { await prisma.$disconnect(); });
 
 test.each(locales)('%s new guides are published, readable and searchable without English fallback', async locale => {
     const source = registry(locale);
-    expect(source.articles).toHaveLength(121);
-    expect(new Set(source.articles.map(a => a.id)).size).toBe(121);
+    expect(source.articles).toHaveLength(122);
+    expect(new Set(source.articles.map(a => a.id)).size).toBe(122);
     for (const id of newIds) {
         const authored = source.articles.find(a => a.id === id);
         expect(authored).toBeDefined();
@@ -74,7 +76,7 @@ test('the new operational guides do not expand anonymous visibility', async () =
 });
 
 test.each(locales)('%s retains inherited IDs and original search keywords', locale => {
-    const inherited = registry(locale).articles.filter(a => !newIds.includes(a.id))
+    const inherited = registry(locale).articles.filter(a => !newIds.includes(a.id) && !laterIds.includes(a.id))
         .map(({ id, keywords }) => ({ id, keywords })).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     expect(inherited).toHaveLength(114);
     const hash = crypto.createHash('sha256').update(JSON.stringify(inherited)).digest('hex');
@@ -112,7 +114,7 @@ test('Portuguese prose uses Bancada de trabalho with feminine grammar and transl
 test('the release manifest binds every new guide to all five source translations and route links', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(dataDir, 'RELEASE_MANIFEST_v1.json'), 'utf8'));
     expect(manifest.releaseVersion).toBe('v1.5.1');
-    expect(manifest.totalArticles).toBe(121);
+    expect(manifest.totalArticles).toBe(122);
     for (const id of newIds) {
         const entry = manifest.articles.find(a => a.id === id);
         expect(entry.approvedLocales.slice().sort()).toEqual(locales.slice().sort());

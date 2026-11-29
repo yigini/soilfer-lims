@@ -11,6 +11,7 @@ For step-by-step update instructions, see [Updating SoilFER-LIMS](./updates.md).
 - **Setup wizard:** a lab manager can now set up a new lab step by step in the setup wizard (open **Continue setup** on the dashboard, or go to `/setup/wizard`). It asks one simple question per screen: your lab's name and time zone, how careful the system should be, which tests you run, your batch checks, instruments, check soils, your team, KoboToolbox (optional) and a printer test. Most answers are already filled in, everything saves as you go, and you can stop and come back later. See [Set Up Your Lab with the Setup Wizard](../admin/setup-wizard.md).
 - **Is your lab ready?** The page at `/setup` lists what is done, what must be done before the first real sample, and what can wait. Each item has a **Fix this** link.
 - **Dashboard card:** lab managers see **Finish setting up your lab** on their dashboard until setup is complete. **Continue setup** opens the wizard.
+- **Help in your language:** the Kobo screens (Data connections card and the Kobo fields on Create Project) now follow the selected screen language. Help v1.5.1 adds a setup wizard guide and explains Kobo linking and the Sync Now message, in all five languages.
 
 ## Version 1.16.5 — 2026-11-27
 

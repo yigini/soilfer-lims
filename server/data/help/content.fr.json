@@ -7493,6 +7493,82 @@
       "reviewOwner": "Lab operations lead"
     },
     {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "title": "Configurer votre laboratoire avec l’assistant",
+      "summary": "Les responsables configurent un nouveau laboratoire une question à la fois, puis vérifient ce qui manque avant le premier vrai échantillon.",
+      "roles": [
+        "SUPER_ADMIN",
+        "LAB_MANAGER",
+        "MASTER_USER"
+      ],
+      "keywords": [
+        "admin-setup-wizard",
+        "admin",
+        "setup",
+        "wizard",
+        "readiness",
+        "go-live"
+      ],
+      "minutes": 4,
+      "quick": "Sur votre tableau de bord, cliquez sur Continuer la configuration dans la carte Terminez la configuration de votre laboratoire (ou ouvrez Votre laboratoire est-il prêt ? et cliquez sur Configurer pas à pas). Répondez à une question par écran et appuyez sur Suivant. Tout s’enregistre au fur et à mesure. À la fin, Ouvrir le laboratoire fonctionne quand il ne reste rien à faire avant le premier vrai échantillon.",
+      "before": [
+        "Ayez sous la main le nom du laboratoire, le fuseau horaire, une adresse e-mail d’aide pour le personnel, les analyses que vous faites, vos instruments et leur dernière date d’étalonnage, les valeurs de votre sol de contrôle et les noms de votre équipe.",
+        "Seuls un Responsable de laboratoire, un Super administrateur ou un Utilisateur principal peuvent ouvrir l’assistant."
+      ],
+      "sections": [
+        {
+          "title": "Que faire",
+          "steps": [
+            {
+              "action": "Sur le tableau de bord, cliquez sur Continuer la configuration dans la carte Terminez la configuration de votre laboratoire.",
+              "expected": "L’assistant s’ouvre à la première étape qui n’est pas encore faite."
+            },
+            {
+              "action": "Répondez à chaque question : votre laboratoire, le niveau d’exigence du système (Souple, Strict ou Simple suivi), vos groupes d’analyses, les contrôles de série, les instruments, les sols de contrôle et l’équipe. La plupart des réponses sont déjà remplies : si elles vous conviennent, appuyez sur Suivant. Utilisez Passer pour le moment pour y revenir plus tard.",
+              "expected": "Chaque réponse s’enregistre via les écrans habituels, avec un motif noté pour les changements de règles."
+            },
+            {
+              "action": "À l’étape Essayez, cliquez sur Imprimer l’étiquette de test et scannez-la. À la dernière étape, corrigez chaque point sous À faire avant le premier vrai échantillon avec Aller à cette étape.",
+              "expected": "Ouvrir le laboratoire devient disponible. Les points qui peuvent attendre restent sur votre tableau de bord jusqu’à ce qu’ils soient faits."
+            }
+          ]
+        }
+      ],
+      "fields": [],
+      "example": "Une nouvelle responsable répond à l’assistant en 40 minutes environ, choisit Souple pendant que l’équipe apprend, ajoute un groupe Fertilité de base, deux techniciens et une réceptionniste, imprime une étiquette de test et ouvre le laboratoire.",
+      "success": "Votre laboratoire est-il prêt ? n’affiche plus rien à faire avant le premier vrai échantillon.",
+      "nextActor": "L’équipe de réception, qui peut maintenant recevoir le premier vrai échantillon",
+      "problems": [
+        {
+          "symptom": "Ouvrir le laboratoire reste grisé à la dernière étape.",
+          "why": "Il manque encore quelque chose qui bloquerait un vrai échantillon, par exemple un groupe d’analyses, un instrument pour une analyse qui en demande un, ou une valeur de sol de contrôle exigée par vos règles.",
+          "action": "Cliquez sur Aller à cette étape à côté de chaque point sous À faire avant le premier vrai échantillon, corrigez-le, puis revenez à la dernière étape."
+        }
+      ],
+      "sources": [
+        "client/src/pages/SetupWizard.jsx",
+        "client/src/pages/SetupReadiness.jsx",
+        "client/src/components/setup/wizardSteps.jsx",
+        "server/services/labReadinessService.js",
+        "docs/book/src/admin/setup-wizard.md"
+      ],
+      "steps": [
+        "Sur le tableau de bord, cliquez sur Continuer la configuration dans la carte Terminez la configuration de votre laboratoire. (Attendu : L’assistant s’ouvre à la première étape qui n’est pas encore faite.)",
+        "Répondez à chaque question : votre laboratoire, le niveau d’exigence du système (Souple, Strict ou Simple suivi), vos groupes d’analyses, les contrôles de série, les instruments, les sols de contrôle et l’équipe. La plupart des réponses sont déjà remplies : si elles vous conviennent, appuyez sur Suivant. Utilisez Passer pour le moment pour y revenir plus tard. (Attendu : Chaque réponse s’enregistre via les écrans habituels, avec un motif noté pour les changements de règles.)",
+        "À l’étape Essayez, cliquez sur Imprimer l’étiquette de test et scannez-la. À la dernière étape, corrigez chaque point sous À faire avant le premier vrai échantillon avec Aller à cette étape. (Attendu : Ouvrir le laboratoire devient disponible. Les points qui peuvent attendre restent sur votre tableau de bord jusqu’à ce qu’ils soient faits.)"
+      ],
+      "caution": "L’assistant ne bloque rien et vous pouvez modifier chaque réponse plus tard. Changer le niveau d’exigence change ce qui se passe quand un contrôle de série échoue : décidez-le avec votre responsable qualité.",
+      "related": [
+        "admin-labs",
+        "admin-users",
+        "admin-branding"
+      ],
+      "feature": "core",
+      "reviewOwner": "Lab operations lead"
+    },
+    {
       "id": "admin-users",
       "category": "admin",
       "kind": "guide",

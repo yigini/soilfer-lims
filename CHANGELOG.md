@@ -21,7 +21,7 @@ Already live on the server since 2026-11-29 (#494), but not yet given a version 
 - Kobo screens in the selected language: the Data connections card (Link a Kobo form, Connection settings, Sync Now and its summary, Enable/Disable) and the Kobo fields on Create Project are now translated in all five screen languages; French and Portuguese no longer show English there. Portuguese uses European wording (Ligações de dados).
 
 ### Changed
-- Help v1.5.1: the KoboToolbox guide now explains how to link a form, change the connection and read the Sync Now message, in all five languages.
+- Help v1.5.1: the KoboToolbox guide now explains how to link a form, change the connection and read the Sync Now message, and a new guide "Set up your lab with the setup wizard" opens from the /setup screens, both in all five languages.
 
 ## [1.16.5] - 2026-11-27
 

@@ -7493,6 +7493,82 @@
       "reviewOwner": "Lab operations lead"
     },
     {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "title": "Configure su laboratorio con el asistente",
+      "summary": "Los gerentes configuran un laboratorio nuevo pregunta a pregunta y luego revisan lo que falta antes de la primera muestra real.",
+      "roles": [
+        "SUPER_ADMIN",
+        "LAB_MANAGER",
+        "MASTER_USER"
+      ],
+      "keywords": [
+        "admin-setup-wizard",
+        "admin",
+        "setup",
+        "wizard",
+        "readiness",
+        "go-live"
+      ],
+      "minutes": 4,
+      "quick": "En su panel, haga clic en Continuar la configuración en la tarjeta Termine de configurar su laboratorio (o abra ¿Está listo su laboratorio? y haga clic en Configurar paso a paso). Responda una pregunta por pantalla y pulse Siguiente. Todo se guarda sobre la marcha. Al final, Abrir el laboratorio funciona cuando no queda nada pendiente antes de la primera muestra real.",
+      "before": [
+        "Tenga a mano el nombre del laboratorio, la zona horaria, un correo de ayuda para el personal, los análisis que hace, sus instrumentos con su última fecha de calibración, los valores de su suelo de control y los nombres de su equipo.",
+        "Solo un Gerente de laboratorio, un Superadministrador o un Usuario maestro puede abrir el asistente."
+      ],
+      "sections": [
+        {
+          "title": "Qué hacer",
+          "steps": [
+            {
+              "action": "En el panel, haga clic en Continuar la configuración en la tarjeta Termine de configurar su laboratorio.",
+              "expected": "El asistente se abre en el primer paso que aún no está hecho."
+            },
+            {
+              "action": "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde.",
+              "expected": "Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas."
+            },
+            {
+              "action": "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso.",
+              "expected": "Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho."
+            }
+          ]
+        }
+      ],
+      "fields": [],
+      "example": "Una gerente nueva responde el asistente en unos 40 minutos, elige Flexible mientras el equipo aprende, crea un grupo Fertilidad básica, agrega dos técnicos y una recepcionista, imprime una etiqueta de prueba y abre el laboratorio.",
+      "success": "¿Está listo su laboratorio? ya no muestra nada pendiente antes de la primera muestra real.",
+      "nextActor": "El personal de recepción, que ya puede recibir la primera muestra real",
+      "problems": [
+        {
+          "symptom": "Abrir el laboratorio sigue en gris en el último paso.",
+          "why": "Todavía falta algo que dejaría atascada una muestra real, por ejemplo un grupo de análisis, un instrumento para un análisis que lo necesita o un valor de suelo de control que piden sus reglas.",
+          "action": "Haga clic en Ir a este paso junto a cada punto en Pendiente antes de la primera muestra real, corríjalo y vuelva al último paso."
+        }
+      ],
+      "sources": [
+        "client/src/pages/SetupWizard.jsx",
+        "client/src/pages/SetupReadiness.jsx",
+        "client/src/components/setup/wizardSteps.jsx",
+        "server/services/labReadinessService.js",
+        "docs/book/src/admin/setup-wizard.md"
+      ],
+      "steps": [
+        "En el panel, haga clic en Continuar la configuración en la tarjeta Termine de configurar su laboratorio. (Esperado: El asistente se abre en el primer paso que aún no está hecho.)",
+        "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde. (Esperado: Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas.)",
+        "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
+      ],
+      "caution": "El asistente no bloquea nada y puede cambiar cada respuesta más tarde. Cambiar qué tan exigente es el sistema cambia lo que pasa cuando falla un control del lote, así que acuérdelo con su responsable de calidad.",
+      "related": [
+        "admin-labs",
+        "admin-users",
+        "admin-branding"
+      ],
+      "feature": "core",
+      "reviewOwner": "Lab operations lead"
+    },
+    {
       "id": "admin-users",
       "category": "admin",
       "kind": "guide",

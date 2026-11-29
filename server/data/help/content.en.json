@@ -7493,6 +7493,82 @@
       "reviewOwner": "Lab operations lead"
     },
     {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "title": "Set up your lab with the setup wizard",
+      "summary": "Lab managers set up a new lab one question at a time, then check what is still needed before the first real sample.",
+      "roles": [
+        "SUPER_ADMIN",
+        "LAB_MANAGER",
+        "MASTER_USER"
+      ],
+      "keywords": [
+        "admin-setup-wizard",
+        "admin",
+        "setup",
+        "wizard",
+        "readiness",
+        "go-live"
+      ],
+      "minutes": 4,
+      "quick": "On your dashboard, click Continue setup on the Finish setting up your lab card (or open Is your lab ready? and click Set up step by step). Answer one question per screen and press Next. Everything saves as you go. At the end, Open the lab works once nothing is left to do before the first real sample.",
+      "before": [
+        "Have your lab's name, time zone, a help email for staff, the tests you run, your instruments and their last calibration dates, check soil values and the names of your team.",
+        "Only a Laboratory Manager, Super Administrator or Master User can open the wizard."
+      ],
+      "sections": [
+        {
+          "title": "What to do",
+          "steps": [
+            {
+              "action": "On the dashboard, click Continue setup on the Finish setting up your lab card.",
+              "expected": "The wizard opens at the first step that is not done yet."
+            },
+            {
+              "action": "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later.",
+              "expected": "Each answer saves through the normal screens, with a reason recorded for rule changes."
+            },
+            {
+              "action": "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step.",
+              "expected": "Open the lab becomes available. Items that can wait stay on your dashboard until they are done."
+            }
+          ]
+        }
+      ],
+      "fields": [],
+      "example": "A new lab manager answers the wizard in about 40 minutes, chooses Relaxed while the team is learning, adds a Basic fertility group, two technicians and one receptionist, prints a test label, and opens the lab.",
+      "success": "Is your lab ready? shows nothing left to do before the first real sample.",
+      "nextActor": "Reception staff, who can now receive the first real sample",
+      "problems": [
+        {
+          "symptom": "Open the lab stays greyed out on the last step.",
+          "why": "Something a real sample would get stuck on is still missing, such as a test group, an instrument for a test that needs one, or a check soil value your rules require.",
+          "action": "Click Go to this step next to each item under To do before the first real sample, fix it, and come back to the last step."
+        }
+      ],
+      "sources": [
+        "client/src/pages/SetupWizard.jsx",
+        "client/src/pages/SetupReadiness.jsx",
+        "client/src/components/setup/wizardSteps.jsx",
+        "server/services/labReadinessService.js",
+        "docs/book/src/admin/setup-wizard.md"
+      ],
+      "steps": [
+        "On the dashboard, click Continue setup on the Finish setting up your lab card. (Expected: The wizard opens at the first step that is not done yet.)",
+        "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later. (Expected: Each answer saves through the normal screens, with a reason recorded for rule changes.)",
+        "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step. (Expected: Open the lab becomes available. Items that can wait stay on your dashboard until they are done.)"
+      ],
+      "caution": "The wizard does not lock anything and you can change every answer later. Changing how careful the system should be changes what happens when a batch check fails, so agree it with your quality person.",
+      "related": [
+        "admin-labs",
+        "admin-users",
+        "admin-branding"
+      ],
+      "feature": "core",
+      "reviewOwner": "Lab operations lead"
+    },
+    {
       "id": "admin-users",
       "category": "admin",
       "kind": "guide",

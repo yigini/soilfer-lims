@@ -7493,6 +7493,82 @@
       "reviewOwner": "Lab operations lead"
     },
     {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "title": "Configurar o seu laboratório com o assistente",
+      "summary": "Os gestores configuram um laboratório novo uma pergunta de cada vez e depois verificam o que ainda falta antes da primeira amostra real.",
+      "roles": [
+        "SUPER_ADMIN",
+        "LAB_MANAGER",
+        "MASTER_USER"
+      ],
+      "keywords": [
+        "admin-setup-wizard",
+        "admin",
+        "setup",
+        "wizard",
+        "readiness",
+        "go-live"
+      ],
+      "minutes": 4,
+      "quick": "No seu painel, clique em Continuar a configuração no cartão Termine a configuração do seu laboratório (ou abra O seu laboratório está pronto? e clique em Configurar passo a passo). Responda a uma pergunta por ecrã e carregue em Seguinte. Tudo fica guardado à medida que avança. No fim, Abrir o laboratório funciona quando já não falta nada antes da primeira amostra real.",
+      "before": [
+        "Tenha à mão o nome do laboratório, o fuso horário, um e-mail de ajuda para o pessoal, as análises que faz, os seus instrumentos e a data da última calibração, os valores do seu solo de controlo e os nomes da sua equipa.",
+        "Só um Gestor de laboratório, Super administrador ou Utilizador principal pode abrir o assistente."
+      ],
+      "sections": [
+        {
+          "title": "O que fazer",
+          "steps": [
+            {
+              "action": "No painel, clique em Continuar a configuração no cartão Termine a configuração do seu laboratório.",
+              "expected": "O assistente abre no primeiro passo que ainda não está feito."
+            },
+            {
+              "action": "Responda a cada pergunta: o seu laboratório, o rigor do sistema (Flexível, Rigoroso ou Só registar), os grupos de análises, os controlos do lote, os instrumentos, os solos de controlo e a equipa. A maioria das respostas já vem preenchida; se estiverem certas, carregue em Seguinte. Use Saltar por agora para voltar mais tarde.",
+              "expected": "Cada resposta é guardada através dos ecrãs habituais, com um motivo registado nas mudanças de regras."
+            },
+            {
+              "action": "No passo Experimentar, clique em Imprimir a etiqueta de teste e leia-a com o leitor. No último passo, corrija cada ponto em A fazer antes da primeira amostra real com Ir para este passo.",
+              "expected": "Abrir o laboratório fica disponível. Os pontos que podem esperar ficam no seu painel até estarem feitos."
+            }
+          ]
+        }
+      ],
+      "fields": [],
+      "example": "Uma gestora nova responde ao assistente em cerca de 40 minutos, escolhe Flexível enquanto a equipa aprende, cria um grupo Fertilidade básica, junta dois técnicos e uma rececionista, imprime uma etiqueta de teste e abre o laboratório.",
+      "success": "O seu laboratório está pronto? já não mostra nada a fazer antes da primeira amostra real.",
+      "nextActor": "A equipa de receção, que já pode receber a primeira amostra real",
+      "problems": [
+        {
+          "symptom": "Abrir o laboratório continua desativado no último passo.",
+          "why": "Ainda falta algo que bloquearia uma amostra real, por exemplo um grupo de análises, um instrumento para uma análise que precisa dele, ou um valor de solo de controlo exigido pelas suas regras.",
+          "action": "Clique em Ir para este passo ao lado de cada ponto em A fazer antes da primeira amostra real, corrija-o e volte ao último passo."
+        }
+      ],
+      "sources": [
+        "client/src/pages/SetupWizard.jsx",
+        "client/src/pages/SetupReadiness.jsx",
+        "client/src/components/setup/wizardSteps.jsx",
+        "server/services/labReadinessService.js",
+        "docs/book/src/admin/setup-wizard.md"
+      ],
+      "steps": [
+        "No painel, clique em Continuar a configuração no cartão Termine a configuração do seu laboratório. (Esperado: O assistente abre no primeiro passo que ainda não está feito.)",
+        "Responda a cada pergunta: o seu laboratório, o rigor do sistema (Flexível, Rigoroso ou Só registar), os grupos de análises, os controlos do lote, os instrumentos, os solos de controlo e a equipa. A maioria das respostas já vem preenchida; se estiverem certas, carregue em Seguinte. Use Saltar por agora para voltar mais tarde. (Esperado: Cada resposta é guardada através dos ecrãs habituais, com um motivo registado nas mudanças de regras.)",
+        "No passo Experimentar, clique em Imprimir a etiqueta de teste e leia-a com o leitor. No último passo, corrija cada ponto em A fazer antes da primeira amostra real com Ir para este passo. (Esperado: Abrir o laboratório fica disponível. Os pontos que podem esperar ficam no seu painel até estarem feitos.)"
+      ],
+      "caution": "O assistente não bloqueia nada e pode mudar cada resposta mais tarde. Mudar o rigor do sistema muda o que acontece quando um controlo do lote falha, por isso combine-o com o responsável da qualidade.",
+      "related": [
+        "admin-labs",
+        "admin-users",
+        "admin-branding"
+      ],
+      "feature": "core",
+      "reviewOwner": "Lab operations lead"
+    },
+    {
       "id": "admin-users",
       "category": "admin",
       "kind": "guide",
