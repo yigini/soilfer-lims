@@ -2,6 +2,7 @@
 // reception to a signed certificate in this lab?". The setup wizard and the
 // readiness page both walk this list. Every rule value is read from the lab's
 // own policy (policyService / qcRuleService), never assumed here.
+const { randomUUID } = require('node:crypto');
 const prisma = require('../prisma');
 const policyService = require('./policyService');
 const catalogue = require('./cataloguePolicy');
@@ -177,7 +178,33 @@ async function teamChecks(db, lab, now) {
 async function tryItChecks(db, lab) {
     const printed = await db.labelPrintEvent.findFirst({ where: { sample: { OR: [{ assignedLab: lab.id }, { labId: lab.id }, { labId: lab.code }] } },
         select: { id: true } });
-    return [check('tryIt', 'LABEL_PRINTED', printed ? 'ok' : 'later', {}, { path: '/reception' })];
+    const tested = parseJson(lab.settings, {})?.setupLabelTest;
+    return [check('tryIt', 'LABEL_PRINTED', printed || tested?.at ? 'ok' : 'later', {}, { path: '/setup/wizard', query: { step: 'tryIt' } })];
+}
+
+// The wizard's printer test: a label that belongs to no sample is printed and
+// scanned back. Only the fact that it worked is kept, on the lab and in the audit log.
+const LABEL_TEST_CODE = /^TEST-[A-Z0-9]{6}$/;
+async function recordLabelTest(user, labId, input, options = {}) {
+    const db = options.db || prisma;
+    const now = options.now || new Date();
+    if (!await canView(user, labId, db)) throw Object.assign(new Error('You cannot set up this laboratory.'), { statusCode: 403, code: 'READINESS_FORBIDDEN' });
+    const code = typeof input?.code === 'string' ? input.code.trim() : '';
+    const scanned = typeof input?.scanned === 'string' ? input.scanned.trim() : '';
+    if (!LABEL_TEST_CODE.test(code)) throw Object.assign(new Error('That is not a test label code.'), { statusCode: 400, code: 'LABEL_TEST_CODE_INVALID' });
+    if (scanned !== code) throw Object.assign(new Error('The scanned code does not match the test label.'), { statusCode: 409, code: 'LABEL_TEST_MISMATCH' });
+    return db.$transaction(async tx => {
+        const lab = await tx.lab.findUnique({ where: { id: labId }, select: { id: true, settings: true } });
+        if (!lab) throw Object.assign(new Error('Laboratory not found.'), { statusCode: 404, code: 'LAB_NOT_FOUND' });
+        const settings = parseJson(lab.settings, {});
+        const record = { at: now.toISOString(), by: user.username, code };
+        await tx.lab.update({ where: { id: lab.id }, data: { settings: JSON.stringify({ ...(settings && typeof settings === 'object' ? settings : {}), setupLabelTest: record }) } });
+        await tx.auditLog.create({ data: {
+            id: randomUUID(), entity: 'LAB', entityId: lab.id, action: 'SETUP_LABEL_TEST',
+            details: `Setup wizard: test label ${code} printed and scanned back`, performedBy: user.username, labId: lab.id, timestamp: now
+        } });
+        return record;
+    });
 }
 
 function summarize(lab, checks, now) {
@@ -229,4 +256,4 @@ async function canView(user, labId, db = prisma) {
     return false;
 }
 
-module.exports = { evaluate, canView, STEPS, PLACEHOLDER_LAB_NAMES };
+module.exports = { evaluate, canView, recordLabelTest, STEPS, PLACEHOLDER_LAB_NAMES };

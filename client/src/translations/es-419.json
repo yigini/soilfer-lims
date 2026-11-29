@@ -5806,10 +5806,22 @@
       "skip": "Si no, pulse Siguiente."
     },
     "tryIt": {
-      "step1": "Abra Recepción de muestras y reciba una bolsa de prueba.",
-      "step2": "Pulse \"Imprimir etiquetas\" e imprima su etiqueta en su impresora de etiquetas.",
-      "step3": "Escanee la etiqueta con su lector. Si la muestra se abre, todo está listo.",
-      "open": "Abrir Recepción de muestras en una pestaña nueva"
+      "step1": "Elija el tamaño de etiqueta que usa e imprima la etiqueta de prueba de abajo.",
+      "step2": "Haga clic en el cuadro bajo la etiqueta y escanee la etiqueta impresa con su lector.",
+      "step3": "Si el código coincide, su impresora y su lector están listos.",
+      "size": "Tamaño de etiqueta",
+      "standard": "Estándar (101 × 54 mm)",
+      "compact": "Pequeña (50 × 25 mm)",
+      "print": "Imprimir la etiqueta de prueba",
+      "printAgain": "Imprimir otra vez",
+      "labelNote": "Prueba de impresora. No es una muestra.",
+      "scanHere": "Escanee aquí la etiqueta impresa",
+      "scanPlaceholder": "El código aparece aquí al escanear",
+      "scanHint": "La mayoría de los lectores pulsan Intro solos. Si el suyo no lo hace, pulse Intro.",
+      "mismatch": "Ese no es el código de la etiqueta de prueba. Compruebe que escaneó la etiqueta nueva e inténtelo de nuevo.",
+      "passed": "Su impresora y su lector funcionan. Está listo para muestras reales.",
+      "realSample": "¿Quiere probar también con una muestra real? Puede recibir una en",
+      "reception": "Recepción de muestras"
     },
     "ready": {
       "mustDo": "Aún por hacer antes de la primera muestra real",

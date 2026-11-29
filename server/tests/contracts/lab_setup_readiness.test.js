@@ -1,4 +1,4 @@
-// Setup wizard, part A: the read-only "is this lab ready?" check. Each case
+// Setup wizard: the read-only "is this lab ready?" check. Each case
 // changes one real setting and expects the matching line to turn green.
 const request = require('supertest'), jwt = require('jsonwebtoken');
 const { randomUUID } = require('node:crypto');
@@ -124,5 +124,28 @@ describe('lab setup readiness', () => {
         expect((await request(app).get(`/api/labs/${f.labId}/readiness`).set('Authorization', token(technician))).status).toBe(403);
         expect((await request(app).get(`/api/labs/${f.labId}/readiness`).set('Authorization', token(other.manager))).status).toBe(403);
         expect((await request(app).get(`/api/labs/${f.labId}/readiness`)).status).toBe(401);
+    });
+
+    test('the printer test turns the try-it line green without creating a sample', async () => {
+        const f = await fixture(), other = await fixture();
+        const before = await prisma.sample.count();
+        expect(find(await readiness.evaluate(f.labId), 'LABEL_PRINTED').status).toBe('later');
+        const url = `/api/labs/${f.labId}/setup/label-test`;
+        const mismatch = await request(app).post(url).set('Authorization', token(f.manager)).send({ code: 'TEST-ABC123', scanned: 'TEST-ABC124' });
+        expect(mismatch.status).toBe(409);
+        expect(mismatch.body.code).toBe('LABEL_TEST_MISMATCH');
+        expect((await request(app).post(url).set('Authorization', token(f.manager)).send({ code: 'SAMPLE-1', scanned: 'SAMPLE-1' })).status).toBe(400);
+        expect((await request(app).post(url).set('Authorization', token(other.manager)).send({ code: 'TEST-ABC123', scanned: 'TEST-ABC123' })).status).toBe(403);
+        expect(find(await readiness.evaluate(f.labId), 'LABEL_PRINTED').status).toBe('later');
+
+        await prisma.lab.update({ where: { id: f.labId }, data: { settings: JSON.stringify({ dateFormat: 'DD/MM/YYYY' }) } });
+        const passed = await request(app).post(url).set('Authorization', token(f.manager)).send({ code: 'TEST-ABC123', scanned: ' TEST-ABC123 ' });
+        expect(passed.status).toBe(200);
+        expect(passed.body).toMatchObject({ code: 'TEST-ABC123', by: f.manager.username });
+        expect(find(await readiness.evaluate(f.labId), 'LABEL_PRINTED').status).toBe('ok');
+        const settings = JSON.parse((await prisma.lab.findUnique({ where: { id: f.labId } })).settings);
+        expect(settings.dateFormat).toBe('DD/MM/YYYY');
+        expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_LABEL_TEST' } })).toBe(1);
+        expect(await prisma.sample.count()).toBe(before);
     });
 });

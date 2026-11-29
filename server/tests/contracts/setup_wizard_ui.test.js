@@ -9,6 +9,7 @@ const lookup = (tree, key) => key.split('.').reduce((node, part) => (node && typ
 describe('setup wizard screens', () => {
     const steps = read('components/setup/wizardSteps.jsx');
     const shell = read('pages/SetupWizard.jsx');
+    const labelTest = read('components/setup/LabelTest.jsx');
 
     test('the wizard has its own route, open to people who manage the lab', () => {
         expect(read('App.jsx')).toMatch(/path="\/setup\/wizard" element={<RequireAuth permission="MANAGE_BRANDING"><SetupWizard \/>/);
@@ -17,7 +18,7 @@ describe('setup wizard screens', () => {
 
     test('every sentence the wizard shows is translated in every language', () => {
         const keys = new Set();
-        for (const source of [steps, shell]) {
+        for (const source of [steps, shell, labelTest]) {
             for (const match of source.matchAll(/t\('(setupWizard\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
         }
         const stepKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*Component:/g)].map(match => match[1]);
@@ -37,5 +38,11 @@ describe('setup wizard screens', () => {
         expect(steps).toMatch(/axios\.patch\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/policies`/);
         expect(steps).toContain('expectedVersion');
         expect(steps).toContain('WIZARD_REASON');
+    });
+
+    test('the printer test records only a matching scan and creates no sample', () => {
+        expect(labelTest).toMatch(/axios\.post\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/label-test`, \{ code, scanned: value \}\)/);
+        expect(labelTest).toContain('if (value !== code)');
+        expect(labelTest).not.toMatch(/\/api\/samples/);
     });
 });

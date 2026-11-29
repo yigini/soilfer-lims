@@ -5806,10 +5806,22 @@
       "skip": "Sinon, appuyez simplement sur Suivant."
     },
     "tryIt": {
-      "step1": "Ouvrez la Réception des échantillons et recevez un sac d'essai.",
-      "step2": "Appuyez sur « Imprimer les étiquettes » et imprimez son étiquette sur votre imprimante.",
-      "step3": "Scannez l'étiquette avec votre scanner. Si l'échantillon s'ouvre, tout est prêt.",
-      "open": "Ouvrir la Réception des échantillons dans un nouvel onglet"
+      "step1": "Choisissez la taille d'étiquette que vous utilisez et imprimez l'étiquette de test ci-dessous.",
+      "step2": "Cliquez dans la case sous l'étiquette, puis scannez l'étiquette imprimée avec votre scanner.",
+      "step3": "Si le code correspond, votre imprimante et votre scanner sont prêts.",
+      "size": "Taille d'étiquette",
+      "standard": "Standard (101 × 54 mm)",
+      "compact": "Petite (50 × 25 mm)",
+      "print": "Imprimer l'étiquette de test",
+      "printAgain": "Imprimer à nouveau",
+      "labelNote": "Test d'imprimante. Pas un échantillon.",
+      "scanHere": "Scannez l'étiquette imprimée ici",
+      "scanPlaceholder": "Le code apparaît ici quand vous scannez",
+      "scanHint": "La plupart des scanners appuient sur Entrée tout seuls. Sinon, appuyez sur Entrée.",
+      "mismatch": "Ce n'est pas le code de l'étiquette de test. Vérifiez que vous avez scanné la nouvelle étiquette et réessayez.",
+      "passed": "Votre imprimante et votre scanner fonctionnent. Vous êtes prêt pour de vrais échantillons.",
+      "realSample": "Vous voulez aussi essayer avec un vrai échantillon ? Vous pouvez en recevoir un dans",
+      "reception": "Réception des échantillons"
     },
     "ready": {
       "mustDo": "Encore à faire avant le premier vrai échantillon",

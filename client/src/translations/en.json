@@ -5806,10 +5806,22 @@
       "skip": "If not, just press Next."
     },
     "tryIt": {
-      "step1": "Open Sample Reception and receive one practice bag.",
-      "step2": "Press \"Print labels\" and print its label on your label printer.",
-      "step3": "Scan the label with your scanner. If the sample opens, you are all set.",
-      "open": "Open Sample Reception in a new tab"
+      "step1": "Choose the label size you use and print the test label below.",
+      "step2": "Click in the box under the label, then scan the printed label with your scanner.",
+      "step3": "If the code matches, your printer and scanner are ready.",
+      "size": "Label size",
+      "standard": "Standard (101 × 54 mm)",
+      "compact": "Small (50 × 25 mm)",
+      "print": "Print the test label",
+      "printAgain": "Print it again",
+      "labelNote": "Printer test. Not a sample.",
+      "scanHere": "Scan the printed label here",
+      "scanPlaceholder": "The code appears here when you scan",
+      "scanHint": "Most scanners press Enter by themselves. If yours does not, press Enter.",
+      "mismatch": "That is not the code on the test label. Check that you scanned the new label and try again.",
+      "passed": "Your printer and scanner work. You are ready for real samples.",
+      "realSample": "Want to try with a real sample too? You can receive one in",
+      "reception": "Sample Reception"
     },
     "ready": {
       "mustDo": "Still to do before the first real sample",

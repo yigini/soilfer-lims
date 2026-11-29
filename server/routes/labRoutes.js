@@ -726,4 +726,15 @@ router.get('/:id/readiness', async (req, res) => {
     }
 });
 
+// ─── POST /api/labs/:id/setup/label-test ─── Record the setup wizard's printer and scanner test
+router.post('/:id/setup/label-test', checkPermission('MANAGE_BRANDING'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        res.json(await readiness.recordLabelTest(req.user, req.params.id, req.body || {}));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[POST /api/labs/${req.params.id}/setup/label-test]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to record the label test', code: err.code || 'LABEL_TEST_FAILED' });
+    }
+});
+
 module.exports = router;

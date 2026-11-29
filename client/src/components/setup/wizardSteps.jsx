@@ -8,6 +8,7 @@ import RegisterAssetModal from '../equipment/RegisterAssetModal';
 import LogEventModal from '../equipment/LogEventModal';
 import { checkText, fixHref } from './readinessText';
 import { resultSentence } from './useLabReadiness';
+import LabelTest from './LabelTest';
 
 // Audit reason for every change the wizard saves. Kept in English, like other audit reasons.
 export const WIZARD_REASON = 'Initial lab setup (setup wizard)';
@@ -473,16 +474,15 @@ function ConnectionsStep({ t }) {
 }
 
 // ── 10. Try it ──────────────────────────────────────────────────────────────
-function TryItStep({ readiness, t }) {
+function TryItStep({ labId, readiness, reload, t }) {
+    const done = readiness.steps.find(step => step.key === 'tryIt')?.checks.every(row => row.status === 'ok');
     return (
-        <div className="space-y-3 text-sm">
-            <ol className="list-decimal pl-5 space-y-1.5">
-                <li>{t('setupWizard.tryIt.step1', 'Open Sample Reception and receive one practice bag.')}</li>
-                <li>{t('setupWizard.tryIt.step2', 'Press "Print labels" and print its label on your label printer.')}</li>
-                <li>{t('setupWizard.tryIt.step3', 'Scan the label with your scanner. If the sample opens, you are all set.')}</li>
-            </ol>
-            <Link className={secondaryButton} to="/reception" target="_blank" rel="noopener noreferrer">{t('setupWizard.tryIt.open', 'Open Sample Reception in a new tab')}</Link>
-            <StepChecks readiness={readiness} stepKey="tryIt" t={t} />
+        <div className="space-y-4">
+            <LabelTest labId={labId} labName={readiness.labName} done={done} reload={reload} t={t} />
+            <p className="text-xs text-sf-muted">
+                {t('setupWizard.tryIt.realSample', 'Want to try with a real sample too? You can receive one in')}{' '}
+                <Link className="text-blue-700 hover:underline" to="/reception" target="_blank" rel="noopener noreferrer">{t('setupWizard.tryIt.reception', 'Sample Reception')}</Link>.
+            </p>
         </div>
     );
 }
