@@ -23,8 +23,8 @@ export default function SetupProgressCard() {
                 </h2>
                 <p className="text-sm">{resultSentence(t, data)}</p>
             </div>
-            <Link to="/setup" className="shrink-0 inline-flex justify-center rounded-md bg-white/80 border border-current px-3 py-1.5 text-sm font-semibold hover:bg-white">
-                {t('setupReadiness.card.open', "See what's left")}
+            <Link to="/setup/wizard" className="shrink-0 inline-flex justify-center rounded-md bg-white/80 border border-current px-3 py-1.5 text-sm font-semibold hover:bg-white">
+                {t('setupReadiness.card.open', 'Continue setup')}
             </Link>
         </section>
     );

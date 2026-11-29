@@ -80,11 +80,12 @@ async function testChecks(db, lab) {
 async function testsWithMethods(db, lab, codes) {
     if (!codes.length) return [];
     const [analyses, defaults] = await Promise.all([
-        db.analysis.findMany({ where: { code: { in: codes } }, select: { code: true, name: true } }),
+        db.analysis.findMany({ where: { code: { in: codes } }, select: { code: true, name: true, unitCode: true } }),
         resolveDefaultSelections(codes, lab.id, db)
     ]);
-    const names = new Map(analyses.map(row => [row.code, row.name]));
-    return codes.map(code => ({ code, name: names.get(code) || code, methodologyId: defaults.get(code)?.method?.id || null }));
+    const byCode = new Map(analyses.map(row => [row.code, row]));
+    return codes.map(code => ({ code, name: byCode.get(code)?.name || code, unit: byCode.get(code)?.unitCode || null,
+        methodologyId: defaults.get(code)?.method?.id || null }));
 }
 
 function assetReady(view, now) {
@@ -142,7 +143,7 @@ async function referenceChecks(db, lab, tests, now) {
             if (!needed) continue;
             needs[kind].needed += 1;
             if (usable.some(material => material.kind === kind && hasCurrentValue(material, test))) continue;
-            needs[kind].missing.push({ name: test.name, analysisCode: test.code });
+            needs[kind].missing.push({ name: test.name, analysisCode: test.code, unit: test.unit, methodologyId: test.methodologyId });
             if (STATUS_RANK[severity] > STATUS_RANK[needs[kind].severity]) needs[kind].severity = severity;
         }
     }
@@ -151,19 +152,22 @@ async function referenceChecks(db, lab, tests, now) {
             { count: row.missing.length, needed: row.needed, tests: row.missing }, fix));
 }
 
-async function teamChecks(db, lab) {
+async function teamChecks(db, lab, now) {
     const fix = { path: '/admin/labs', query: { labId: lab.id, tab: 'people' } };
     const users = await db.user.findMany({ where: { labId: lab.id, isActive: true }, select: { role: true, mustChangePassword: true } });
     const count = role => users.filter(user => user.role === role).length;
     const managers = count('LAB_MANAGER'), technicians = count('LAB_TECHNICIAN'), reception = count('SAMPLE_RECEPTION');
     const secondPerson = await policyService.get(lab.id, 'review.secondPersonRequired', { db });
     const pending = users.filter(user => user.mustChangePassword).length;
+    const invites = await db.staffInvitation.findMany({ where: { labId: lab.id, isConsumed: false, isRevoked: false, expiresAt: { gt: now } },
+        select: { role: true } });
+    const invited = role => invites.filter(row => row.role === role).length;
     const checks = [
         // A manager can receive samples and enter results too, so a missing
         // receptionist or technician slows the lab down but stops nothing.
         check('team', 'PERSON_SIGNS', managers ? 'ok' : 'block', { count: managers }, fix),
-        check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception }, fix),
-        check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians }, fix)
+        check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix),
+        check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix)
     ];
     if (secondPerson) checks.push(check('team', 'SECOND_SIGNER', managers >= 2 ? 'ok' : 'later', { count: managers }, fix));
     checks.push(check('team', 'EVERYONE_SIGNED_IN', pending ? 'later' : 'ok', { count: pending }, fix));
@@ -184,7 +188,10 @@ function summarize(lab, checks, now) {
     });
     const blocking = checks.filter(row => row.status === 'block').length;
     const later = checks.filter(row => row.status === 'later').length;
-    return { labId: lab.id, labName: lab.name, evaluatedAt: now.toISOString(),
+    // The wizard prefills its first step from these fields; same access as the roster.
+    const profile = { name: lab.name, timezone: lab.timezone || null, email: lab.email || null, city: lab.city || null,
+        address: lab.address || null, phone: lab.phone || null, country: lab.country || null };
+    return { labId: lab.id, labName: lab.name, profile, evaluatedAt: now.toISOString(),
         ready: blocking === 0, result: blocking ? 'ALMOST' : later ? 'READY_WITH_LATER' : 'READY',
         counts: { block: blocking, later, ok: checks.length - blocking - later }, steps };
 }
@@ -202,7 +209,7 @@ async function evaluate(labReference, options = {}) {
         ...tests.checks,
         ...await instrumentChecks(db, lab, withMethods, now),
         ...await referenceChecks(db, lab, withMethods, now),
-        ...await teamChecks(db, lab),
+        ...await teamChecks(db, lab, now),
         ...await tryItChecks(db, lab)
     ];
     return summarize(lab, checks, now);
