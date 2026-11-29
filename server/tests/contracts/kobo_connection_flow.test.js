@@ -3,6 +3,7 @@
 // reset on a new form, and submissions the LIMS cannot recognise.
 const fs = require('fs');
 const { beforeGuards } = require('../helpers/legacyWorkflowDatabase');
+const { createSampleFixture } = require('../helpers/workflowFixtures');
 
 const { file: fixtureDbPath } = beforeGuards({ actor: 'system:fixture' });
 process.env.DATABASE_PATH = fixtureDbPath;
@@ -104,7 +105,7 @@ describe('Kobo connection flow', () => {
 
     it('says which project already holds a sample ID that a copied form sends again', async () => {
         const otherCode = 'OTHER-' + SUFFIX.slice(-6);
-        await prisma.sample.create({ data: { id: 'SMP-FSC-' + SUFFIX, originalId: 'KCF-FSC-' + SUFFIX, status: 'EXPECTED', assignedLab: labDest.id, projectCode: otherCode } });
+        await createSampleFixture(prisma, { data: { id: 'SMP-FSC-' + SUFFIX, originalId: 'KCF-FSC-' + SUFFIX, status: 'EXPECTED', assignedLab: labDest.id, projectCode: otherCode } });
         const sub = { _id: 9001, _uuid: 'u-9001', site_id: 'S-9001' };
         koboService.fetchSubmissions.mockResolvedValueOnce([sub]);
         koboService.transformSubmission.mockReturnValueOnce([{ original_id: 'KCF-FSC-' + SUFFIX, site_id: 'S-9001', depth: 'D1', kobo_submission_id: 9001, kobo_uuid: 'u-9001', raw_data: sub, attachments: [] }]);
