@@ -5602,5 +5602,113 @@
     "reviewImport": "Revisar importación ({{count}})",
     "commitScans": "Registrar {{count}} espectros en la biblioteca",
     "closeWorkbench": "Cerrar y volver al banco de trabajo"
+  },
+  "setupReadiness": {
+    "title": "¿Está listo su laboratorio?",
+    "subtitle": "Comprobamos su configuración con lo que necesita una muestra real, desde la recepción hasta el certificado firmado.",
+    "laboratory": "Laboratorio",
+    "noLab": "Todavía no hay ningún laboratorio que comprobar.",
+    "loading": "Comprobando su configuración…",
+    "error": "No pudimos comprobar su configuración. Inténtelo de nuevo.",
+    "checkAgain": "Comprobar de nuevo",
+    "fix": "Corregir",
+    "andMore": "y {count} más",
+    "status": {
+      "block": "Pendiente antes de la primera muestra real",
+      "later": "Puede esperar"
+    },
+    "result": {
+      "ready": "Su laboratorio está listo. Todo está configurado.",
+      "readyWithLater": "Su laboratorio está listo. {count, plural, one {1 cosa pequeña} other {# cosas pequeñas}} para terminar más tarde.",
+      "almost": "Casi listo. {count, plural, one {1 cosa} other {# cosas}} por hacer antes de su primera muestra real."
+    },
+    "card": {
+      "titleAlmost": "Termine de configurar su laboratorio",
+      "titleLater": "Algunas cosas para terminar más tarde",
+      "open": "Ver lo que falta"
+    },
+    "steps": {
+      "lab": "Su laboratorio",
+      "rules": "Qué tan estricto debe ser el sistema",
+      "tests": "Los análisis que hace",
+      "instruments": "Sus instrumentos",
+      "referenceSoils": "Suelos de control",
+      "team": "Su equipo",
+      "tryIt": "Pruébelo"
+    },
+    "checks": {
+      "LAB_NAME": {
+        "done": "Nombre del laboratorio: {name}",
+        "todo": "Dé a su laboratorio su nombre real. Aparece en cada certificado."
+      },
+      "LAB_TIMEZONE": {
+        "done": "Zona horaria: {timezone}",
+        "todo": "Elija su zona horaria, para que las fechas y horas coincidan con el reloj del laboratorio."
+      },
+      "SUPPORT_CONTACT": {
+        "done": "El personal sabe a quién pedir ayuda.",
+        "todo": "Añada un correo de soporte, para que el personal sepa a quién pedir ayuda."
+      },
+      "LAB_LOGO": {
+        "done": "Su logotipo aparece en sus certificados.",
+        "todo": "Añada su logotipo a sus certificados."
+      },
+      "RULE_SET_CHOSEN": {
+        "done": "Eligió qué tan estricto debe ser el sistema.",
+        "todo": "Elija qué tan estricto debe ser el sistema: flexible mientras el equipo aprende, o estricto como en una auditoría ISO 17025."
+      },
+      "TEST_GROUP": {
+        "done": "{count, plural, one {1 grupo de análisis está listo} other {# grupos de análisis están listos}} para recepción.",
+        "todo": "Cree al menos un grupo de análisis, para que recepción pueda pedirlos con un clic."
+      },
+      "TEST_GROUP_NOT_ORDERABLE": {
+        "done": "El grupo «{name}» está listo.",
+        "todo": "El grupo «{name}» todavía no se puede pedir. Ábralo para ver qué falta."
+      },
+      "INSTRUMENT_LINKED": {
+        "done": "{test} tiene un instrumento.",
+        "todo": "{test} necesita un instrumento, pero todavía no tiene ninguno asociado."
+      },
+      "INSTRUMENT_READY": {
+        "done": "{test} tiene un instrumento en servicio y calibrado.",
+        "todo": "El instrumento de {test} está fuera de servicio o su calibración está vencida."
+      },
+      "INSTRUMENTS_ADDED": {
+        "done": "{count, plural, one {1 instrumento está} other {# instrumentos están}} en uso.",
+        "todo": "Añada sus instrumentos y la fecha de la última calibración de cada uno."
+      },
+      "CHECK_SOIL_VALUE": {
+        "done": "Su suelo de control tiene un valor conocido para cada análisis.",
+        "todo": "Su suelo de control necesita un valor conocido para {count, plural, one {1 análisis} other {# análisis}}: {list}."
+      },
+      "CERTIFIED_SOIL_VALUE": {
+        "done": "Su suelo certificado tiene un valor para cada análisis.",
+        "todo": "Su suelo certificado necesita el valor de su certificado para {count, plural, one {1 análisis} other {# análisis}}: {list}."
+      },
+      "PERSON_SIGNS": {
+        "done": "{count, plural, one {1 persona revisa y firma} other {# personas revisan y firman}} los resultados.",
+        "todo": "Añada un responsable de laboratorio que revise y firme los resultados."
+      },
+      "PERSON_RECEIVES": {
+        "done": "{count, plural, one {1 persona recibe} other {# personas reciben}} las muestras.",
+        "todo": "Añada a las personas que reciben las muestras. Por ahora solo el responsable puede hacerlo."
+      },
+      "PERSON_TESTS": {
+        "done": "{count, plural, one {1 persona hace} other {# personas hacen}} los análisis.",
+        "todo": "Añada a las personas que hacen los análisis. Por ahora solo el responsable puede hacerlo."
+      },
+      "SECOND_SIGNER": {
+        "done": "Dos personas pueden revisar los resultados.",
+        "todo": "Sus reglas piden una segunda persona para revisar los resultados. Añada otro responsable."
+      },
+      "EVERYONE_SIGNED_IN": {
+        "done": "Todos han entrado y han elegido su contraseña.",
+        "todo": "{count, plural, one {1 persona todavía no ha entrado} other {# personas todavía no han entrado}}. Envíeles de nuevo su enlace."
+      },
+      "LABEL_PRINTED": {
+        "done": "Imprimió una etiqueta, así que su impresora funciona.",
+        "todo": "Imprima una etiqueta y escanéela, para probar su impresora y su lector."
+      }
+    }
   }
 }

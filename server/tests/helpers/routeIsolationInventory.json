@@ -368,6 +368,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/labs/:id/readiness",
+    "registration": 1
+  },
+  {
     "key": "GET /api/labs/:id/staff",
     "registration": 1
   },

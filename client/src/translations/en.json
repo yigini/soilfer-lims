@@ -5602,5 +5602,113 @@
     "reviewImport": "Review Import ({{count}})",
     "commitScans": "Commit {{count}} Scans to Library",
     "closeWorkbench": "Close & Return to Workbench"
+  },
+  "setupReadiness": {
+    "title": "Is your lab ready?",
+    "subtitle": "We check your setup against what a real sample needs, from reception to a signed certificate.",
+    "laboratory": "Laboratory",
+    "noLab": "There is no laboratory to check yet.",
+    "loading": "Checking your setup…",
+    "error": "We couldn't check your setup. Please try again.",
+    "checkAgain": "Check again",
+    "fix": "Fix this",
+    "andMore": "and {count} more",
+    "status": {
+      "block": "To do before the first real sample",
+      "later": "Can wait until later"
+    },
+    "result": {
+      "ready": "Your lab is ready. Everything is set up.",
+      "readyWithLater": "Your lab is ready. {count, plural, one {1 small thing} other {# small things}} to finish later.",
+      "almost": "Almost there. {count, plural, one {1 thing} other {# things}} to do before your first real sample."
+    },
+    "card": {
+      "titleAlmost": "Finish setting up your lab",
+      "titleLater": "A few things to finish later",
+      "open": "See what's left"
+    },
+    "steps": {
+      "lab": "Your lab",
+      "rules": "How careful the system should be",
+      "tests": "The tests you run",
+      "instruments": "Your instruments",
+      "referenceSoils": "Check soils",
+      "team": "Your team",
+      "tryIt": "Try it"
+    },
+    "checks": {
+      "LAB_NAME": {
+        "done": "Lab name: {name}",
+        "todo": "Give your lab its real name. It appears on every certificate."
+      },
+      "LAB_TIMEZONE": {
+        "done": "Time zone: {timezone}",
+        "todo": "Choose your time zone, so dates and times match the clock on your wall."
+      },
+      "SUPPORT_CONTACT": {
+        "done": "Staff know who to ask for help.",
+        "todo": "Add a support email, so staff know who to ask for help."
+      },
+      "LAB_LOGO": {
+        "done": "Your logo is on your certificates.",
+        "todo": "Add your logo to your certificates."
+      },
+      "RULE_SET_CHOSEN": {
+        "done": "You chose how careful the system should be.",
+        "todo": "Choose how careful the system should be: relaxed while your team is learning, or strict like an ISO 17025 audit."
+      },
+      "TEST_GROUP": {
+        "done": "{count, plural, one {1 group of tests is} other {# groups of tests are}} ready for reception.",
+        "todo": "Make at least one group of tests, so reception can order them in one click."
+      },
+      "TEST_GROUP_NOT_ORDERABLE": {
+        "done": "The group \"{name}\" is ready.",
+        "todo": "The group \"{name}\" cannot be ordered yet. Open it to see what is missing."
+      },
+      "INSTRUMENT_LINKED": {
+        "done": "{test} has an instrument.",
+        "todo": "{test} needs an instrument, but none is linked to it yet."
+      },
+      "INSTRUMENT_READY": {
+        "done": "{test} has a working, calibrated instrument.",
+        "todo": "The instrument for {test} is out of service or its calibration is overdue."
+      },
+      "INSTRUMENTS_ADDED": {
+        "done": "{count, plural, one {1 instrument is} other {# instruments are}} in use.",
+        "todo": "Add your instruments and the date each one was last calibrated."
+      },
+      "CHECK_SOIL_VALUE": {
+        "done": "Your check soil has a known value for every test.",
+        "todo": "Your check soil needs a known value for {count, plural, one {1 test} other {# tests}}: {list}."
+      },
+      "CERTIFIED_SOIL_VALUE": {
+        "done": "Your certified soil has a value for every test.",
+        "todo": "Your certified soil needs its certificate value for {count, plural, one {1 test} other {# tests}}: {list}."
+      },
+      "PERSON_SIGNS": {
+        "done": "{count, plural, one {1 person checks and signs} other {# people check and sign}} results.",
+        "todo": "Add a lab manager who checks and signs results."
+      },
+      "PERSON_RECEIVES": {
+        "done": "{count, plural, one {1 person receives} other {# people receive}} samples.",
+        "todo": "Add the people who receive samples. For now only the manager can."
+      },
+      "PERSON_TESTS": {
+        "done": "{count, plural, one {1 person does} other {# people do}} the tests.",
+        "todo": "Add the people who do the tests. For now only the manager can."
+      },
+      "SECOND_SIGNER": {
+        "done": "Two people can check results.",
+        "todo": "Your rules ask for a second person to check results. Add another manager."
+      },
+      "EVERYONE_SIGNED_IN": {
+        "done": "Everyone has signed in and set their own password.",
+        "todo": "{count, plural, one {1 person hasn't} other {# people haven't}} signed in yet. Send them their link again."
+      },
+      "LABEL_PRINTED": {
+        "done": "You printed a label, so your printer works.",
+        "todo": "Print one label and scan it back, to test your printer and scanner."
+      }
+    }
   }
 }

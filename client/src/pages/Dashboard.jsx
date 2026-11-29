@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import DashboardShell from '../components/dashboard/DashboardShell';
+import SetupProgressCard from '../components/setup/SetupProgressCard';
 import { useLanguage } from '../context/LanguageContext';
 import { getRoleConfig } from '../utils/dashboardConfig';
 import { Loader2, ShieldAlert } from 'lucide-react';
@@ -334,6 +335,8 @@ export default function Dashboard() {
         : t('dashboard.shell.liveRecords', 'Live records in authorized laboratory scope');
 
     return (
+        <>
+        <div className="max-w-full 2xl:max-w-[1650px] mx-auto mb-6 empty:hidden"><SetupProgressCard /></div>
         <DashboardShell
             role={user.role}
             eyebrow={roleConfig.eyebrow}
@@ -371,5 +374,6 @@ export default function Dashboard() {
             shortcuts={roleConfig.shortcuts}
             progressOverview={homeData?.progressOverview}
         />
+        </>
     );
 }

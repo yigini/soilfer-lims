@@ -1,0 +1,72 @@
+// Plain-language words for the lab setup checks. The server sends a stable
+// code and its numbers; every sentence a person reads lives in the translations.
+
+const STEP_TITLES = {
+    lab: 'Your lab',
+    rules: 'How careful the system should be',
+    tests: 'The tests you run',
+    instruments: 'Your instruments',
+    referenceSoils: 'Check soils',
+    team: 'Your team',
+    tryIt: 'Try it'
+};
+
+const CHECK_TEXT = {
+    LAB_NAME: ['Lab name: {name}', 'Give your lab its real name. It appears on every certificate.'],
+    LAB_TIMEZONE: ['Time zone: {timezone}', 'Choose your time zone, so dates and times match the clock on your wall.'],
+    SUPPORT_CONTACT: ['Staff know who to ask for help.', 'Add a support email, so staff know who to ask for help.'],
+    LAB_LOGO: ['Your logo is on your certificates.', 'Add your logo to your certificates.'],
+    RULE_SET_CHOSEN: ['You chose how careful the system should be.',
+        'Choose how careful the system should be: relaxed while your team is learning, or strict like an ISO 17025 audit.'],
+    TEST_GROUP: ['{count, plural, one {1 group of tests is} other {# groups of tests are}} ready for reception.',
+        'Make at least one group of tests, so reception can order them in one click.'],
+    TEST_GROUP_NOT_ORDERABLE: ['The group "{name}" is ready.', 'The group "{name}" cannot be ordered yet. Open it to see what is missing.'],
+    INSTRUMENT_LINKED: ['{test} has an instrument.', '{test} needs an instrument, but none is linked to it yet.'],
+    INSTRUMENT_READY: ['{test} has a working, calibrated instrument.', 'The instrument for {test} is out of service or its calibration is overdue.'],
+    INSTRUMENTS_ADDED: ['{count, plural, one {1 instrument is} other {# instruments are}} in use.',
+        'Add your instruments and the date each one was last calibrated.'],
+    CHECK_SOIL_VALUE: ['Your check soil has a known value for every test.',
+        'Your check soil needs a known value for {count, plural, one {1 test} other {# tests}}: {list}.'],
+    CERTIFIED_SOIL_VALUE: ['Your certified soil has a value for every test.',
+        'Your certified soil needs its certificate value for {count, plural, one {1 test} other {# tests}}: {list}.'],
+    PERSON_SIGNS: ['{count, plural, one {1 person checks and signs} other {# people check and sign}} results.',
+        'Add a lab manager who checks and signs results.'],
+    PERSON_RECEIVES: ['{count, plural, one {1 person receives} other {# people receive}} samples.',
+        'Add the people who receive samples. For now only the manager can.'],
+    PERSON_TESTS: ['{count, plural, one {1 person does} other {# people do}} the tests.',
+        'Add the people who do the tests. For now only the manager can.'],
+    SECOND_SIGNER: ['Two people can check results.', 'Your rules ask for a second person to check results. Add another manager.'],
+    EVERYONE_SIGNED_IN: ['Everyone has signed in and set their own password.',
+        "{count, plural, one {1 person hasn't} other {# people haven't}} signed in yet. Send them their link again."],
+    LABEL_PRINTED: ['You printed a label, so your printer works.', 'Print one label and scan it back, to test your printer and scanner.']
+};
+
+const LIST_LIMIT = 4;
+
+export function stepTitle(t, key) {
+    return t(`setupReadiness.steps.${key}`, STEP_TITLES[key] || key);
+}
+
+export function checkText(t, row) {
+    const [done, todo] = CHECK_TEXT[row.code] || [row.code, row.code];
+    const state = row.status === 'ok' ? 'done' : 'todo';
+    const params = { ...row.params };
+    if (Array.isArray(params.tests)) {
+        const names = params.tests.slice(0, LIST_LIMIT).map(test => test.name);
+        const extra = params.tests.length - names.length;
+        params.list = extra > 0
+            ? `${names.join(', ')} ${t('setupReadiness.andMore', { count: extra }, 'and {count} more')}`
+            : names.join(', ');
+        delete params.tests;
+    }
+    return t(`setupReadiness.checks.${row.code}.${state}`, params, state === 'done' ? done : todo);
+}
+
+export function fixHref(fix) {
+    if (!fix?.path || !fix.path.startsWith('/')) return null;
+    const query = fix.query ? new URLSearchParams(fix.query).toString() : '';
+    return query ? `${fix.path}?${query}` : fix.path;
+}
+
+export const READINESS_CHECK_TEXT = CHECK_TEXT;
+export const READINESS_STEP_TITLES = STEP_TITLES;
