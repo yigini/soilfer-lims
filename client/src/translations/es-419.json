@@ -1564,7 +1564,8 @@
     "forest": "Bosque",
     "garden": "Huerto familiar",
     "greenhouse": "Invernadero",
-    "intakeConfirmedSubtitle": "Identidad de la muestra establecida y registros sincronizados."
+    "intakeConfirmedSubtitle": "Identidad de la muestra establecida y registros sincronizados.",
+    "receiveBox": "Recibir una caja"
   },
   "workItems": {
     "myTasks": "Mis tareas asignadas",
@@ -2281,7 +2282,15 @@
       "accession": "Nº de laboratorio: {{labId}}",
       "searchAriaLabel": "Buscar muestras del proyecto por ID de campo o laboratorio"
     },
-    "draft": "Borrador"
+    "draft": "Borrador",
+    "layerDepths": {
+      "title": "Profundidad de muestreo de las capas Kobo (cm)",
+      "help": "Se usa en la recepción cuando el formulario Kobo solo registra la capa (D1, D2) sin profundidad en cm. El personal puede cambiarla en cada muestra. Deje vacío para ingresar la profundidad a mano.",
+      "topCm": "{layer} superior (cm)",
+      "bottomCm": "{layer} inferior (cm)",
+      "from": "Desde",
+      "to": "Hasta"
+    }
   },
   "users": {
     "title": "Personal de Laboratorio y Usuarios",
@@ -5169,7 +5178,29 @@
     "ready": "Listo para recibir {count, plural, one {# muestra} other {# muestras}} en este envío.",
     "submit": "Enviar envío ({count, plural, one {# muestra} other {# muestras}})",
     "noSamples": "Escanee o importe al menos una muestra.",
-    "alreadyScanned": "La muestra «{id}» ya está escaneada en este lote."
+    "alreadyScanned": "La muestra «{id}» ya está escaneada en este lote.",
+    "onHold": "Retenida",
+    "heldInBox": "{count, plural, one {Retenida, por eso la caja no se puede completar con esta muestra} other {Retenidas, por eso la caja no se puede completar con estas muestras}}: {ids}",
+    "removeHeld": "Sacarlas de la caja",
+    "picker": {
+      "open": "Agregar muestras en espera de llegada",
+      "title": "Agregar muestras en espera de llegada",
+      "search": "Buscar una muestra",
+      "searchPlaceholder": "Parte de un ID de muestra",
+      "paste": "O pegue los ID de la guía del transportista",
+      "pastePlaceholder": "Uno por línea, o separados por comas",
+      "selectPasted": "Marcar estos",
+      "notFound": "No están en espera de llegada en este proyecto: {ids}",
+      "failed": "No se pudo cargar la lista. Revise la conexión e inténtelo de nuevo.",
+      "selectAllShown": "Marcar los {count} mostrados",
+      "empty": "No hay muestras en espera de llegada para esta búsqueda.",
+      "inBox": "ya está en la caja",
+      "limit": "Se muestran los primeros {count}. Busque o pegue ID para encontrar los demás.",
+      "heldWarning": "{count, plural, one {# muestra marcada está retenida} other {# muestras marcadas están retenidas}} y {count, plural, one {bloqueará} other {bloquearán}} la caja hasta que se libere la retención.",
+      "add": "Agregar {count} a la caja"
+    },
+    "depth": "Profundidad",
+    "projectDefault": "valor del proyecto"
   },
   "labDirectory": {
     "governance": "Gestión de la red de instalaciones",
@@ -5946,8 +5977,8 @@
       }
     },
     "settingUp": "Preparando su laboratorio",
-    "signOut": "Cerrar sesión",
-    "leave": "Salir de la configuración e ir al panel"
+    "leave": "Salir de la configuración e ir al panel",
+    "signOut": "Cerrar sesión"
   },
   "qrScanner": {
     "title": "Escanear ID de muestra",

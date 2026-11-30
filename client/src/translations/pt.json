@@ -1564,7 +1564,8 @@
     "forest": "Floresta",
     "garden": "Horta doméstica",
     "greenhouse": "Estufa",
-    "intakeConfirmedSubtitle": "Identidade da amostra estabelecida e registros sincronizados."
+    "intakeConfirmedSubtitle": "Identidade da amostra estabelecida e registros sincronizados.",
+    "receiveBox": "Receber uma caixa"
   },
   "workItems": {
     "myTasks": "Minhas tarefas atribuídas",
@@ -2281,7 +2282,15 @@
       "accession": "Nº de laboratório: {{labId}}",
       "searchAriaLabel": "Pesquisar amostras do projeto por ID de campo ou laboratório"
     },
-    "draft": "Rascunho"
+    "draft": "Rascunho",
+    "layerDepths": {
+      "title": "Profundidade de amostragem das camadas Kobo (cm)",
+      "help": "Usada na receção quando o formulário Kobo regista apenas a camada (D1, D2) sem profundidade em cm. A equipa pode alterá-la em cada amostra. Deixe vazio para introduzir a profundidade à mão.",
+      "topCm": "{layer} topo (cm)",
+      "bottomCm": "{layer} base (cm)",
+      "from": "De",
+      "to": "Até"
+    }
   },
   "users": {
     "title": "Pessoal de Laboratório e Utilizadores",
@@ -5169,7 +5178,29 @@
     "ready": "Pronto para receber {count, plural, one {# amostra} other {# amostras}} nesta remessa.",
     "submit": "Enviar remessa ({count, plural, one {# amostra} other {# amostras}})",
     "noSamples": "Leia ou importe pelo menos uma amostra.",
-    "alreadyScanned": "A amostra “{id}” já foi digitalizada neste lote."
+    "alreadyScanned": "A amostra “{id}” já foi digitalizada neste lote.",
+    "onHold": "Bloqueada",
+    "heldInBox": "{count, plural, one {Bloqueada, por isso a caixa não pode ser concluída com esta amostra} other {Bloqueadas, por isso a caixa não pode ser concluída com estas amostras}}: {ids}",
+    "removeHeld": "Retirá-las da caixa",
+    "picker": {
+      "open": "Adicionar amostras a aguardar chegada",
+      "title": "Adicionar amostras a aguardar chegada",
+      "search": "Procurar uma amostra",
+      "searchPlaceholder": "Parte de um ID de amostra",
+      "paste": "Ou cole os IDs da guia do transportador",
+      "pastePlaceholder": "Um por linha, ou separados por vírgulas",
+      "selectPasted": "Marcar estes",
+      "notFound": "Não estão a aguardar chegada neste projeto: {ids}",
+      "failed": "Não foi possível carregar a lista. Verifique a ligação e tente novamente.",
+      "selectAllShown": "Marcar os {count} mostrados",
+      "empty": "Nenhuma amostra a aguardar chegada para esta pesquisa.",
+      "inBox": "já está na caixa",
+      "limit": "A mostrar os primeiros {count}. Pesquise ou cole IDs para encontrar os outros.",
+      "heldWarning": "{count, plural, one {# amostra marcada está bloqueada} other {# amostras marcadas estão bloqueadas}} e {count, plural, one {impedirá} other {impedirão}} a caixa até o bloqueio ser levantado.",
+      "add": "Adicionar {count} à caixa"
+    },
+    "depth": "Profundidade",
+    "projectDefault": "valor do projeto"
   },
   "labDirectory": {
     "governance": "Governação da rede de instalações",
@@ -5946,8 +5977,8 @@
       }
     },
     "settingUp": "A preparar o seu laboratório",
-    "signOut": "Terminar sessão",
-    "leave": "Sair da configuração e ir para o painel"
+    "leave": "Sair da configuração e ir para o painel",
+    "signOut": "Terminar sessão"
   },
   "qrScanner": {
     "title": "Ler ID da amostra",

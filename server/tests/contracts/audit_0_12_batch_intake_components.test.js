@@ -47,6 +47,12 @@ function harness(name) {
             if (dependency.includes('coordParser')) return { parseCoordinates: () => ({ lat: 14.5, lng: -89.4, uncertaintyM: 10 }) };
             if (dependency.includes('spreadsheetImport')) return { MAX_FILE_SIZE: 5242880 };
             if (dependency === 'xlsx') return {};
+            if (dependency.includes('utils/sampleDepth')) {
+                const depthModule = { exports: {} };
+                vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname, '../../../client/src/utils/sampleDepth.js'), 'utf8'), { loader: 'js', format: 'cjs' }).code,
+                    { module: depthModule, exports: depthModule.exports, JSON, Number, String, Object });
+                return depthModule.exports;
+            }
             const child = path.basename(dependency);
             return children[child] || (children[child] = () => null);
         }
@@ -192,5 +198,42 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
             expect(Object.keys(labels)).toEqual(keys);
             expect(Object.values(labels).every(value => typeof value === 'string' && value.length)).toBe(true);
         }
+    });
+    test('#505: a project box picks awaiting samples, fills the project layer depth, and flags held rows before submit', async () => {
+        const projects = [{ id: 'p1', code: 'KOBOTEST', policyConfig: JSON.stringify({ sample: { layerDepths: { D1: { topCm: 0, bottomCm: 20 } } } }) }];
+        const h = harness('BatchIntake'), props = { user: { role: 'SAMPLE_RECEPTION', labId: 'lab' }, availableProjects: projects, initialProjectCode: 'KOBOTEST' };
+        let tree = h.render(props);
+        const open = elements(tree, node => node.props?.['data-testid'] === 'open-awaiting-picker')[0];
+        expect(open).toBeDefined();
+        open.props.onClick(); tree = h.render(props);
+        const picker = elements(tree, node => node.type === h.children.AwaitingArrivalPicker)[0];
+        expect(picker.props.projectCode).toBe('KOBOTEST');
+        picker.props.onAdd([
+            { id: 's1', originalId: 'GHA-1-T', depthLayer: 'D1', depthTopCm: null, depthBottomCm: null, held: false },
+            { id: 's2', originalId: 'GHA-2-T', depthLayer: 'D1', depthTopCm: 5, depthBottomCm: 15, held: false },
+            { id: 's3', originalId: 'GHA-3-T', depthLayer: 'D2', held: true }
+        ]);
+        h.render(props); await settle(); tree = h.render(props);
+        const depthCells = elements(tree, node => node.props?.['data-testid'] === 'box-row-depth').map(text);
+        expect(depthCells.some(cell => cell.includes('D1 · 0–20 cm') && cell.includes('batchReception.projectDefault'))).toBe(true);
+        expect(depthCells.some(cell => cell.includes('D1 · 5–15 cm') && !cell.includes('batchReception.projectDefault'))).toBe(true);
+        const banner = elements(tree, node => node.props?.role === 'alert' && text(node).includes('batchReception.heldInBox'))[0];
+        expect(text(banner)).toContain('GHA-3-T');
+
+        elements(tree, node => node.props?.['data-testid'] === 'remove-held-rows')[0].props.onClick();
+        h.render(props); await settle(); tree = h.render(props);
+        expect(elements(tree, node => node.props?.['data-testid'] === 'remove-held-rows')).toHaveLength(0);
+
+        h.axios.post.mockResolvedValueOnce({ data: { success: false } });
+        await button(tree, 'batchReception.submit').props.onClick();
+        const payload = h.axios.post.mock.calls.find(([url]) => url === '/api/reception/consignments')[1];
+        expect(payload.consignment.projectCode).toBe('KOBOTEST');
+        const rows = Object.fromEntries(payload.samples.map(row => [row.originalId, row]));
+        expect(Object.keys(rows).sort()).toEqual(['GHA-1-T', 'GHA-2-T']);
+        expect(rows['GHA-1-T']).toEqual(expect.objectContaining({ sampleId: 's1', depthTopCm: 0, depthBottomCm: 20,
+            samplingDetails: { depthSource: 'PROJECT_LAYER_DEFAULT', depthLayer: 'D1' } }));
+        expect(rows['GHA-2-T'].samplingDetails).toBeUndefined();
+        expect(rows['GHA-2-T'].depthTopCm).toBeUndefined();   // recorded Kobo depth stays on the sample; nothing overrides it
+        for (const row of payload.samples) for (const key of ['held', 'depthLayer', 'depthSource']) expect(row).not.toHaveProperty(key);
     });
 });

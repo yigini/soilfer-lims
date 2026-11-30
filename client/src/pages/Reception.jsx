@@ -20,7 +20,7 @@ import WedgeModeBar from '../components/reception/WedgeModeBar';
 import KeyboardShortcutsModal from '../components/reception/KeyboardShortcutsModal';
 import LabelPrintDialog from '../components/common/LabelPrintDialog';
 import QRScanner from '../components/common/QRScanner';
-import { sampleDepthInterval } from '../utils/sampleDepth';
+import { receptionDepth } from '../utils/sampleDepth';
 import InfoTooltip from '../components/common/InfoTooltip';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
 import { playSuccessChime, playErrorBuzz, playNoticeChime, isAudioEnabled, setAudioEnabled } from '../utils/audioCues';
@@ -216,6 +216,8 @@ const Reception = () => {
     const [additions, setAdditions] = useState([]); // List of codes
     const [removals, setRemovals] = useState([]); // List of codes
     const [showScanner, setShowScanner] = useState(false);
+    // Project whose session opened the delivery box, so Back returns to that project's reception.
+    const [boxProject, setBoxProject] = useState(null);
     const [justification, setJustification] = useState('');
 
     // UI Helpers
@@ -660,10 +662,13 @@ const Reception = () => {
         if (resub != null) setIsResubmission(!!resub);
 
         // Carry the depth recorded at the source (e.g. a Kobo-synced interval) into the intake form,
-        // so accepting the sample keeps it instead of saving an empty depth.
-        const sourceDepth = sampleDepthInterval(targetSample);
-        if (sourceDepth.top !== null || sourceDepth.bottom !== null) {
-            setSampling(prev => ({ ...prev, depthType: prev.depthType || 'Custom', depthTopCm: sourceDepth.top, depthBottomCm: sourceDepth.bottom }));
+        // so accepting the sample keeps it instead of saving an empty depth. When Kobo sent only a
+        // layer code (D1/D2), use the project's depth for that layer, if the project sets one.
+        const targetProject = availableProjects.find(p => [targetSample.projectId, targetSample.projectCode].filter(Boolean).some(ref => p.id === ref || p.code === ref));
+        const sourceDepth = receptionDepth(targetSample, targetProject);
+        if (sourceDepth.source) {
+            setSampling(prev => ({ ...prev, depthType: prev.depthType || 'Custom', depthTopCm: sourceDepth.top, depthBottomCm: sourceDepth.bottom,
+                depthSource: sourceDepth.source }));
         }
     };
 
@@ -1601,7 +1606,8 @@ const Reception = () => {
                 user={user}
                 availableProjects={availableProjects}
                 analysisGroups={groups}
-                onBack={() => setMode(null)}
+                initialProjectCode={boxProject?.code || ''}
+                onBack={() => { if (boxProject) { setSessionProject(boxProject.id); setMode('PROJECT'); setBoxProject(null); } else setMode(null); }}
                 onSuccess={() => {
                     fetchDrafts();
                 }}
@@ -1692,6 +1698,15 @@ const Reception = () => {
                         </div>
                     </div>
                 </div>
+                {mode === 'PROJECT' && sessionProject && (() => {
+                    const proj = availableProjects.find(p => p.id === sessionProject || p.code === sessionProject);
+                    return proj ? (
+                        <button type="button" data-testid="receive-project-box" onClick={() => { setBoxProject({ id: proj.id, code: proj.code }); resetForm(); setMode('CONSIGNMENT'); }}
+                            className="ml-auto flex items-center gap-2 px-3 py-2 rounded-lg border border-sf-divider bg-sf-surface hover:bg-sf-canvas text-xs sm:text-sm font-bold">
+                            <PackageCheck size={16} /> {t('reception.receiveBox', 'Receive a box')}
+                        </button>
+                    ) : null;
+                })()}
                 <div className="text-right shrink-0">
                     <div className="text-[10px] sm:text-xs text-sf-muted">{t('reception.operator', 'Operator')} ({user.labId || 'Global'})</div>
                     <div className="text-sm sm:text-base font-medium">{user.name || user.username}</div>
