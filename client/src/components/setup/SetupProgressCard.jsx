@@ -10,9 +10,9 @@ import { setupLaterChosen } from './setupLater';
 // While something still blocks a first real sample, the manager is taken
 // straight to the wizard, unless they chose "I'll do this later" this session.
 export default function SetupProgressCard() {
-    const { user } = useAuth();
+    const { user, hasPermission } = useAuth();
     const { t } = useLanguage();
-    const canSee = ['LAB_MANAGER', 'SUPER_ADMIN'].includes(user?.role) && Boolean(user?.labId);
+    const canSee = ['LAB_MANAGER', 'SUPER_ADMIN'].includes(user?.role) && Boolean(user?.labId) && hasPermission('MANAGE_BRANDING');
     const { data } = useLabReadiness(canSee ? user.labId : null);
     if (!canSee || !data || data.result === 'READY') return null;
     const almost = data.result === 'ALMOST';

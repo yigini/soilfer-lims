@@ -42,7 +42,7 @@ export default function SetupWizard() {
     const StepBody = step.Component;
     const last = index === keys.length - 1;
 
-    const later = () => { markSetupLater(labId); navigate('/'); };
+    const later = () => { markSetupLater(user?.labId || labId); navigate('/'); };
     const topBar = (
         <header className="border-b border-sf-divider bg-white dark:bg-transparent">
             <div className="max-w-3xl mx-auto flex items-center justify-between gap-3 px-4 py-3">

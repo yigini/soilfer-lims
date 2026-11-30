@@ -19,8 +19,24 @@ describe('setup wizard screens', () => {
     test('a manager of a lab that is not ready lands in the wizard, until they choose later', () => {
         const card = read('components/setup/SetupProgressCard.jsx');
         expect(card).toMatch(/if \(almost && !setupLaterChosen\(user\.labId\)\) return <Navigate to="\/setup\/wizard" replace \/>;/);
-        expect(shell).toMatch(/const later = \(\) => \{ markSetupLater\(labId\); navigate\('\/'\); \};/);
-        expect(read('components/setup/setupLater.js')).toContain('sessionStorage');
+        expect(card).toContain("hasPermission('MANAGE_BRANDING')");
+        expect(shell).toMatch(/const later = \(\) => \{ markSetupLater\(user\?\.labId \|\| labId\); navigate\('\/'\); \};/);
+        const auth = read('context/AuthContext.jsx');
+        expect(auth).toMatch(/const login = [\s\S]*?clearSetupLater\(\)/);
+        expect(auth).toMatch(/const logout = [\s\S]*?clearSetupLater\(\)/);
+    });
+
+    test('deferral still lets the user leave setup when session storage is blocked', () => {
+        const vm = require('node:vm');
+        const moduleSource = read('components/setup/setupLater.js').replaceAll('export function', 'function');
+        const blockedStorage = () => { throw new Error('Storage unavailable'); };
+        const scope = { sessionStorage: { setItem: blockedStorage, getItem: blockedStorage, removeItem: blockedStorage } };
+        vm.runInNewContext(moduleSource, scope);
+        scope.markSetupLater('LAB-A');
+        expect(scope.setupLaterChosen('LAB-A')).toBe(true);
+        expect(scope.setupLaterChosen('LAB-B')).toBe(false);
+        scope.clearSetupLater();
+        expect(scope.setupLaterChosen('LAB-A')).toBe(false);
     });
 
     test('every sentence the wizard shows is translated in every language', () => {
