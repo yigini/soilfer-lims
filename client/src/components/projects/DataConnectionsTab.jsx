@@ -41,6 +41,13 @@ export default function DataConnectionsTab({
             if (d.skipped > 0) {
                 const reasons = Array.isArray(d.skippedReasons) ? [...new Set(d.skippedReasons.map(r => String(r.reason || '').split(':')[0]).filter(Boolean))] : [];
                 parts.push(`${d.skipped} sample${d.skipped === 1 ? ' was' : 's were'} skipped${reasons.length ? ` (${reasons.join(', ')})` : ''}.`);
+                if (Array.isArray(d.collisionOwners) && d.collisionOwners.length) {
+                    const owners = d.collisionOwners
+                        .filter(o => o.projectCode && o.labId)
+                        .map(o => `${o.count} in project ${o.projectCode}, lab ${o.labId}${o.examples?.length ? ` (e.g. ${o.examples.join(', ')})` : ''}`);
+                    parts.push('Some sample IDs already belong to another project or lab. Check whether this Kobo form was copied or barcodes were reused. Use new barcodes for new samples.');
+                    if (owners.length) parts.push(`Existing owners: ${owners.join(', ')}.`);
+                }
             }
             const warn = (d.newSamples || 0) === 0 && (d.unrecognized > 0 || d.skipped > 0 || (d.message && d.message !== 'No new submissions'));
             setActionMsg({ type: warn ? 'error' : 'success', text: parts.join(' ') });

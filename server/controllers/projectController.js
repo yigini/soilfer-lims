@@ -2324,8 +2324,7 @@ exports.syncProjectKoboConnection = async (req, res) => {
         return res.json({
             success: true,
             configId: config.id,
-            ...syncResult,
-            skippedReasons: Array.isArray(syncResult?.skippedReasons) ? syncResult.skippedReasons.slice(0, 20) : undefined
+            ...await koboController.publicSyncResult(syncResult, req.user, 20)
         });
     } catch (err) {
         console.error('[syncProjectKoboConnection] Error:', err);
