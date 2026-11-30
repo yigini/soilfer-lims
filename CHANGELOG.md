@@ -7,21 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
-
-Already live on the server since 2026-11-29 (#494), but not yet given a version number. It should ship as the next release.
+## [1.17.0] - 2026-11-30
 
 ### Added
 - "Is your lab ready?" page at `/setup`: checks a lab's own setup against what a real sample needs (lab profile, rule set, test groups, instruments, check soils, team, first printed label) and links each open item to the screen that fixes it (#494).
-- Step-by-step setup wizard at `/setup/wizard` for lab managers: 11 short steps from welcome to a final ready check, each saving through the existing screens, in all five screen languages (#494).
+- Full-screen setup wizard at `/setup/wizard` with 11 steps and contextual Help. It opens on sign-in for a lab manager or assigned super administrator when setup blocks the first real sample. Either exit button defers the wizard for the current sign-in session (#494, #495, #497).
 - "Finish setting up your lab" card on the lab manager's dashboard until setup is complete (#494).
 - Printer and scanner test in the wizard: print a test label and scan it back, without creating a sample (#494).
 
-### Fixed
-- Kobo screens in the selected language: the Data connections card (Link a Kobo form, Connection settings, Sync Now and its summary, Enable/Disable) and the Kobo fields on Create Project are now translated in all five screen languages; French and Portuguese no longer show English there. Portuguese uses European wording (Ligações de dados).
-
 ### Changed
-- Help v1.5.1: the KoboToolbox guide now explains how to link a form, change the connection and read the Sync Now message, and a new guide "Set up your lab with the setup wizard" opens from the /setup screens, both in all five languages.
+- Kobo Sync Now explains when sample IDs already belong to another project or lab. It shows existing ownership details when the reader has access and gives guidance on copied forms and reused barcodes (#496, #497).
+- Help v1.5.1 updates the KoboToolbox guide and adds a setup wizard guide for both setup screens in all five languages. The manual includes the new wizard and Kobo workflows (#497).
+
+### Fixed
+- Kobo field data displays layer codes such as D1 without a centimetre suffix and carries mapped centimetre intervals into Reception (#502, #506).
+- Scan Sample ID starts the camera directly, explains permission and device errors, and offers photo scanning (#503, #506).
+- Delivery-box intake lists the Kobo sample IDs blocked by duplicate source records and explains how to correct them before resyncing (#504, #506).
+- The Data connections controls, Sync Now summary, and Kobo fields on Create Project use the selected language, including French and European Portuguese (#497).
 
 ## [1.16.5] - 2026-11-27
 

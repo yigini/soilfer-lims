@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.17.0',
+        date: 'November 30, 2026',
+        tag: 'Lab setup and Kobo reception',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'A full-screen setup wizard opens for managers when a lab has work left before the first real sample.',
+            'Kobo sync explains sample ID ownership conflicts, and Reception preserves mapped depths and explains duplicate-ID holds.',
+            'The QR scanner starts the camera directly and offers photo scanning. Updated Help covers setup and Kobo in five languages.'
+        ]
+    },
+    {
         version: 'v1.16.5',
         date: 'November 27, 2026',
         tag: 'Kobo end-to-end fixes',
