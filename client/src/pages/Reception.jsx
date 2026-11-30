@@ -2027,6 +2027,11 @@ const Reception = () => {
                                 <option value="">-- No Bundle --</option>
                                 {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
                             </select>
+                            {selectedGroup && !groups.some(g => g.id === selectedGroup) && (
+                                <p role="alert" className="-mt-2 mb-4 text-sm text-amber-700">
+                                    {t('reception.bundleOutsideList', "This project's package holds analyses your lab has not ticked in Lab setup, so it is not offered here. Choose another package, or add the analyses in Lab setup.")}
+                                </p>
+                            )}
 
                             <div className="mb-4">
                                 <label className="block text-sm font-semibold text-sf-text mb-1">Add Individual Test</label>

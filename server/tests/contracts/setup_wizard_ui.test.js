@@ -113,6 +113,22 @@ describe('setup wizard screens', () => {
         expect(steps).toMatch(/const next = \{ \.\.\.branding, logoUrl \};\s+await axios\.put\('\/api\/admin\/settings\/branding', next\)/);
     });
 
+    test('a calibration is recorded only with the result the manager attests', () => {
+        expect(steps).not.toMatch(/outcome: 'PASS'/);
+        expect(steps).toContain("const attested = dates => Boolean(dates.calibrated) && ['PASS', 'FAIL'].includes(dates.outcome);");
+        expect(steps).toContain('if (attested(form) && id) await saveCalibration(id, form, t);');
+        expect(steps).toContain('disabled={saving || !attested(calibrating)}');
+        expect(steps).toMatch(/performedDate: dates\.calibrated, details: '', outcome: dates\.outcome,/);
+        // The wizard does not decide how critical an instrument is; the register's default applies.
+        expect(steps).not.toContain('criticality');
+        for (const code of ['UNSURE', 'PASS', 'FAIL']) {
+            for (const locale of LOCALES) {
+                const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
+                expect(typeof lookup(tree, `setupWizard.instruments.outcomes.${code}`)).toBe('string');
+            }
+        }
+    });
+
     test('the wizard uses lab terms, not invented ones', () => {
         const en = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', 'en.json'), 'utf8'));
         const text = JSON.stringify([en.setupWizard, en.setupReadiness]);

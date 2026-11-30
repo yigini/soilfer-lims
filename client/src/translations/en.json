@@ -1565,7 +1565,8 @@
     "forest": "Forest",
     "garden": "Home Garden",
     "greenhouse": "Greenhouse",
-    "intakeConfirmedSubtitle": "Sample identity established and records synchronized."
+    "intakeConfirmedSubtitle": "Sample identity established and records synchronized.",
+    "bundleOutsideList": "This project's package holds analyses your lab has not ticked in Lab setup, so it is not offered here. Choose another package, or add the analyses in Lab setup."
   },
   "workItems": {
     "myTasks": "My Assigned Tasks",
@@ -5866,7 +5867,15 @@
         "SHAKER": "Shaker",
         "AUTO_ANALYZER": "Auto-analyser",
         "OTHER": "Something else"
-      }
+      },
+      "outcome": "What was the result of that calibration?",
+      "outcomes": {
+        "UNSURE": "Not sure",
+        "PASS": "It passed",
+        "FAIL": "It failed"
+      },
+      "outcomeNeeded": "No calibration is recorded until you say whether it passed or failed. You can record it later.",
+      "calibrationSummary": "Calibration recorded during lab setup"
     },
     "soils": {
       "which": "Which material are these values for?",

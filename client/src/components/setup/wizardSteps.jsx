@@ -566,8 +566,13 @@ const INSTRUMENT_KINDS = [
 ];
 const today = () => new Date().toISOString().slice(0, 10);
 
+// What the lab attests about a calibration. "Not sure" records nothing.
+const CALIBRATION_OUTCOMES = [['', 'Not sure'], ['PASS', 'It passed'], ['FAIL', 'It failed']];
+const attested = dates => Boolean(dates.calibrated) && ['PASS', 'FAIL'].includes(dates.outcome);
+
 function CalibrationFields({ value, onChange, t }) {
     return (
+        <div className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm space-y-1">
                 <span className="font-semibold">{t('setupWizard.instruments.calibratedOn', 'Last calibrated on (if you know)')}</span>
@@ -578,16 +583,33 @@ function CalibrationFields({ value, onChange, t }) {
                 <input type="date" className={inputClass} min={value.calibrated || undefined} value={value.nextDue} onChange={e => onChange({ ...value, nextDue: e.target.value })} />
             </label>
         </div>
+        {value.calibrated && (
+            <fieldset className="text-sm space-y-1.5">
+                <legend className="font-semibold">{t('setupWizard.instruments.outcome', 'What was the result of that calibration?')}</legend>
+                <div className="flex flex-wrap gap-4">
+                    {CALIBRATION_OUTCOMES.map(([code, word]) => (
+                        <label key={code || 'unsure'} className="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" checked={(value.outcome || '') === code} onChange={() => onChange({ ...value, outcome: code })} />
+                            {t(`setupWizard.instruments.outcomes.${code || 'UNSURE'}`, word)}
+                        </label>
+                    ))}
+                </div>
+                {!attested(value) && <p className="text-xs text-amber-700">{t('setupWizard.instruments.outcomeNeeded', 'No calibration is recorded until you say whether it passed or failed. You can record it later.')}</p>}
+            </fieldset>
+        )}
+        </div>
     );
 }
 
-function saveCalibration(equipmentId, dates) {
-    return axios.post('/api/equipment/events', { equipmentId, eventType: 'CALIBRATION', summary: 'Calibration recorded during lab setup',
-        performedDate: dates.calibrated, details: '', outcome: 'PASS', nextDueDate: dates.nextDue || '' });
+// Only what the manager attested is recorded: a date with "passed" or "failed".
+function saveCalibration(equipmentId, dates, t) {
+    return axios.post('/api/equipment/events', { equipmentId, eventType: 'CALIBRATION',
+        summary: t('setupWizard.instruments.calibrationSummary', 'Calibration recorded during lab setup'),
+        performedDate: dates.calibrated, details: '', outcome: dates.outcome, nextDueDate: dates.nextDue || '' });
 }
 
 function InstrumentsStep({ readiness, reload, t, onDirty }) {
-    const blank = { assetType: 'BALANCE', name: '', serialNumber: '', calibrated: '', nextDue: '' };
+    const blank = { assetType: 'BALANCE', name: '', serialNumber: '', calibrated: '', nextDue: '', outcome: '' };
     const [assets, setAssets] = useState([]), [form, setForm] = useState(blank), [calibrating, setCalibrating] = useState(null);
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
     const load = () => axios.get('/api/equipment').then(res => setAssets(Array.isArray(res.data) ? res.data : [])).catch(() => {});
@@ -600,9 +622,9 @@ function InstrumentsStep({ readiness, reload, t, onDirty }) {
         setSaving(true); setFailed('');
         try {
             const created = await axios.post('/api/equipment', { name: form.name.trim() || kindWord(form.assetType), assetType: form.assetType,
-                manufacturer: '', model: '', serialNumber: form.serialNumber.trim(), internalAssetTag: '', criticality: 'IMPORTANT', locationId: '' });
+                manufacturer: '', model: '', serialNumber: form.serialNumber.trim(), internalAssetTag: '', locationId: '' });
             const id = created.data?.id || created.data?.asset?.id || created.data?.data?.id;
-            if (form.calibrated && id) await saveCalibration(id, form);
+            if (attested(form) && id) await saveCalibration(id, form, t);
             setForm(blank);
             await done();
         } catch (err) { setFailed(apiError(t, err)); await load(); }
@@ -611,7 +633,7 @@ function InstrumentsStep({ readiness, reload, t, onDirty }) {
     const calibrate = async event => {
         event.preventDefault();
         setSaving(true); setFailed('');
-        try { await saveCalibration(calibrating.id, calibrating); setCalibrating(null); await done(); }
+        try { await saveCalibration(calibrating.id, calibrating, t); setCalibrating(null); await done(); }
         catch (err) { setFailed(apiError(t, err)); }
         finally { setSaving(false); }
     };
@@ -631,7 +653,7 @@ function InstrumentsStep({ readiness, reload, t, onDirty }) {
                                     </span>
                                 </span>
                                 {calibrating?.id !== asset.id && (
-                                    <button type="button" className="text-blue-700 font-semibold hover:underline" onClick={() => { setCalibrating({ id: asset.id, calibrated: today(), nextDue: '' }); onDirty?.(true); }}>
+                                    <button type="button" className="text-blue-700 font-semibold hover:underline" onClick={() => { setCalibrating({ id: asset.id, calibrated: today(), nextDue: '', outcome: '' }); onDirty?.(true); }}>
                                         {t('setupWizard.instruments.recordCalibration', 'Record a calibration')}
                                     </button>
                                 )}
@@ -640,7 +662,7 @@ function InstrumentsStep({ readiness, reload, t, onDirty }) {
                                 <form className="space-y-3 rounded-md bg-gray-50 dark:bg-white/5 p-3" onSubmit={calibrate}>
                                     <CalibrationFields value={calibrating} onChange={setCalibrating} t={t} />
                                     <div className="flex items-center gap-3">
-                                        <button type="submit" className={primaryButton} disabled={saving || !calibrating.calibrated}>{t('setupWizard.save', 'Save')}</button>
+                                        <button type="submit" className={primaryButton} disabled={saving || !attested(calibrating)}>{t('setupWizard.save', 'Save')}</button>
                                         <button type="button" className="text-sm hover:underline" onClick={() => { setCalibrating(null); onDirty?.(false); }}>{t('setupWizard.close', 'Close')}</button>
                                     </div>
                                 </form>

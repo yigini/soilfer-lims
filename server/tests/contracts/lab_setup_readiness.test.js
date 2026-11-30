@@ -217,6 +217,15 @@ describe('lab setup readiness', () => {
         expect((await put(f.manager).send({ codes: [f.analysis], methods: { [second]: 'x' } })).status).toBe(400);
         expect((await put(other.manager).send({ codes: [f.analysis] })).status).toBe(403);
         expect((await put(technician).send({ codes: [f.analysis] })).status).toBe(403);
+        // A national user may read a lab's setup, but not change what it runs or its methods:
+        // the same own-lab-or-platform-admin rule as the existing lab method defaults route.
+        const national = await user(null, 'MASTER_USER', { countries: JSON.stringify(['TEST']) });
+        expect((await request(app).get(`/api/labs/${f.labId}/readiness`).set('Authorization', token(national))).status).toBe(200);
+        const refused = await put(national).send({ codes: [f.analysis] });
+        expect(refused.status).toBe(403);
+        // The rule holds in the service itself, whatever the route's permissions say.
+        await expect(require('../../services/labAnalysisScope').save(national, f.labId, { codes: [f.analysis] })).rejects.toMatchObject({ statusCode: 403, code: 'SETUP_ANALYSES_FORBIDDEN' });
+        expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_ANALYSES' } })).toBe(0);
         expect((await readiness.evaluate(f.labId)).steps.flatMap(step => step.checks).find(row => row.code === 'ANALYSES_CHOSEN').status).toBe('block');
 
         const saved = await put(f.manager).send({ codes: [f.analysis] });
@@ -255,6 +264,9 @@ describe('lab setup readiness', () => {
         const saved = await request(app).put(url).set('Authorization', token(f.manager)).send({ codes: [f.analysis], methods: { [f.analysis]: second } });
         expect(saved.status).toBe(200);
         expect((await prisma.labMethodDefault.findUnique({ where: { labId_analysisCode: { labId: f.labId, analysisCode: f.analysis } } })).methodologyId).toBe(second);
+        // The audit row names the method that was chosen, not only how many.
+        const trail = await prisma.auditLog.findFirst({ where: { entityId: f.labId, action: 'SETUP_ANALYSES' } });
+        expect(trail.details).toContain(`${f.analysis}=Fixture method ${second} [${second}]`);
         const after = await request(app).get(url).set('Authorization', token(f.manager));
         expect(after.body.analyses.find(row => row.code === f.analysis)).toMatchObject({ needsMethod: false, methodId: second });
     });

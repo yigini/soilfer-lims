@@ -60,7 +60,14 @@ async function options(labId, { db = prisma } = {}) {
     return { chosen: codesOf(lab), analyses: rows, packages };
 }
 
+// Same rule as the existing lab method defaults route: only the lab's own
+// people or a platform admin change what a lab runs and which methods it uses.
+function canChange(user, labId) {
+    return Boolean(user) && (user.role === 'SUPER_ADMIN' || (Boolean(user.labId) && user.labId === labId));
+}
+
 async function save(user, labId, input, { db = prisma, now = new Date() } = {}) {
+    if (!canChange(user, labId)) throw fail(403, 'SETUP_ANALYSES_FORBIDDEN', 'Only this laboratory can change the analyses it runs.');
     const body = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
     const codes = body.codes;
     if (!Array.isArray(codes) || !codes.length || codes.length > MAX_CODES || codes.some(code => typeof code !== 'string' || !code.trim()) ||
@@ -75,9 +82,11 @@ async function save(user, labId, input, { db = prisma, now = new Date() } = {}) 
     const result = await db.$transaction(async tx => {
         const lab = await tx.lab.findUnique({ where: { id: labId }, select: { id: true, settings: true } });
         if (!lab) throw fail(404, 'LAB_NOT_FOUND', 'Laboratory not found.');
+        const chosenMethods = [];
         for (const [analysisCode, methodologyId] of Object.entries(methods)) {
             const method = await tx.methodology.findUnique({ where: { id: methodologyId } });
             if (!isAvailable(method, analysisCode, lab.id)) throw fail(400, 'SETUP_METHOD_INVALID', 'A method does not belong to its analysis or to this laboratory.');
+            chosenMethods.push(`${analysisCode}=${method.name} [${methodologyId}]`);
             await tx.labMethodDefault.upsert({ where: { labId_analysisCode: { labId: lab.id, analysisCode } },
                 update: { methodologyId }, create: { labId: lab.id, analysisCode, methodologyId } });
         }
@@ -90,7 +99,7 @@ async function save(user, labId, input, { db = prisma, now = new Date() } = {}) 
         await tx.lab.update({ where: { id: lab.id }, data: { settings: JSON.stringify(settings) } });
         await tx.auditLog.create({ data: {
             id: randomUUID(), entity: 'LAB', entityId: lab.id, action: 'SETUP_ANALYSES',
-            details: `Setup wizard: the lab runs ${codes.length} analyses (${codes.join(', ')}); ${Object.keys(methods).length} method choices saved`,
+            details: `Setup wizard: the lab runs ${codes.length} analyses (${codes.join(', ')}); method choices saved: ${chosenMethods.length ? chosenMethods.join('; ') : 'none'}`,
             performedBy: user.username, labId: lab.id, timestamp: now
         } });
         return { chosen: codes };
@@ -99,4 +108,4 @@ async function save(user, labId, input, { db = prisma, now = new Date() } = {}) 
     return result;
 }
 
-module.exports = { codesOf, forLab, options, save };
+module.exports = { codesOf, forLab, options, save, canChange };

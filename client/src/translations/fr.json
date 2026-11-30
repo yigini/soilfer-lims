@@ -1565,7 +1565,8 @@
     "forest": "Forêt",
     "garden": "Jardin potager",
     "greenhouse": "Serre",
-    "intakeConfirmedSubtitle": "Identité de l'échantillon établie et enregistrements synchronisés."
+    "intakeConfirmedSubtitle": "Identité de l'échantillon établie et enregistrements synchronisés.",
+    "bundleOutsideList": "Le forfait de ce projet contient des analyses que votre laboratoire n'a pas cochées dans Configuration du labo ; il n'est donc pas proposé ici. Choisissez un autre forfait, ou ajoutez les analyses dans Configuration du labo."
   },
   "workItems": {
     "myTasks": "Mes tâches assignées",
@@ -5866,7 +5867,15 @@
         "SHAKER": "Agitateur",
         "AUTO_ANALYZER": "Analyseur automatique",
         "OTHER": "Autre chose"
-      }
+      },
+      "outcome": "Quel a été le résultat de cet étalonnage ?",
+      "outcomes": {
+        "UNSURE": "Je ne sais pas",
+        "PASS": "Conforme",
+        "FAIL": "Non conforme"
+      },
+      "outcomeNeeded": "Aucun étalonnage n'est enregistré tant que vous n'indiquez pas s'il est conforme ou non. Vous pourrez l'enregistrer plus tard.",
+      "calibrationSummary": "Étalonnage enregistré pendant la configuration du laboratoire"
     },
     "soils": {
       "which": "Pour quel matériau sont ces valeurs ?",

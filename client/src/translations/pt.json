@@ -1565,7 +1565,8 @@
     "forest": "Floresta",
     "garden": "Horta doméstica",
     "greenhouse": "Estufa",
-    "intakeConfirmedSubtitle": "Identidade da amostra estabelecida e registros sincronizados."
+    "intakeConfirmedSubtitle": "Identidade da amostra estabelecida e registros sincronizados.",
+    "bundleOutsideList": "O pacote deste projeto tem análises que o seu laboratório não marcou em Configuração do lab, por isso não é oferecido aqui. Escolha outro pacote, ou adicione as análises em Configuração do lab."
   },
   "workItems": {
     "myTasks": "Minhas tarefas atribuídas",
@@ -5866,7 +5867,15 @@
         "SHAKER": "Agitador",
         "AUTO_ANALYZER": "Analisador automático",
         "OTHER": "Outra coisa"
-      }
+      },
+      "outcome": "Qual foi o resultado dessa calibração?",
+      "outcomes": {
+        "UNSURE": "Não sei",
+        "PASS": "Passou",
+        "FAIL": "Falhou"
+      },
+      "outcomeNeeded": "Nenhuma calibração é registada até dizer se passou ou falhou. Pode registá-la mais tarde.",
+      "calibrationSummary": "Calibração registada durante a configuração do laboratório"
     },
     "soils": {
       "which": "Para que material são estes valores?",
