@@ -95,6 +95,31 @@ describe('guided practice sample', () => {
         expect((await send({ analysisCode: f.codes[0], first: '1'.repeat(41), second: '2' })).status).toBe(400);
     });
 
+    test('readings near the LOQ are judged like a real batch, with the LOQ kept on the analysis', async () => {
+        const f = await fixture();
+        // No method carries an LOQ here; it is set on the catalogue entry only.
+        await prisma.analysis.update({ where: { code: f.codes[0] }, data: { loq: 2 } });
+        const send = body => request(app).post(`/api/labs/${f.labId}/setup/practice/check`).set('Authorization', token(f.manager)).send(body);
+        // Both readings are under 5 x LOQ: 1 against 1.5 is far apart as a percentage, but within the LOQ as a difference.
+        const near = await send({ analysisCode: f.codes[0], first: '1', second: '1.5' });
+        expect(near.body).toMatchObject({ status: 'PASS', criterion: 'ABSOLUTE_DIFFERENCE', absoluteDifference: 0.5, absMax: 2, rpd: null });
+        expect((await send({ analysisCode: f.codes[0], first: '1', second: '4' })).body).toMatchObject({ status: 'FAIL', criterion: 'ABSOLUTE_DIFFERENCE' });
+        // Well above the LOQ the percentage rule applies again.
+        expect((await send({ analysisCode: f.codes[0], first: '50', second: '51' })).body).toMatchObject({ status: 'PASS', criterion: 'RPD' });
+
+        // The near-LOQ multiplier is read for this analysis, so an analysis override is honoured.
+        const before = await request(app).get(`/api/labs/${f.labId}/policies`).set('Authorization', token(f.manager));
+        const patched = await request(app).patch(`/api/labs/${f.labId}/policies`).set('Authorization', token(f.manager))
+            .send({ changes: [{ key: 'qc.duplicateNearLoqMultiplier', value: 30, analysisCode: f.codes[0] }], reason: 'Practice fixture', expectedVersion: before.body.version });
+        expect(patched.status).toBe(200);
+        expect((await send({ analysisCode: f.codes[0], first: '50', second: '51' })).body).toMatchObject({ status: 'PASS', criterion: 'ABSOLUTE_DIFFERENCE' });
+
+        // Two "less than" readings pass as a pair, and the page has its own sentence for that.
+        expect((await send({ analysisCode: f.codes[0], first: '<0.5', second: '<0.5' })).body).toMatchObject({ status: 'PASS', criterion: 'CENSORED_PAIR' });
+        const page = fs.readFileSync(path.join(clientRoot, 'pages/SetupPractice.jsx'), 'utf8');
+        expect(page).toContain("if (result.criterion === 'CENSORED_PAIR') return t('setupPractice.results.censoredPair',");
+    });
+
     test('practising writes nothing: no sample, batch, result, counter, audit row or lab change', async () => {
         const f = await fixture({ count: 2 });
         const before = await footprint(f.labId);

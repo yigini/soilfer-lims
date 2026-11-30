@@ -6196,7 +6196,8 @@
       "check": "Check these readings",
       "record": "Use this reading",
       "tryAgain": "Change a reading and check again to see what happens. None of this is saved.",
-      "real": "readings are typed at the bench or loaded from an instrument file, and the system checks every quality control sample the same way."
+      "real": "readings are typed at the bench or loaded from an instrument file, and the system checks every quality control sample the same way.",
+      "censoredPair": "Both readings are below what the method can measure, so there is no difference to check."
     },
     "review": {
       "body": "Before a certificate goes out, someone who is allowed to sign looks at the results together with their quality control, and signs.",

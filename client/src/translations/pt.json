@@ -6196,7 +6196,8 @@
       "check": "Verificar estas leituras",
       "record": "Usar esta leitura",
       "tryAgain": "Altere uma leitura e verifique de novo para ver o que acontece. Nada disto é guardado.",
-      "real": "as leituras são escritas na bancada ou carregadas de um ficheiro do instrumento, e o sistema verifica todas as amostras de controlo de qualidade da mesma forma."
+      "real": "as leituras são escritas na bancada ou carregadas de um ficheiro do instrumento, e o sistema verifica todas as amostras de controlo de qualidade da mesma forma.",
+      "censoredPair": "As duas leituras estão abaixo do que o método consegue medir, por isso não há diferença para verificar."
     },
     "review": {
       "body": "Antes de um certificado sair, alguém autorizado a assinar vê os resultados junto com o seu controlo de qualidade e assina.",

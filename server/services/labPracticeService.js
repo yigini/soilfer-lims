@@ -10,6 +10,7 @@ const qcRuleService = require('./qcRuleService');
 const { resolveDefaultSelections } = require('./methodResolution');
 const { isNonMeasurement } = require('./workItemKinds');
 const { getNumberFormat } = require('./numberFormatService');
+const { resolveLoq } = require('./qcMethodContextService');
 
 const MAX_ANALYSES = 3;
 function fail(statusCode, code, message) { return Object.assign(new Error(message), { statusCode, code }); }
@@ -33,12 +34,15 @@ async function practiceAnalyses(db, lab) {
 
 function values(rule) { return Object.fromEntries(Object.entries(rule.resolved).map(([key, row]) => [key, row.value])); }
 
+// The same pieces a real batch uses: the lab's resolved QC rule, the LOQ found
+// by resolveLoq (method, then analysis, then its validation), and the near-LOQ
+// multiplier read for this analysis and method.
 async function duplicatePolicy(db, lab, analysisCode, methodologyId, snapshot) {
+    const context = { db, analysisCode, methodologyId: methodologyId || null };
     const rule = values(await qcRuleService.resolve(lab.id, analysisCode, { db, methodologyId }));
-    const method = methodologyId ? await db.methodology.findUnique({ where: { id: methodologyId }, select: { loq: true } }) : null;
+    const methodContext = await resolveLoq(analysisCode, methodologyId || null, db);
     return { mode: rule.duplicateMode, maxRpd: rule.duplicateRpdMax, absMax: rule.duplicateAbsMax, absMaxBelow5LOQ: rule.duplicateAbsMaxBelow5LOQ,
-        nearLoqMultiplier: snapshot.values['qc.duplicateNearLoqMultiplier'], methodologyId: methodologyId || null,
-        loq: method?.loq ?? null, loqSource: method?.loq == null ? null : 'METHODOLOGY',
+        nearLoqMultiplier: await policyService.get(lab.id, 'qc.duplicateNearLoqMultiplier', context), ...methodContext,
         numberFormat: await getNumberFormat(lab.id, { db, snapshot }), recordedCriteria: true };
 }
 

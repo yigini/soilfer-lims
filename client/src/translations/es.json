@@ -6196,7 +6196,8 @@
       "check": "Comprobar estas lecturas",
       "record": "Usar esta lectura",
       "tryAgain": "Cambie una lectura y compruebe de nuevo para ver qué pasa. Nada de esto se guarda.",
-      "real": "las lecturas se escriben en la mesa de trabajo o se cargan desde un archivo del instrumento, y el sistema comprueba todas las muestras de control de calidad de la misma manera."
+      "real": "las lecturas se escriben en la mesa de trabajo o se cargan desde un archivo del instrumento, y el sistema comprueba todas las muestras de control de calidad de la misma manera.",
+      "censoredPair": "Las dos lecturas están por debajo de lo que el método puede medir, así que no hay diferencia que comprobar."
     },
     "review": {
       "body": "Antes de que salga un certificado, alguien autorizado a firmar revisa los resultados junto con su control de calidad y firma.",

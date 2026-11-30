@@ -6196,7 +6196,8 @@
       "check": "Vérifier ces lectures",
       "record": "Utiliser cette lecture",
       "tryAgain": "Modifiez une lecture et vérifiez de nouveau pour voir ce qui se passe. Rien de tout cela n'est enregistré.",
-      "real": "les lectures sont saisies à la paillasse ou chargées depuis un fichier d'instrument, et le système vérifie chaque échantillon de contrôle qualité de la même façon."
+      "real": "les lectures sont saisies à la paillasse ou chargées depuis un fichier d'instrument, et le système vérifie chaque échantillon de contrôle qualité de la même façon.",
+      "censoredPair": "Les deux lectures sont en dessous de ce que la méthode peut mesurer, il n'y a donc pas de différence à vérifier."
     },
     "review": {
       "body": "Avant qu'un certificat ne sorte, une personne autorisée à signer regarde les résultats avec leur contrôle qualité, puis signe.",

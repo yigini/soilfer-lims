@@ -90,8 +90,9 @@ function outcomeText(result, kit, t) {
     const max = number(result.criterion === 'RPD' ? result.maxRpd : result.absMax, kit);
     if (result.criterion === 'RPD') return t('setupPractice.results.rpd', { value: number(result.rpd, kit), max }, 'The two readings differ by {value}%. Your lab allows up to {max}%.');
     if (['ABS_DIFF', 'ABSOLUTE_DIFFERENCE'].includes(result.criterion)) {
-        return t('setupPractice.results.abs', { value: number(Number(result.absoluteDifference.toFixed(4)), kit), max }, 'The two readings differ by {value}. Your lab allows up to {max}.');
+        return t('setupPractice.results.abs', { value: number(Number(Number(result.absoluteDifference).toFixed(4)), kit), max }, 'The two readings differ by {value}. Your lab allows up to {max}.');
     }
+    if (result.criterion === 'CENSORED_PAIR') return t('setupPractice.results.censoredPair', 'Both readings are below what the method can measure, so there is no difference to check.');
     if (result.criterion === 'NOT_A_NUMBER') return t('setupPractice.results.notNumber', 'One of the readings is not a number. Type two numbers.');
     return t('setupPractice.results.cannotCompare', 'These two readings cannot be compared. Try two numbers above zero.');
 }
