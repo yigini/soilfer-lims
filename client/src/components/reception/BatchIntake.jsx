@@ -11,7 +11,7 @@ import IntakeContextFields from './IntakeContextFields';
 import useIntakeRules, { intakeRulesErrorText } from './useIntakeRules';
 import ManifestImportModal from './ManifestImportModal';
 import AwaitingArrivalPicker from './AwaitingArrivalPicker';
-import { receptionDepth } from '../../utils/sampleDepth';
+import { receptionDepth, formatDepthLabel } from '../../utils/sampleDepth';
 import LabelPrintDialog from '../common/LabelPrintDialog';
 import { playSuccessChime, playErrorBuzz } from '../../utils/audioCues';
 import { useLanguage } from '../../context/LanguageContext';
@@ -151,7 +151,10 @@ const BatchIntake = ({
             admin1: hit?.country || null,
             intakePhotos: [],
             notes: '',
-            ...(depth.source === 'PROJECT_LAYER_DEFAULT' ? { depthTopCm: depth.top, depthBottomCm: depth.bottom } : {}),
+            // A project default is saved with its provenance, like single-sample reception does.
+            ...(depth.source === 'PROJECT_LAYER_DEFAULT' ? { depthTopCm: depth.top, depthBottomCm: depth.bottom,
+                samplingDetails: { depthSource: 'PROJECT_LAYER_DEFAULT', depthLayer: hit?.depthLayer || null } } : {}),
+            depthShown: depth.source ? { top: depth.top, bottom: depth.bottom } : null,
             depthLayer: hit?.depthLayer || null,
             depthSource: depth.source,
             held: hit?.held === true
@@ -168,7 +171,7 @@ const BatchIntake = ({
     };
     const heldRows = samples.filter(row => row.held);
     // Display-only row fields that the server does not need.
-    const submittedRow = ({ held: _held, depthLayer: _depthLayer, depthSource: _depthSource, ...row }) => row;
+    const submittedRow = ({ held: _held, depthLayer: _depthLayer, depthSource: _depthSource, depthShown: _depthShown, ...row }) => row;
 
     // Fast Add / Scan Handler
     const handleAddSample = async (idToAdd) => {
@@ -747,6 +750,7 @@ const BatchIntake = ({
                                     <th className="p-3">{t('batchReception.mass')}</th>
                                     <th className="p-3">{t('batchReception.moisture')}</th>
                                     <th className="p-3">{t('batchReception.coordinates')}</th>
+                                    <th className="p-3">{t('batchReception.depth', 'Depth')}</th>
                                     <th className="p-3">{t('batchReception.exceptions')}</th>
                                     <th className="p-3 text-right">{t('common.actions')}</th>
                                 </tr>
@@ -788,6 +792,12 @@ const BatchIntake = ({
                                                 <span>{s.siteName}</span>
                                             ) : (
                                                 <span className="text-sf-muted italic">{t('batchReception.none')}</span>
+                                            )}
+                                        </td>
+                                        <td className="p-3 text-sf-muted" data-testid="box-row-depth">
+                                            {formatDepthLabel(s.depthLayer, s.depthShown || {}) || <span className="italic">{t('batchReception.none')}</span>}
+                                            {s.depthSource === 'PROJECT_LAYER_DEFAULT' && (
+                                                <span className="ml-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-[10px] font-semibold">{t('batchReception.projectDefault', 'project default')}</span>
                                             )}
                                         </td>
                                         <td className="p-3">

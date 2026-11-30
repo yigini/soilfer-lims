@@ -5151,7 +5151,9 @@
       "limit": "Affichage des {count} premiers. Recherchez ou collez des identifiants pour trouver les autres.",
       "heldWarning": "{count, plural, one {# échantillon coché est bloqué} other {# échantillons cochés sont bloqués}} et {count, plural, one {bloquera} other {bloqueront}} la boîte jusqu’à la levée du blocage.",
       "add": "Ajouter {count} à la boîte"
-    }
+    },
+    "depth": "Profondeur",
+    "projectDefault": "valeur du projet"
   },
   "labDirectory": {
     "governance": "Gouvernance du réseau de laboratoires",

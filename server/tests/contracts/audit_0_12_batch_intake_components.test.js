@@ -214,6 +214,9 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
             { id: 's3', originalId: 'GHA-3-T', depthLayer: 'D2', held: true }
         ]);
         h.render(props); await settle(); tree = h.render(props);
+        const depthCells = elements(tree, node => node.props?.['data-testid'] === 'box-row-depth').map(text);
+        expect(depthCells.some(cell => cell.includes('D1 · 0–20 cm') && cell.includes('batchReception.projectDefault'))).toBe(true);
+        expect(depthCells.some(cell => cell.includes('D1 · 5–15 cm') && !cell.includes('batchReception.projectDefault'))).toBe(true);
         const banner = elements(tree, node => node.props?.role === 'alert' && text(node).includes('batchReception.heldInBox'))[0];
         expect(text(banner)).toContain('GHA-3-T');
 
@@ -227,7 +230,9 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
         expect(payload.consignment.projectCode).toBe('KOBOTEST');
         const rows = Object.fromEntries(payload.samples.map(row => [row.originalId, row]));
         expect(Object.keys(rows).sort()).toEqual(['GHA-1-T', 'GHA-2-T']);
-        expect(rows['GHA-1-T']).toEqual(expect.objectContaining({ sampleId: 's1', depthTopCm: 0, depthBottomCm: 20 }));
+        expect(rows['GHA-1-T']).toEqual(expect.objectContaining({ sampleId: 's1', depthTopCm: 0, depthBottomCm: 20,
+            samplingDetails: { depthSource: 'PROJECT_LAYER_DEFAULT', depthLayer: 'D1' } }));
+        expect(rows['GHA-2-T'].samplingDetails).toBeUndefined();
         expect(rows['GHA-2-T'].depthTopCm).toBeUndefined();   // recorded Kobo depth stays on the sample; nothing overrides it
         for (const row of payload.samples) for (const key of ['held', 'depthLayer', 'depthSource']) expect(row).not.toHaveProperty(key);
     });

@@ -5151,7 +5151,9 @@
       "limit": "Se muestran los primeros {count}. Busque o pegue ID para encontrar los demás.",
       "heldWarning": "{count, plural, one {# muestra marcada está retenida} other {# muestras marcadas están retenidas}} y {count, plural, one {bloqueará} other {bloquearán}} la caja hasta que se libere la retención.",
       "add": "Agregar {count} a la caja"
-    }
+    },
+    "depth": "Profundidad",
+    "projectDefault": "valor del proyecto"
   },
   "labDirectory": {
     "governance": "Gestión de la red de instalaciones",

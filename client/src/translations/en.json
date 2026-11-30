@@ -5151,7 +5151,9 @@
       "limit": "Showing the first {count}. Search or paste IDs to find others.",
       "heldWarning": "{count, plural, one {# ticked sample is} other {# ticked samples are}} on hold and will block the box until the hold is cleared.",
       "add": "Add {count} to the box"
-    }
+    },
+    "depth": "Depth",
+    "projectDefault": "project default"
   },
   "labDirectory": {
     "governance": "Facility Network Governance",

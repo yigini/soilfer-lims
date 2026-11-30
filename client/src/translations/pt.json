@@ -5151,7 +5151,9 @@
       "limit": "A mostrar os primeiros {count}. Pesquise ou cole IDs para encontrar os outros.",
       "heldWarning": "{count, plural, one {# amostra marcada está bloqueada} other {# amostras marcadas estão bloqueadas}} e {count, plural, one {impedirá} other {impedirão}} a caixa até o bloqueio ser levantado.",
       "add": "Adicionar {count} à caixa"
-    }
+    },
+    "depth": "Profundidade",
+    "projectDefault": "valor do projeto"
   },
   "labDirectory": {
     "governance": "Governação da rede de instalações",
