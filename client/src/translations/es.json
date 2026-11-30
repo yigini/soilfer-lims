@@ -5896,5 +5896,21 @@
         "why": "Esto es lo que está hecho y lo que falta."
       }
     }
+  },
+  "qrScanner": {
+    "title": "Escanear ID de muestra",
+    "starting": "Iniciando la cámara… Si el navegador lo pide, elija Permitir.",
+    "align": "Alinee el código QR o de barras dentro del marco",
+    "active": "Escáner activo",
+    "denied": "El acceso a la cámara está bloqueado. Permita la cámara para este sitio en su navegador (icono del candado en la barra de direcciones). En un Mac, revise también Ajustes del Sistema → Privacidad y seguridad → Cámara y active su navegador.",
+    "noCamera": "No se encontró ninguna cámara en este dispositivo. Puede escanear una foto de la etiqueta.",
+    "busy": "Otra aplicación está usando la cámara (por ejemplo Teams o Zoom). Ciérrela e inténtelo de nuevo.",
+    "insecure": "La cámara solo funciona en una dirección segura (https). Abra el LIMS con https:// e inténtelo de nuevo.",
+    "unsupported": "Este navegador no puede usar la cámara. Puede escanear una foto de la etiqueta.",
+    "failed": "No se pudo iniciar la cámara. Inténtelo de nuevo o escanee una foto de la etiqueta.",
+    "readingImage": "Leyendo la imagen…",
+    "noCodeInImage": "No se encontró ningún código QR o de barras en esa imagen. Pruebe con una foto más nítida y cercana.",
+    "retry": "Probar la cámara de nuevo",
+    "fromImage": "Escanear desde una foto"
   }
 }

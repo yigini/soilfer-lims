@@ -5896,5 +5896,21 @@
         "why": "Here is what is done and what is left."
       }
     }
+  },
+  "qrScanner": {
+    "title": "Scan Sample ID",
+    "starting": "Starting the camera… If your browser asks, choose Allow.",
+    "align": "Align the QR code or barcode within the frame",
+    "active": "Scanner active",
+    "denied": "Camera access is blocked. Allow the camera for this site in your browser (padlock icon in the address bar). On a Mac, also check System Settings → Privacy & Security → Camera and switch your browser on.",
+    "noCamera": "No camera was found on this device. You can scan a photo of the label instead.",
+    "busy": "The camera is being used by another app (for example Teams or Zoom). Close it there and try again.",
+    "insecure": "The camera only works on a secure (https) address. Open the LIMS with https:// and try again.",
+    "unsupported": "This browser cannot use the camera. You can scan a photo of the label instead.",
+    "failed": "The camera could not start. Try again, or scan a photo of the label instead.",
+    "readingImage": "Reading the image…",
+    "noCodeInImage": "No QR code or barcode was found in that image. Try a sharper, closer photo.",
+    "retry": "Try camera again",
+    "fromImage": "Scan from a photo"
   }
 }

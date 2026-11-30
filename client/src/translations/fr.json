@@ -5896,5 +5896,21 @@
         "why": "Voici ce qui est fait et ce qui reste."
       }
     }
+  },
+  "qrScanner": {
+    "title": "Scanner l’identifiant de l’échantillon",
+    "starting": "Démarrage de la caméra… Si le navigateur le demande, choisissez Autoriser.",
+    "align": "Placez le code QR ou le code-barres dans le cadre",
+    "active": "Scanner actif",
+    "denied": "L’accès à la caméra est bloqué. Autorisez la caméra pour ce site dans votre navigateur (icône du cadenas dans la barre d’adresse). Sur Mac, vérifiez aussi Réglages Système → Confidentialité et sécurité → Caméra et activez votre navigateur.",
+    "noCamera": "Aucune caméra trouvée sur cet appareil. Vous pouvez scanner une photo de l’étiquette.",
+    "busy": "La caméra est utilisée par une autre application (par exemple Teams ou Zoom). Fermez-la puis réessayez.",
+    "insecure": "La caméra ne fonctionne que sur une adresse sécurisée (https). Ouvrez le LIMS avec https:// et réessayez.",
+    "unsupported": "Ce navigateur ne peut pas utiliser la caméra. Vous pouvez scanner une photo de l’étiquette.",
+    "failed": "La caméra n’a pas pu démarrer. Réessayez ou scannez une photo de l’étiquette.",
+    "readingImage": "Lecture de l’image…",
+    "noCodeInImage": "Aucun code QR ou code-barres trouvé dans cette image. Essayez une photo plus nette et plus proche.",
+    "retry": "Réessayer la caméra",
+    "fromImage": "Scanner depuis une photo"
   }
 }

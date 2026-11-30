@@ -5896,5 +5896,21 @@
         "why": "Eis o que está feito e o que falta."
       }
     }
+  },
+  "qrScanner": {
+    "title": "Ler ID da amostra",
+    "starting": "A iniciar a câmara… Se o navegador pedir, escolha Permitir.",
+    "align": "Alinhe o código QR ou de barras dentro da moldura",
+    "active": "Leitor ativo",
+    "denied": "O acesso à câmara está bloqueado. Permita a câmara para este site no navegador (ícone do cadeado na barra de endereço). Num Mac, verifique também Definições do Sistema → Privacidade e Segurança → Câmara e ative o seu navegador.",
+    "noCamera": "Não foi encontrada nenhuma câmara neste dispositivo. Pode ler uma foto da etiqueta.",
+    "busy": "A câmara está a ser usada por outra aplicação (por exemplo Teams ou Zoom). Feche-a e tente novamente.",
+    "insecure": "A câmara só funciona num endereço seguro (https). Abra o LIMS com https:// e tente novamente.",
+    "unsupported": "Este navegador não consegue usar a câmara. Pode ler uma foto da etiqueta.",
+    "failed": "Não foi possível iniciar a câmara. Tente novamente ou leia uma foto da etiqueta.",
+    "readingImage": "A ler a imagem…",
+    "noCodeInImage": "Não foi encontrado nenhum código QR ou de barras nessa imagem. Tente uma foto mais nítida e mais próxima.",
+    "retry": "Tentar a câmara novamente",
+    "fromImage": "Ler a partir de uma foto"
   }
 }
