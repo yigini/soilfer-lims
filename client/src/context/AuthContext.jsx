@@ -4,6 +4,7 @@ import { useLanguage } from './LanguageContext';
 import { clearStoredSessionOverride } from '../lib/appearance';
 import { clearUserHelpCache, getPendingOutboxOperations, purgeUserOfflineState } from '../services/offline/offlineDb';
 import { clearAllPendingGovernance } from '../services/pendingGovernanceStore';
+import { clearSetupLater } from '../components/setup/setupLater';
 
 const AuthContext = createContext();
 
@@ -137,6 +138,7 @@ export const AuthProvider = ({ children }) => {
             const payload = res.data?.data || res.data;
             const { token: newToken, user: userData } = payload;
             clearAllPendingGovernance();
+            clearSetupLater();
             localStorage.setItem('token', newToken);
             localStorage.setItem('user', JSON.stringify(userData));
             axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
@@ -161,6 +163,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = () => {
         clearAllPendingGovernance();
+        clearSetupLater();
         if (user?.id) {
             clearUserHelpCache({ userId: user.id }).catch(() => {});
             // #202 B12: drafts and outbox stay only while something is unsent;

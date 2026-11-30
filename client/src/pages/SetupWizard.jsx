@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useLabReadiness } from '../components/setup/useLabReadiness';
 import { WIZARD_STEPS, stepState } from '../components/setup/wizardSteps';
+import { markSetupLater } from '../components/setup/setupLater';
 
 // Minutes each step usually takes, for the "about N minutes left" line.
 const MINUTES = { welcome: 1, lab: 3, rules: 3, tests: 5, qc: 3, instruments: 5, referenceSoils: 5, team: 5, connections: 1, tryIt: 3, ready: 1 };
 
 export default function SetupWizard() {
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
     const { t } = useLanguage();
     const navigate = useNavigate();
     const [params, setParams] = useSearchParams();
@@ -41,12 +42,30 @@ export default function SetupWizard() {
     const StepBody = step.Component;
     const last = index === keys.length - 1;
 
+    const later = () => { markSetupLater(user?.labId || labId); navigate('/'); };
+    const topBar = (
+        <header className="border-b border-sf-divider bg-white dark:bg-transparent">
+            <div className="max-w-3xl mx-auto flex items-center justify-between gap-3 px-4 py-3">
+                <div className="flex items-center gap-3 min-w-0">
+                    <img src="/assets/img/logo-light.png" alt="SoilFER LIMS" className="h-8 w-auto dark:hidden" />
+                    <img src="/assets/img/logo-dark.png" alt="SoilFER LIMS" className="h-8 w-auto hidden dark:block" />
+                    <span className="text-sm text-sf-muted truncate">{t('setupWizard.settingUp', 'Setting up your lab')}</span>
+                </div>
+                <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 text-sm text-sf-muted hover:underline shrink-0">
+                    <LogOut size={15} aria-hidden="true" />{t('setupWizard.signOut', 'Sign out')}
+                </button>
+            </div>
+        </header>
+    );
+
     if (!labId) {
-        return <p className="max-w-3xl mx-auto">{t('setupReadiness.noLab', 'There is no laboratory to check yet.')}</p>;
+        return <div className="min-h-screen bg-sf-canvas">{topBar}<p className="max-w-3xl mx-auto px-4 py-8">{t('setupReadiness.noLab', 'There is no laboratory to check yet.')}</p></div>;
     }
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6">
+        <div className="min-h-screen bg-sf-canvas">
+        {topBar}
+        <div className="max-w-3xl mx-auto space-y-6 px-4 py-6 sm:py-8">
             <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm text-sf-muted">
                     <span>{t('setupWizard.progress', { current: index + 1, total: keys.length }, 'Step {current} of {total}')}</span>
@@ -96,7 +115,7 @@ export default function SetupWizard() {
                     <button type="button" onClick={() => go(index - 1)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-sf-text hover:underline">
                         <ArrowLeft size={16} aria-hidden="true" />{t('setupWizard.back', 'Back')}
                     </button>
-                ) : <Link to="/" className="text-sm text-sf-muted hover:underline">{t('setupWizard.later', "I'll do this later")}</Link>}
+                ) : <button type="button" onClick={later} className="text-sm text-sf-muted hover:underline">{t('setupWizard.later', "I'll do this later")}</button>}
                 {!last && (
                     <div className="flex items-center gap-3">
                         {status === 'block' && step.skippable !== false && (
@@ -117,6 +136,12 @@ export default function SetupWizard() {
                     </button>
                 )}
             </nav>
+            {index > 0 && (
+                <p className="text-center">
+                    <button type="button" onClick={later} className="text-xs text-sf-muted hover:underline">{t('setupWizard.leave', 'Leave setup and go to the dashboard')}</button>
+                </p>
+            )}
+        </div>
         </div>
     );
 }

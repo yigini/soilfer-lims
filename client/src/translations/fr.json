@@ -5895,6 +5895,9 @@
         "question": "Votre laboratoire est-il prêt ?",
         "why": "Voici ce qui est fait et ce qui reste."
       }
-    }
+    },
+    "settingUp": "Configuration de votre laboratoire",
+    "signOut": "Se déconnecter",
+    "leave": "Quitter la configuration et aller au tableau de bord"
   }
 }
