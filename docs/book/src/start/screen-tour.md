@@ -85,6 +85,7 @@ Find the English name used in this Manual in the first column, then look across 
 | My Laboratory | Mi Laboratorio | Mi Laboratorio | Mon Laboratoire | Meu Laboratório |
 | Lab Management | Gestión de laboratorio | Gestión de laboratorio | Gestion de laboratoire | Gestão de laboratório |
 | Admin Panel | Panel de administración | Panel de administración | Panneau d'administration | Painel administrativo |
+| Lab setup | Configuración del lab | Configuración del lab | Configuration du labo | Configuração do lab |
 | Policies | Políticas | Políticas | Politiques | Políticas |
 | About SoilFER | Acerca de SoilFER | Acerca de SoilFER | À propos de SoilFER | Sobre o SoilFER |
 | Expand sidebar | Expandir barra lateral | Expandir barra lateral | Développer la barre latérale | Expandir barra lateral |
