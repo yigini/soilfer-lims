@@ -49,7 +49,11 @@ Follow these steps in this order:
 
 1. **Find and correct ID mistakes in KoboToolbox.** Ask the field coordinator to check the form's data for repeated Sample IDs (for example two sites typed with the same barcode) and correct them in Kobo.
 2. **Bring the samples into the project.** Ask your **Laboratory Manager** to synchronize the project's Kobo form (see [KoboToolbox Field Integration](../usage/kobotoolbox.md)). Each sample then shows as **Awaiting arrival** in the project's **Samples & arrivals** tab.
-3. **Receive the box.** Use **Sample delivery box** as described in the steps above.
+3. **Receive the box.** In a project reception session, click **Receive a box** at the top (or use **Sample delivery box**). The box opens already set to that project. Click **Add samples awaiting arrival** to tick the samples in the box, or paste their IDs from the courier sheet and click **Tick these**. Then continue with the steps above.
+
+Samples on hold are marked **On hold** as soon as you add them. Click **Take them out of the box** to receive the rest now.
+
+**Depth in cm.** Kobo often records only the layer (**D1**, **D2**). A Laboratory Manager can set the depth for each layer once in the project's settings (**Sampling depth for Kobo layers (cm)**, for example D1 0–20 and D2 20–50). Reception then fills it in for each sample, and staff can still change it. A depth that Kobo already recorded always takes priority.
 
 If you click **Complete Intake** and see **Kobo has more than one record for these sample IDs, so they are on hold**, the message lists the IDs. You can either fix them in Kobo and sync again (steps 1 and 2), or take those bags out of the box, remove their rows, and receive the rest now.
 

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
     PackageCheck, Truck, FileText, AlertTriangle, CheckCircle, Plus, 
     Trash2, Edit3, Upload, ArrowLeft, Loader2, Layers, Check, RefreshCw,
-    Scale, Droplet, Hash, Printer
+    Scale, Droplet, Hash, Printer, ListChecks, PauseCircle
 } from 'lucide-react';
 import axios from 'axios';
 import BatchExceptionModal from './BatchExceptionModal';
@@ -10,6 +10,8 @@ import ComplianceChecklist from './ComplianceChecklist';
 import IntakeContextFields from './IntakeContextFields';
 import useIntakeRules, { intakeRulesErrorText } from './useIntakeRules';
 import ManifestImportModal from './ManifestImportModal';
+import AwaitingArrivalPicker from './AwaitingArrivalPicker';
+import { receptionDepth } from '../../utils/sampleDepth';
 import LabelPrintDialog from '../common/LabelPrintDialog';
 import { playSuccessChime, playErrorBuzz } from '../../utils/audioCues';
 import { useLanguage } from '../../context/LanguageContext';
@@ -19,7 +21,8 @@ const BatchIntake = ({
     availableProjects = [], 
     analysisGroups = [], 
     onBack, 
-    onSuccess 
+    onSuccess,
+    initialProjectCode = ''
 }) => {
     const { t } = useLanguage();
     // --- CONSIGNMENT HEADER STATE (RC-12) ---
@@ -33,7 +36,7 @@ const BatchIntake = ({
         submitterOrg: '',
         submitterPhone: '',
         submitterEmail: '',
-        projectCode: availableProjects[0]?.code || ''
+        projectCode: initialProjectCode || availableProjects[0]?.code || ''
     });
 
     // --- BULK DEFAULTS (RC-13) ---
@@ -126,6 +129,47 @@ const BatchIntake = ({
         setSamples(previous => previous.map(sample => ({ ...sample, massWarningAcknowledged: false })));
     };
 
+    const consignmentProject = availableProjects.find(p => p.code === consignment.projectCode || p.id === consignment.projectCode);
+
+    // One box row for a sample, using what the project already knows about it (Kobo GPS, depth, holds).
+    const rowFromExpected = (originalId, hit) => {
+        const depth = hit ? receptionDepth({ depthTopCm: hit.depthTopCm, depthBottomCm: hit.depthBottomCm, metadata: { depth: hit.depthLayer } }, consignmentProject)
+            : { top: null, bottom: null, source: null };
+        return {
+            originalId,
+            status: 'ACCEPTED',
+            rejectionReason: null,
+            receivedMass: null,
+            moistureOnArrival: null,
+            massWarningAcknowledged: false,
+            latitude: hit?.coordinates?.lat ?? null,
+            longitude: hit?.coordinates?.lng ?? null,
+            positionalUncertaintyM: hit?.coordinates?.accuracy ?? null,
+            sampleId: hit?.id,
+            siteName: hit?.location || null,
+            village: null,
+            admin1: hit?.country || null,
+            intakePhotos: [],
+            notes: '',
+            ...(depth.source === 'PROJECT_LAYER_DEFAULT' ? { depthTopCm: depth.top, depthBottomCm: depth.bottom } : {}),
+            depthLayer: hit?.depthLayer || null,
+            depthSource: depth.source,
+            held: hit?.held === true
+        };
+    };
+    const [isPickerOpen, setIsPickerOpen] = useState(false);
+    const handleAddFromPicker = hits => {
+        setSamples(prev => {
+            const existing = new Set(prev.map(row => row.originalId.toLowerCase()));
+            const rows = hits.filter(hit => !existing.has(hit.originalId.toLowerCase())).map(hit => rowFromExpected(hit.originalId, hit));
+            return [...rows, ...prev];
+        });
+        if (hits.length) playSuccessChime();
+    };
+    const heldRows = samples.filter(row => row.held);
+    // Display-only row fields that the server does not need.
+    const submittedRow = ({ held: _held, depthLayer: _depthLayer, depthSource: _depthSource, ...row }) => row;
+
     // Fast Add / Scan Handler
     const handleAddSample = async (idToAdd) => {
         const cleanId = (idToAdd || scanInput).trim();
@@ -157,23 +201,7 @@ const BatchIntake = ({
                 }
             }
 
-            const newSample = {
-                originalId: cleanId,
-                status: 'ACCEPTED',
-                rejectionReason: null,
-                receivedMass: null,
-                moistureOnArrival: null,
-                massWarningAcknowledged: false,
-                latitude: foundExpected?.coordinates?.lat ?? null,
-                longitude: foundExpected?.coordinates?.lng ?? null,
-                positionalUncertaintyM: foundExpected?.coordinates?.accuracy ?? null,
-                sampleId: foundExpected?.id,
-                siteName: foundExpected?.location || null,
-                village: null,
-                admin1: foundExpected?.country || null,
-                intakePhotos: [],
-                notes: ''
-            };
+            const newSample = rowFromExpected(cleanId, foundExpected);
 
             setSamples(prev => [newSample, ...prev]);
             setScanInput('');
@@ -245,7 +273,7 @@ const BatchIntake = ({
                     compositeRadiusM: defaults.compositeRadiusM ? parseFloat(defaults.compositeRadiusM) : null,
                     checklist: defaults.checklist
                 },
-                samples,
+                samples: samples.map(submittedRow),
                 bulkApplications: bulkApplications.map(action => ({ ...action,
                     sampleIds: action.sampleIds.filter(id => samples.some(sample => sample.originalId === id))
                 })).filter(action => action.sampleIds.length)
@@ -629,6 +657,12 @@ const BatchIntake = ({
                         {isScanning ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                         {t('samples.addSample')}
                     </button>
+                    {consignment.projectCode && (
+                        <button type="button" onClick={() => setIsPickerOpen(true)} data-testid="open-awaiting-picker"
+                            className="px-4 py-3 rounded-xl border border-sf-divider text-xs font-bold text-sf-text hover:bg-sf-canvas flex items-center gap-1.5">
+                            <ListChecks size={16} /> {t('batchReception.picker.open', 'Add samples awaiting arrival')}
+                        </button>
+                    )}
                 </div>
 
                 {/* Running Count Badge (RC-13) */}
@@ -684,6 +718,18 @@ const BatchIntake = ({
                     )}
                 </div>
 
+                {heldRows.length > 0 && (
+                    <div role="alert" className="px-4 py-3 border-b border-sf-divider bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs flex flex-wrap items-center gap-3">
+                        <PauseCircle size={16} />
+                        <span className="flex-1">{t('batchReception.heldInBox', { count: heldRows.length, ids: heldRows.map(row => row.originalId).join(', ') },
+                            'On hold, so the box can\'t be completed with them: {ids}')}</span>
+                        <button type="button" data-testid="remove-held-rows" onClick={() => {
+                            const heldIds = new Set(heldRows.map(row => row.originalId));
+                            setSamples(prev => prev.filter(row => !heldIds.has(row.originalId)));
+                            setBulkApplications(prev => prev.map(action => ({ ...action, sampleIds: action.sampleIds.filter(id => !heldIds.has(id)) })).filter(action => action.sampleIds.length));
+                        }} className="font-bold underline">{t('batchReception.removeHeld', 'Take them out of the box')}</button>
+                    </div>
+                )}
                 <div className="max-h-[450px] overflow-y-auto">
                     {samples.length === 0 ? (
                         <div className="text-center py-16 text-sf-muted">
@@ -749,6 +795,8 @@ const BatchIntake = ({
                                                 <div className="text-red-600 dark:text-red-400 font-medium text-[11px] truncate max-w-[200px]" title={s.rejectionReason}>
                                                     {s.rejectionReason || t('batchReception.nonConformance')}
                                                 </div>
+                                            ) : s.held ? (
+                                                <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-semibold"><PauseCircle size={12} /> {t('batchReception.onHold', 'On hold')}</span>
                                             ) : (
                                                 <span className="text-sf-muted">—</span>
                                             )}
@@ -811,6 +859,15 @@ const BatchIntake = ({
                     labId={receivingLabId}
                     onClose={() => setEditingSampleIdx(null)}
                     onSave={handleUpdateSample}
+                />
+            )}
+
+            {isPickerOpen && (
+                <AwaitingArrivalPicker
+                    projectCode={consignment.projectCode}
+                    existingIds={samples.map(row => row.originalId)}
+                    onAdd={handleAddFromPicker}
+                    onClose={() => setIsPickerOpen(false)}
                 />
             )}
 
