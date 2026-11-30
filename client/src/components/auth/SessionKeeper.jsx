@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { registerReloginHandler, tokenTimes } from '../../lib/sessionBridge';
+import { registerReloginHandler, tokenTimes, sessionIdentity, reloadPage } from '../../lib/sessionBridge';
 
 const REFRESH_CHECK_MS = 60 * 1000;
 
@@ -38,6 +38,19 @@ export default function SessionKeeper() {
         window.addEventListener('pointerdown', onActivity);
         return () => { window.removeEventListener('keydown', onActivity); window.removeEventListener('pointerdown', onActivity); };
     }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Every request sends the token saved for the whole browser. When another
+    // tab signs in as someone else (or signs out), this tab would keep showing
+    // the old name and menu while acting as the new person, so start over.
+    useEffect(() => {
+        if (!token || typeof window === 'undefined') return undefined;
+        const onStorage = event => {
+            if (event.key !== 'token' && event.key !== null) return;
+            if (sessionIdentity(localStorage.getItem('token')) !== sessionIdentity(token)) reloadPage();
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, [token]);
 
     if (!prompt) return null;
     const submit = async event => {

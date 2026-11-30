@@ -257,6 +257,39 @@ describe('local drafts on a shared terminal (#202 B13/B15)', () => {
     });
 });
 
+describe('another tab signs in as someone else', () => {
+    const jwt = payload => `h.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.s`;
+    const ana = jwt({ id: 'u-ana' }), anaRefreshed = jwt({ id: 'u-ana', iat: 2 }), admin = jwt({ id: 'u-admin' });
+    const asAna = jwt({ id: 'u-ana', act: { id: 'u-admin' } });
+    const storage = key => act(async () => { window.dispatchEvent(new window.StorageEvent('storage', { key })); });
+
+    test('the identity ignores a refresh but tells people and "log in as" sessions apart', () => {
+        const bridge = load('lib/sessionBridge.js');
+        expect(bridge.sessionIdentity(ana)).toBe(bridge.sessionIdentity(anaRefreshed));
+        expect(bridge.sessionIdentity(ana)).not.toBe(bridge.sessionIdentity(admin));
+        expect(bridge.sessionIdentity(ana)).not.toBe(bridge.sessionIdentity(asAna));
+        expect(bridge.sessionIdentity(null)).toBeNull();
+    });
+
+    test('the page starts over when the saved sign-in changes person or is removed, not on a refresh', async () => {
+        const bridge = load('lib/sessionBridge.js'), reloadPage = jest.fn();
+        const auth = { useAuth: () => ({ user: { id: 'u-ana', username: 'ana', name: 'Ana' }, token: ana, logout: jest.fn(), resumeSession: jest.fn() }) };
+        const SessionKeeper = load('components/auth/SessionKeeper.jsx', { axios: { post: jest.fn() }, '/AuthContext': auth,
+            '/LanguageContext': { useLanguage: () => ({ t }) }, '/sessionBridge': { ...bridge, reloadPage } }).default;
+        const root = createRoot(document.getElementById('root'));
+        await act(async () => root.render(React.createElement(SessionKeeper)));
+        localStorage.setItem('token', anaRefreshed); await storage('token');
+        localStorage.setItem('theme', 'dark'); await storage('theme');
+        expect(reloadPage).not.toHaveBeenCalled();
+        localStorage.setItem('token', admin); await storage('token');
+        expect(reloadPage).toHaveBeenCalledTimes(1);
+        localStorage.removeItem('token'); await storage(null);
+        expect(reloadPage).toHaveBeenCalledTimes(2);
+        await act(async () => root.unmount());
+        localStorage.clear();
+    });
+});
+
 describe('token expiry mid-entry (#202 B14)', () => {
     let bridge;
     beforeEach(() => { bridge = load('lib/sessionBridge.js'); });

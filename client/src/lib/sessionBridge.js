@@ -36,3 +36,18 @@ export function tokenTimes(token) {
         return null;
     }
 }
+
+// Who a token signs in as: the user plus, for "Log in as user", the admin
+// behind it. Two tokens for the same person (a silent refresh) match.
+export function sessionIdentity(token) {
+    try {
+        const payload = JSON.parse(atob(String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return payload?.id ? `${payload.id}|${payload.act?.id || ''}` : null;
+    } catch {
+        return null;
+    }
+}
+
+export function reloadPage() {
+    window.location.reload();
+}
