@@ -5629,12 +5629,13 @@
     },
     "steps": {
       "lab": "Your lab",
-      "rules": "How careful the system should be",
-      "tests": "The tests you run",
+      "rules": "Quality control",
+      "tests": "Your analyses",
       "instruments": "Your instruments",
-      "referenceSoils": "Check soils",
+      "referenceSoils": "Control samples",
       "team": "Your team",
-      "tryIt": "Try it"
+      "tryIt": "Labels",
+      "connections": "Field samples"
     },
     "checks": {
       "LAB_NAME": {
@@ -5654,16 +5655,16 @@
         "todo": "Add your logo to your certificates."
       },
       "RULE_SET_CHOSEN": {
-        "done": "You chose how careful the system should be.",
-        "todo": "Choose how careful the system should be: relaxed while your team is learning, or strict like an ISO 17025 audit."
+        "done": "You chose how strict quality control should be.",
+        "todo": "Choose how strict quality control should be: relaxed while your team is learning, or strict like an ISO 17025 audit."
       },
       "TEST_GROUP": {
-        "done": "{count, plural, one {1 group of tests is} other {# groups of tests are}} ready for reception.",
-        "todo": "Make at least one group of tests, so reception can order them in one click."
+        "done": "{count, plural, one {1 analysis package is} other {# analysis packages are}} ready for reception.",
+        "todo": "Make at least one analysis package, so reception can order analyses in one click."
       },
       "TEST_GROUP_NOT_ORDERABLE": {
-        "done": "The group \"{name}\" is ready.",
-        "todo": "The group \"{name}\" cannot be ordered yet. Open it to see what is missing."
+        "done": "The package \"{name}\" is ready.",
+        "todo": "The package \"{name}\" cannot be ordered yet. Open it to see what is missing."
       },
       "INSTRUMENT_LINKED": {
         "done": "{test} has an instrument.",
@@ -5678,12 +5679,12 @@
         "todo": "Add your instruments and the date each one was last calibrated."
       },
       "CHECK_SOIL_VALUE": {
-        "done": "Your check soil has a known value for every test.",
-        "todo": "Your check soil needs a known value for {count, plural, one {1 test} other {# tests}}: {list}."
+        "done": "Your control sample has a known value for every analysis.",
+        "todo": "Your control sample needs a known value for {count, plural, one {1 analysis} other {# analyses}}: {list}."
       },
       "CERTIFIED_SOIL_VALUE": {
-        "done": "Your certified soil has a value for every test.",
-        "todo": "Your certified soil needs its certificate value for {count, plural, one {1 test} other {# tests}}: {list}."
+        "done": "Your certified reference material (CRM) has a value for every analysis.",
+        "todo": "Your certified reference material (CRM) needs its certificate value for {count, plural, one {1 analysis} other {# analyses}}: {list}."
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 person checks and signs} other {# people check and sign}} results.",
@@ -5694,12 +5695,8 @@
         "todo": "Add the people who receive samples. For now only the manager can."
       },
       "PERSON_TESTS": {
-        "done": "{count, plural, one {1 person does} other {# people do}} the tests.",
-        "todo": "Add the people who do the tests. For now only the manager can."
-      },
-      "SECOND_SIGNER": {
-        "done": "Two people can check results.",
-        "todo": "Your rules ask for a second person to check results. Add another manager."
+        "done": "{count, plural, one {1 person does} other {# people do}} the analyses.",
+        "todo": "Add the people who do the analyses. For now only the manager can."
       },
       "EVERYONE_SIGNED_IN": {
         "done": "Everyone has signed in and set their own password.",
@@ -5708,6 +5705,14 @@
       "LABEL_PRINTED": {
         "done": "You printed a label, so your printer works.",
         "todo": "Print one label and scan it back, to test your printer and scanner."
+      },
+      "KOBO_CONNECTED": {
+        "done": "KoboToolbox is connected.",
+        "todo": "Connect your KoboToolbox form: open Projects, choose your project and press \"Connect KoboToolbox\"."
+      },
+      "NO_LABEL_PRINTER": {
+        "done": "Your lab doesn't print labels.",
+        "todo": "Your lab doesn't print labels."
       }
     },
     "openWizard": "Set up step by step"
@@ -5718,8 +5723,8 @@
     "welcome": {
       "language": "Which language do you want to use?",
       "point1": "We ask one simple question at a time about how your lab works.",
-      "point2": "Most answers are already filled in. If they look right, just press Next.",
-      "point3": "Everything saves as you go. You can stop and come back later.",
+      "point2": "Some steps can wait. When you skip one, we tell you what that means.",
+      "point3": "Each step saves when you finish it. You can stop and come back later.",
       "point4": "You can change every answer later.",
       "start": "Let's start"
     },
@@ -5730,8 +5735,7 @@
       "timezone": "Time zone",
       "chooseTimezone": "Choose your time zone",
       "email": "Email your staff can write to for help",
-      "logoHint": "Your logo can be added later from",
-      "logoLink": "Branding"
+      "logoLater": "You can add your logo after setup, in Admin Panel under Branding. It stays on your list until then."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -5739,38 +5743,39 @@
       "changeLater": "You can change this any time. Each change is recorded with a reason.",
       "BASIC": {
         "title": "Relaxed",
-        "body": "Warns you when a check looks wrong, but lets you carry on. Good while your team is learning.",
+        "body": "Warns you when a quality control result looks wrong, but lets you carry on. Good while your team is learning.",
         "tag": "Good while learning"
       },
       "ISO17025_STRICT": {
         "title": "Strict",
-        "body": "Stops the batch when a check fails, and asks for a check soil and a certified soil, like an ISO 17025 audit expects."
+        "body": "Stops the batch when a quality control result fails, and asks for a control sample and a certified reference material (CRM), like an ISO 17025 audit expects."
       },
       "ADVISORY": {
         "title": "Just keep track",
-        "body": "Records your checks and shows advice, but never stops your work."
+        "body": "Records your quality control results and shows advice, but never stops your work."
       }
     },
     "tests": {
-      "make": "Make a new group of tests",
-      "groupName": "Name of the group, for example \"Basic fertility\"",
-      "search": "Find a test",
-      "save": "Save the group ({count, plural, one {1 test} other {# tests}})"
+      "make": "Make a new analysis package",
+      "groupName": "Name of the package, for example \"Basic fertility\"",
+      "search": "Find an analysis",
+      "save": "Save the package ({count, plural, one {1 analysis} other {# analyses}})"
     },
     "cancel": "Cancel",
     "qc": {
       "batch": "A batch holds up to {count} samples.",
       "blank": "{count, plural, one {1 blank} other {# blanks}} in every batch.",
       "duplicate": "A duplicate every {count} samples.",
-      "lrm": "{count, plural, one {1 check soil} other {# check soils}} in every batch.",
-      "crm": "A certified soil every {count} batches, starting with the first.",
-      "modeBlock": "If a check fails, the batch stops until someone decides what to do.",
-      "modeWarn": "If a check fails, you see a warning and can carry on.",
-      "modeAdvice": "Checks are recorded as advice and never stop your work.",
-      "none": "No checks are asked for in a batch.",
-      "perTest": "Some tests have their own numbers. You can see and change them on the Policies page.",
+      "lrm": "{count, plural, one {1 control sample} other {# control samples}} in every batch.",
+      "crm": "A certified reference material (CRM) every {count} batches, starting with the first.",
+      "modeBlock": "If a quality control result fails, the batch stops until someone decides what to do.",
+      "modeWarn": "If a quality control result fails, you see a warning and can carry on.",
+      "modeAdvice": "Quality control results are recorded as advice and never stop your work.",
+      "none": "No quality control samples are asked for in a batch.",
       "yes": "Yes, that's how we work",
-      "change": "Change it"
+      "chooseFirst": "First choose how strict quality control should be. This page then shows what that choice asks for in every batch.",
+      "goChoose": "Go to that step",
+      "fineTune": "If your lab works with different numbers, you can change each one after setup, on the Policies page. To change the overall choice, go back one step."
     },
     "instruments": {
       "lastCalibrated": "Last calibrated {date}",
@@ -5779,16 +5784,16 @@
       "add": "Add an instrument"
     },
     "soils": {
-      "which": "Which soil are these values for?",
-      "newSoil": "A new soil",
-      "crmName": "Name of the certified soil",
-      "lrmName": "Name of your check soil",
+      "which": "Which material are these values for?",
+      "newSoil": "A new one",
+      "crmName": "Name of the certified reference material",
+      "lrmName": "Name of your control sample",
       "lot": "Bottle or lot number",
-      "test": "Test",
+      "test": "Analysis",
       "value": "Known value",
       "partial": "Fill in the values you have. You can add the rest later.",
-      "notNeeded": "With the rules you chose, your batches don't need a check soil. Nothing to do here.",
-      "explain": "A check soil is a soil you already know the answer for. You run it with every batch to make sure your results are right."
+      "notNeeded": "With the choice you made, your batches don't need a control sample. Nothing to do here.",
+      "explain": "A control sample is a soil your lab keeps and already knows the result for (an in-house reference material). You analyse it with every batch to confirm the results are right. A certified reference material (CRM) is a bought soil that comes with a certificate of its values."
     },
     "team": {
       "add": "Add a person",
@@ -5796,14 +5801,15 @@
       "jobs": {
         "LAB_MANAGER": "Checks and signs results",
         "SAMPLE_RECEPTION": "Receives samples",
-        "LAB_TECHNICIAN": "Does the tests",
+        "LAB_TECHNICIAN": "Does the analyses",
         "AUDIT_USER": "Quality checks"
       }
     },
     "connections": {
-      "kobo": "If you collect samples in the field with KoboToolbox, connect your form from the project page. Samples then arrive at reception by themselves.",
-      "open": "Open projects",
-      "skip": "If not, just press Next."
+      "explain": "KoboToolbox is a phone app some projects use to record samples in the field. If you use it, the samples can arrive at reception by themselves.",
+      "yes": "Yes, we use it",
+      "no": "No, we don't",
+      "yesNext": "Good. Connecting a form needs your project and your KoboToolbox key, so it is done after setup: open Projects, choose your project and press \"Connect KoboToolbox\". It stays on your list until then."
     },
     "tryIt": {
       "step1": "Choose the label size you use and print the test label below.",
@@ -5820,8 +5826,9 @@
       "scanHint": "Most scanners press Enter by themselves. If yours does not, press Enter.",
       "mismatch": "That is not the code on the test label. Check that you scanned the new label and try again.",
       "passed": "Your printer and scanner work. You are ready for real samples.",
-      "realSample": "Want to try with a real sample too? You can receive one in",
-      "reception": "Sample Reception"
+      "noPrinter": "We don't print labels",
+      "noPrinterChosen": "You told us your lab doesn't print labels. You can still write the sample code on each bag by hand. Nothing to do here.",
+      "hasPrinter": "We do have a label printer"
     },
     "ready": {
       "mustDo": "Still to do before the first real sample",
@@ -5848,47 +5855,54 @@
       "lab": {
         "short": "Your lab",
         "question": "Tell us about your lab",
-        "why": "This name appears on every certificate you send."
+        "why": "This name appears on every certificate you send.",
+        "skipNote": "Until this is done, certificates show \"My Laboratory\" and staff have nobody to write to for help."
       },
       "rules": {
-        "short": "How careful",
-        "question": "How careful should the system be?",
-        "why": "This decides what happens when a check in a batch looks wrong."
+        "short": "Quality control",
+        "question": "How strict should quality control be?",
+        "why": "This decides what happens when a quality control result in a batch looks wrong.",
+        "skipNote": "Until you choose, the system works as Strict."
       },
       "tests": {
-        "short": "Tests",
-        "question": "Which tests do you run?",
-        "why": "Group the tests you usually do together, so reception can order them in one click."
+        "short": "Analyses",
+        "question": "Which analyses do you run?",
+        "why": "An analysis package holds the analyses you usually order together, so reception can order them in one click.",
+        "skipNote": "Reception cannot order analyses until there is at least one analysis package."
       },
       "qc": {
-        "short": "Checks",
-        "question": "How do you check your results?",
-        "why": "These come from the choice you just made. If they match how you work, just say yes."
+        "short": "In every batch",
+        "question": "Is this how you check a batch?",
+        "why": "Quality control (QC) means the blanks, duplicates and control samples in a batch. These numbers come from the choice you made.",
+        "skipNote": "Until you choose, the system works as Strict."
       },
       "instruments": {
         "short": "Instruments",
         "question": "Which instruments do you use?",
-        "why": "Add your balance, pH meter and so on, and when each one was last calibrated."
+        "why": "Add your balance, pH meter and so on, and when each one was last calibrated.",
+        "skipNote": "Results for analyses that need an instrument cannot be recorded until one is added and calibrated."
       },
       "referenceSoils": {
-        "short": "Check soils",
-        "question": "Do you use a check soil?",
-        "why": "Your batches use it to show that the results are right."
+        "short": "Control samples",
+        "question": "Do you have a control sample?",
+        "why": "Your batches use it to show that the results are right.",
+        "skipNote": "Batches for these analyses will stop at quality control until the values are entered. If you have no control sample yet, go back and choose Relaxed."
       },
       "team": {
         "short": "Team",
         "question": "Who works in your lab?",
-        "why": "Add each person and what they do. Everyone gets their own login."
+        "why": "Add each person and what they do. Everyone gets their own login.",
+        "skipNote": "Nobody can check and sign results until a lab manager is added."
       },
       "connections": {
-        "short": "Connections",
+        "short": "Field samples",
         "question": "Do you collect samples with KoboToolbox?",
         "why": "Only some labs use this."
       },
       "tryIt": {
-        "short": "Try it",
-        "question": "Let's try it",
-        "why": "Print one label and scan it back. If that works, your printer and scanner are ready."
+        "short": "Labels",
+        "question": "Does your label printer work?",
+        "why": "Print one test label and scan it back. If that works, your printer and scanner are ready."
       },
       "ready": {
         "short": "Ready",
@@ -5898,6 +5912,21 @@
     },
     "settingUp": "Setting up your lab",
     "signOut": "Sign out",
-    "leave": "Leave setup and go to the dashboard"
+    "leave": "Leave setup and go to the dashboard",
+    "saveContinue": "Save and continue",
+    "seeAllSteps": "See all steps",
+    "state": {
+      "ok": "Done",
+      "block": "To do",
+      "later": "Can wait",
+      "open": "Not answered yet"
+    },
+    "unsaved": {
+      "title": "What you typed on this page is not saved yet.",
+      "stay": "Stay and save it",
+      "leave": "Leave without saving"
+    },
+    "skipMeans": "If you skip:",
+    "openLabWhen": "This button works once nothing is left in the first list above."
   }
 }

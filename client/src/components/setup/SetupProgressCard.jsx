@@ -8,7 +8,8 @@ import { setupLaterChosen } from './setupLater';
 
 // Shown on a manager's dashboard until their lab has nothing left to set up.
 // While something still blocks a first real sample, the manager is taken
-// straight to the wizard, unless they chose "I'll do this later" this session.
+// straight to the wizard, unless they chose "I'll do this later" this session
+// or the lab is already open (it pressed "Open the lab" or holds a sample).
 export default function SetupProgressCard() {
     const { user, hasPermission } = useAuth();
     const { t } = useLanguage();
@@ -16,7 +17,7 @@ export default function SetupProgressCard() {
     const { data } = useLabReadiness(canSee ? user.labId : null);
     if (!canSee || !data || data.result === 'READY') return null;
     const almost = data.result === 'ALMOST';
-    if (almost && !setupLaterChosen(user.labId)) return <Navigate to="/setup/wizard" replace />;
+    if (almost && !data.opened && !setupLaterChosen(user.labId)) return <Navigate to="/setup/wizard" replace />;
     return (
         <section aria-labelledby="setup-progress-title"
             className={`border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${almost ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'}`}>

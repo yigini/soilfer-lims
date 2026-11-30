@@ -18,9 +18,10 @@ describe('setup wizard screens', () => {
 
     test('a manager of a lab that is not ready lands in the wizard, until they choose later', () => {
         const card = read('components/setup/SetupProgressCard.jsx');
-        expect(card).toMatch(/if \(almost && !setupLaterChosen\(user\.labId\)\) return <Navigate to="\/setup\/wizard" replace \/>;/);
+        // A lab that is already open (it pressed "Open the lab" or holds a sample) is never pulled back in.
+        expect(card).toMatch(/if \(almost && !data\.opened && !setupLaterChosen\(user\.labId\)\) return <Navigate to="\/setup\/wizard" replace \/>;/);
         expect(card).toContain("hasPermission('MANAGE_BRANDING')");
-        expect(shell).toMatch(/const later = \(\) => \{ markSetupLater\(user\?\.labId \|\| labId\); navigate\('\/'\); \};/);
+        expect(shell).toMatch(/const leave = \(\) => \{ markSetupLater\(user\?\.labId \|\| labId\); navigate\('\/'\); \};/);
         const auth = read('context/AuthContext.jsx');
         expect(auth).toMatch(/const login = [\s\S]*?clearSetupLater\(\)/);
         expect(auth).toMatch(/const logout = [\s\S]*?clearSetupLater\(\)/);
@@ -47,6 +48,10 @@ describe('setup wizard screens', () => {
         const stepKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*Component:/g)].map(match => match[1]);
         expect(stepKeys).toEqual(['welcome', 'lab', 'rules', 'tests', 'qc', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'ready']);
         for (const key of stepKeys) for (const part of ['short', 'question', 'why']) keys.add(`setupWizard.steps.${key}.${part}`);
+        const skipNoteKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*\n\s+skipNote:/g)].map(match => match[1]);
+        expect(skipNoteKeys).toEqual(['lab', 'rules', 'tests', 'qc', 'instruments', 'referenceSoils', 'team']);
+        for (const key of skipNoteKeys) keys.add(`setupWizard.steps.${key}.skipNote`);
+        for (const state of ['ok', 'block', 'later', 'open']) keys.add(`setupWizard.state.${state}`);
         for (const code of ['BASIC', 'ISO17025_STRICT', 'ADVISORY']) for (const part of ['title', 'body']) keys.add(`setupWizard.rules.${code}.${part}`);
         for (const role of ['LAB_MANAGER', 'SAMPLE_RECEPTION', 'LAB_TECHNICIAN', 'AUDIT_USER']) keys.add(`setupWizard.team.jobs.${role}`);
         expect(keys.size).toBeGreaterThan(90);
@@ -55,6 +60,36 @@ describe('setup wizard screens', () => {
             const missing = [...keys].filter(key => typeof lookup(tree, key) !== 'string');
             expect({ locale, missing }).toEqual({ locale, missing: [] });
         }
+    });
+
+    test('a step that is not done offers only to skip it, and says what skipping means', () => {
+        expect(shell).toContain("const notDone = status !== 'ok' && Boolean(step.readinessKey) && !(step.answerIsEnough && status);");
+        expect(shell).toContain('const showNext = !last && !notDone && !step.ownsNext;');
+        expect(shell).toMatch(/showSkip && status === 'block' && step\.skipNote/);
+    });
+
+    test('leaving a page with unsaved typing asks first', () => {
+        expect(shell).toContain('if (dirty && !force) { setPending(action); return; }');
+        expect(shell).toContain("window.addEventListener('beforeunload', warn)");
+        expect(steps).toMatch(/onDirty\?\.\(true\)/);
+        // The lab form saves and moves on with one button.
+        expect(steps).toMatch(/await reload\(\);\s+onNext\?\.\(\{ saved: true \}\);/);
+    });
+
+    test('the wizard keeps people inside it and asks instead of assuming', () => {
+        // No links out to other pages from a step, apart from the readiness list's own fix links.
+        expect(steps).not.toMatch(/to="\/(admin|projects|reception|policies)/);
+        expect(steps).toContain("saveAnswer(labId, { kobo: value })");
+        expect(steps).toContain("saveAnswer(labId, { labelPrinter: value })");
+        expect(shell).toMatch(/axios\.post\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/answers`, \{ opened: true \}\)/);
+    });
+
+    test('the wizard uses lab terms, not invented ones', () => {
+        const en = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', 'en.json'), 'utf8'));
+        const text = JSON.stringify([en.setupWizard, en.setupReadiness]);
+        expect(text).not.toMatch(/check soil|certified soil|group of tests/i);
+        expect(text).toContain('control sample');
+        expect(text).toContain('certified reference material (CRM)');
     });
 
     test('rule choices are saved through the audited policy route with a reason', () => {

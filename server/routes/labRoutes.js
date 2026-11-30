@@ -737,4 +737,15 @@ router.post('/:id/setup/label-test', checkPermission('MANAGE_BRANDING'), async (
     }
 });
 
+// ─── POST /api/labs/:id/setup/answers ─── Setup wizard answers kept on the lab (Kobo yes/no, no label printer, lab opened)
+router.post('/:id/setup/answers', checkPermission('MANAGE_BRANDING'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        res.json(await readiness.saveSetup(req.user, req.params.id, req.body || {}));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[POST /api/labs/${req.params.id}/setup/answers]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to save the setup answer', code: err.code || 'SETUP_ANSWER_FAILED' });
+    }
+});
+
 module.exports = router;

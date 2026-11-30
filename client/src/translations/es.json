@@ -5629,12 +5629,13 @@
     },
     "steps": {
       "lab": "Su laboratorio",
-      "rules": "Qué tan estricto debe ser el sistema",
-      "tests": "Los análisis que hace",
+      "rules": "Control de calidad",
+      "tests": "Sus análisis",
       "instruments": "Sus instrumentos",
-      "referenceSoils": "Suelos de control",
+      "referenceSoils": "Muestras de control",
       "team": "Su equipo",
-      "tryIt": "Pruébelo"
+      "tryIt": "Etiquetas",
+      "connections": "Muestras de campo"
     },
     "checks": {
       "LAB_NAME": {
@@ -5654,16 +5655,16 @@
         "todo": "Añada su logotipo a sus certificados."
       },
       "RULE_SET_CHOSEN": {
-        "done": "Eligió qué tan estricto debe ser el sistema.",
-        "todo": "Elija qué tan estricto debe ser el sistema: flexible mientras el equipo aprende, o estricto como en una auditoría ISO 17025."
+        "done": "Eligió qué tan estricto debe ser el control de calidad.",
+        "todo": "Elija qué tan estricto debe ser el control de calidad: flexible mientras el equipo aprende, o estricto como en una auditoría ISO 17025."
       },
       "TEST_GROUP": {
-        "done": "{count, plural, one {1 grupo de análisis está listo} other {# grupos de análisis están listos}} para recepción.",
-        "todo": "Cree al menos un grupo de análisis, para que recepción pueda pedirlos con un clic."
+        "done": "{count, plural, one {1 paquete de análisis está listo} other {# paquetes de análisis están listos}} para recepción.",
+        "todo": "Cree al menos un paquete de análisis, para que recepción pueda pedir los análisis con un clic."
       },
       "TEST_GROUP_NOT_ORDERABLE": {
-        "done": "El grupo «{name}» está listo.",
-        "todo": "El grupo «{name}» todavía no se puede pedir. Ábralo para ver qué falta."
+        "done": "El paquete «{name}» está listo.",
+        "todo": "El paquete «{name}» todavía no se puede pedir. Ábralo para ver qué falta."
       },
       "INSTRUMENT_LINKED": {
         "done": "{test} tiene un instrumento.",
@@ -5678,12 +5679,12 @@
         "todo": "Añada sus instrumentos y la fecha de la última calibración de cada uno."
       },
       "CHECK_SOIL_VALUE": {
-        "done": "Su suelo de control tiene un valor conocido para cada análisis.",
-        "todo": "Su suelo de control necesita un valor conocido para {count, plural, one {1 análisis} other {# análisis}}: {list}."
+        "done": "Su muestra de control tiene un valor conocido para cada análisis.",
+        "todo": "Su muestra de control necesita un valor conocido para {count, plural, one {1 análisis} other {# análisis}}: {list}."
       },
       "CERTIFIED_SOIL_VALUE": {
-        "done": "Su suelo certificado tiene un valor para cada análisis.",
-        "todo": "Su suelo certificado necesita el valor de su certificado para {count, plural, one {1 análisis} other {# análisis}}: {list}."
+        "done": "Su material de referencia certificado (MRC) tiene un valor para cada análisis.",
+        "todo": "Su material de referencia certificado (MRC) necesita el valor de su certificado para {count, plural, one {1 análisis} other {# análisis}}: {list}."
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 persona revisa y firma} other {# personas revisan y firman}} los resultados.",
@@ -5697,10 +5698,6 @@
         "done": "{count, plural, one {1 persona hace} other {# personas hacen}} los análisis.",
         "todo": "Añada a las personas que hacen los análisis. Por ahora solo el responsable puede hacerlo."
       },
-      "SECOND_SIGNER": {
-        "done": "Dos personas pueden revisar los resultados.",
-        "todo": "Sus reglas piden una segunda persona para revisar los resultados. Añada otro responsable."
-      },
       "EVERYONE_SIGNED_IN": {
         "done": "Todos han entrado y han elegido su contraseña.",
         "todo": "{count, plural, one {1 persona todavía no ha entrado} other {# personas todavía no han entrado}}. Envíeles de nuevo su enlace."
@@ -5708,6 +5705,14 @@
       "LABEL_PRINTED": {
         "done": "Imprimió una etiqueta, así que su impresora funciona.",
         "todo": "Imprima una etiqueta y escanéela, para probar su impresora y su lector."
+      },
+      "KOBO_CONNECTED": {
+        "done": "KoboToolbox está conectado.",
+        "todo": "Conecte su formulario de KoboToolbox: abra Proyectos, elija su proyecto y pulse \"Conectar KoboToolbox\"."
+      },
+      "NO_LABEL_PRINTER": {
+        "done": "Su laboratorio no imprime etiquetas.",
+        "todo": "Su laboratorio no imprime etiquetas."
       }
     },
     "openWizard": "Configurar paso a paso"
@@ -5718,8 +5723,8 @@
     "welcome": {
       "language": "¿Qué idioma quiere usar?",
       "point1": "Hacemos una pregunta sencilla cada vez sobre cómo funciona su laboratorio.",
-      "point2": "La mayoría de las respuestas ya están rellenas. Si le parecen bien, pulse Siguiente.",
-      "point3": "Todo se guarda sobre la marcha. Puede parar y volver más tarde.",
+      "point2": "Algunos pasos pueden esperar. Si omite uno, le decimos qué significa.",
+      "point3": "Cada paso se guarda cuando lo termina. Puede parar y volver más tarde.",
       "point4": "Puede cambiar cada respuesta más tarde.",
       "start": "Empezar"
     },
@@ -5730,8 +5735,7 @@
       "timezone": "Zona horaria",
       "chooseTimezone": "Elija su zona horaria",
       "email": "Correo al que su personal puede escribir para pedir ayuda",
-      "logoHint": "Puede añadir su logotipo más tarde desde",
-      "logoLink": "Imagen de marca"
+      "logoLater": "Puede añadir su logotipo después de la configuración, en el Panel de administración, en Marca. Queda en su lista hasta entonces."
     },
     "save": "Guardar",
     "saving": "Guardando…",
@@ -5739,38 +5743,39 @@
       "changeLater": "Puede cambiar esto en cualquier momento. Cada cambio queda registrado con un motivo.",
       "BASIC": {
         "title": "Flexible",
-        "body": "Le avisa cuando un control parece incorrecto, pero le deja continuar. Bueno mientras el equipo aprende.",
+        "body": "Le avisa cuando un resultado de control de calidad parece incorrecto, pero le deja continuar. Bueno mientras el equipo aprende.",
         "tag": "Bueno para aprender"
       },
       "ISO17025_STRICT": {
         "title": "Estricto",
-        "body": "Detiene el lote cuando un control falla y pide un suelo de control y un suelo certificado, como espera una auditoría ISO 17025."
+        "body": "Detiene el lote cuando un resultado de control de calidad falla y pide una muestra de control y un material de referencia certificado (MRC), como espera una auditoría ISO 17025."
       },
       "ADVISORY": {
         "title": "Solo registrar",
-        "body": "Registra sus controles y da consejos, pero nunca detiene su trabajo."
+        "body": "Registra sus resultados de control de calidad y da consejos, pero nunca detiene su trabajo."
       }
     },
     "tests": {
-      "make": "Crear un nuevo grupo de análisis",
-      "groupName": "Nombre del grupo, por ejemplo \"Fertilidad básica\"",
+      "make": "Crear un nuevo paquete de análisis",
+      "groupName": "Nombre del paquete, por ejemplo \"Fertilidad básica\"",
       "search": "Buscar un análisis",
-      "save": "Guardar el grupo ({count, plural, one {1 análisis} other {# análisis}})"
+      "save": "Guardar el paquete ({count, plural, one {1 análisis} other {# análisis}})"
     },
     "cancel": "Cancelar",
     "qc": {
       "batch": "Un lote tiene hasta {count} muestras.",
       "blank": "{count, plural, one {1 blanco} other {# blancos}} en cada lote.",
       "duplicate": "Un duplicado cada {count} muestras.",
-      "lrm": "{count, plural, one {1 suelo de control} other {# suelos de control}} en cada lote.",
-      "crm": "Un suelo certificado cada {count} lotes, empezando por el primero.",
-      "modeBlock": "Si un control falla, el lote se detiene hasta que alguien decida qué hacer.",
-      "modeWarn": "Si un control falla, verá un aviso y podrá continuar.",
-      "modeAdvice": "Los controles se registran como consejo y nunca detienen su trabajo.",
-      "none": "No se piden controles en un lote.",
-      "perTest": "Algunos análisis tienen sus propios números. Puede verlos y cambiarlos en la página Políticas.",
+      "lrm": "{count, plural, one {1 muestra de control} other {# muestras de control}} en cada lote.",
+      "crm": "Un material de referencia certificado (MRC) cada {count} lotes, empezando por el primero.",
+      "modeBlock": "Si un resultado de control de calidad falla, el lote se detiene hasta que alguien decida qué hacer.",
+      "modeWarn": "Si un resultado de control de calidad falla, verá un aviso y podrá continuar.",
+      "modeAdvice": "Los resultados de control de calidad se registran como consejo y nunca detienen su trabajo.",
+      "none": "No se piden muestras de control de calidad en un lote.",
       "yes": "Sí, así trabajamos",
-      "change": "Cambiar"
+      "chooseFirst": "Primero elija qué tan estricto debe ser el control de calidad. Esta página muestra después lo que esa elección pide en cada lote.",
+      "goChoose": "Ir a ese paso",
+      "fineTune": "Si su laboratorio trabaja con otros números, puede cambiar cada uno después de la configuración, en la página Políticas. Para cambiar la elección general, vuelva un paso atrás."
     },
     "instruments": {
       "lastCalibrated": "Última calibración el {date}",
@@ -5779,16 +5784,16 @@
       "add": "Añadir un instrumento"
     },
     "soils": {
-      "which": "¿Para qué suelo son estos valores?",
-      "newSoil": "Un suelo nuevo",
-      "crmName": "Nombre del suelo certificado",
-      "lrmName": "Nombre de su suelo de control",
+      "which": "¿Para qué material son estos valores?",
+      "newSoil": "Uno nuevo",
+      "crmName": "Nombre del material de referencia certificado",
+      "lrmName": "Nombre de su muestra de control",
       "lot": "Número de frasco o de lote",
       "test": "Análisis",
       "value": "Valor conocido",
       "partial": "Rellene los valores que tenga. Puede añadir el resto más tarde.",
-      "notNeeded": "Con las reglas que eligió, sus lotes no necesitan suelo de control. Nada que hacer aquí.",
-      "explain": "Un suelo de control es un suelo cuyo resultado ya conoce. Lo analiza con cada lote para comprobar que sus resultados son correctos."
+      "notNeeded": "Con la elección que hizo, sus lotes no necesitan muestra de control. Nada que hacer aquí.",
+      "explain": "Una muestra de control es un suelo que su laboratorio guarda y cuyo resultado ya conoce (un material de referencia interno). La analiza con cada lote para confirmar que los resultados son correctos. Un material de referencia certificado (MRC) es un suelo comprado que viene con un certificado de sus valores."
     },
     "team": {
       "add": "Añadir una persona",
@@ -5801,9 +5806,10 @@
       }
     },
     "connections": {
-      "kobo": "Si recoge muestras en el campo con KoboToolbox, conecte su formulario desde la página del proyecto. Las muestras llegarán solas a recepción.",
-      "open": "Abrir proyectos",
-      "skip": "Si no, pulse Siguiente."
+      "explain": "KoboToolbox es una aplicación de teléfono que algunos proyectos usan para registrar muestras en el campo. Si la usa, las muestras pueden llegar solas a recepción.",
+      "yes": "Sí, lo usamos",
+      "no": "No, no lo usamos",
+      "yesNext": "Muy bien. Para conectar un formulario hacen falta su proyecto y su clave de KoboToolbox, así que se hace después de la configuración: abra Proyectos, elija su proyecto y pulse \"Conectar KoboToolbox\". Queda en su lista hasta entonces."
     },
     "tryIt": {
       "step1": "Elija el tamaño de etiqueta que usa e imprima la etiqueta de prueba de abajo.",
@@ -5820,8 +5826,9 @@
       "scanHint": "La mayoría de los lectores pulsan Intro solos. Si el suyo no lo hace, pulse Intro.",
       "mismatch": "Ese no es el código de la etiqueta de prueba. Compruebe que escaneó la etiqueta nueva e inténtelo de nuevo.",
       "passed": "Su impresora y su lector funcionan. Está listo para muestras reales.",
-      "realSample": "¿Quiere probar también con una muestra real? Puede recibir una en",
-      "reception": "Recepción de muestras"
+      "noPrinter": "No imprimimos etiquetas",
+      "noPrinterChosen": "Nos dijo que su laboratorio no imprime etiquetas. Puede escribir el código de la muestra a mano en cada bolsa. Nada que hacer aquí.",
+      "hasPrinter": "Sí tenemos una impresora de etiquetas"
     },
     "ready": {
       "mustDo": "Aún por hacer antes de la primera muestra real",
@@ -5848,47 +5855,54 @@
       "lab": {
         "short": "Su laboratorio",
         "question": "Cuéntenos sobre su laboratorio",
-        "why": "Este nombre aparece en cada certificado que envía."
+        "why": "Este nombre aparece en cada certificado que envía.",
+        "skipNote": "Hasta que esté hecho, los certificados muestran \"My Laboratory\" y el personal no tiene a quién escribir para pedir ayuda."
       },
       "rules": {
-        "short": "Exigencia",
-        "question": "¿Qué tan exigente debe ser el sistema?",
-        "why": "Esto decide qué pasa cuando un control de un lote parece incorrecto."
+        "short": "Control de calidad",
+        "question": "¿Qué tan estricto debe ser el control de calidad?",
+        "why": "Esto decide qué pasa cuando un resultado de control de calidad de un lote parece incorrecto.",
+        "skipNote": "Hasta que elija, el sistema funciona como Estricto."
       },
       "tests": {
         "short": "Análisis",
         "question": "¿Qué análisis hace?",
-        "why": "Agrupe los análisis que suele hacer juntos, para que recepción los pida en un clic."
+        "why": "Un paquete de análisis reúne los análisis que suele pedir juntos, para que recepción los pida en un clic.",
+        "skipNote": "Recepción no puede pedir análisis hasta que haya al menos un paquete de análisis."
       },
       "qc": {
-        "short": "Controles",
-        "question": "¿Cómo controla sus resultados?",
-        "why": "Esto viene de la elección que acaba de hacer. Si coincide con su forma de trabajar, diga que sí."
+        "short": "En cada lote",
+        "question": "¿Es así como controla un lote?",
+        "why": "El control de calidad (CC) son los blancos, los duplicados y las muestras de control de un lote. Estos números vienen de la elección que hizo.",
+        "skipNote": "Hasta que elija, el sistema funciona como Estricto."
       },
       "instruments": {
         "short": "Instrumentos",
         "question": "¿Qué instrumentos usa?",
-        "why": "Añada su balanza, su pH-metro, etc., y cuándo se calibró cada uno por última vez."
+        "why": "Añada su balanza, su pH-metro, etc., y cuándo se calibró cada uno por última vez.",
+        "skipNote": "Los resultados de los análisis que necesitan un instrumento no se pueden registrar hasta que se añada y calibre uno."
       },
       "referenceSoils": {
-        "short": "Suelos de control",
-        "question": "¿Usa un suelo de control?",
-        "why": "Sus lotes lo usan para demostrar que los resultados son correctos."
+        "short": "Muestras de control",
+        "question": "¿Tiene una muestra de control?",
+        "why": "Sus lotes lo usan para demostrar que los resultados son correctos.",
+        "skipNote": "Los lotes de estos análisis se detendrán en el control de calidad hasta que se introduzcan los valores. Si aún no tiene una muestra de control, vuelva atrás y elija Flexible."
       },
       "team": {
         "short": "Equipo",
         "question": "¿Quién trabaja en su laboratorio?",
-        "why": "Añada a cada persona y lo que hace. Cada uno tiene su propio acceso."
+        "why": "Añada a cada persona y lo que hace. Cada uno tiene su propio acceso.",
+        "skipNote": "Nadie puede revisar y firmar resultados hasta que se añada un responsable de laboratorio."
       },
       "connections": {
-        "short": "Conexiones",
+        "short": "Muestras de campo",
         "question": "¿Recoge muestras con KoboToolbox?",
         "why": "Solo algunos laboratorios lo usan."
       },
       "tryIt": {
-        "short": "Pruébelo",
-        "question": "Probémoslo",
-        "why": "Imprima una etiqueta y escanéela. Si funciona, su impresora y su lector están listos."
+        "short": "Etiquetas",
+        "question": "¿Funciona su impresora de etiquetas?",
+        "why": "Imprima una etiqueta de prueba y escanéela. Si funciona, su impresora y su lector están listos."
       },
       "ready": {
         "short": "Listo",
@@ -5898,6 +5912,21 @@
     },
     "settingUp": "Preparando su laboratorio",
     "signOut": "Cerrar sesión",
-    "leave": "Salir de la configuración e ir al panel"
+    "leave": "Salir de la configuración e ir al panel",
+    "saveContinue": "Guardar y continuar",
+    "seeAllSteps": "Ver todos los pasos",
+    "state": {
+      "ok": "Hecho",
+      "block": "Por hacer",
+      "later": "Puede esperar",
+      "open": "Aún sin respuesta"
+    },
+    "unsaved": {
+      "title": "Lo que escribió en esta página aún no está guardado.",
+      "stay": "Quedarme y guardar",
+      "leave": "Salir sin guardar"
+    },
+    "skipMeans": "Si lo omite:",
+    "openLabWhen": "Este botón funciona cuando no quede nada en la primera lista de arriba."
   }
 }

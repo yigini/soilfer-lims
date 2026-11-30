@@ -3,12 +3,13 @@
 
 const STEP_TITLES = {
     lab: 'Your lab',
-    rules: 'How careful the system should be',
-    tests: 'The tests you run',
+    rules: 'Quality control',
+    tests: 'Your analyses',
     instruments: 'Your instruments',
-    referenceSoils: 'Check soils',
+    referenceSoils: 'Control samples',
     team: 'Your team',
-    tryIt: 'Try it'
+    connections: 'Field samples',
+    tryIt: 'Labels'
 };
 
 const CHECK_TEXT = {
@@ -16,28 +17,29 @@ const CHECK_TEXT = {
     LAB_TIMEZONE: ['Time zone: {timezone}', 'Choose your time zone, so dates and times match the clock on your wall.'],
     SUPPORT_CONTACT: ['Staff know who to ask for help.', 'Add a support email, so staff know who to ask for help.'],
     LAB_LOGO: ['Your logo is on your certificates.', 'Add your logo to your certificates.'],
-    RULE_SET_CHOSEN: ['You chose how careful the system should be.',
-        'Choose how careful the system should be: relaxed while your team is learning, or strict like an ISO 17025 audit.'],
-    TEST_GROUP: ['{count, plural, one {1 group of tests is} other {# groups of tests are}} ready for reception.',
-        'Make at least one group of tests, so reception can order them in one click.'],
-    TEST_GROUP_NOT_ORDERABLE: ['The group "{name}" is ready.', 'The group "{name}" cannot be ordered yet. Open it to see what is missing.'],
+    RULE_SET_CHOSEN: ['You chose how strict quality control should be.',
+        'Choose how strict quality control should be: relaxed while your team is learning, or strict like an ISO 17025 audit.'],
+    TEST_GROUP: ['{count, plural, one {1 analysis package is} other {# analysis packages are}} ready for reception.',
+        'Make at least one analysis package, so reception can order analyses in one click.'],
+    TEST_GROUP_NOT_ORDERABLE: ['The package "{name}" is ready.', 'The package "{name}" cannot be ordered yet. Open it to see what is missing.'],
     INSTRUMENT_LINKED: ['{test} has an instrument.', '{test} needs an instrument, but none is linked to it yet.'],
     INSTRUMENT_READY: ['{test} has a working, calibrated instrument.', 'The instrument for {test} is out of service or its calibration is overdue.'],
     INSTRUMENTS_ADDED: ['{count, plural, one {1 instrument is} other {# instruments are}} in use.',
         'Add your instruments and the date each one was last calibrated.'],
-    CHECK_SOIL_VALUE: ['Your check soil has a known value for every test.',
-        'Your check soil needs a known value for {count, plural, one {1 test} other {# tests}}: {list}.'],
-    CERTIFIED_SOIL_VALUE: ['Your certified soil has a value for every test.',
-        'Your certified soil needs its certificate value for {count, plural, one {1 test} other {# tests}}: {list}.'],
+    CHECK_SOIL_VALUE: ['Your control sample has a known value for every analysis.',
+        'Your control sample needs a known value for {count, plural, one {1 analysis} other {# analyses}}: {list}.'],
+    CERTIFIED_SOIL_VALUE: ['Your certified reference material (CRM) has a value for every analysis.',
+        'Your certified reference material (CRM) needs its certificate value for {count, plural, one {1 analysis} other {# analyses}}: {list}.'],
     PERSON_SIGNS: ['{count, plural, one {1 person checks and signs} other {# people check and sign}} results.',
         'Add a lab manager who checks and signs results.'],
     PERSON_RECEIVES: ['{count, plural, one {1 person receives} other {# people receive}} samples.',
         'Add the people who receive samples. For now only the manager can.'],
-    PERSON_TESTS: ['{count, plural, one {1 person does} other {# people do}} the tests.',
-        'Add the people who do the tests. For now only the manager can.'],
-    SECOND_SIGNER: ['Two people can check results.', 'Your rules ask for a second person to check results. Add another manager.'],
+    PERSON_TESTS: ['{count, plural, one {1 person does} other {# people do}} the analyses.',
+        'Add the people who do the analyses. For now only the manager can.'],
     EVERYONE_SIGNED_IN: ['Everyone has signed in and set their own password.',
         "{count, plural, one {1 person hasn't} other {# people haven't}} signed in yet. Send them their link again."],
+    KOBO_CONNECTED: ['KoboToolbox is connected.', 'Connect your KoboToolbox form: open Projects, choose your project and press "Connect KoboToolbox".'],
+    NO_LABEL_PRINTER: ["Your lab doesn't print labels.", "Your lab doesn't print labels."],
     LABEL_PRINTED: ['You printed a label, so your printer works.', 'Print one label and scan it back, to test your printer and scanner.']
 };
 

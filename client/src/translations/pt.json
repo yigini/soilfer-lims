@@ -5629,12 +5629,13 @@
     },
     "steps": {
       "lab": "O seu laboratório",
-      "rules": "Quão rigoroso deve ser o sistema",
-      "tests": "As análises que faz",
+      "rules": "Controlo de qualidade",
+      "tests": "As suas análises",
       "instruments": "Os seus instrumentos",
-      "referenceSoils": "Solos de controlo",
+      "referenceSoils": "Amostras de controlo",
       "team": "A sua equipa",
-      "tryIt": "Experimente"
+      "tryIt": "Etiquetas",
+      "connections": "Amostras de campo"
     },
     "checks": {
       "LAB_NAME": {
@@ -5654,16 +5655,16 @@
         "todo": "Adicione o seu logótipo aos certificados."
       },
       "RULE_SET_CHOSEN": {
-        "done": "Escolheu quão rigoroso deve ser o sistema.",
-        "todo": "Escolha quão rigoroso deve ser o sistema: flexível enquanto a equipa aprende, ou rigoroso como numa auditoria ISO 17025."
+        "done": "Escolheu quão rigoroso deve ser o controlo de qualidade.",
+        "todo": "Escolha quão rigoroso deve ser o controlo de qualidade: flexível enquanto a equipa aprende, ou rigoroso como numa auditoria ISO 17025."
       },
       "TEST_GROUP": {
-        "done": "{count, plural, one {1 grupo de análises está pronto} other {# grupos de análises estão prontos}} para a receção.",
-        "todo": "Crie pelo menos um grupo de análises, para que a receção as possa pedir com um clique."
+        "done": "{count, plural, one {1 pacote de análises está pronto} other {# pacotes de análises estão prontos}} para a receção.",
+        "todo": "Crie pelo menos um pacote de análises, para que a receção possa pedir as análises com um clique."
       },
       "TEST_GROUP_NOT_ORDERABLE": {
-        "done": "O grupo «{name}» está pronto.",
-        "todo": "O grupo «{name}» ainda não pode ser pedido. Abra-o para ver o que falta."
+        "done": "O pacote «{name}» está pronto.",
+        "todo": "O pacote «{name}» ainda não pode ser pedido. Abra-o para ver o que falta."
       },
       "INSTRUMENT_LINKED": {
         "done": "{test} tem um instrumento.",
@@ -5678,12 +5679,12 @@
         "todo": "Adicione os seus instrumentos e a data da última calibração de cada um."
       },
       "CHECK_SOIL_VALUE": {
-        "done": "O seu solo de controlo tem um valor conhecido para cada análise.",
-        "todo": "O seu solo de controlo precisa de um valor conhecido para {count, plural, one {1 análise} other {# análises}}: {list}."
+        "done": "A sua amostra de controlo tem um valor conhecido para cada análise.",
+        "todo": "A sua amostra de controlo precisa de um valor conhecido para {count, plural, one {1 análise} other {# análises}}: {list}."
       },
       "CERTIFIED_SOIL_VALUE": {
-        "done": "O seu solo certificado tem um valor para cada análise.",
-        "todo": "O seu solo certificado precisa do valor do certificado para {count, plural, one {1 análise} other {# análises}}: {list}."
+        "done": "O seu material de referência certificado (MRC) tem um valor para cada análise.",
+        "todo": "O seu material de referência certificado (MRC) precisa do valor do certificado para {count, plural, one {1 análise} other {# análises}}: {list}."
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 pessoa verifica e assina} other {# pessoas verificam e assinam}} os resultados.",
@@ -5697,10 +5698,6 @@
         "done": "{count, plural, one {1 pessoa faz} other {# pessoas fazem}} as análises.",
         "todo": "Adicione as pessoas que fazem as análises. Por agora, só o gestor o pode fazer."
       },
-      "SECOND_SIGNER": {
-        "done": "Duas pessoas podem verificar os resultados.",
-        "todo": "As suas regras pedem uma segunda pessoa para verificar os resultados. Adicione outro gestor."
-      },
       "EVERYONE_SIGNED_IN": {
         "done": "Todos já entraram e definiram a sua palavra-passe.",
         "todo": "{count, plural, one {1 pessoa ainda não entrou} other {# pessoas ainda não entraram}}. Envie-lhes novamente a ligação."
@@ -5708,6 +5705,14 @@
       "LABEL_PRINTED": {
         "done": "Imprimiu uma etiqueta, por isso a impressora funciona.",
         "todo": "Imprima uma etiqueta e leia-a com o leitor, para testar a impressora e o leitor."
+      },
+      "KOBO_CONNECTED": {
+        "done": "O KoboToolbox está ligado.",
+        "todo": "Ligue o seu formulário KoboToolbox: abra Projetos, escolha o seu projeto e carregue em \"Ligar KoboToolbox\"."
+      },
+      "NO_LABEL_PRINTER": {
+        "done": "O seu laboratório não imprime etiquetas.",
+        "todo": "O seu laboratório não imprime etiquetas."
       }
     },
     "openWizard": "Configurar passo a passo"
@@ -5718,8 +5723,8 @@
     "welcome": {
       "language": "Que língua quer usar?",
       "point1": "Fazemos uma pergunta simples de cada vez sobre como o seu laboratório funciona.",
-      "point2": "A maioria das respostas já está preenchida. Se estiverem certas, basta carregar em Seguinte.",
-      "point3": "Tudo é guardado à medida que avança. Pode parar e voltar mais tarde.",
+      "point2": "Alguns passos podem esperar. Quando salta um, dizemos-lhe o que isso significa.",
+      "point3": "Cada passo é guardado quando o termina. Pode parar e voltar mais tarde.",
       "point4": "Pode mudar todas as respostas mais tarde.",
       "start": "Começar"
     },
@@ -5730,8 +5735,7 @@
       "timezone": "Fuso horário",
       "chooseTimezone": "Escolha o seu fuso horário",
       "email": "Email para onde a equipa pode escrever a pedir ajuda",
-      "logoHint": "Pode adicionar o seu logótipo mais tarde em",
-      "logoLink": "Identidade visual"
+      "logoLater": "Pode adicionar o seu logótipo depois da configuração, no Painel de administração, em Marca. Fica na sua lista até lá."
     },
     "save": "Guardar",
     "saving": "A guardar…",
@@ -5739,38 +5743,39 @@
       "changeLater": "Pode mudar isto a qualquer momento. Cada mudança fica registada com um motivo.",
       "BASIC": {
         "title": "Flexível",
-        "body": "Avisa quando um controlo parece errado, mas deixa continuar. Bom enquanto a equipa aprende.",
+        "body": "Avisa quando um resultado de controlo de qualidade parece errado, mas deixa continuar. Bom enquanto a equipa aprende.",
         "tag": "Bom para aprender"
       },
       "ISO17025_STRICT": {
         "title": "Rigoroso",
-        "body": "Para o lote quando um controlo falha e pede um solo de controlo e um solo certificado, como espera uma auditoria ISO 17025."
+        "body": "Para o lote quando um resultado de controlo de qualidade falha e pede uma amostra de controlo e um material de referência certificado (MRC), como espera uma auditoria ISO 17025."
       },
       "ADVISORY": {
         "title": "Só registar",
-        "body": "Regista os seus controlos e dá conselhos, mas nunca para o seu trabalho."
+        "body": "Regista os seus resultados de controlo de qualidade e dá conselhos, mas nunca para o seu trabalho."
       }
     },
     "tests": {
-      "make": "Criar um novo grupo de análises",
-      "groupName": "Nome do grupo, por exemplo \"Fertilidade básica\"",
+      "make": "Criar um novo pacote de análises",
+      "groupName": "Nome do pacote, por exemplo \"Fertilidade básica\"",
       "search": "Procurar uma análise",
-      "save": "Guardar o grupo ({count, plural, one {1 análise} other {# análises}})"
+      "save": "Guardar o pacote ({count, plural, one {1 análise} other {# análises}})"
     },
     "cancel": "Cancelar",
     "qc": {
       "batch": "Um lote tem até {count} amostras.",
       "blank": "{count, plural, one {1 branco} other {# brancos}} em cada lote.",
       "duplicate": "Um duplicado a cada {count} amostras.",
-      "lrm": "{count, plural, one {1 solo de controlo} other {# solos de controlo}} em cada lote.",
-      "crm": "Um solo certificado a cada {count} lotes, a começar pelo primeiro.",
-      "modeBlock": "Se um controlo falhar, o lote para até alguém decidir o que fazer.",
-      "modeWarn": "Se um controlo falhar, vê um aviso e pode continuar.",
-      "modeAdvice": "Os controlos ficam registados como conselho e nunca param o seu trabalho.",
-      "none": "Não são pedidos controlos num lote.",
-      "perTest": "Algumas análises têm os seus próprios números. Pode vê-los e mudá-los na página Políticas.",
+      "lrm": "{count, plural, one {1 amostra de controlo} other {# amostras de controlo}} em cada lote.",
+      "crm": "Um material de referência certificado (MRC) a cada {count} lotes, a começar pelo primeiro.",
+      "modeBlock": "Se um resultado de controlo de qualidade falhar, o lote para até alguém decidir o que fazer.",
+      "modeWarn": "Se um resultado de controlo de qualidade falhar, vê um aviso e pode continuar.",
+      "modeAdvice": "Os resultados de controlo de qualidade ficam registados como conselho e nunca param o seu trabalho.",
+      "none": "Não são pedidas amostras de controlo de qualidade num lote.",
       "yes": "Sim, é assim que trabalhamos",
-      "change": "Mudar"
+      "chooseFirst": "Escolha primeiro quão rigoroso deve ser o controlo de qualidade. Esta página mostra depois o que essa escolha pede em cada lote.",
+      "goChoose": "Ir para esse passo",
+      "fineTune": "Se o seu laboratório trabalha com números diferentes, pode mudar cada um depois da configuração, na página Políticas. Para mudar a escolha geral, volte um passo atrás."
     },
     "instruments": {
       "lastCalibrated": "Última calibração a {date}",
@@ -5779,16 +5784,16 @@
       "add": "Adicionar um instrumento"
     },
     "soils": {
-      "which": "Para que solo são estes valores?",
-      "newSoil": "Um solo novo",
-      "crmName": "Nome do solo certificado",
-      "lrmName": "Nome do seu solo de controlo",
+      "which": "Para que material são estes valores?",
+      "newSoil": "Um novo",
+      "crmName": "Nome do material de referência certificado",
+      "lrmName": "Nome da sua amostra de controlo",
       "lot": "Número do frasco ou do lote",
       "test": "Análise",
       "value": "Valor conhecido",
       "partial": "Preencha os valores que tem. Pode adicionar o resto mais tarde.",
-      "notNeeded": "Com as regras que escolheu, os seus lotes não precisam de solo de controlo. Nada a fazer aqui.",
-      "explain": "Um solo de controlo é um solo cujo resultado já conhece. Passa-o com cada lote para confirmar que os resultados estão certos."
+      "notNeeded": "Com a escolha que fez, os seus lotes não precisam de amostra de controlo. Nada a fazer aqui.",
+      "explain": "Uma amostra de controlo é um solo que o seu laboratório guarda e cujo resultado já conhece (um material de referência interno). Analisa-a com cada lote para confirmar que os resultados estão certos. Um material de referência certificado (MRC) é um solo comprado que vem com um certificado dos seus valores."
     },
     "team": {
       "add": "Adicionar uma pessoa",
@@ -5801,9 +5806,10 @@
       }
     },
     "connections": {
-      "kobo": "Se recolhe amostras no campo com o KoboToolbox, ligue o seu formulário a partir da página do projeto. As amostras chegam então sozinhas à receção.",
-      "open": "Abrir projetos",
-      "skip": "Se não, basta carregar em Seguinte."
+      "explain": "O KoboToolbox é uma aplicação de telemóvel que alguns projetos usam para registar amostras no campo. Se a usa, as amostras podem chegar sozinhas à receção.",
+      "yes": "Sim, usamos",
+      "no": "Não, não usamos",
+      "yesNext": "Muito bem. Para ligar um formulário é preciso o seu projeto e a sua chave do KoboToolbox, por isso faz-se depois da configuração: abra Projetos, escolha o seu projeto e carregue em \"Ligar KoboToolbox\". Fica na sua lista até lá."
     },
     "tryIt": {
       "step1": "Escolha o tamanho de etiqueta que usa e imprima a etiqueta de teste abaixo.",
@@ -5820,8 +5826,9 @@
       "scanHint": "A maioria dos leitores carrega em Enter sozinha. Se o seu não o fizer, carregue em Enter.",
       "mismatch": "Esse não é o código da etiqueta de teste. Confirme que leu a etiqueta nova e tente novamente.",
       "passed": "A impressora e o leitor funcionam. Está pronto para amostras reais.",
-      "realSample": "Quer experimentar também com uma amostra real? Pode receber uma na",
-      "reception": "Receção de amostras"
+      "noPrinter": "Não imprimimos etiquetas",
+      "noPrinterChosen": "Disse-nos que o seu laboratório não imprime etiquetas. Pode sempre escrever o código da amostra à mão em cada saco. Nada a fazer aqui.",
+      "hasPrinter": "Temos uma impressora de etiquetas"
     },
     "ready": {
       "mustDo": "Ainda por fazer antes da primeira amostra real",
@@ -5848,47 +5855,54 @@
       "lab": {
         "short": "O seu lab",
         "question": "Fale-nos do seu laboratório",
-        "why": "Este nome aparece em todos os certificados que envia."
+        "why": "Este nome aparece em todos os certificados que envia.",
+        "skipNote": "Até isto estar feito, os certificados mostram \"My Laboratory\" e o pessoal não tem a quem escrever para pedir ajuda."
       },
       "rules": {
-        "short": "Exigência",
-        "question": "Quão exigente deve ser o sistema?",
-        "why": "Isto decide o que acontece quando um controlo de um lote parece errado."
+        "short": "Controlo de qualidade",
+        "question": "Quão rigoroso deve ser o controlo de qualidade?",
+        "why": "Isto decide o que acontece quando um resultado de controlo de qualidade de um lote parece errado.",
+        "skipNote": "Até escolher, o sistema funciona como Rigoroso."
       },
       "tests": {
         "short": "Análises",
         "question": "Que análises faz?",
-        "why": "Agrupe as análises que costuma fazer juntas, para que a receção as peça num clique."
+        "why": "Um pacote de análises junta as análises que costuma pedir em conjunto, para que a receção as peça num clique.",
+        "skipNote": "A receção não pode pedir análises enquanto não houver pelo menos um pacote de análises."
       },
       "qc": {
-        "short": "Controlos",
-        "question": "Como controla os seus resultados?",
-        "why": "Isto vem da escolha que acabou de fazer. Se corresponde à sua forma de trabalhar, basta dizer sim."
+        "short": "Em cada lote",
+        "question": "É assim que controla um lote?",
+        "why": "O controlo de qualidade (CQ) são os brancos, os duplicados e as amostras de controlo de um lote. Estes números vêm da escolha que fez.",
+        "skipNote": "Até escolher, o sistema funciona como Rigoroso."
       },
       "instruments": {
         "short": "Instrumentos",
         "question": "Que instrumentos usa?",
-        "why": "Adicione a sua balança, o medidor de pH e outros, e quando cada um foi calibrado pela última vez."
+        "why": "Adicione a sua balança, o medidor de pH e outros, e quando cada um foi calibrado pela última vez.",
+        "skipNote": "Os resultados das análises que precisam de um instrumento não podem ser registados até que um seja adicionado e calibrado."
       },
       "referenceSoils": {
-        "short": "Solos de controlo",
-        "question": "Usa um solo de controlo?",
-        "why": "Os seus lotes usam-no para mostrar que os resultados estão certos."
+        "short": "Amostras de controlo",
+        "question": "Tem uma amostra de controlo?",
+        "why": "Os seus lotes usam-no para mostrar que os resultados estão certos.",
+        "skipNote": "Os lotes destas análises vão parar no controlo de qualidade até os valores serem introduzidos. Se ainda não tem uma amostra de controlo, volte atrás e escolha Flexível."
       },
       "team": {
         "short": "Equipa",
         "question": "Quem trabalha no seu laboratório?",
-        "why": "Adicione cada pessoa e o que faz. Cada um tem o seu próprio acesso."
+        "why": "Adicione cada pessoa e o que faz. Cada um tem o seu próprio acesso.",
+        "skipNote": "Ninguém pode verificar e assinar resultados até ser adicionado um gestor de laboratório."
       },
       "connections": {
-        "short": "Ligações",
+        "short": "Amostras de campo",
         "question": "Recolhe amostras com o KoboToolbox?",
         "why": "Só alguns laboratórios usam isto."
       },
       "tryIt": {
-        "short": "Experimentar",
-        "question": "Vamos experimentar",
-        "why": "Imprima uma etiqueta e leia-a. Se funcionar, a impressora e o leitor estão prontos."
+        "short": "Etiquetas",
+        "question": "A sua impressora de etiquetas funciona?",
+        "why": "Imprima uma etiqueta de teste e leia-a. Se funcionar, a impressora e o leitor estão prontos."
       },
       "ready": {
         "short": "Pronto",
@@ -5898,6 +5912,21 @@
     },
     "settingUp": "A preparar o seu laboratório",
     "signOut": "Terminar sessão",
-    "leave": "Sair da configuração e ir para o painel"
+    "leave": "Sair da configuração e ir para o painel",
+    "saveContinue": "Guardar e continuar",
+    "seeAllSteps": "Ver todos os passos",
+    "state": {
+      "ok": "Feito",
+      "block": "Por fazer",
+      "later": "Pode esperar",
+      "open": "Ainda sem resposta"
+    },
+    "unsaved": {
+      "title": "O que escreveu nesta página ainda não foi guardado.",
+      "stay": "Ficar e guardar",
+      "leave": "Sair sem guardar"
+    },
+    "skipMeans": "Se saltar:",
+    "openLabWhen": "Este botão funciona quando não restar nada na primeira lista acima."
   }
 }

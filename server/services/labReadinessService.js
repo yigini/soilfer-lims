@@ -15,7 +15,7 @@ const { isNonMeasurement } = require('./workItemKinds');
 const PLACEHOLDER_LAB_NAMES = new Set(['My Laboratory']);
 
 // Step order is the order the wizard walks.
-const STEPS = ['lab', 'rules', 'tests', 'instruments', 'referenceSoils', 'team', 'tryIt'];
+const STEPS = ['lab', 'rules', 'tests', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt'];
 
 // ok: done. block: a real sample would get stuck. later: fine to finish after go-live.
 const STATUS_RANK = { ok: 0, later: 1, block: 2 };
@@ -158,7 +158,6 @@ async function teamChecks(db, lab, now) {
     const users = await db.user.findMany({ where: { labId: lab.id, isActive: true }, select: { role: true, mustChangePassword: true } });
     const count = role => users.filter(user => user.role === role).length;
     const managers = count('LAB_MANAGER'), technicians = count('LAB_TECHNICIAN'), reception = count('SAMPLE_RECEPTION');
-    const secondPerson = await policyService.get(lab.id, 'review.secondPersonRequired', { db });
     const pending = users.filter(user => user.mustChangePassword).length;
     const invites = await db.staffInvitation.findMany({ where: { labId: lab.id, isConsumed: false, isRevoked: false, expiresAt: { gt: now } },
         select: { role: true } });
@@ -170,16 +169,70 @@ async function teamChecks(db, lab, now) {
         check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix),
         check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix)
     ];
-    if (secondPerson) checks.push(check('team', 'SECOND_SIGNER', managers >= 2 ? 'ok' : 'later', { count: managers }, fix));
+    // review.secondPersonRequired is not enforced anywhere yet, so the check
+    // does not ask a lab for a second signer on its behalf.
     checks.push(check('team', 'EVERYONE_SIGNED_IN', pending ? 'later' : 'ok', { count: pending }, fix));
     return checks;
 }
 
+// Answers the manager gave in the wizard that no other record holds.
+const SETUP_ANSWERS = { kobo: ['YES', 'NO'], labelPrinter: ['HAS', 'NONE'] };
+function setupAnswers(lab) {
+    const answers = parseJson(lab.settings, {})?.setupAnswers;
+    return answers && typeof answers === 'object' && !Array.isArray(answers) ? answers : {};
+}
+
+async function connectionChecks(db, lab) {
+    if (setupAnswers(lab).kobo !== 'YES') return [];
+    const linked = await db.koboConfig.findFirst({ where: { labId: { in: [lab.id, lab.code].filter(Boolean) } }, select: { id: true } });
+    return [check('connections', 'KOBO_CONNECTED', linked ? 'ok' : 'later', {}, { path: '/projects' })];
+}
+
 async function tryItChecks(db, lab) {
+    const fix = { path: '/setup/wizard', query: { step: 'tryIt' } };
+    if (setupAnswers(lab).labelPrinter === 'NONE') return [check('tryIt', 'NO_LABEL_PRINTER', 'ok', {}, fix)];
     const printed = await db.labelPrintEvent.findFirst({ where: { sample: { OR: [{ assignedLab: lab.id }, { labId: lab.id }, { labId: lab.code }] } },
         select: { id: true } });
     const tested = parseJson(lab.settings, {})?.setupLabelTest;
-    return [check('tryIt', 'LABEL_PRINTED', printed || tested?.at ? 'ok' : 'later', {}, { path: '/setup/wizard', query: { step: 'tryIt' } })];
+    return [check('tryIt', 'LABEL_PRINTED', printed || tested?.at ? 'ok' : 'later', {}, fix)];
+}
+
+// A lab is "open" once its manager pressed "Open the lab" at the end of the
+// wizard, or once it holds a sample. An open lab is never sent back into the
+// wizard by itself; anything left stays on the dashboard card.
+async function isOpened(db, lab) {
+    if (parseJson(lab.settings, {})?.setupOpenedAt) return true;
+    const sample = await db.sample.findFirst({ where: { OR: [{ assignedLab: lab.id }, { labId: lab.id }, { labId: lab.code }] }, select: { id: true } });
+    return Boolean(sample);
+}
+
+async function saveSetup(user, labId, input, options = {}) {
+    const db = options.db || prisma;
+    const now = options.now || new Date();
+    if (!await canView(user, labId, db)) throw Object.assign(new Error('You cannot set up this laboratory.'), { statusCode: 403, code: 'READINESS_FORBIDDEN' });
+    const body = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+    const keys = Object.keys(body);
+    const invalid = !keys.length || keys.some(key => key === 'opened' ? body.opened !== true : !SETUP_ANSWERS[key]?.includes(body[key]));
+    if (invalid) throw Object.assign(new Error('That setup answer is not valid.'), { statusCode: 400, code: 'SETUP_ANSWER_INVALID' });
+    if (body.opened && !(await evaluate(labId, { db, now })).ready) {
+        throw Object.assign(new Error('This laboratory still has setup steps to finish before it can open.'), { statusCode: 409, code: 'SETUP_NOT_READY' });
+    }
+    return db.$transaction(async tx => {
+        const lab = await tx.lab.findUnique({ where: { id: labId }, select: { id: true, settings: true } });
+        if (!lab) throw Object.assign(new Error('Laboratory not found.'), { statusCode: 404, code: 'LAB_NOT_FOUND' });
+        const stored = parseJson(lab.settings, {});
+        const settings = stored && typeof stored === 'object' && !Array.isArray(stored) ? { ...stored } : {};
+        const answers = { ...(settings.setupAnswers && typeof settings.setupAnswers === 'object' ? settings.setupAnswers : {}) };
+        for (const key of keys) if (key !== 'opened') answers[key] = body[key];
+        settings.setupAnswers = answers;
+        if (body.opened && !settings.setupOpenedAt) settings.setupOpenedAt = now.toISOString();
+        await tx.lab.update({ where: { id: lab.id }, data: { settings: JSON.stringify(settings) } });
+        await tx.auditLog.create({ data: {
+            id: randomUUID(), entity: 'LAB', entityId: lab.id, action: body.opened ? 'SETUP_OPENED' : 'SETUP_ANSWER',
+            details: `Setup wizard: ${keys.map(key => `${key}=${body[key]}`).join(', ')}`, performedBy: user.username, labId: lab.id, timestamp: now
+        } });
+        return { answers, opened: Boolean(settings.setupOpenedAt) };
+    });
 }
 
 // The wizard's printer test: a label that belongs to no sample is printed and
@@ -220,7 +273,7 @@ function summarize(lab, checks, now) {
         address: lab.address || null, phone: lab.phone || null, country: lab.country || null };
     return { labId: lab.id, labName: lab.name, profile, evaluatedAt: now.toISOString(),
         ready: blocking === 0, result: blocking ? 'ALMOST' : later ? 'READY_WITH_LATER' : 'READY',
-        counts: { block: blocking, later, ok: checks.length - blocking - later }, steps };
+        counts: { block: blocking, later, ok: checks.length - blocking - later }, answers: setupAnswers(lab), steps };
 }
 
 async function evaluate(labReference, options = {}) {
@@ -237,9 +290,10 @@ async function evaluate(labReference, options = {}) {
         ...await instrumentChecks(db, lab, withMethods, now),
         ...await referenceChecks(db, lab, withMethods, now),
         ...await teamChecks(db, lab, now),
+        ...await connectionChecks(db, lab),
         ...await tryItChecks(db, lab)
     ];
-    return summarize(lab, checks, now);
+    return { ...summarize(lab, checks, now), opened: await isOpened(db, lab) };
 }
 
 // Same access as the lab staff roster: platform admins, national users for
@@ -256,4 +310,4 @@ async function canView(user, labId, db = prisma) {
     return false;
 }
 
-module.exports = { evaluate, canView, recordLabelTest, STEPS, PLACEHOLDER_LAB_NAMES };
+module.exports = { evaluate, canView, recordLabelTest, saveSetup, STEPS, PLACEHOLDER_LAB_NAMES };

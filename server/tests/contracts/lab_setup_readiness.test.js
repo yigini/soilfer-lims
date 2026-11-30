@@ -148,4 +148,43 @@ describe('lab setup readiness', () => {
         expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_LABEL_TEST' } })).toBe(1);
         expect(await prisma.sample.count()).toBe(before);
     });
+    test('wizard answers: no label printer, Kobo yes or no, and opening the lab', async () => {
+        const f = await fixture(), other = await fixture();
+        const url = `/api/labs/${f.labId}/setup/answers`, as = who => request(app).post(url).set('Authorization', token(who));
+        expect((await as(f.manager).send({ labelPrinter: 'MAYBE' })).status).toBe(400);
+        expect((await as(f.manager).send({})).status).toBe(400);
+        expect((await as(other.manager).send({ kobo: 'NO' })).status).toBe(403);
+
+        // "We don't print labels" closes the try-it line honestly.
+        expect((await as(f.manager).send({ labelPrinter: 'NONE' })).status).toBe(200);
+        let result = await readiness.evaluate(f.labId);
+        expect(find(result, 'NO_LABEL_PRINTER').status).toBe('ok');
+        expect(find(result, 'LABEL_PRINTED')).toBeUndefined();
+
+        // Kobo "yes" leaves a follow-up for later; "no" leaves nothing.
+        expect(find(result, 'KOBO_CONNECTED')).toBeUndefined();
+        await as(f.manager).send({ kobo: 'YES' });
+        result = await readiness.evaluate(f.labId);
+        expect(find(result, 'KOBO_CONNECTED').status).toBe('later');
+        expect(result.answers).toEqual({ labelPrinter: 'NONE', kobo: 'YES' });
+        await as(f.manager).send({ kobo: 'NO' });
+        expect(find(await readiness.evaluate(f.labId), 'KOBO_CONNECTED')).toBeUndefined();
+
+        // A lab cannot be opened while something still blocks a first sample.
+        expect(result.opened).toBe(false);
+        const early = await as(f.manager).send({ opened: true });
+        expect(early.status).toBe(409);
+        expect(early.body.code).toBe('SETUP_NOT_READY');
+        await completeProfile(f.labId);
+        await choosePreset(f.labId, 'BASIC');
+        expect((await as(f.manager).send({ opened: true })).status).toBe(200);
+        expect((await readiness.evaluate(f.labId)).opened).toBe(true);
+        expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_OPENED' } })).toBe(1);
+    });
+
+    test('the check never asks for a second signer, because nothing enforces that rule yet', async () => {
+        const f = await fixture();
+        await choosePreset(f.labId, 'ISO17025_STRICT');
+        expect(find(await readiness.evaluate(f.labId), 'SECOND_SIGNER')).toBeUndefined();
+    });
 });
