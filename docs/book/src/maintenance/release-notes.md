@@ -1,17 +1,19 @@
-# Release Notes (1.11–1.16)
+# Release Notes (1.11–1.17)
 
-This page summarizes what laboratory staff, managers, and server administrators will notice in SoilFER-LIMS **1.16.5**, followed by earlier updates.
+This page summarizes what laboratory staff, managers, and server administrators will notice in SoilFER-LIMS **1.17.0**, followed by earlier updates.
 
 For step-by-step update instructions, see [Updating SoilFER-LIMS](./updates.md).
 
 ---
 
-## Already live, next version number — 2026-11-29
+## Version 1.17.0 — 2026-11-30
 
-- **Setup wizard:** a lab manager can now set up a new lab step by step in the setup wizard (open **Continue setup** on the dashboard, or go to `/setup/wizard`). It asks one simple question per screen: your lab's name and time zone, how careful the system should be, which tests you run, your batch checks, instruments, check soils, your team, KoboToolbox (optional) and a printer test. Most answers are already filled in, everything saves as you go, and you can stop and come back later. See [Set Up Your Lab with the Setup Wizard](../admin/setup-wizard.md).
+- **Full-screen setup wizard:** when a setup item blocks the first real sample, a lab manager or assigned super administrator goes straight to the wizard on sign-in. Leave it for the current sign-in session using **I'll do this later** or **Leave setup and go to the dashboard**, then choose **Continue setup** to return. See [Set Up Your Lab with the Setup Wizard](../admin/setup-wizard.md).
 - **Is your lab ready?** The page at `/setup` lists what is done, what must be done before the first real sample, and what can wait. Each item has a **Fix this** link.
-- **Dashboard card:** lab managers see **Finish setting up your lab** on their dashboard until setup is complete. **Continue setup** opens the wizard.
 - **Help in your language:** the Kobo screens (Data connections card and the Kobo fields on Create Project) now follow the selected screen language. Help v1.5.1 adds a setup wizard guide and explains Kobo linking and the Sync Now message, in all five languages.
+- **Reused Kobo sample IDs:** **Sync Now** explains why the LIMS skipped a sample ID that already belongs to another project or lab. The message shows project and lab details when you have access and explains when to use new barcodes.
+- **Kobo depth in Reception:** layer codes display as D1 or D2. If the Kobo connection mapped a depth interval in centimetres, Reception fills in that interval.
+- **Reception camera and delivery boxes:** **Scan Sample ID** starts the camera directly and offers photo scanning. If duplicate Kobo records block delivery-box intake, the message lists the affected IDs so they can be corrected in Kobo before resyncing.
 
 ## Version 1.16.5 — 2026-11-27
 
