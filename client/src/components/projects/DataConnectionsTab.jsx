@@ -46,11 +46,26 @@ export default function DataConnectionsTab({
             }
             if (d.skipped > 0) {
                 const reasons = Array.isArray(d.skippedReasons) ? [...new Set(d.skippedReasons.map(r => String(r.reason || '').split(':')[0]).filter(Boolean))] : [];
-                parts.push(reasons.length
-                    ? t('projects.connections.syncSkippedWhy', { count: d.skipped, reasons: reasons.join(', ') },
+                const otherReasons = reasons.filter(reason => reason !== 'FOREIGN_SCOPE_COLLISION');
+                parts.push(otherReasons.length
+                    ? t('projects.connections.syncSkippedWhy', { count: d.skipped, reasons: otherReasons.join(', ') },
                         '{count, plural, one {# sample was} other {# samples were}} skipped ({reasons}).')
                     : t('projects.connections.syncSkipped', { count: d.skipped },
                         '{count, plural, one {# sample was} other {# samples were}} skipped.'));
+                const owners = Array.isArray(d.collisionOwners) ? d.collisionOwners : [];
+                if (owners.length || reasons.includes('FOREIGN_SCOPE_COLLISION')) {
+                    parts.push(t('projects.connections.syncForeignCollision',
+                        'Some sample IDs already belong to another project or lab. Check whether this Kobo form was copied or barcodes were reused. Use new barcodes for new samples.'));
+                    for (const owner of owners) {
+                        if (!owner.projectCode || !owner.labId) continue;
+                        const values = { count: owner.count, project: owner.projectCode, lab: owner.labId };
+                        parts.push(owner.examples?.length
+                            ? t('projects.connections.syncCollisionOwnerExamples', { ...values, examples: owner.examples.join(', ') },
+                                '{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab} (for example {examples}).')
+                            : t('projects.connections.syncCollisionOwner', values,
+                                '{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab}.'));
+                    }
+                }
             }
             const warn = (d.newSamples || 0) === 0 && (d.unrecognized > 0 || d.skipped > 0 || (d.message && d.message !== 'No new submissions'));
             setActionMsg({ type: warn ? 'error' : 'success', text: parts.join(' ') });

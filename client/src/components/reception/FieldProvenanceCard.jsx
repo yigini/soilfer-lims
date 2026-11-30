@@ -13,6 +13,7 @@ import {
     Building2,
     Compass
 } from 'lucide-react';
+import { formatDepthLabel, sampleDepthInterval } from '../../utils/sampleDepth';
 
 const FieldProvenanceCard = ({ sampleData, coordinates }) => {
     const [showFullRawMeta, setShowFullRawMeta] = useState(false);
@@ -33,7 +34,10 @@ const FieldProvenanceCard = ({ sampleData, coordinates }) => {
     const collectionDate = getVal('collectionDate') || getVal('date') || getVal('samplingDate') || 'Not recorded';
     const crop = getVal('crop') || getVal('currentCrop') || getVal('crops') || '—';
     const landUse = getVal('landUse') || getVal('landuse') || getVal('management') || '—';
-    const depth = getVal('depth') || (meta.depthTop !== undefined && meta.depthBottom !== undefined ? `${meta.depthTop}–${meta.depthBottom} cm` : (sampleData.depthTopCm != null ? `${sampleData.depthTopCm}–${sampleData.depthBottomCm} cm` : 'Not recorded'));
+    const recordedInterval = sampleDepthInterval(sampleData);
+    const depthInterval = recordedInterval.top === null && meta.depthTop !== undefined && meta.depthBottom !== undefined
+        ? { top: getVal('depthTop'), bottom: getVal('depthBottom') } : recordedInterval;
+    const depth = formatDepthLabel(getVal('depth'), depthInterval) || 'Not recorded';
     const organization = getVal('organization') || getVal('institution') || getVal('partner') || '—';
 
     // Spatial coordinates extraction (accept valid 0 coordinates)

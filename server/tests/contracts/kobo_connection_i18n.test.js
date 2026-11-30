@@ -50,7 +50,8 @@ test('the Sync Now summary and toggle messages are translated, not hard-coded En
     expect(tab).not.toMatch(/`Connection status updated to/);
     expect(tab).not.toMatch(/parts\.push\('Kobo returned/);
     for (const key of ['syncDone', 'syncDoneFrom', 'syncNoNew', 'syncUnrecognized', 'syncFieldsFound',
-        'syncSkipped', 'syncSkippedWhy', 'toggledOn', 'toggledOff']) {
+        'syncSkipped', 'syncSkippedWhy', 'syncForeignCollision', 'syncCollisionOwner', 'syncCollisionOwnerExamples',
+        'toggledOn', 'toggledOff']) {
         expect(tab).toContain(`t('projects.connections.${key}'`);
     }
 });

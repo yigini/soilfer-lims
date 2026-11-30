@@ -2143,6 +2143,9 @@
       "syncUnrecognized": "{count, plural, one {# submission has} other {# submissions have}} no site ID or barcode the LIMS recognises (expected fields such as site_id, barcode_d1, barcode_d2). They will be read again on the next sync once the form or the field mapping is fixed.",
       "syncFieldsFound": "Fields found in the form: {fields}.",
       "syncSkipped": "{count, plural, one {# sample was} other {# samples were}} skipped.",
+      "syncForeignCollision": "Some sample IDs already belong to another project or lab. Check whether this Kobo form was copied or barcodes were reused. Use new barcodes for new samples.",
+      "syncCollisionOwner": "{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab}.",
+      "syncCollisionOwnerExamples": "{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab} (for example {examples}).",
       "syncSkippedWhy": "{count, plural, one {# sample was} other {# samples were}} skipped ({reasons}).",
       "syncFailed": "Sync failed",
       "toggledOn": "Connection status updated to Active.",
@@ -3570,7 +3573,9 @@
     "acknowledgeMass": "Acknowledge this sample’s mass warning",
     "massCheckFailed": "Mass requirements could not be loaded. The server will check each row when you submit.",
     "positionalUncertainty": "Recorded positional uncertainty (m)",
-    "manifestMultipleFilesNotice": "Multiple files dropped; using {name}."
+    "manifestMultipleFilesNotice": "Multiple files dropped; using {name}.",
+    "koboConflictIds": "Kobo has more than one record for {count, plural, one {this sample ID} other {these sample IDs}}, so {count, plural, one {it is} other {they are}} on hold: {ids}. Fix the IDs in KoboToolbox, sync the project again, then receive the box. Or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now.",
+    "heldIds": "{count, plural, one {This sample is} other {These samples are}} on hold and can't be received yet: {ids}. Open {count, plural, one {it} other {each one}} in Samples and release the hold under Sample holds, or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now."
   },
   "policyEditor": {
     "reasonRequiredHint": "A reason is required to save.",
@@ -5939,6 +5944,25 @@
         "question": "Is your lab ready?",
         "why": "Here is what is done and what is left."
       }
-    }
+    },
+    "settingUp": "Setting up your lab",
+    "signOut": "Sign out",
+    "leave": "Leave setup and go to the dashboard"
+  },
+  "qrScanner": {
+    "title": "Scan Sample ID",
+    "starting": "Starting the camera… If your browser asks, choose Allow.",
+    "align": "Align the QR code or barcode within the frame",
+    "active": "Scanner active",
+    "denied": "Camera access is blocked. Allow the camera for this site in your browser (padlock icon in the address bar). On a Mac, also check System Settings → Privacy & Security → Camera and switch your browser on.",
+    "noCamera": "No camera was found on this device. You can scan a photo of the label instead.",
+    "busy": "The camera is being used by another app (for example Teams or Zoom). Close it there and try again.",
+    "insecure": "The camera only works on a secure (https) address. Open the LIMS with https:// and try again.",
+    "unsupported": "This browser cannot use the camera. You can scan a photo of the label instead.",
+    "failed": "The camera could not start. Try again, or scan a photo of the label instead.",
+    "readingImage": "Reading the image…",
+    "noCodeInImage": "No QR code or barcode was found in that image. Try a sharper, closer photo.",
+    "retry": "Try camera again",
+    "fromImage": "Scan from a photo"
   }
 }

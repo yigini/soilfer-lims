@@ -2143,6 +2143,9 @@
       "syncUnrecognized": "{count, plural, one {# submissão não tem} other {# submissões não têm}} um ID de local ou código de barras que o LIMS reconheça (campos esperados, por exemplo site_id, barcode_d1, barcode_d2). Serão lidas de novo na próxima sincronização, depois de corrigir o formulário ou o mapeamento de campos.",
       "syncFieldsFound": "Campos encontrados no formulário: {fields}.",
       "syncSkipped": "{count, plural, one {# amostra foi ignorada} other {# amostras foram ignoradas}}.",
+      "syncForeignCollision": "Alguns identificadores de amostras já pertencem a outro projeto ou laboratório. Verifique se o formulário Kobo foi copiado ou se foram reutilizados códigos de barras. Use novos códigos de barras para as novas amostras.",
+      "syncCollisionOwner": "{count, plural, one {# identificador está} other {# identificadores estão}} no projeto {project}, laboratório {lab}.",
+      "syncCollisionOwnerExamples": "{count, plural, one {# identificador está} other {# identificadores estão}} no projeto {project}, laboratório {lab} (por exemplo {examples}).",
       "syncSkippedWhy": "{count, plural, one {# amostra foi ignorada} other {# amostras foram ignoradas}} ({reasons}).",
       "syncFailed": "A sincronização falhou",
       "toggledOn": "A ligação está agora ativa.",
@@ -3570,7 +3573,9 @@
     "acknowledgeMass": "Confirmar o aviso de massa desta amostra",
     "massCheckFailed": "Não foi possível carregar os requisitos de massa. O servidor verificará cada linha ao enviar.",
     "positionalUncertainty": "Incerteza de posição registrada (m)",
-    "manifestMultipleFilesNotice": "Vários arquivos soltos; usando {name}."
+    "manifestMultipleFilesNotice": "Vários arquivos soltos; usando {name}.",
+    "koboConflictIds": "O Kobo tem mais de um registo para {count, plural, one {este ID de amostra} other {estes IDs de amostra}}, por isso {count, plural, one {está retido} other {estão retidos}}: {ids}. Corrija os IDs no KoboToolbox, sincronize o projeto novamente e depois receba a caixa. Ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora.",
+    "heldIds": "{count, plural, one {Esta amostra está bloqueada} other {Estas amostras estão bloqueadas}} e ainda não {count, plural, one {pode} other {podem}} ser recebida{count, plural, one {} other {s}}: {ids}. Abra {count, plural, one {a amostra} other {cada uma}} em Amostras e levante o bloqueio em Bloqueios da amostra, ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora."
   },
   "policyEditor": {
     "reasonRequiredHint": "É necessário indicar um motivo para guardar.",
@@ -5939,6 +5944,25 @@
         "question": "O seu laboratório está pronto?",
         "why": "Eis o que está feito e o que falta."
       }
-    }
+    },
+    "settingUp": "A preparar o seu laboratório",
+    "signOut": "Terminar sessão",
+    "leave": "Sair da configuração e ir para o painel"
+  },
+  "qrScanner": {
+    "title": "Ler ID da amostra",
+    "starting": "A iniciar a câmara… Se o navegador pedir, escolha Permitir.",
+    "align": "Alinhe o código QR ou de barras dentro da moldura",
+    "active": "Leitor ativo",
+    "denied": "O acesso à câmara está bloqueado. Permita a câmara para este site no navegador (ícone do cadeado na barra de endereço). Num Mac, verifique também Definições do Sistema → Privacidade e Segurança → Câmara e ative o seu navegador.",
+    "noCamera": "Não foi encontrada nenhuma câmara neste dispositivo. Pode ler uma foto da etiqueta.",
+    "busy": "A câmara está a ser usada por outra aplicação (por exemplo Teams ou Zoom). Feche-a e tente novamente.",
+    "insecure": "A câmara só funciona num endereço seguro (https). Abra o LIMS com https:// e tente novamente.",
+    "unsupported": "Este navegador não consegue usar a câmara. Pode ler uma foto da etiqueta.",
+    "failed": "Não foi possível iniciar a câmara. Tente novamente ou leia uma foto da etiqueta.",
+    "readingImage": "A ler a imagem…",
+    "noCodeInImage": "Não foi encontrado nenhum código QR ou de barras nessa imagem. Tente uma foto mais nítida e mais próxima.",
+    "retry": "Tentar a câmara novamente",
+    "fromImage": "Ler a partir de uma foto"
   }
 }

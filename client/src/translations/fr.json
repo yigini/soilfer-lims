@@ -2143,6 +2143,9 @@
       "syncUnrecognized": "{count, plural, one {# soumission n’a} other {# soumissions n’ont}} aucun identifiant de site ni code-barres reconnu par le LIMS (champs attendus, par exemple site_id, barcode_d1, barcode_d2). Elles seront relues à la prochaine synchronisation, une fois le formulaire ou la correspondance des champs corrigé.",
       "syncFieldsFound": "Champs trouvés dans le formulaire : {fields}.",
       "syncSkipped": "{count, plural, one {# échantillon a été ignoré} other {# échantillons ont été ignorés}}.",
+      "syncForeignCollision": "Certains identifiants d’échantillons appartiennent déjà à un autre projet ou laboratoire. Vérifiez si le formulaire Kobo a été copié ou si des codes-barres ont été réutilisés. Utilisez de nouveaux codes-barres pour les nouveaux échantillons.",
+      "syncCollisionOwner": "{count, plural, one {# identifiant correspond} other {# identifiants correspondent}} au projet {project}, laboratoire {lab}.",
+      "syncCollisionOwnerExamples": "{count, plural, one {# identifiant correspond} other {# identifiants correspondent}} au projet {project}, laboratoire {lab} (par exemple {examples}).",
       "syncSkippedWhy": "{count, plural, one {# échantillon a été ignoré} other {# échantillons ont été ignorés}} ({reasons}).",
       "syncFailed": "La synchronisation a échoué",
       "toggledOn": "La connexion est maintenant active.",
@@ -3570,7 +3573,9 @@
     "acknowledgeMass": "Confirmer l’avertissement de masse de cet échantillon",
     "massCheckFailed": "Les besoins en masse n’ont pas pu être chargés. Le serveur vérifiera chaque ligne lors de l’envoi.",
     "positionalUncertainty": "Incertitude de position enregistrée (m)",
-    "manifestMultipleFilesNotice": "Plusieurs fichiers déposés ; utilisation de {name}."
+    "manifestMultipleFilesNotice": "Plusieurs fichiers déposés ; utilisation de {name}.",
+    "koboConflictIds": "Kobo contient plus d’un enregistrement pour {count, plural, one {cet identifiant} other {ces identifiants}}, {count, plural, one {il est donc bloqué} other {ils sont donc bloqués}} : {ids}. Corrigez les identifiants dans KoboToolbox, synchronisez à nouveau le projet, puis réceptionnez la boîte. Ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant.",
+    "heldIds": "{count, plural, one {Cet échantillon est bloqué} other {Ces échantillons sont bloqués}} et ne {count, plural, one {peut} other {peuvent}} pas encore être réceptionné{count, plural, one {} other {s}} : {ids}. Ouvrez {count, plural, one {l’échantillon} other {chacun d’eux}} dans Échantillons et levez le blocage dans Blocages de l’échantillon, ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant."
   },
   "policyEditor": {
     "reasonRequiredHint": "Un motif est nécessaire pour enregistrer.",
@@ -5939,6 +5944,25 @@
         "question": "Votre laboratoire est-il prêt ?",
         "why": "Voici ce qui est fait et ce qui reste."
       }
-    }
+    },
+    "settingUp": "Configuration de votre laboratoire",
+    "signOut": "Se déconnecter",
+    "leave": "Quitter la configuration et aller au tableau de bord"
+  },
+  "qrScanner": {
+    "title": "Scanner l’identifiant de l’échantillon",
+    "starting": "Démarrage de la caméra… Si le navigateur le demande, choisissez Autoriser.",
+    "align": "Placez le code QR ou le code-barres dans le cadre",
+    "active": "Scanner actif",
+    "denied": "L’accès à la caméra est bloqué. Autorisez la caméra pour ce site dans votre navigateur (icône du cadenas dans la barre d’adresse). Sur Mac, vérifiez aussi Réglages Système → Confidentialité et sécurité → Caméra et activez votre navigateur.",
+    "noCamera": "Aucune caméra trouvée sur cet appareil. Vous pouvez scanner une photo de l’étiquette.",
+    "busy": "La caméra est utilisée par une autre application (par exemple Teams ou Zoom). Fermez-la puis réessayez.",
+    "insecure": "La caméra ne fonctionne que sur une adresse sécurisée (https). Ouvrez le LIMS avec https:// et réessayez.",
+    "unsupported": "Ce navigateur ne peut pas utiliser la caméra. Vous pouvez scanner une photo de l’étiquette.",
+    "failed": "La caméra n’a pas pu démarrer. Réessayez ou scannez une photo de l’étiquette.",
+    "readingImage": "Lecture de l’image…",
+    "noCodeInImage": "Aucun code QR ou code-barres trouvé dans cette image. Essayez une photo plus nette et plus proche.",
+    "retry": "Réessayer la caméra",
+    "fromImage": "Scanner depuis une photo"
   }
 }

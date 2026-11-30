@@ -3,6 +3,7 @@
 // reset on a new form, and submissions the LIMS cannot recognise.
 const fs = require('fs');
 const { beforeGuards } = require('../helpers/legacyWorkflowDatabase');
+const { createSampleFixture } = require('../helpers/workflowFixtures');
 
 const { file: fixtureDbPath } = beforeGuards({ actor: 'system:fixture' });
 process.env.DATABASE_PATH = fixtureDbPath;
@@ -100,6 +101,32 @@ describe('Kobo connection flow', () => {
         expect(again.status).toBe(200);
         expect(again.body.newSamples).toBe(0);
         expect(await prisma.sample.count({ where: { originalId: 'KCF-MIX-302-' + SUFFIX } })).toBe(1);
+    });
+
+    it('says which project already holds a sample ID that a copied form sends again', async () => {
+        const otherCode = 'OTHER-' + SUFFIX.slice(-6);
+        await createSampleFixture(prisma, { data: { id: 'SMP-FSC-' + SUFFIX, originalId: 'KCF-FSC-' + SUFFIX, status: 'EXPECTED', assignedLab: labDest.id, projectCode: otherCode } });
+        const sub = { _id: 9001, _uuid: 'u-9001', site_id: 'S-9001' };
+        const sync = token => {
+            koboService.fetchSubmissions.mockResolvedValueOnce([sub]);
+            koboService.transformSubmission.mockReturnValueOnce([{ original_id: 'KCF-FSC-' + SUFFIX, site_id: 'S-9001', depth: 'D1', kobo_submission_id: 9001, kobo_uuid: 'u-9001', raw_data: sub, attachments: [] }]);
+            return request(app).post(`/api/projects/${project.code}/kobo-connections/${config.id}/sync`).set('Authorization', token);
+        };
+        const before = (await prisma.koboConfig.findUnique({ where: { id: config.id } })).lastSubmissionId;
+        const res = await sync(tokenAdmin);
+        expect(res.status).toBe(200);
+        expect(res.body.newSamples).toBe(0);
+        expect(res.body.collisionOwners).toEqual([{ projectCode: otherCode, labId: labDest.id, count: 1, examples: ['KCF-FSC-' + SUFFIX] }]);
+
+        const manager = await prisma.user.create({ data: { id: 'usr-mgr-' + SUFFIX, username: 'mgr_' + SUFFIX, email: 'mgr@' + SUFFIX + '.test', password: 'h', role: 'LAB_MANAGER', labId: labOwner.id, tokenVersion: 1 } });
+        const tokenManager = 'Bearer ' + jwt.sign({ id: manager.id, username: manager.username, role: manager.role, tokenVersion: 1 }, process.env.JWT_SECRET);
+        const scoped = await sync(tokenManager);
+        expect(scoped.status).toBe(200);
+        expect(scoped.body.collisionOwners).toEqual([{ projectCode: null, labId: null, count: 1, examples: [] }]);
+        expect(scoped.body.skippedReasons).toEqual([{ originalId: 'KCF-FSC-' + SUFFIX, reason: 'FOREIGN_SCOPE_COLLISION' }]);
+        expect((await prisma.koboConfig.findUnique({ where: { id: config.id } })).lastSubmissionId).toBe(before);
+        const still = await prisma.sample.findUnique({ where: { originalId: 'KCF-FSC-' + SUFFIX } });
+        expect(still.projectCode).toBe(otherCode);
     });
 
     it('starts reading from the beginning when the form changes', async () => {
