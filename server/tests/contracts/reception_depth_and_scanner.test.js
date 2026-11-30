@@ -32,7 +32,7 @@ describe('Kobo depth at reception (Luis, KOBOTEST)', () => {
     test('reception carries the source depth into the intake form', () => {
         const src = fs.readFileSync(client('pages/Reception.jsx'), 'utf8');
         const body = src.slice(src.indexOf('const populateDeskFacts'), src.indexOf('const handleLookup = async'));
-        expect(body).toMatch(/sampleDepthInterval\(targetSample\)/);
+        expect(body).toMatch(/receptionDepth\(targetSample, targetProject\)/);
         expect(body).toMatch(/depthTopCm: sourceDepth\.top, depthBottomCm: sourceDepth\.bottom/);
     });
 });

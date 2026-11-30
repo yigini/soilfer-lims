@@ -42,6 +42,12 @@ export default function ProjectActionsModal({
     const [editDeadline, setEditDeadline] = useState(project?.deliveryDeadline ? String(project.deliveryDeadline).split('T')[0] : '');
     const retentionSetting = value => { try { return JSON.parse(value?.policyConfig || '{}').sample?.retentionDaysAfterReport ?? ''; } catch { return ''; } };
     const [editRetention, setEditRetention] = useState(() => retentionSetting(project));
+    const layerDepthSetting = value => {
+        let saved = {};
+        try { saved = JSON.parse(value?.policyConfig || '{}').sample?.layerDepths || {}; } catch { saved = {}; }
+        return Object.fromEntries(['D1', 'D2'].map(layer => [layer, { topCm: saved[layer]?.topCm ?? '', bottomCm: saved[layer]?.bottomCm ?? '' }]));
+    };
+    const [editLayerDepths, setEditLayerDepths] = useState(() => layerDepthSetting(project));
     const [editBundle, setEditBundle] = useState(project?.defaultAnalysisBundle || '');
     const [editStatus, setEditStatus] = useState(project?.status || 'ACTIVE');
     const [catalogueGroups, setCatalogueGroups] = useState([]);
@@ -87,6 +93,7 @@ export default function ProjectActionsModal({
             setEditDeadline(project?.deliveryDeadline ? String(project.deliveryDeadline).split('T')[0] : '');
             setEditBundle(project?.defaultAnalysisBundle || '');
             setEditRetention(retentionSetting(project));
+            setEditLayerDepths(layerDepthSetting(project));
             setEditStatus(project?.status || 'ACTIVE');
             setErrorMessage('');
             setReason('');
@@ -272,6 +279,7 @@ export default function ProjectActionsModal({
             deliveryDeadline: editDeadline || null,
             defaultAnalysisBundle: editBundle || null,
             ...(retentionDays !== (previousRetention === '' ? null : previousRetention) ? { retentionDaysAfterReport: retentionDays } : {}),
+            ...(JSON.stringify(editLayerDepths) !== JSON.stringify(layerDepthSetting(project)) ? { layerDepths: editLayerDepths } : {}),
             status: editStatus
         };
 
@@ -843,6 +851,24 @@ export default function ProjectActionsModal({
                                 placeholder={t('custody.inheritRetention')} className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2"/>
                             <span className="text-sf-muted font-normal">{t('custody.retentionHelp')}</span>
                         </label>
+                        <fieldset className="text-xs" data-testid="project-layer-depths">
+                            <legend className="font-semibold">{t('projects.layerDepths.title', 'Sampling depth for Kobo layers (cm)')}</legend>
+                            <p className="text-sf-muted mb-2">{t('projects.layerDepths.help', 'Used at reception when the Kobo form records only the layer (D1, D2) and no depth in cm. Staff can still change it per sample. Leave empty to enter depth by hand.')}</p>
+                            {['D1', 'D2'].map(layer => (
+                                <div key={layer} className="flex items-center gap-2 mb-1.5">
+                                    <span className="w-8 font-semibold">{layer}</span>
+                                    {['topCm', 'bottomCm'].map(edge => (
+                                        <input key={edge} type="number" min="0" step="any" inputMode="decimal"
+                                            aria-label={t(`projects.layerDepths.${edge}`, { layer }, edge === 'topCm' ? `${layer} top (cm)` : `${layer} bottom (cm)`)}
+                                            placeholder={edge === 'topCm' ? t('projects.layerDepths.from', 'From') : t('projects.layerDepths.to', 'To')}
+                                            value={editLayerDepths[layer][edge]}
+                                            onChange={e => setEditLayerDepths(prev => ({ ...prev, [layer]: { ...prev[layer], [edge]: e.target.value } }))}
+                                            className="w-24 rounded-xl border border-sf-border bg-sf-inset px-3 py-2"/>
+                                    ))}
+                                    <span className="text-sf-muted">cm</span>
+                                </div>
+                            ))}
+                        </fieldset>
                         <div>
                             <label className="block text-xs font-semibold text-sf-text mb-1">
                                 {t('projects.create.nameLabel', 'Project name *')}

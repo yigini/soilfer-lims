@@ -1566,7 +1566,8 @@
     "garden": "Jardin potager",
     "greenhouse": "Serre",
     "intakeConfirmedSubtitle": "Identité de l'échantillon établie et enregistrements synchronisés.",
-    "bundleOutsideList": "Le forfait de ce projet contient des analyses que votre laboratoire n'a pas cochées dans Configuration du labo ; il n'est donc pas proposé ici. Choisissez un autre forfait, ou ajoutez les analyses dans Configuration du labo."
+    "bundleOutsideList": "Le forfait de ce projet contient des analyses que votre laboratoire n'a pas cochées dans Configuration du labo ; il n'est donc pas proposé ici. Choisissez un autre forfait, ou ajoutez les analyses dans Configuration du labo.",
+    "receiveBox": "Réceptionner une boîte"
   },
   "workItems": {
     "myTasks": "Mes tâches assignées",
@@ -2283,7 +2284,15 @@
       "accession": "N° de laboratoire : {{labId}}",
       "searchAriaLabel": "Rechercher des échantillons du projet par identifiant de terrain ou de laboratoire"
     },
-    "draft": "Brouillon"
+    "draft": "Brouillon",
+    "layerDepths": {
+      "title": "Profondeur d’échantillonnage des couches Kobo (cm)",
+      "help": "Utilisée à la réception lorsque le formulaire Kobo n’indique que la couche (D1, D2) sans profondeur en cm. Le personnel peut toujours la modifier pour chaque échantillon. Laissez vide pour saisir la profondeur à la main.",
+      "topCm": "{layer} haut (cm)",
+      "bottomCm": "{layer} bas (cm)",
+      "from": "De",
+      "to": "À"
+    }
   },
   "users": {
     "title": "Personnel de Laboratoire et Utilisateurs",
@@ -5171,7 +5180,29 @@
     "ready": "Prêt à réceptionner {count, plural, one {# échantillon} other {# échantillons}} dans ce lot.",
     "submit": "Soumettre le lot ({count, plural, one {# échantillon} other {# échantillons}})",
     "noSamples": "Scannez ou importez au moins un échantillon.",
-    "alreadyScanned": "L’échantillon « {id} » a déjà été scanné dans ce lot."
+    "alreadyScanned": "L’échantillon « {id} » a déjà été scanné dans ce lot.",
+    "onHold": "Bloqué",
+    "heldInBox": "{count, plural, one {Bloqué, la boîte ne peut donc pas être terminée avec cet échantillon} other {Bloqués, la boîte ne peut donc pas être terminée avec ces échantillons}} : {ids}",
+    "removeHeld": "Les retirer de la boîte",
+    "picker": {
+      "open": "Ajouter des échantillons en attente d’arrivée",
+      "title": "Ajouter des échantillons en attente d’arrivée",
+      "search": "Rechercher un échantillon",
+      "searchPlaceholder": "Partie d’un identifiant",
+      "paste": "Ou collez les identifiants du bordereau du transporteur",
+      "pastePlaceholder": "Un par ligne, ou séparés par des virgules",
+      "selectPasted": "Cocher ceux-ci",
+      "notFound": "Pas en attente d’arrivée dans ce projet : {ids}",
+      "failed": "La liste n’a pas pu être chargée. Vérifiez la connexion et réessayez.",
+      "selectAllShown": "Cocher les {count} affichés",
+      "empty": "Aucun échantillon en attente d’arrivée pour cette recherche.",
+      "inBox": "déjà dans la boîte",
+      "limit": "Affichage des {count} premiers. Recherchez ou collez des identifiants pour trouver les autres.",
+      "heldWarning": "{count, plural, one {# échantillon coché est bloqué} other {# échantillons cochés sont bloqués}} et {count, plural, one {bloquera} other {bloqueront}} la boîte jusqu’à la levée du blocage.",
+      "add": "Ajouter {count} à la boîte"
+    },
+    "depth": "Profondeur",
+    "projectDefault": "valeur du projet"
   },
   "labDirectory": {
     "governance": "Gouvernance du réseau de laboratoires",

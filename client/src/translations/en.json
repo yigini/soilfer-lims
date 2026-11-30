@@ -1566,7 +1566,8 @@
     "garden": "Home Garden",
     "greenhouse": "Greenhouse",
     "intakeConfirmedSubtitle": "Sample identity established and records synchronized.",
-    "bundleOutsideList": "This project's package holds analyses your lab has not ticked in Lab setup, so it is not offered here. Choose another package, or add the analyses in Lab setup."
+    "bundleOutsideList": "This project's package holds analyses your lab has not ticked in Lab setup, so it is not offered here. Choose another package, or add the analyses in Lab setup.",
+    "receiveBox": "Receive a box"
   },
   "workItems": {
     "myTasks": "My Assigned Tasks",
@@ -2283,7 +2284,15 @@
       "accession": "Accession: {{labId}}",
       "searchAriaLabel": "Search project samples by field or laboratory ID"
     },
-    "draft": "Draft"
+    "draft": "Draft",
+    "layerDepths": {
+      "title": "Sampling depth for Kobo layers (cm)",
+      "help": "Used at reception when the Kobo form records only the layer (D1, D2) and no depth in cm. Staff can still change it per sample. Leave empty to enter depth by hand.",
+      "topCm": "{layer} top (cm)",
+      "bottomCm": "{layer} bottom (cm)",
+      "from": "From",
+      "to": "To"
+    }
   },
   "users": {
     "title": "Laboratory Staff & Users",
@@ -5171,7 +5180,29 @@
     "ready": "Ready to receive {count, plural, one {# sample} other {# samples}} in this consignment.",
     "submit": "Submit Consignment ({count, plural, one {# sample} other {# samples}})",
     "noSamples": "Please scan or import at least one sample.",
-    "alreadyScanned": "Sample \"{id}\" is already scanned in this consignment batch."
+    "alreadyScanned": "Sample \"{id}\" is already scanned in this consignment batch.",
+    "onHold": "On hold",
+    "heldInBox": "On hold, so the box can't be completed with {count, plural, one {it} other {them}}: {ids}",
+    "removeHeld": "Take them out of the box",
+    "picker": {
+      "open": "Add samples awaiting arrival",
+      "title": "Add samples awaiting arrival",
+      "search": "Find a sample",
+      "searchPlaceholder": "Part of a sample ID",
+      "paste": "Or paste IDs from the courier sheet",
+      "pastePlaceholder": "One per line, or separated by commas",
+      "selectPasted": "Tick these",
+      "notFound": "Not awaiting arrival in this project: {ids}",
+      "failed": "The list could not be loaded. Check the connection and try again.",
+      "selectAllShown": "Tick all {count} shown",
+      "empty": "No samples are awaiting arrival for this search.",
+      "inBox": "already in the box",
+      "limit": "Showing the first {count}. Search or paste IDs to find others.",
+      "heldWarning": "{count, plural, one {# ticked sample is} other {# ticked samples are}} on hold and will block the box until the hold is cleared.",
+      "add": "Add {count} to the box"
+    },
+    "depth": "Depth",
+    "projectDefault": "project default"
   },
   "labDirectory": {
     "governance": "Facility Network Governance",

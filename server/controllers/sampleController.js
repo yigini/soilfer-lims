@@ -119,8 +119,17 @@ exports.lookupSample = async (req, res) => {
  * Returns lightweight list of EXPECTED samples matching search term
  * for fast autocomplete in the reception interface.
  */
+function expectedDepthLayer(sample) {
+    const parse = value => { if (!value) return {}; if (typeof value === 'object') return value; try { return JSON.parse(value) || {}; } catch { return {}; } };
+    const field = parse(sample.fieldMetadata), meta = parse(sample.metadata);
+    const raw = field.depth && typeof field.depth === 'object' && Object.hasOwn(field.depth, 'value') ? field.depth.value : (field.depth ?? meta.depth);
+    return raw === null || raw === undefined || String(raw).trim() === '' ? null : String(raw).trim();
+}
+
 exports.searchExpectedSamples = async (req, res) => {
     const { q, projectId, limit = 10 } = req.query;
+    // Optional exact list (e.g. pasted from a courier sheet): ?ids=A,B,C (at most 500).
+    const idList = typeof req.query.ids === 'string' ? [...new Set(req.query.ids.split(/[\s,;]+/).map(id => id.trim()).filter(Boolean))].slice(0, 500) : [];
     const user = req.user;
 
     console.log(`[DEBUG] searchExpectedSamples: START. q="${q}", projectId="${projectId}", user="${user?.username}"`);
@@ -153,6 +162,8 @@ exports.searchExpectedSamples = async (req, res) => {
             });
         }
 
+        if (idList.length) andConditions.push({ originalId: { in: idList } });
+
         // 4. Search Filter
         if (q && q.trim()) {
             const searchTerm = q.trim();
@@ -175,9 +186,12 @@ exports.searchExpectedSamples = async (req, res) => {
                 fieldMetadata: true,
                 metadata: true,
                 holds: true,
-                country: true
+                country: true,
+                depthTopCm: true,
+                depthBottomCm: true
             },
-            take: parseInt(limit),
+            // The delivery-box picker lists a whole project's awaiting samples; keep a hard ceiling.
+            take: Math.min(Math.max(parseInt(limit) || 10, 1), 500),
             orderBy: { originalId: 'asc' }
         });
 
@@ -199,7 +213,11 @@ exports.searchExpectedSamples = async (req, res) => {
                     accuracy: resolved.accuracy,
                     elevation: resolved.elevation
                 } : null,
-                location: resolved.locationDescription
+                location: resolved.locationDescription,
+                // Layer code (Kobo D1/D2) and any recorded depth, so reception can pre-fill the depth.
+                depthLayer: expectedDepthLayer(s),
+                depthTopCm: s.depthTopCm ?? null,
+                depthBottomCm: s.depthBottomCm ?? null
             };
         });
 
