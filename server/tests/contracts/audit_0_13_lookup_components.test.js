@@ -44,6 +44,7 @@ function harness(page, { offline, axios = {}, search = '', user = { role: 'SAMPL
             if (name.includes('useIntakeRules')) return realRules ? rulesModule.exports
                 : () => ({ rules: intakeRulesFixture(false), loading: false, error: '' });
             if (name.includes('coordinateResolver')) return { resolveCoordinates: () => ({ isRecorded: false }) };
+            if (name.includes('sampleDepth')) return { sampleDepthInterval: () => ({ top: null, bottom: null }) };
             if (name.includes('mapConfig')) return { parseCoordinates: () => null };
             if (name.includes('audioCues')) return new Proxy({}, { get: () => () => {} });
             return () => null;
