@@ -6747,7 +6747,7 @@
       "category": "connect",
       "kind": "guide",
       "title": "Importar e inspeccionar registros de campo de KoBo",
-      "summary": "Sincronice los registros de encuestas de campo de KoboToolbox y comprenda por qué las muestras sincronizadas comienzan en estado Esperado hasta su recepción física.",
+      "summary": "Vincule un formulario de KoboToolbox a un proyecto, sincronice los registros de campo, lea el mensaje de Sincronizar ahora y comprenda por qué las muestras sincronizadas comienzan en estado Esperado hasta su recepción física.",
       "roles": [
         "PROJECT_MANAGER",
         "MASTER_USER",
@@ -6761,24 +6761,37 @@
         "projects",
         "reception"
       ],
-      "minutes": 3,
-      "quick": "Al sincronizar un formulario de KoboToolbox, los datos de recolección en campo se importan al LIMS con el estado Esperado. La sincronización nunca marca una muestra como recibida. El personal de recepción debe inspeccionar igualmente la bolsa física en Recepción de muestras y hacer clic en Completar Recepción (o en Aceptar e imprimir etiqueta).",
+      "minutes": 4,
+      "quick": "En la pestaña Conexiones de datos del proyecto, abra Vincular un formulario Kobo, escriba la URL del servidor Kobo, el ID del formulario y un token de API del mismo servidor, y haga clic en Vincular y probar. Haga clic en Sincronizar ahora para traer los registros nuevos: el mensaje indica cuántas muestras entraron y por qué algunas no. Las muestras sincronizadas comienzan en estado Esperado. La sincronización nunca marca una muestra como recibida: el personal de recepción debe inspeccionar la bolsa física en Recepción de muestras y hacer clic en Completar Recepción (o Aceptar e imprimir etiqueta).",
       "before": [
         "Confirme que ha iniciado sesión con permisos de Gerente de Proyecto, Gerente de Laboratorio o administrador.",
-        "Verifique que la conexión de KoboToolbox del proyecto y el mapeo de campos estén configurados en Proyectos."
+        "Tenga a mano la URL del servidor Kobo, el ID del formulario y un token de API del mismo servidor Kobo. Solo un gerente del laboratorio del proyecto (o un administrador) puede vincular, cambiar o sincronizar la conexión."
       ],
       "sections": [
         {
-          "title": "1. Sincronización y límites de estado",
+          "title": "1. Vincular el formulario Kobo",
           "steps": [
             {
-              "action": "Abra Proyectos, seleccione el proyecto vinculado a KoboToolbox e inicie una sincronización manual (o espere a la sincronización automática en segundo plano).",
-              "expected": "Los nuevos envíos de encuestas de campo aparecen en el LIMS con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo. Nunca confirma que haya llegado una bolsa física de suelo."
+              "action": "Abra Proyectos, abra el proyecto y elija la pestaña Conexiones de datos. En la tarjeta de recolección de campo Kobo, abra Vincular un formulario Kobo, escriba la URL del servidor Kobo, el ID del formulario y el token de API, y haga clic en Vincular y probar.",
+              "expected": "La tarjeta muestra Configurado. Si Kobo rechaza los datos, el mensaje indica que la conexión sigue desactivada: verifique que el token venga del mismo servidor que el formulario."
+            },
+            {
+              "action": "Para cambiar más tarde el servidor, el formulario o el token, abra Configuración de la conexión en la misma tarjeta y haga clic en Guardar y probar. Deje vacía la casilla del token para mantener el token actual.",
+              "expected": "El mensaje indica el nombre del formulario conectado. Después de cambiar de formulario, la siguiente sincronización lee el formulario nuevo desde el principio."
             }
           ]
         },
         {
-          "title": "2. Fechas diferenciadas y trazabilidad",
+          "title": "2. Sincronizar y leer el mensaje",
+          "steps": [
+            {
+              "action": "Haga clic en Sincronizar ahora en la pestaña Conexiones de datos (o en Sincronizar Todos los Proyectos en la página Muestras), o espere a la sincronización automática.",
+              "expected": "El mensaje indica cuántas muestras nuevas se importaron y a partir de cuántos envíos nuevos de Kobo. Los envíos sin ID de sitio ni código de barras reconocido se cuentan, con los campos encontrados en el formulario, y se vuelven a leer en la próxima sincronización cuando se corrige el formulario o el mapeo. Los nuevos envíos de encuestas de campo aparecen en el LIMS con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo. Nunca confirma que haya llegado una bolsa física de suelo."
+            }
+          ]
+        },
+        {
+          "title": "3. Fechas diferenciadas y trazabilidad",
           "steps": [
             {
               "action": "Abra una muestra importada en Registro de muestras e inspeccione sus fechas en la pestaña Resumen.",
@@ -6787,7 +6800,7 @@
           ]
         },
         {
-          "title": "3. Disponibilidad posterior y futuros formularios de recepción",
+          "title": "4. Disponibilidad posterior y futuros formularios de recepción",
           "steps": [
             {
               "action": "Verifique Mesa de trabajo para confirmar que las muestras en estado Esperado permanecen fuera de las colas de mesón hasta que se reciben en Recepción de muestras.",
@@ -6821,16 +6834,24 @@
           "symptom": "Un coordinador de proyecto ve 30 registros sincronizados de KoboToolbox y se pregunta por qué Recibidas hoy sigue en cero.",
           "why": "Los registros sincronizados de KoboToolbox representan muestras de campo en tránsito (Esperado); Recibidas hoy solo contabiliza las bolsas físicas aceptadas en Recepción de muestras.",
           "action": "Cuando lleguen las bolsas físicas, abra Recepción de muestras, escanee cada bolsa en el modo Muestra de proyecto. Haga clic en Completar Recepción (o en Aceptar e imprimir etiqueta)."
+        },
+        {
+          "symptom": "Sincronizar ahora indica que Kobo no devolvió envíos nuevos, o que algunos envíos no tienen un ID de sitio ni un código de barras reconocido.",
+          "why": "El equipo de campo aún no ha enviado formularios nuevos, está vinculado el formulario equivocado o el formulario usa nombres de campo que el LIMS no espera.",
+          "action": "Verifique el ID del formulario en Configuración de la conexión. Si el mensaje lista los campos encontrados en el formulario, corrija el formulario o el mapeo de campos del perfil de suelo: esos envíos se vuelven a leer en la próxima sincronización."
         }
       ],
       "sources": [
+        "client/src/components/projects/KoboConnectionSettings.jsx",
+        "client/src/components/projects/DataConnectionsTab.jsx",
         "client/src/pages/Projects.jsx",
         "client/src/pages/DataResults.jsx",
         "client/src/pages/CountryData.jsx",
         "docs/book/src/usage/kobotoolbox.md"
       ],
       "steps": [
-        "Abra Proyectos, seleccione el proyecto vinculado a KoboToolbox e inicie una sincronización manual (o espere a la sincronización automática en segundo plano). (Esperado: Los nuevos envíos de encuestas de campo aparecen en el LIMS con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo. Nunca confirma que haya llegado una bolsa física de suelo.)",
+        "Abra Proyectos, abra el proyecto y elija la pestaña Conexiones de datos. Abra Vincular un formulario Kobo, escriba la URL del servidor, el ID del formulario y el token de API, y haga clic en Vincular y probar. (Esperado: La tarjeta de recolección de campo Kobo muestra Configurado.)",
+        "Haga clic en Sincronizar ahora en la pestaña Conexiones de datos, o espere a la sincronización automática. (Esperado: El mensaje indica cuántas muestras nuevas se importaron. Aparecen con el estado Esperado y sin fecha de recepción. La sincronización importa los datos de campo; nunca confirma que haya llegado una bolsa física de suelo.)",
         "Abra una muestra importada en Registro de muestras e inspeccione sus fechas en la pestaña Resumen. (Esperado: Se mantienen diferenciadas cuatro fechas distintas: fecha de recolección en campo, hora de envío en KoboToolbox, hora de sincronización en el LIMS y fecha de recepción en el laboratorio.)",
         "Verifique Mesa de trabajo para confirmar que las muestras en estado Esperado permanecen fuera de las colas de mesón hasta que se reciben en Recepción de muestras. (Esperado: Las tareas de secado y de mesón permanecen bloqueadas hasta que el personal de recepción inspecciona la bolsa física y hace clic en Completar Recepción (o en Aceptar e imprimir etiqueta).)"
       ],
@@ -7467,6 +7488,82 @@
       "related": [
         "start-first-login",
         "quality-support"
+      ],
+      "feature": "core",
+      "reviewOwner": "Lab operations lead"
+    },
+    {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "title": "Configure su laboratorio con el asistente",
+      "summary": "Los gerentes configuran un laboratorio nuevo pregunta a pregunta y luego revisan lo que falta antes de la primera muestra real.",
+      "roles": [
+        "SUPER_ADMIN",
+        "LAB_MANAGER",
+        "MASTER_USER"
+      ],
+      "keywords": [
+        "admin-setup-wizard",
+        "admin",
+        "setup",
+        "wizard",
+        "readiness",
+        "go-live"
+      ],
+      "minutes": 4,
+      "quick": "En su panel, haga clic en Continuar la configuración en la tarjeta Termine de configurar su laboratorio (o abra ¿Está listo su laboratorio? y haga clic en Configurar paso a paso). Responda una pregunta por pantalla y pulse Siguiente. Todo se guarda sobre la marcha. Al final, Abrir el laboratorio funciona cuando no queda nada pendiente antes de la primera muestra real.",
+      "before": [
+        "Tenga a mano el nombre del laboratorio, la zona horaria, un correo de ayuda para el personal, los análisis que hace, sus instrumentos con su última fecha de calibración, los valores de su suelo de control y los nombres de su equipo.",
+        "Solo un Gerente de laboratorio, un Superadministrador o un Usuario maestro puede abrir el asistente."
+      ],
+      "sections": [
+        {
+          "title": "Qué hacer",
+          "steps": [
+            {
+              "action": "Si la configuración aún impide recibir la primera muestra real, el asistente se abre automáticamente al iniciar sesión como responsable del laboratorio. Para volver desde el panel, haga clic en Continuar la configuración.",
+              "expected": "El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel."
+            },
+            {
+              "action": "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde.",
+              "expected": "Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas."
+            },
+            {
+              "action": "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso.",
+              "expected": "Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho."
+            }
+          ]
+        }
+      ],
+      "fields": [],
+      "example": "Una gerente nueva responde el asistente en unos 40 minutos, elige Flexible mientras el equipo aprende, crea un grupo Fertilidad básica, agrega dos técnicos y una recepcionista, imprime una etiqueta de prueba y abre el laboratorio.",
+      "success": "¿Está listo su laboratorio? ya no muestra nada pendiente antes de la primera muestra real.",
+      "nextActor": "El personal de recepción, que ya puede recibir la primera muestra real",
+      "problems": [
+        {
+          "symptom": "Abrir el laboratorio sigue en gris en el último paso.",
+          "why": "Todavía falta algo que dejaría atascada una muestra real, por ejemplo un grupo de análisis, un instrumento para un análisis que lo necesita o un valor de suelo de control que piden sus reglas.",
+          "action": "Haga clic en Ir a este paso junto a cada punto en Pendiente antes de la primera muestra real, corríjalo y vuelva al último paso."
+        }
+      ],
+      "sources": [
+        "client/src/pages/SetupWizard.jsx",
+        "client/src/pages/SetupReadiness.jsx",
+        "client/src/components/setup/wizardSteps.jsx",
+        "server/services/labReadinessService.js",
+        "docs/book/src/admin/setup-wizard.md"
+      ],
+      "steps": [
+        "Si la configuración aún impide recibir la primera muestra real, el asistente se abre automáticamente al iniciar sesión como responsable del laboratorio. Para volver desde el panel, haga clic en Continuar la configuración. (Esperado: El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel.)",
+        "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde. (Esperado: Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas.)",
+        "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
+      ],
+      "caution": "El asistente no bloquea nada y puede cambiar cada respuesta más tarde. Cambiar qué tan exigente es el sistema cambia lo que pasa cuando falla un control del lote, así que acuérdelo con su responsable de calidad.",
+      "related": [
+        "admin-labs",
+        "admin-users",
+        "admin-branding"
       ],
       "feature": "core",
       "reviewOwner": "Lab operations lead"

@@ -20,6 +20,7 @@ import WedgeModeBar from '../components/reception/WedgeModeBar';
 import KeyboardShortcutsModal from '../components/reception/KeyboardShortcutsModal';
 import LabelPrintDialog from '../components/common/LabelPrintDialog';
 import QRScanner from '../components/common/QRScanner';
+import { sampleDepthInterval } from '../utils/sampleDepth';
 import InfoTooltip from '../components/common/InfoTooltip';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
 import { playSuccessChime, playErrorBuzz, playNoticeChime, isAudioEnabled, setAudioEnabled } from '../utils/audioCues';
@@ -658,6 +659,13 @@ const Reception = () => {
 
         const resub = targetSample.isResubmission ?? recData?.isResubmission;
         if (resub != null) setIsResubmission(!!resub);
+
+        // Carry the depth recorded at the source (e.g. a Kobo-synced interval) into the intake form,
+        // so accepting the sample keeps it instead of saving an empty depth.
+        const sourceDepth = sampleDepthInterval(targetSample);
+        if (sourceDepth.top !== null || sourceDepth.bottom !== null) {
+            setSampling(prev => ({ ...prev, depthType: prev.depthType || 'Custom', depthTopCm: sourceDepth.top, depthBottomCm: sourceDepth.bottom }));
+        }
     };
 
     const handleLookup = async (codeOverride, modeOverride, projectOverride) => {

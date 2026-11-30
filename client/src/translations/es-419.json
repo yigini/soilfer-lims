@@ -881,7 +881,8 @@
     "inactive": "Inactivo",
     "mapUnavailable": "Mapa no disponible temporalmente. Aún puede ingresar coordenadas.",
     "mapRetry": "Reintentar mapa",
-    "notRecorded": "No registrado"
+    "notRecorded": "No registrado",
+    "syncing": "Sincronizando…"
   },
   "login": {
     "title": "Iniciar sesión en SoilFER LIMS",
@@ -2120,7 +2121,37 @@
       "sisTitle": "Intercambio de datos liberados y SIS",
       "sisSubtitle": "La procedencia del proyecto y la integridad de resultados permanecen inalterables.",
       "sisGoverned": "API gobernada",
-      "sisDesc": "Únicamente los datos aprobados y emitidos mediante control de calidad están accesibles para consumidores SIS y claves API autorizadas."
+      "sisDesc": "Únicamente los datos aprobados y emitidos mediante control de calidad están accesibles para consumidores SIS y claves API autorizadas.",
+      "syncNow": "Sincronizar ahora",
+      "disable": "Desactivar",
+      "enable": "Activar",
+      "koboAmbiguous": "Varios laboratorios configurados",
+      "koboDisabled": "Desactivada",
+      "linkTitle": "Vincular un formulario Kobo",
+      "linkAndTest": "Vincular y probar",
+      "settingsTitle": "Configuración de la conexión",
+      "saveAndTest": "Guardar y probar",
+      "newApiToken": "Nuevo token de API (déjelo vacío para mantener el actual)",
+      "participatingConfigs": "Laboratorios configurados:",
+      "seeBelow": "Ver los laboratorios conectados",
+      "settingsSaveFailed": "No se pudo guardar la configuración de la conexión.",
+      "settingsSaved": "Configuración de la conexión guardada.",
+      "settingsSavedConnected": "Guardado y conectado al formulario \"{name}\".",
+      "settingsSavedTestFailed": "Guardado, pero Kobo no aceptó estos datos, así que la conexión sigue desactivada. Verifique que el token venga del mismo servidor que el formulario.",
+      "syncDone": "Sincronización completada: {count, plural, one {# muestra nueva importada} other {# muestras nuevas importadas}}.",
+      "syncDoneFrom": "Sincronización completada: {count, plural, one {# muestra nueva importada} other {# muestras nuevas importadas}} a partir de {fetched, plural, one {# envío nuevo de Kobo} other {# envíos nuevos de Kobo}}.",
+      "syncNoNew": "Kobo no devolvió envíos nuevos para este formulario.",
+      "syncUnrecognized": "{count, plural, one {# envío no tiene} other {# envíos no tienen}} un ID de sitio ni un código de barras que el LIMS reconozca (campos esperados, por ejemplo site_id, barcode_d1, barcode_d2). Se volverán a leer en la próxima sincronización cuando se corrija el formulario o la correspondencia de campos.",
+      "syncFieldsFound": "Campos encontrados en el formulario: {fields}.",
+      "syncSkipped": "{count, plural, one {Se omitió # muestra} other {Se omitieron # muestras}}.",
+      "syncForeignCollision": "Algunos identificadores de muestra ya pertenecen a otro proyecto o laboratorio. Compruebe si se copió el formulario de Kobo o se reutilizaron códigos de barras. Use códigos de barras nuevos para las muestras nuevas.",
+      "syncCollisionOwner": "{count, plural, one {# identificador está} other {# identificadores están}} en el proyecto {project}, laboratorio {lab}.",
+      "syncCollisionOwnerExamples": "{count, plural, one {# identificador está} other {# identificadores están}} en el proyecto {project}, laboratorio {lab} (por ejemplo {examples}).",
+      "syncSkippedWhy": "{count, plural, one {Se omitió # muestra} other {Se omitieron # muestras}} ({reasons}).",
+      "syncFailed": "La sincronización falló",
+      "toggledOn": "La conexión ahora está activa.",
+      "toggledOff": "La conexión ahora está desactivada.",
+      "toggleFailed": "El cambio falló"
     },
     "activity": {
       "title": "Actividad del proyecto e historial de auditoría",
@@ -2177,7 +2208,23 @@
       "koboLinked": "Vinculado a KoboToolbox",
       "targetCountLabel": "Cantidad prevista de muestras",
       "createBtn": "Crear borrador de proyecto",
-      "descriptionLabel": "Descripción del proyecto"
+      "descriptionLabel": "Descripción del proyecto",
+      "destinationLab": "Laboratorio de destino *",
+      "destinationLabRequired": "El laboratorio de destino es obligatorio en los proyectos vinculados a Kobo.",
+      "koboApiToken": "Token de API",
+      "koboFormId": "ID del formulario / recurso",
+      "koboRequired": "El ID del formulario Kobo y el token de API son obligatorios en los proyectos vinculados a Kobo.",
+      "koboServerUrl": "URL del servidor Kobo",
+      "koboServerUrlHint": "Indique aquí su propio servidor Kobo si el formulario está allí, por ejemplo https://kf.soilfer-data.fao.org. El token de API debe venir del mismo servidor.",
+      "koboSetupTitle": "Conexión de datos KoboToolbox",
+      "optional": "Configuración opcional",
+      "required": "Obligatorio",
+      "policyGenericKobo": "Proyecto Kobo genérico: vincula formularios Kobo a laboratorios específicos, sin las reglas de análisis propias de SoilFER.",
+      "policyManifest": "Manifiesto predefinido: las muestras deben coincidir con identificadores ya registrados antes de la recepción.",
+      "policyOpen": "Recepción abierta: el personal autorizado puede registrar y recibir muestras directamente en recepción, sin solicitud de excepción.",
+      "policySoilfer": "Proyecto nacional SoilFER: Kobo es el canal de registro predeterminado. Una recepción manual en el mostrador requiere un registro de excepción autorizado. Se aplica el paquete de análisis SoilFER estándar.",
+      "selectDestinationLab": "-- Elegir el laboratorio --",
+      "soilferCountry": "Proyecto nacional SoilFER"
     },
     "guide": {
       "title": "Cómo trabajar con un proyecto",
@@ -3527,7 +3574,9 @@
     "acknowledgeMass": "Confirmar la advertencia de masa de esta muestra",
     "massCheckFailed": "No se pudieron cargar los requisitos de masa. El servidor comprobará cada fila al enviar.",
     "positionalUncertainty": "Incertidumbre posicional registrada (m)",
-    "manifestMultipleFilesNotice": "Se soltaron varios archivos; se usará {name}."
+    "manifestMultipleFilesNotice": "Se soltaron varios archivos; se usará {name}.",
+    "koboConflictIds": "Kobo tiene más de un registro para {count, plural, one {este ID de muestra} other {estos ID de muestra}}, por eso {count, plural, one {está retenido} other {están retenidos}}: {ids}. Corrija los ID en KoboToolbox, vuelva a sincronizar el proyecto y luego reciba la caja. O saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora.",
+    "heldIds": "{count, plural, one {Esta muestra está retenida} other {Estas muestras están retenidas}} y aún no se {count, plural, one {puede} other {pueden}} recibir: {ids}. Abra {count, plural, one {la muestra} other {cada una}} en Muestras y libere la retención en Retenciones de la muestra, o saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora."
   },
   "policyEditor": {
     "reasonRequiredHint": "Debe indicar un motivo para guardar.",
@@ -6012,5 +6061,21 @@
     },
     "close": "Cerrar",
     "toDashboard": "Ir al panel"
+  },
+  "qrScanner": {
+    "title": "Escanear ID de muestra",
+    "starting": "Iniciando la cámara… Si el navegador lo pide, elija Permitir.",
+    "align": "Alinee el código QR o de barras dentro del marco",
+    "active": "Escáner activo",
+    "denied": "El acceso a la cámara está bloqueado. Permita la cámara para este sitio en su navegador (icono del candado en la barra de direcciones). En un Mac, revise también Ajustes del Sistema → Privacidad y seguridad → Cámara y active su navegador.",
+    "noCamera": "No se encontró ninguna cámara en este dispositivo. Puede escanear una foto de la etiqueta.",
+    "busy": "Otra aplicación está usando la cámara (por ejemplo Teams o Zoom). Ciérrela e inténtelo de nuevo.",
+    "insecure": "La cámara solo funciona en una dirección segura (https). Abra el LIMS con https:// e inténtelo de nuevo.",
+    "unsupported": "Este navegador no puede usar la cámara. Puede escanear una foto de la etiqueta.",
+    "failed": "No se pudo iniciar la cámara. Inténtelo de nuevo o escanee una foto de la etiqueta.",
+    "readingImage": "Leyendo la imagen…",
+    "noCodeInImage": "No se encontró ningún código QR o de barras en esa imagen. Pruebe con una foto más nítida y cercana.",
+    "retry": "Probar la cámara de nuevo",
+    "fromImage": "Escanear desde una foto"
   }
 }

@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Edit2, MapPin, User, Calendar, Layers, Camer
 import MetadataEditorModal from './MetadataEditorModal';
 
 import useKoboMediaUrls from '../../hooks/useKoboMediaUrls';
+import { formatDepthLabel, sampleDepthInterval } from '../../utils/sampleDepth';
 
 // ─── Shared Components ───────────────────────────────────────────
 
@@ -38,12 +39,7 @@ const formatValue = (value) => {
     return value;
 };
 
-const formatDepth = (value) => {
-    if (!hasValue(value)) return null;
-    const text = String(value).trim();
-    if (!text) return null;
-    return /\bcm\b/i.test(text) ? text : `${text} cm`;
-};
+const formatDepth = (value) => formatDepthLabel(value);
 
 const InfoCard = ({ icon: Icon, iconColor, label, value, subtitle }) => {
     const display = formatValue(value);
@@ -527,7 +523,8 @@ const KoboFieldDataView = ({ sample, meta, rawMeta }) => {
                 <SectionHeader icon={Layers} title="Site & Sampling" defaultOpen={true}>
                     <div className="grid grid-cols-2 gap-2">
                         <InfoCard icon={null} label="Site ID" value={get('site_id') ?? rawMeta?.site_id} />
-                        <InfoCard icon={null} label="Depth" value={formatDepth(get('depth'))} />
+                        <InfoCard icon={null} label="Depth" value={formatDepthLabel(get('depth'), sampleDepthInterval({ ...sample, fieldMetadata: meta }))}
+                            subtitle={/^[A-Za-z]/.test(String(get('depth') ?? '')) && sampleDepthInterval({ ...sample, fieldMetadata: meta }).top === null ? 'Layer code from Kobo; depth in cm not recorded' : null} />
                         <InfoCard icon={null} label="Land Cover" value={get('land_cover') ?? rawMeta?.land_cover} />
                         <InfoCard icon={null} label="Accessibility" value={rawMeta?.accessibility} />
                         <InfoCard icon={null} label="Sampling" value={rawMeta?.sampling_succeeded === 'yes' ? '✅ Succeeded' : rawMeta?.sampling_succeeded} />

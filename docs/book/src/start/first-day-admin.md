@@ -16,6 +16,14 @@ Set up your laboratory in SoilFER LIMS before your team starts live testing. In 
 
 ---
 
+## Quickest Way: the Setup Wizard
+
+Most labs can do Steps 1 to 4 below in one go with the [setup wizard](../admin/setup-wizard.md). On your dashboard, click **Continue setup** on the **Finish setting up your lab** card (or open `/setup/wizard`). It asks one simple question per screen and takes about 30 to 45 minutes. Then go straight to Step 5.
+
+Use the steps below if you prefer to set up each screen by hand, or to change something later.
+
+---
+
 ## Steps
 
 ### Step 1: Set Up Your Laboratory Identity and Branding

@@ -612,6 +612,32 @@
       "publicationRule": "Approved audience/lab/release-filtered revision only"
     },
     {
+      "route": "/setup",
+      "canonical": "/setup",
+      "articleIds": [
+        "admin-setup-wizard",
+        "admin-labs",
+        "admin-users"
+      ],
+      "auth": "authenticated",
+      "currentPermission": null,
+      "currentRole": null,
+      "publicationRule": "Approved audience/lab/release-filtered revision only"
+    },
+    {
+      "route": "/setup/wizard",
+      "canonical": "/setup/wizard",
+      "articleIds": [
+        "admin-setup-wizard",
+        "admin-labs",
+        "admin-users"
+      ],
+      "auth": "authenticated",
+      "currentPermission": null,
+      "currentRole": null,
+      "publicationRule": "Approved audience/lab/release-filtered revision only"
+    },
+    {
       "route": "/admin/help",
       "canonical": "/admin/help",
       "articleIds": [

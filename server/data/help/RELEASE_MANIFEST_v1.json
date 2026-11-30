@@ -1,10 +1,10 @@
 {
-  "releaseVersion": "v1.5.0",
-  "publishedAt": "2026-11-15T11:59:17.909Z",
+  "releaseVersion": "v1.5.1",
+  "publishedAt": "2026-11-29T22:22:57.267Z",
   "provenance": "system-app-review",
   "reviewScope": "Application navigation, UI controls, error recovery, and operational workflows verified against SoilFER LIMS v3.4 controls",
   "scientificBoundary": "Operational workflow guidance only; chemical method protocols and lab-specific policies are managed separately via laboratory-local notes (HelpLabNote) requiring lab manager authorization",
-  "totalArticles": 121,
+  "totalArticles": 122,
   "locales": [
     "en",
     "es",
@@ -18,7 +18,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b6b37b23-52da-47f0-9d39-d4292be546aa",
+      "revisionId": "df712307-69d6-4f6b-8573-4f72ae2e2046",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -44,7 +44,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b6686ba2-90b1-438d-93c9-6eb4bfccc663",
+      "revisionId": "71dfdfa2-e22a-47e7-8ff3-b141fe7a94cb",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -67,7 +67,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "3f12dcff-7fad-4956-8458-4f05ef297bb5",
+      "revisionId": "a9d5eb39-2226-4b90-9d3a-c268e8a3bae1",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -94,7 +94,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "cfe3fd95-a4bc-4f0b-90fe-31e72499532d",
+      "revisionId": "fa7cd9b6-a47a-4229-8f2a-c837ae4eba38",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -120,7 +120,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "ca3bf344-e232-49c7-857c-9df11e5c79b3",
+      "revisionId": "adbddfd1-53e0-401b-bdea-e0d615795345",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -146,7 +146,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "24eb7b92-85c2-4381-af4b-8028cf8de06b",
+      "revisionId": "6627bd1b-d84b-4844-8ca6-ccc57c7d0470",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -173,7 +173,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "7dbb7890-27c0-441a-878b-b03ea23aafe9",
+      "revisionId": "161605ab-a923-4d2a-962e-a1c8f9a8b5c4",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -200,7 +200,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "e4ca0707-c6ba-44a0-b72e-165e5a3b3633",
+      "revisionId": "d5baec6c-8936-4e0c-b64f-7b985ed526db",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -228,7 +228,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "6bef0d93-080d-4534-a3da-e58e1f7c83b4",
+      "revisionId": "32b04084-df81-4113-b180-6c931a5893b2",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -254,7 +254,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "6d38c024-d82b-4bbb-bc2f-28fd89cf6de2",
+      "revisionId": "bfe7365c-ca08-4cb8-98cf-ebc0f29669fc",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -279,7 +279,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "516ea6ea-5126-444d-a8af-54903b64a356",
+      "revisionId": "46c7fe28-24cf-4e6c-acbb-6d93e47359ad",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -304,7 +304,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "97b62328-e2e6-4fb6-a163-fbdae8a5c0d2",
+      "revisionId": "d34cffb4-9a78-49ce-8622-3a0c359c6fbe",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -329,7 +329,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "3a754f04-bc8d-4f3b-a282-4ac76eaf6034",
+      "revisionId": "27485672-8bee-482b-90d3-49d5adecc742",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -355,7 +355,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "20edb0ad-699e-4d95-8910-334e8d787dd2",
+      "revisionId": "d680a7ea-c871-4630-a008-28e339a0e2b2",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -380,7 +380,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "004addef-ab0e-4777-a218-de1c0aefe560",
+      "revisionId": "7749c0ec-6187-452c-ad9c-e2e11d4d4245",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -405,7 +405,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "2b3aa87c-895a-400c-a789-3b1a0dec47d8",
+      "revisionId": "c4df53d3-393b-4eb0-931f-29d27a4aba4f",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -431,7 +431,7 @@
       "category": "intake",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "2fc7e29e-4456-440b-9564-6ef03f22ca4e",
+      "revisionId": "7f667782-b6a1-45fa-a389-d129ea926399",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -456,7 +456,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "1575a229-d250-49f5-ad80-9d12280793bb",
+      "revisionId": "a00e1118-8d2a-4639-aa1d-4884973cb42d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -483,7 +483,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "ef1b61f2-b3f5-4f21-b74c-8b1881869fd3",
+      "revisionId": "5ec52eb6-aef4-41e2-a46a-58dc92933047",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -508,7 +508,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "0651fda1-1d57-4441-9b16-990991a3b928",
+      "revisionId": "4b62ed9e-cd06-4a19-92ea-ba8f8cb15b48",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -533,7 +533,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "eea8907e-695f-4433-8b0c-6cef9da949e6",
+      "revisionId": "d9ff9df7-8c81-4cf0-84ad-a933b4cc79fb",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -559,7 +559,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "d54ce5c2-e6fd-4fbf-b2d0-130ac886cf29",
+      "revisionId": "9a1ccca8-607d-4c91-b6e1-54289975109b",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -585,7 +585,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "50b687b1-0e1a-4ca4-86bd-e9dccb3dce6b",
+      "revisionId": "67767e6c-cfe0-4b74-b4b7-a6f0892e7c59",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -610,7 +610,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "e930d207-62b8-4471-8dc7-f9fdfeaeba44",
+      "revisionId": "eb4a539c-4429-4f28-9318-9137e9be9c15",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -636,7 +636,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "d35edf00-9366-438a-a5b9-5aab8c69978a",
+      "revisionId": "e62f9434-881b-4174-b5c4-0c42a6c240a4",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -662,7 +662,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "7f34d428-794b-4952-b6db-73f5233f9c8d",
+      "revisionId": "64a01f39-3f37-42fb-8bd8-275e2f2a28be",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -691,7 +691,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "1ff32868-04ff-4bde-b46b-37d9572851cd",
+      "revisionId": "6817f74e-52e3-476e-93bc-1a88134277e4",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -717,7 +717,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "8ae70162-7627-4de4-943a-e0626c68afa5",
+      "revisionId": "fdd7f8bb-d0d9-4c08-97a4-3b8deae09135",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -744,7 +744,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "9fe61728-9b6c-4078-bc2c-1373d5b27e89",
+      "revisionId": "684b4f6d-33cd-456b-b41e-bf575d208dc6",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -771,7 +771,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "982b5ee9-12f7-4f7e-babd-0e1d33abeea2",
+      "revisionId": "2606c044-3540-4e9a-bcea-0d8b7ac95792",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -797,7 +797,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "bd36a449-ecca-42c2-a17a-5062dca27f55",
+      "revisionId": "aab4511a-093c-472d-a4c2-e5eaf699e50d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -823,7 +823,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "ed536d0b-e862-484d-a914-af5459454765",
+      "revisionId": "67e32421-f78a-47dd-8985-999adca7b289",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -849,7 +849,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "1b426dc2-f760-4730-87af-431bd92dc315",
+      "revisionId": "94d9f7a3-fe56-44df-9db6-db8c192e4b69",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -875,7 +875,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "3fb63696-3f39-4d73-ad31-8f4befd5f2f5",
+      "revisionId": "8ff443ce-7615-432b-841c-45012d0c7924",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -904,7 +904,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "f3f68fe6-07e7-453a-af63-6e9ab72a5dcd",
+      "revisionId": "956825e9-f1a0-4515-a9bf-cefb53980513",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -930,7 +930,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "9d26c271-d02a-4c3c-8645-197e623c0c3c",
+      "revisionId": "abe2d04f-378e-489f-8549-23e0e68fff95",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -957,7 +957,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "804ab847-c7ae-415b-90ac-5707636d573c",
+      "revisionId": "77aa1ef1-c6e2-4636-b366-3639f7f48e7b",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -983,7 +983,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "78ea7604-bffe-494c-9a8b-a8859f5bfa3e",
+      "revisionId": "f1347915-1109-446c-a75b-a5926967aeca",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1009,7 +1009,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "d8f23e77-490e-41b7-ac75-217eec057431",
+      "revisionId": "c2a25e9c-5bfe-48ae-ae29-8a309a086c18",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1035,7 +1035,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "ab18a3ba-a87a-4461-8e32-85183d15babf",
+      "revisionId": "f9993789-b192-45b4-a228-3ce2b8a9ca7b",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1063,7 +1063,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "21fbcde1-0655-465e-8e9e-403f0cefab02",
+      "revisionId": "6b59a0bb-f801-47b6-9965-6fc28cd2101c",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1089,7 +1089,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "957b69a2-d4dd-4e06-ad14-6ef96870b1b0",
+      "revisionId": "9300569d-19a1-4f28-8425-fa86e087dfb5",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1116,7 +1116,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "f0057ff5-9d1e-4b13-a1e6-0a0db4423044",
+      "revisionId": "5d24ff67-151b-451b-b12b-bb998af8394b",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1143,7 +1143,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b9d67137-99ec-4b32-aa93-e773af757fbe",
+      "revisionId": "628232b2-f5c6-4028-8d79-721afe3a1703",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1170,7 +1170,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "8e3fcdbd-81eb-4652-99ef-2db9952ba53a",
+      "revisionId": "725bbbb8-0e8d-4195-970c-468fa7dba040",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1196,7 +1196,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "6cf5f54e-5635-4bdc-a7d5-bdbb177a603f",
+      "revisionId": "482cfec6-a93f-4287-bc13-54351db207a7",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1222,7 +1222,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "76dfcea5-93fc-405f-b6d7-c166b926d4ba",
+      "revisionId": "0cc84f0b-d5ac-4bf1-b731-af561ec2f5dd",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1249,7 +1249,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "5781ddc1-af32-4dbe-a735-72ef9fa7455b",
+      "revisionId": "cbce287f-3bda-404f-8b69-52f0e2f7ab67",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1276,7 +1276,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "fa214707-13e2-4c4c-a4e8-21e72373aa9a",
+      "revisionId": "dbd34ca1-e5aa-419b-a34a-6c25da357e68",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1301,7 +1301,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "e0729e04-9273-4c29-9106-59691d243b0d",
+      "revisionId": "fa97ec74-e3b4-4ca7-b3e8-ff99c9180e74",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1326,7 +1326,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "f5c28549-5543-4ac3-aff2-181ba1934ab9",
+      "revisionId": "76bae55e-6362-42c1-950b-0ec54f644741",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1351,7 +1351,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "37db98c2-a12c-4b49-bd93-f1c055eb4173",
+      "revisionId": "5132bf50-ca6f-4123-a26f-90dc48cc0af2",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1376,7 +1376,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "0e8f1057-7a89-4b7c-8d9c-af285745c2c2",
+      "revisionId": "06bbd8f2-a4b0-442f-9dcf-63c07b663b83",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1402,7 +1402,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "af27aa5b-04cb-4b0e-9133-ed7f0f9e6ed8",
+      "revisionId": "7059a0b4-0797-48df-96f6-44bd11351740",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1429,7 +1429,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "d24e3a13-1971-4646-a611-609f328816a8",
+      "revisionId": "4454d91a-70e5-4240-ba4d-ca254786f379",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1456,7 +1456,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "c7ff67ad-6b9f-42af-9e67-8fdd504b9845",
+      "revisionId": "c47b49c1-e722-47a6-af49-69cb31b48230",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1483,7 +1483,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "f2a4a3b6-560e-4176-9554-6dc84dd722c5",
+      "revisionId": "527b16a3-4658-4d71-b0e1-5fe6ea694701",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1510,7 +1510,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "448a0530-fb72-46bf-83aa-96f26c399fd7",
+      "revisionId": "e95094ff-0e0d-4ba0-82b4-1776934177c5",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1537,7 +1537,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "5a8cd2ca-5470-4187-99b8-d367213adfa9",
+      "revisionId": "7f514407-a934-455b-8cc1-e3db1e528036",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1562,7 +1562,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "445df359-4163-4883-88ae-f48cf3daf34f",
+      "revisionId": "8afbb9a2-26ba-4400-9ec7-ac3983d58970",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1587,7 +1587,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "aee39d51-a401-4a59-b2a4-033555251805",
+      "revisionId": "28610cdf-5ae9-4e83-ae0d-8f8d53d617c5",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1612,7 +1612,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "1c1f5d01-c25e-4ea6-a051-fb2f0cef1c8e",
+      "revisionId": "cf3483ee-09e5-429c-9846-a0e5f1377ada",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1639,7 +1639,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "5cc5ee01-fccf-460a-8e8b-58dfcdce31e2",
+      "revisionId": "c87f9b59-8664-44d8-a65a-623c074c4346",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1664,7 +1664,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "bb893e76-8f87-4a1f-a6d2-2de50c3e48be",
+      "revisionId": "604688fe-a0a0-46fa-a0b4-4b8abc52bdb6",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1689,7 +1689,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "3201a9de-6fcb-465e-b0b0-d0e229e9915d",
+      "revisionId": "8a180a7d-9620-446c-a21b-858f9eab4b13",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1716,7 +1716,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "f530c88c-4857-4a63-aec2-9208453f67bf",
+      "revisionId": "1b7387d5-9162-4617-b775-f4256456c680",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1741,7 +1741,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "795ca665-0948-4da0-aa11-1e930a856c4c",
+      "revisionId": "1359fe84-80f8-4da8-9e7a-4c1581ad8016",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1767,7 +1767,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b970e567-4b97-426c-8600-f5d9df6239fe",
+      "revisionId": "3a030e68-6e58-42b2-9fc4-9ae554c21c32",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1794,7 +1794,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "08f9e961-466d-4862-9b02-2aa9bd2e83cd",
+      "revisionId": "3ab0f369-7b72-467c-b103-bc6a547a2478",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1820,7 +1820,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "1d02f344-e949-480a-85d5-4c29f89d53f5",
+      "revisionId": "1ca3f7a8-4bfa-48a3-80e5-163b10e08194",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1846,7 +1846,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "15d52335-b6d8-42b5-a869-e634c5c731f6",
+      "revisionId": "cad344e0-eebc-48a8-ac95-73a970748fe1",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1871,7 +1871,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "5d163a63-970f-4d1d-ac40-a9a70ea0e9a6",
+      "revisionId": "2431bc9c-8670-46b8-a5ba-8a262b5a9db0",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1898,7 +1898,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b823836e-d520-4047-b20c-53f74c202503",
+      "revisionId": "c72195b9-363e-4c4a-b42c-19b09917cfef",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1923,7 +1923,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "6fc4c345-692f-4aad-a9e7-cb3a51599811",
+      "revisionId": "3c11636a-d7d8-4706-ae73-599ad8c0ba99",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1933,11 +1933,11 @@
         "pt"
       ],
       "localeHashes": {
-        "en": "72b2f5c89d060d5ade7e7356d38efb3a13fa1395a4bfa06fe2d523d9fb034925",
-        "es": "e838b42852abc7f44ad618cf7af248afc7b97dfcdae16737b0a32308e23ff60c",
-        "es-419": "7d9b5f939fa6d280a075834b966bb64e3e34a67b16f69962a73e1c25cc65deb9",
-        "fr": "0d83c5051001beb03c9a6b5dcc549b20f89429997fec9bbcb776df1ea7e37488",
-        "pt": "e5f1194c980ee5bf6cc839dab7356395dca9c700d5ae0a49d3254191ae407f7e"
+        "en": "55d7e550a01634e5089364de0acf2c5d71e685c0d1e5f0465e42002cdc93f209",
+        "es": "d1cb9ef6e921067a5edef4069e1657abb8a9606000fd034a0cf8a4572985f246",
+        "es-419": "4139dea87b5ae4734151876348525d83ab8f8d4865499600585b64f3c43bfd36",
+        "fr": "afd5b6f9373547a908568189ad4d14c4de9294ad6eb59fa0dcd1157bd48288d8",
+        "pt": "2b4cde080d162751492d471809b401fec8f195bdf43befe668e79e74368a1512"
       },
       "mappedRoutes": [
         "/reception",
@@ -1949,7 +1949,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b44b08d5-2415-4a32-8f23-4d22b9118ac7",
+      "revisionId": "3dcbd92a-9ed2-43fd-9bc6-35d8c64c1331",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -1976,7 +1976,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "a3f9d931-0eba-4b25-85e7-37a441befbcf",
+      "revisionId": "0ec19aa2-83c9-46a8-9d6b-12937d24ae66",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2002,7 +2002,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "325314ea-5586-4a2c-935b-b0bf743b9328",
+      "revisionId": "d116a04d-b005-4c4e-a53b-651fe92e4fe5",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2029,7 +2029,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "bf40ec73-15af-498f-84dd-9809165f1b2a",
+      "revisionId": "1b230b4a-79cc-4da6-974f-ebca2c86873b",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2055,7 +2055,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "1db56949-0f29-40bf-be44-2168ad7972ba",
+      "revisionId": "d98788cc-17ee-4108-97fa-33b9ef9e2f5f",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2081,7 +2081,7 @@
       "category": "connect",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "170cea4e-9948-4a56-9d53-2e0512063d9c",
+      "revisionId": "34ce511b-5bc8-4454-9e94-3fde58ad7a82",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2107,7 +2107,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "eca72e0f-13b1-4d94-ab86-0ded93f863cc",
+      "revisionId": "de9a93af-80f1-4560-a705-91eea23ca7fb",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2124,7 +2124,35 @@
         "pt": "375f43d47fa61da4aac45c3d52bc80c240ab11aefb902cc1e7532683d99b5f87"
       },
       "mappedRoutes": [
-        "/admin/labs"
+        "/admin/labs",
+        "/setup",
+        "/setup/wizard"
+      ]
+    },
+    {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "revisionNumber": 1,
+      "revisionId": "2deca819-d116-47ff-afe2-bfd99ad4903c",
+      "sourceLocale": "en",
+      "approvedLocales": [
+        "en",
+        "es",
+        "es-419",
+        "fr",
+        "pt"
+      ],
+      "localeHashes": {
+        "en": "04fd0e3aee43bfc22da9e8339fec19e3c395e6b0e6e7fa421aea305d7c3b1bf1",
+        "es": "63b51a2ebcf3cfe5cabd0382065cd2bf9c566e5b84aa0d4892119a560a43ff2b",
+        "es-419": "63b51a2ebcf3cfe5cabd0382065cd2bf9c566e5b84aa0d4892119a560a43ff2b",
+        "fr": "92d2754b193d65f598d7298b8576111df869efa71b302b58479b1821f6f8bac1",
+        "pt": "6e1bd98ad77190447f57871bbd12ae6bb879a59dd94718680ffe636a84830727"
+      },
+      "mappedRoutes": [
+        "/setup",
+        "/setup/wizard"
       ]
     },
     {
@@ -2132,7 +2160,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "60107068-2421-416f-8021-758486339044",
+      "revisionId": "aa651c66-f2ca-49ce-bb53-c48d5bf94f4d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2149,7 +2177,9 @@
         "pt": "bb7d4a867e71601e80808120bea8fcbe4dfd978ad63d7e119ad763bdb67ad40a"
       },
       "mappedRoutes": [
-        "/users"
+        "/users",
+        "/setup",
+        "/setup/wizard"
       ]
     },
     {
@@ -2157,7 +2187,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "43264963-1a06-4565-afc7-6d403ec0a080",
+      "revisionId": "63a42937-ad45-4e1d-bc08-b8afce5225e8",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2183,7 +2213,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "bef5ec33-51dc-431c-991b-5eef8f64e231",
+      "revisionId": "5897a7ea-568f-47ea-b4e4-6e685224e58c",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2208,7 +2238,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "19e43e0a-ca22-4940-872b-df68c2752824",
+      "revisionId": "8400d828-79af-4b71-b0df-681ea31906dd",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2234,7 +2264,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "6841478e-4355-4495-998b-3986db009ba8",
+      "revisionId": "17941a71-20a3-43d1-9cf1-c5ac5f645fcc",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2259,7 +2289,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "67061f02-a10b-4bca-ba53-15efc8ac7e33",
+      "revisionId": "4e5d5348-a97d-425c-b428-ab4b0593ea7d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2284,7 +2314,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b7b7928f-33b8-4a9d-8cc2-0ace1f29c034",
+      "revisionId": "0f7164c2-3de3-4bc2-8541-bd796ee484f7",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2309,7 +2339,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "3610caaa-2053-4a0a-915c-c2b6150b8eb0",
+      "revisionId": "4eba04df-7673-4a34-9a7d-dba79f354904",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2334,7 +2364,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "c6783169-e8f5-4193-8cf2-7993e85cf4f4",
+      "revisionId": "02029bf7-304d-42d4-918b-cc8f7356bff3",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2359,7 +2389,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "2f53cb70-66b8-4008-8623-276f06e2ed39",
+      "revisionId": "6ede1761-d4a5-472d-a2db-45750d74dd75",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2385,7 +2415,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "5b663d88-a90d-4e36-aa63-60aa5df0f69e",
+      "revisionId": "75b34afc-9771-431d-833f-a8c8d9178813",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2411,7 +2441,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "7a83d180-ed1c-49ad-a8b4-76d5e369ea1a",
+      "revisionId": "2ab7285a-97fa-47d7-9c1f-833117aeae9d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2436,7 +2466,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "8a5d04d6-be4e-43df-9229-975627758377",
+      "revisionId": "0cd6a752-9274-401e-902f-0b8ed7d34061",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2462,7 +2492,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "d88590d3-f260-484d-9a30-9fa00984b81f",
+      "revisionId": "a8512c7b-8572-4b63-a21f-e65710e9f6b8",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2489,7 +2519,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "cae074c6-803a-4210-a89f-dcd1591d95e7",
+      "revisionId": "872688cf-0b07-4d32-bb6d-dbd2b122ab94",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2516,7 +2546,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "ea149110-01c2-4fe9-9253-2dbc517967e6",
+      "revisionId": "b80d40f2-46ef-4b08-b03b-577f73aa48e6",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2541,7 +2571,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b3539ae9-624d-483b-8eb0-45a32770cd33",
+      "revisionId": "d06b2440-6edd-4091-9745-5a497f81936e",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2566,7 +2596,7 @@
       "category": "tracking",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b8deac25-1864-481b-a8f4-f1c874c8cb0f",
+      "revisionId": "396e78ec-972b-46b0-af00-1d91e83fca8e",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2589,7 +2619,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "355f8d2e-7677-4ec4-9e7a-5ab606fdd795",
+      "revisionId": "52ff67ed-5dab-4e0d-90c8-f594bf88b0d4",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2612,7 +2642,7 @@
       "category": "preparation",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "a4703f6f-63c4-4716-9b3c-e6bda1d15609",
+      "revisionId": "5c512242-2184-4f37-9aa4-55c88a1e73de",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2635,7 +2665,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "c445e83a-e335-4d1a-9aa1-43088378cfc5",
+      "revisionId": "6ebda5ba-ba97-48fa-8946-33612fc83249",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2660,7 +2690,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "b941a7ce-40d1-4347-81b2-cfcffaef6312",
+      "revisionId": "402d97b3-9da4-471b-a006-095fc5ef4fa2",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2685,7 +2715,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "a5440e90-347f-4050-9dc4-54fb15708da5",
+      "revisionId": "779c2b53-e3ab-4096-a8dd-21823730abb6",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2708,7 +2738,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "008c65bf-34e1-4f50-9e0b-88539bfaa93a",
+      "revisionId": "3291d9a0-3a7b-4a6f-903a-857d970c8483",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2731,7 +2761,7 @@
       "category": "review",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "8ad7161f-d9c7-4984-a073-a9c34ec13b3f",
+      "revisionId": "9bbd1b05-3459-4552-b6ed-dd14c3ea69c2",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2756,7 +2786,7 @@
       "category": "bench",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "50a44af3-850b-44c6-bd5c-7b3414f6e056",
+      "revisionId": "28866bbb-a6c5-4f6b-b9af-5e78cebd17ca",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2779,7 +2809,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "8ea86aff-b696-48a3-a837-139072189287",
+      "revisionId": "607618c0-66f8-44c6-b356-0bb21c7587c7",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2802,7 +2832,7 @@
       "category": "offline",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "3c615b17-2728-4ddc-892c-2311eef0cd7d",
+      "revisionId": "9c9bd2cb-c634-48eb-8abd-0bf42ea9fa1b",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2825,7 +2855,7 @@
       "category": "methods",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "336451e1-f3dd-4f59-9160-958c9817e084",
+      "revisionId": "df424718-3ef5-432a-b494-793398b39842",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2848,7 +2878,7 @@
       "category": "admin",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "81b2d826-f405-4b36-be79-a394a9fcaf1f",
+      "revisionId": "cceebecd-5594-480e-909a-74e704144d5f",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2871,7 +2901,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "98c055f7-fca7-4232-9db2-bae8d01a1766",
+      "revisionId": "8235fd17-8d5c-4c2e-87c8-4224b821f60d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2894,7 +2924,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "6252c27a-7653-4f45-90c3-f6f5226e56e3",
+      "revisionId": "10f30c81-637b-4c0c-8597-811ea5dca03f",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2917,7 +2947,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "9aef303f-a5eb-475b-87a4-145df46f6a3e",
+      "revisionId": "5e2e4d9b-f7ea-4dd1-985a-e652385b7769",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2942,7 +2972,7 @@
       "category": "start",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "7b8b8874-abab-4921-baf9-2b617cbd0a42",
+      "revisionId": "d8419cb7-1737-41f5-a921-2d8b5fc6622d",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2967,7 +2997,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "75b72a65-0f78-4ffe-a7bd-3c383f4911ac",
+      "revisionId": "1e9192e8-af55-4302-b232-dade48ec1922",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -2995,7 +3025,7 @@
       "category": "quality",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "577be654-15c6-40ab-a629-1c97bdfe5feb",
+      "revisionId": "1e8770c1-3a44-4ca3-97f9-8697eaf64714",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -3020,7 +3050,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "dbc17c25-4b77-4100-9d82-48da77262781",
+      "revisionId": "5bdcb080-0730-4676-a57f-bdf5698bbbe4",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -3046,7 +3076,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "e886503a-edef-436a-93fa-0ba3571e164a",
+      "revisionId": "9a8d0e9a-ee1d-44b1-abb8-ad64404bb953",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -3072,7 +3102,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "075b36b6-3095-4146-84f9-e7fb61f86594",
+      "revisionId": "287c9cd1-64ad-4971-b8dd-9f39a18827c9",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
@@ -3097,7 +3127,7 @@
       "category": "assets",
       "kind": "guide",
       "revisionNumber": 1,
-      "revisionId": "8a5323ad-8a4a-4dfd-8ee9-94fe0956ac68",
+      "revisionId": "8938d076-107b-47eb-956a-fa2462500a4c",
       "sourceLocale": "en",
       "approvedLocales": [
         "en",
