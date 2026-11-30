@@ -237,7 +237,7 @@ import SessionKeeper from './components/auth/SessionKeeper';
 import { NotificationProvider } from './context/NotificationContext';
 import NotificationDrawer from './components/NotificationDrawer';
 
-const RequireAuth = ({ children, permission, requiredRole }) => {
+const RequireAuth = ({ children, permission, requiredRole, bare = false }) => {
     const { user, hasPermission } = useAuth();
     const location = useLocation();
 
@@ -278,13 +278,20 @@ const RequireAuth = ({ children, permission, requiredRole }) => {
         <NotificationProvider>
             <SyncProvider>
                 <HelpProvider>
-                    <Layout>
+                    {bare ? (
+                        // Full-screen pages such as the first-run setup wizard: no side menu.
                         <React.Suspense fallback={<LazyFallback />}>
                             {children}
                         </React.Suspense>
-                        <NotificationDrawer />
-                        <ContextHelpDrawer />
-                    </Layout>
+                    ) : (
+                        <Layout>
+                            <React.Suspense fallback={<LazyFallback />}>
+                                {children}
+                            </React.Suspense>
+                            <NotificationDrawer />
+                            <ContextHelpDrawer />
+                        </Layout>
+                    )}
                 </HelpProvider>
             </SyncProvider>
         </NotificationProvider>
@@ -326,7 +333,7 @@ function App() {
                 <Route path="/admin/labs" element={<RequireAuth permission="MANAGE_USERS"><LabManagement /></RequireAuth>} />
                 <Route path="/lab-policies" element={<RequireAuth permission="VIEW_LAB_POLICIES"><LabPoliciesPage /></RequireAuth>} />
                 <Route path="/setup" element={<RequireAuth permission="MANAGE_BRANDING"><SetupReadiness /></RequireAuth>} />
-                <Route path="/setup/wizard" element={<RequireAuth permission="MANAGE_BRANDING"><SetupWizard /></RequireAuth>} />
+                <Route path="/setup/wizard" element={<RequireAuth permission="MANAGE_BRANDING" bare><SetupWizard /></RequireAuth>} />
                 <Route path="/admin/legacy-import" element={<RequireAuth permission="RECEIVE_SAMPLE"><LegacyImport /></RequireAuth>} />
 
                 {/* General Access */}

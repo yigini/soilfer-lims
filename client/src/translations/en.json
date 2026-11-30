@@ -5928,7 +5928,10 @@
         "question": "Is your lab ready?",
         "why": "Here is what is done and what is left."
       }
-    }
+    },
+    "settingUp": "Setting up your lab",
+    "leave": "Leave setup and go to the dashboard",
+    "signOut": "Sign out"
   },
   "qrScanner": {
     "title": "Scan Sample ID",

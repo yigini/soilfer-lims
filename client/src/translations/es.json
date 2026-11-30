@@ -5928,7 +5928,10 @@
         "question": "¿Está listo su laboratorio?",
         "why": "Esto es lo que está hecho y lo que falta."
       }
-    }
+    },
+    "settingUp": "Preparando su laboratorio",
+    "leave": "Salir de la configuración e ir al panel",
+    "signOut": "Cerrar sesión"
   },
   "qrScanner": {
     "title": "Escanear ID de muestra",

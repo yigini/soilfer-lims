@@ -271,7 +271,7 @@ exports.syncLab = async (req, res) => {
         if (!result.newSamples && result.skippedReasons?.length && result.skippedReasons.every(row => row.reason === 'HOLD_MARKER_INVALID')) {
             return res.status(409).json({ ...result, code: 'HOLD_MARKER_INVALID', message: 'Stored hold metadata needs repair. Skipped submissions remain retriable.' });
         }
-        res.json(result);
+        res.json(await publicSyncResult(result, req.user));
     } catch (error) {
         console.error('[KOBO] Sync error:');
         if (error instanceof profileIdentity.ProfileReferenceConflictError) return res.status(409).json({code: error.code, message: error.message, reason: error.reason});
@@ -603,6 +603,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
     let newCount = 0;
     let skippedCount = 0;
     const skippedReasons = [];
+    const collisionOwners = new Map();
     const unrecognized = [];
     let unrecognizedFieldNames = null;
     let lastCommittedSubmissionId = currentConfig.lastSubmissionId;
@@ -846,6 +847,15 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         // If foreign collisions were detected, halt cursor progression so foreign collisions are not skipped without resolution
         if (foreignCollisions.length > 0) {
             for (const fc of foreignCollisions) {
+                if (fc.reason?.startsWith('FOREIGN_SCOPE_COLLISION:')) {
+                    const { assignedLab: labId, projectCode } = fc.existingEntry;
+                    const key = JSON.stringify([projectCode, labId]);
+                    if (!collisionOwners.has(key)) collisionOwners.set(key, { projectCode, labId, count: 0, examples: [] });
+                    const owner = collisionOwners.get(key);
+                    owner.count++;
+                    const id = fc.sampleData.original_id;
+                    if (id && owner.examples.length < 3 && !owner.examples.includes(id)) owner.examples.push(id);
+                }
                 skippedReasons.push({
                     originalId: fc.sampleData.original_id,
                     reason: fc.reason || `FOREIGN_SCOPE_COLLISION: Specimen ID '${fc.sampleData.original_id}' belongs to lab '${fc.existingEntry.assignedLab}', project '${fc.existingEntry.projectCode}'; foreign mutation disallowed`
@@ -1363,8 +1373,39 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         unrecognized: unrecognized.length,
         unrecognizedFieldNames: unrecognized.length > 0 ? unrecognizedFieldNames : undefined,
         lastSubmissionId: lastCommittedSubmissionId || currentConfig.lastSubmissionId,
-        skippedReasons: skippedReasons.length > 0 ? skippedReasons : undefined
+        skippedReasons: skippedReasons.length > 0 ? skippedReasons : undefined,
+        collisionOwners: collisionOwners.size ? [...collisionOwners.values()].sort((a, b) => b.count - a.count) : undefined
     };
+}
+
+async function publicSyncResult(result, actor, reasonLimit) {
+    const isAdmin = ['SUPER_ADMIN', 'ADMIN'].includes(actor?.role);
+    const reasons = reasonLimit === undefined ? result.skippedReasons : result.skippedReasons?.slice(0, reasonLimit);
+    const response = { ...result, skippedReasons: reasons };
+    if (isAdmin) return response;
+
+    response.skippedReasons = reasons?.map(row => row.reason.startsWith('FOREIGN_SCOPE_COLLISION:')
+        ? { originalId: row.originalId, reason: 'FOREIGN_SCOPE_COLLISION' }
+        : row);
+    if (!result.collisionOwners?.length) return response;
+
+    const localCodes = result.collisionOwners
+        .filter(owner => actor?.labId && owner.labId === actor.labId && owner.projectCode)
+        .map(owner => owner.projectCode);
+    const projects = localCodes.length ? await prisma.project.findMany({
+        where: { OR: [{ code: { in: localCodes } }, { id: { in: localCodes } }] },
+        select: { id: true, code: true, labId: true, assignedLabIds: true, countries: true }
+    }) : [];
+    const visibleProjects = new Set(projects
+        .filter(project => projectPolicyService.canReadProject(actor, project))
+        .flatMap(project => [project.id, project.code]));
+    response.collisionOwners = result.collisionOwners.filter(owner => owner.labId === actor?.labId && visibleProjects.has(owner.projectCode));
+    const hiddenCount = result.collisionOwners.reduce((sum, owner) => sum + owner.count, 0)
+        - response.collisionOwners.reduce((sum, owner) => sum + owner.count, 0);
+    if (hiddenCount) {
+        response.collisionOwners.push({ projectCode: null, labId: null, count: hiddenCount, examples: [] });
+    }
+    return response;
 }
 
 // Helper: categorize photo by Kobo question_xpath
@@ -1725,6 +1766,7 @@ exports.proxyMedia = async (req, res) => {
 
 // Expose internal functions for cross-controller use (auto-sync on project creation)
 exports._syncLabSubmissions = syncLabSubmissions;
+exports.publicSyncResult = publicSyncResult;
 function isValidJson(value) { try { const parsed = JSON.parse(value); return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed); } catch { return false; } }
 exports._profileEvidence = {computeEvidenceFingerprint, hasEvidenceChanged, isOccurrenceEvidenceRecorded};
 

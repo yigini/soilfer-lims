@@ -5928,7 +5928,10 @@
         "question": "Votre laboratoire est-il prêt ?",
         "why": "Voici ce qui est fait et ce qui reste."
       }
-    }
+    },
+    "settingUp": "Configuration de votre laboratoire",
+    "leave": "Quitter la configuration et aller au tableau de bord",
+    "signOut": "Se déconnecter"
   },
   "qrScanner": {
     "title": "Scanner l’identifiant de l’échantillon",
