@@ -920,7 +920,8 @@
     "myLab": "Meu Laboratório",
     "collapse": "Recolher",
     "expandSidebar": "Expandir barra lateral",
-    "collapseSidebar": "Recolher barra lateral"
+    "collapseSidebar": "Recolher barra lateral",
+    "labSetup": "Configuração do lab"
   },
   "header": {
     "notifications": "Notificações",
@@ -5787,7 +5788,24 @@
       "lastCalibrated": "Última calibração a {date}",
       "noCalibration": "Ainda sem calibração registada",
       "recordCalibration": "Registar uma calibração",
-      "add": "Adicionar um instrumento"
+      "add": "Adicionar este instrumento",
+      "calibratedOn": "Última calibração em (se souber)",
+      "nextDue": "Próxima calibração prevista (opcional)",
+      "another": "Adicionar outro instrumento",
+      "first": "Adicionar o seu primeiro instrumento",
+      "kind": "O que é?",
+      "name": "O nome que a sua equipa lhe dá (opcional)",
+      "serial": "Número de série (opcional)",
+      "kinds": {
+        "BALANCE": "Balança",
+        "PH_METER": "Medidor de pH",
+        "EC_METER": "Condutivímetro",
+        "SPECTROMETER": "Espectrofotómetro",
+        "OVEN": "Estufa de secagem",
+        "SHAKER": "Agitador",
+        "AUTO_ANALYZER": "Analisador automático",
+        "OTHER": "Outra coisa"
+      }
     },
     "soils": {
       "which": "Para que material são estes valores?",
@@ -5809,7 +5827,16 @@
         "SAMPLE_RECEPTION": "Recebe amostras",
         "LAB_TECHNICIAN": "Faz as análises",
         "AUDIT_USER": "Controlo de qualidade"
-      }
+      },
+      "invited": "Envie esta ligação a {name}. Funciona uma vez e permite escolher a sua própria palavra-passe.",
+      "linkFor": "Ligação para {name}",
+      "copied": "Copiado",
+      "copy": "Copiar a ligação",
+      "linkOnce": "Copie-a agora. Por segurança, a ligação só é mostrada aqui.",
+      "name": "Nome completo",
+      "email": "Email",
+      "job": "O que faz esta pessoa?",
+      "addButton": "Adicionar e obter a ligação"
     },
     "connections": {
       "explain": "O KoboToolbox é uma aplicação de telemóvel que alguns projetos usam para registar amostras no campo. Se a usa, as amostras podem chegar sozinhas à receção.",
@@ -5840,7 +5867,11 @@
       "mustDo": "Ainda por fazer antes da primeira amostra real",
       "goThere": "Ir para este passo",
       "later": "Pode terminar isto mais tarde",
-      "reminder": "Ficam no seu painel até estarem feitos."
+      "reminder": "Ficam no seu painel até estarem feitos.",
+      "openTitle": "{name} está aberto.",
+      "openBody": "A configuração está concluída. O sistema está pronto para a sua primeira amostra real. Para mudar uma resposta mais tarde, abra \"Configuração do lab\" no menu.",
+      "firstSample": "Receber a sua primeira amostra",
+      "print": "Imprimir este resumo"
     },
     "progress": "Passo {current} de {total}",
     "minutesLeft": "Faltam cerca de {minutes} minutos",
@@ -5966,6 +5997,8 @@
       "first": "Criar o seu primeiro pacote",
       "name": "Nome do pacote, por exemplo \"Fertilidade básica\"",
       "save": "Guardar o pacote ({count, plural, one {1 análise} other {# análises}})"
-    }
+    },
+    "close": "Fechar",
+    "toDashboard": "Ir para o painel"
   }
 }

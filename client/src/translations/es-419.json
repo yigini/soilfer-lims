@@ -920,7 +920,8 @@
     "myLab": "Mi Laboratorio",
     "collapse": "Plegar",
     "expandSidebar": "Expandir barra lateral",
-    "collapseSidebar": "Plegar barra lateral"
+    "collapseSidebar": "Plegar barra lateral",
+    "labSetup": "Configuración del lab"
   },
   "header": {
     "notifications": "Notificaciones",
@@ -5787,7 +5788,24 @@
       "lastCalibrated": "Última calibración el {date}",
       "noCalibration": "Aún no hay calibración registrada",
       "recordCalibration": "Registrar una calibración",
-      "add": "Añadir un instrumento"
+      "add": "Añadir este instrumento",
+      "calibratedOn": "Última calibración el (si lo sabe)",
+      "nextDue": "Próxima calibración prevista (opcional)",
+      "another": "Añadir otro instrumento",
+      "first": "Añadir su primer instrumento",
+      "kind": "¿Qué es?",
+      "name": "El nombre que le da su equipo (opcional)",
+      "serial": "Número de serie (opcional)",
+      "kinds": {
+        "BALANCE": "Balanza",
+        "PH_METER": "pH-metro",
+        "EC_METER": "Conductímetro",
+        "SPECTROMETER": "Espectrofotómetro",
+        "OVEN": "Estufa de secado",
+        "SHAKER": "Agitador",
+        "AUTO_ANALYZER": "Analizador automático",
+        "OTHER": "Otra cosa"
+      }
     },
     "soils": {
       "which": "¿Para qué material son estos valores?",
@@ -5809,7 +5827,16 @@
         "SAMPLE_RECEPTION": "Recibe muestras",
         "LAB_TECHNICIAN": "Hace los análisis",
         "AUDIT_USER": "Control de calidad"
-      }
+      },
+      "invited": "Envíe este enlace a {name}. Funciona una vez y le permite elegir su propia contraseña.",
+      "linkFor": "Enlace para {name}",
+      "copied": "Copiado",
+      "copy": "Copiar el enlace",
+      "linkOnce": "Cópielo ahora. Por seguridad, el enlace solo se muestra aquí.",
+      "name": "Nombre completo",
+      "email": "Correo electrónico",
+      "job": "¿Qué hace esta persona?",
+      "addButton": "Añadir y obtener su enlace"
     },
     "connections": {
       "explain": "KoboToolbox es una aplicación de teléfono que algunos proyectos usan para registrar muestras en el campo. Si la usa, las muestras pueden llegar solas a recepción.",
@@ -5840,7 +5867,11 @@
       "mustDo": "Aún por hacer antes de la primera muestra real",
       "goThere": "Ir a este paso",
       "later": "Puede terminar esto más tarde",
-      "reminder": "Seguirán en su panel hasta que estén hechos."
+      "reminder": "Seguirán en su panel hasta que estén hechos.",
+      "openTitle": "{name} está abierto.",
+      "openBody": "La configuración ha terminado. El sistema está listo para su primera muestra real. Para cambiar una respuesta más adelante, abra \"Configuración del lab\" en el menú.",
+      "firstSample": "Recibir su primera muestra",
+      "print": "Imprimir este resumen"
     },
     "progress": "Paso {current} de {total}",
     "minutesLeft": "Faltan unos {minutes} minutos",
@@ -5966,6 +5997,8 @@
       "first": "Crear su primer paquete",
       "name": "Nombre del paquete, por ejemplo \"Fertilidad básica\"",
       "save": "Guardar el paquete ({count, plural, one {1 análisis} other {# análisis}})"
-    }
+    },
+    "close": "Cerrar",
+    "toDashboard": "Ir al panel"
   }
 }

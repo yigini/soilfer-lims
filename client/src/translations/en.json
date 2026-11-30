@@ -920,7 +920,8 @@
     "myLab": "My Laboratory",
     "collapse": "Collapse",
     "expandSidebar": "Expand sidebar",
-    "collapseSidebar": "Collapse sidebar"
+    "collapseSidebar": "Collapse sidebar",
+    "labSetup": "Lab setup"
   },
   "header": {
     "notifications": "Notifications",
@@ -5787,7 +5788,24 @@
       "lastCalibrated": "Last calibrated {date}",
       "noCalibration": "No calibration recorded yet",
       "recordCalibration": "Record a calibration",
-      "add": "Add an instrument"
+      "add": "Add this instrument",
+      "calibratedOn": "Last calibrated on (if you know)",
+      "nextDue": "Next calibration due (optional)",
+      "another": "Add another instrument",
+      "first": "Add your first instrument",
+      "kind": "What is it?",
+      "name": "The name your team calls it (optional)",
+      "serial": "Serial number (optional)",
+      "kinds": {
+        "BALANCE": "Balance",
+        "PH_METER": "pH meter",
+        "EC_METER": "Conductivity meter",
+        "SPECTROMETER": "Spectrophotometer",
+        "OVEN": "Drying oven",
+        "SHAKER": "Shaker",
+        "AUTO_ANALYZER": "Auto-analyser",
+        "OTHER": "Something else"
+      }
     },
     "soils": {
       "which": "Which material are these values for?",
@@ -5809,7 +5827,16 @@
         "SAMPLE_RECEPTION": "Receives samples",
         "LAB_TECHNICIAN": "Does the analyses",
         "AUDIT_USER": "Quality checks"
-      }
+      },
+      "invited": "Send this link to {name}. It works once and lets them choose their own password.",
+      "linkFor": "Link for {name}",
+      "copied": "Copied",
+      "copy": "Copy the link",
+      "linkOnce": "Copy it now. For safety the link is shown only here.",
+      "name": "Full name",
+      "email": "Email",
+      "job": "What do they do?",
+      "addButton": "Add and get their link"
     },
     "connections": {
       "explain": "KoboToolbox is a phone app some projects use to record samples in the field. If you use it, the samples can arrive at reception by themselves.",
@@ -5840,7 +5867,11 @@
       "mustDo": "Still to do before the first real sample",
       "goThere": "Go to this step",
       "later": "You can finish these later",
-      "reminder": "They stay on your dashboard until they are done."
+      "reminder": "They stay on your dashboard until they are done.",
+      "openTitle": "{name} is open.",
+      "openBody": "Setup is finished. The system is ready for your first real sample. To change an answer later, open \"Lab setup\" in the menu.",
+      "firstSample": "Receive your first sample",
+      "print": "Print this summary"
     },
     "progress": "Step {current} of {total}",
     "minutesLeft": "About {minutes} minutes left",
@@ -5966,6 +5997,8 @@
       "first": "Make your first package",
       "name": "Name of the package, for example \"Basic fertility\"",
       "save": "Save the package ({count, plural, one {1 analysis} other {# analyses}})"
-    }
+    },
+    "close": "Close",
+    "toDashboard": "Go to the dashboard"
   }
 }

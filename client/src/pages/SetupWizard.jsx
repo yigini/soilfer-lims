@@ -79,8 +79,11 @@ export default function SetupWizard() {
     const openLab = async () => {
         setOpening(true); setOpenFailed('');
         try {
-            if (!readiness.data?.opened) await axios.post(`/api/labs/${encodeURIComponent(labId)}/setup/answers`, { opened: true });
-            navigate('/');
+            // The first press opens the lab and shows the finish page; after that the button leaves setup.
+            if (readiness.data?.opened) { navigate('/'); return; }
+            await axios.post(`/api/labs/${encodeURIComponent(labId)}/setup/answers`, { opened: true });
+            await readiness.reload();
+            if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
         } catch (err) {
             setOpenFailed(err?.response?.data?.error || t('setupWizard.saveFailed', 'That did not save. Please check and try again.'));
             readiness.reload();
@@ -204,7 +207,7 @@ export default function SetupWizard() {
                 {last && (
                     <button type="button" onClick={openLab} disabled={!readiness.data?.ready || opening}
                         className="inline-flex items-center gap-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                        {t('setupWizard.openLab', 'Open the lab')}<ArrowRight size={16} aria-hidden="true" />
+                        {readiness.data?.opened ? t('setupWizard.toDashboard', 'Go to the dashboard') : t('setupWizard.openLab', 'Open the lab')}<ArrowRight size={16} aria-hidden="true" />
                     </button>
                 )}
             </nav>

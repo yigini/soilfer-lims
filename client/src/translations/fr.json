@@ -920,7 +920,8 @@
     "myLab": "Mon Laboratoire",
     "collapse": "Réduire",
     "expandSidebar": "Développer la barre latérale",
-    "collapseSidebar": "Réduire la barre latérale"
+    "collapseSidebar": "Réduire la barre latérale",
+    "labSetup": "Configuration du labo"
   },
   "header": {
     "notifications": "Notifications",
@@ -5787,7 +5788,24 @@
       "lastCalibrated": "Dernier étalonnage le {date}",
       "noCalibration": "Aucun étalonnage enregistré",
       "recordCalibration": "Enregistrer un étalonnage",
-      "add": "Ajouter un instrument"
+      "add": "Ajouter cet instrument",
+      "calibratedOn": "Dernier étalonnage le (si vous le savez)",
+      "nextDue": "Prochain étalonnage prévu (facultatif)",
+      "another": "Ajouter un autre instrument",
+      "first": "Ajouter votre premier instrument",
+      "kind": "De quoi s'agit-il ?",
+      "name": "Le nom que lui donne votre équipe (facultatif)",
+      "serial": "Numéro de série (facultatif)",
+      "kinds": {
+        "BALANCE": "Balance",
+        "PH_METER": "pH-mètre",
+        "EC_METER": "Conductimètre",
+        "SPECTROMETER": "Spectrophotomètre",
+        "OVEN": "Étuve",
+        "SHAKER": "Agitateur",
+        "AUTO_ANALYZER": "Analyseur automatique",
+        "OTHER": "Autre chose"
+      }
     },
     "soils": {
       "which": "Pour quel matériau sont ces valeurs ?",
@@ -5809,7 +5827,16 @@
         "SAMPLE_RECEPTION": "Reçoit les échantillons",
         "LAB_TECHNICIAN": "Fait les analyses",
         "AUDIT_USER": "Contrôle qualité"
-      }
+      },
+      "invited": "Envoyez ce lien à {name}. Il fonctionne une seule fois et lui permet de choisir son mot de passe.",
+      "linkFor": "Lien pour {name}",
+      "copied": "Copié",
+      "copy": "Copier le lien",
+      "linkOnce": "Copiez-le maintenant. Par sécurité, le lien n'est affiché qu'ici.",
+      "name": "Nom complet",
+      "email": "E-mail",
+      "job": "Que fait cette personne ?",
+      "addButton": "Ajouter et obtenir son lien"
     },
     "connections": {
       "explain": "KoboToolbox est une application mobile que certains projets utilisent pour enregistrer les échantillons sur le terrain. Si vous l'utilisez, les échantillons peuvent arriver d'eux-mêmes à la réception.",
@@ -5840,7 +5867,11 @@
       "mustDo": "Encore à faire avant le premier vrai échantillon",
       "goThere": "Aller à cette étape",
       "later": "Vous pourrez terminer ceci plus tard",
-      "reminder": "Ces points restent sur votre tableau de bord jusqu'à ce qu'ils soient faits."
+      "reminder": "Ces points restent sur votre tableau de bord jusqu'à ce qu'ils soient faits.",
+      "openTitle": "{name} est ouvert.",
+      "openBody": "La configuration est terminée. Le système est prêt pour votre premier vrai échantillon. Pour modifier une réponse plus tard, ouvrez « Configuration du labo » dans le menu.",
+      "firstSample": "Recevoir votre premier échantillon",
+      "print": "Imprimer ce résumé"
     },
     "progress": "Étape {current} sur {total}",
     "minutesLeft": "Environ {minutes} minutes restantes",
@@ -5966,6 +5997,8 @@
       "first": "Créer votre premier forfait",
       "name": "Nom du forfait, par exemple « Fertilité de base »",
       "save": "Enregistrer le forfait ({count, plural, one {1 analyse} other {# analyses}})"
-    }
+    },
+    "close": "Fermer",
+    "toDashboard": "Aller au tableau de bord"
   }
 }

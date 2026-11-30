@@ -52,6 +52,7 @@ describe('setup wizard screens', () => {
         expect(skipNoteKeys).toEqual(['lab', 'rules', 'tests', 'packages', 'qc', 'instruments', 'referenceSoils', 'team']);
         for (const key of skipNoteKeys) keys.add(`setupWizard.steps.${key}.skipNote`);
         for (const state of ['ok', 'block', 'later', 'open']) keys.add(`setupWizard.state.${state}`);
+        for (const kind of ['BALANCE', 'PH_METER', 'EC_METER', 'SPECTROMETER', 'OVEN', 'SHAKER', 'AUTO_ANALYZER', 'OTHER']) keys.add(`setupWizard.instruments.kinds.${kind}`);
         for (const code of ['BASIC', 'ISO17025_STRICT', 'ADVISORY']) for (const part of ['title', 'body']) keys.add(`setupWizard.rules.${code}.${part}`);
         for (const role of ['LAB_MANAGER', 'SAMPLE_RECEPTION', 'LAB_TECHNICIAN', 'AUDIT_USER']) keys.add(`setupWizard.team.jobs.${role}`);
         expect(keys.size).toBeGreaterThan(90);
@@ -78,7 +79,14 @@ describe('setup wizard screens', () => {
 
     test('the wizard keeps people inside it and asks instead of assuming', () => {
         // No links out to other pages from a step, apart from the readiness list's own fix links.
-        expect(steps).not.toMatch(/to="\/(admin|projects|reception|policies)/);
+        expect(steps).not.toMatch(/to="\/(admin|projects|policies|equipment)/);
+        // The only way out is the finish page, once the lab is open.
+        expect(steps.match(/to="\/reception"/g)).toHaveLength(1);
+        expect(steps).toMatch(/readiness\.opened && readiness\.ready && \([\s\S]{0,900}to="\/reception"/);
+        // Instruments and people are added on the page, in the wizard's own words, not in the expert pop-ups.
+        expect(steps).not.toMatch(/RegisterAssetModal|LogEventModal|InviteStaffModal/);
+        expect(steps).toContain("axios.post('/api/staff/invitations'");
+        expect(steps).toContain("axios.post('/api/equipment/events'");
         expect(steps).toContain("saveAnswer(labId, { kobo: value })");
         expect(steps).toContain("saveAnswer(labId, { labelPrinter: value })");
         expect(shell).toMatch(/axios\.post\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/answers`, \{ opened: true \}\)/);
@@ -91,6 +99,11 @@ describe('setup wizard screens', () => {
         const reception = read('pages/Reception.jsx');
         expect(reception).toContain('gRes.data.filter(g => g.orderable && g.inScope !== false)');
         expect(reception).toContain('a.orderable && a.inScope !== false &&');
+    });
+
+    test('a lab manager can always find setup again in the menu', () => {
+        expect(read('navigationConfig.js')).toMatch(/user\?\.role === 'LAB_MANAGER' && user\?\.labId\) \{\s+navItems\.push\(\{ icon: ClipboardList, label: t\('nav\.labSetup', 'Lab setup'\), path: '\/setup' \}\)/);
+        expect(shell).toContain("if (readiness.data?.opened) { navigate('/'); return; }");
     });
 
     test('the wizard uses lab terms, not invented ones', () => {

@@ -4,9 +4,6 @@ import axios from 'axios';
 import { CheckCircle2, Circle, Clock, Plus, Search } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAnalysisNames, notifyCatalogueChanged } from '../../context/AnalysisCatalogueContext';
-import InviteStaffModal from '../staff/InviteStaffModal';
-import RegisterAssetModal from '../equipment/RegisterAssetModal';
-import LogEventModal from '../equipment/LogEventModal';
 import { checkText, fixHref } from './readinessText';
 import { resultSentence } from './useLabReadiness';
 import LabelTest from './LabelTest';
@@ -472,45 +469,129 @@ function QcStep({ labId, readiness, t, onNext, goToStep }) {
     );
 }
 
-// ── 6. Instruments ──────────────────────────────────────────────────────────
-function InstrumentsStep({ readiness, reload, t }) {
-    const [assets, setAssets] = useState([]), [adding, setAdding] = useState(false), [calibrating, setCalibrating] = useState(null);
+// ── 7. Instruments ──────────────────────────────────────────────────────────
+// Everyday words for the instrument kinds the equipment register knows.
+const INSTRUMENT_KINDS = [
+    ['BALANCE', 'Balance'], ['PH_METER', 'pH meter'], ['EC_METER', 'Conductivity meter'], ['SPECTROMETER', 'Spectrophotometer'],
+    ['OVEN', 'Drying oven'], ['SHAKER', 'Shaker'], ['AUTO_ANALYZER', 'Auto-analyser'], ['OTHER', 'Something else']
+];
+const today = () => new Date().toISOString().slice(0, 10);
+
+function CalibrationFields({ value, onChange, t }) {
+    return (
+        <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm space-y-1">
+                <span className="font-semibold">{t('setupWizard.instruments.calibratedOn', 'Last calibrated on (if you know)')}</span>
+                <input type="date" className={inputClass} max={today()} value={value.calibrated} onChange={e => onChange({ ...value, calibrated: e.target.value })} />
+            </label>
+            <label className="block text-sm space-y-1">
+                <span className="font-semibold">{t('setupWizard.instruments.nextDue', 'Next calibration due (optional)')}</span>
+                <input type="date" className={inputClass} min={value.calibrated || undefined} value={value.nextDue} onChange={e => onChange({ ...value, nextDue: e.target.value })} />
+            </label>
+        </div>
+    );
+}
+
+function saveCalibration(equipmentId, dates) {
+    return axios.post('/api/equipment/events', { equipmentId, eventType: 'CALIBRATION', summary: 'Calibration recorded during lab setup',
+        performedDate: dates.calibrated, details: '', outcome: 'PASS', nextDueDate: dates.nextDue || '' });
+}
+
+function InstrumentsStep({ readiness, reload, t, onDirty }) {
+    const blank = { assetType: 'BALANCE', name: '', serialNumber: '', calibrated: '', nextDue: '' };
+    const [assets, setAssets] = useState([]), [form, setForm] = useState(blank), [calibrating, setCalibrating] = useState(null);
+    const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
     const load = () => axios.get('/api/equipment').then(res => setAssets(Array.isArray(res.data) ? res.data : [])).catch(() => {});
     useEffect(() => { load(); }, []);
-    const refresh = async () => { await load(); await reload(); };
+    const kindWord = type => t(`setupWizard.instruments.kinds.${type}`, (INSTRUMENT_KINDS.find(([code]) => code === type) || [type, type])[1]);
+    const change = next => { setForm(next); onDirty?.(Boolean(next.name.trim() || next.serialNumber.trim() || next.calibrated)); };
+    const done = async () => { onDirty?.(false); await load(); await reload(); };
+    const add = async event => {
+        event.preventDefault();
+        setSaving(true); setFailed('');
+        try {
+            const created = await axios.post('/api/equipment', { name: form.name.trim() || kindWord(form.assetType), assetType: form.assetType,
+                manufacturer: '', model: '', serialNumber: form.serialNumber.trim(), internalAssetTag: '', criticality: 'IMPORTANT', locationId: '' });
+            const id = created.data?.id || created.data?.asset?.id || created.data?.data?.id;
+            if (form.calibrated && id) await saveCalibration(id, form);
+            setForm(blank);
+            await done();
+        } catch (err) { setFailed(apiError(t, err)); await load(); }
+        finally { setSaving(false); }
+    };
+    const calibrate = async event => {
+        event.preventDefault();
+        setSaving(true); setFailed('');
+        try { await saveCalibration(calibrating.id, calibrating); setCalibrating(null); await done(); }
+        catch (err) { setFailed(apiError(t, err)); }
+        finally { setSaving(false); }
+    };
     return (
         <div className="space-y-4">
             {assets.length > 0 && (
                 <ul className="divide-y divide-sf-divider border border-sf-divider rounded-md">
                     {assets.map(asset => (
-                        <li key={asset.id} className="flex items-center gap-3 px-3 py-2 text-sm">
-                            <span className="flex-1">
-                                <span className="font-semibold">{asset.name}</span>
-                                <span className="block text-xs text-sf-muted">
-                                    {asset.qualification?.lastCalibrationDate
-                                        ? t('setupWizard.instruments.lastCalibrated', { date: new Date(asset.qualification.lastCalibrationDate).toLocaleDateString() }, 'Last calibrated {date}')
-                                        : t('setupWizard.instruments.noCalibration', 'No calibration recorded yet')}
+                        <li key={asset.id} className="px-3 py-2 text-sm space-y-2">
+                            <div className="flex items-center gap-3">
+                                <span className="flex-1">
+                                    <span className="font-semibold">{asset.name}</span>
+                                    <span className="block text-xs text-sf-muted">
+                                        {asset.qualification?.lastCalibrationDate
+                                            ? t('setupWizard.instruments.lastCalibrated', { date: new Date(asset.qualification.lastCalibrationDate).toLocaleDateString() }, 'Last calibrated {date}')
+                                            : t('setupWizard.instruments.noCalibration', 'No calibration recorded yet')}
+                                    </span>
                                 </span>
-                            </span>
-                            <button type="button" className="text-blue-700 font-semibold hover:underline" onClick={() => setCalibrating(asset)}>
-                                {t('setupWizard.instruments.recordCalibration', 'Record a calibration')}
-                            </button>
+                                {calibrating?.id !== asset.id && (
+                                    <button type="button" className="text-blue-700 font-semibold hover:underline" onClick={() => { setCalibrating({ id: asset.id, calibrated: today(), nextDue: '' }); onDirty?.(true); }}>
+                                        {t('setupWizard.instruments.recordCalibration', 'Record a calibration')}
+                                    </button>
+                                )}
+                            </div>
+                            {calibrating?.id === asset.id && (
+                                <form className="space-y-3 rounded-md bg-gray-50 dark:bg-white/5 p-3" onSubmit={calibrate}>
+                                    <CalibrationFields value={calibrating} onChange={setCalibrating} t={t} />
+                                    <div className="flex items-center gap-3">
+                                        <button type="submit" className={primaryButton} disabled={saving || !calibrating.calibrated}>{t('setupWizard.save', 'Save')}</button>
+                                        <button type="button" className="text-sm hover:underline" onClick={() => { setCalibrating(null); onDirty?.(false); }}>{t('setupWizard.close', 'Close')}</button>
+                                    </div>
+                                </form>
+                            )}
                         </li>
                     ))}
                 </ul>
             )}
-            <button type="button" className={secondaryButton} onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" />{t('setupWizard.instruments.add', 'Add an instrument')}</button>
+            <form className="space-y-3 rounded-lg border border-sf-divider p-4" onSubmit={add}>
+                <p className="font-semibold text-sm">{assets.length ? t('setupWizard.instruments.another', 'Add another instrument') : t('setupWizard.instruments.first', 'Add your first instrument')}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block text-sm space-y-1">
+                        <span className="font-semibold">{t('setupWizard.instruments.kind', 'What is it?')}</span>
+                        <select className={inputClass} value={form.assetType} onChange={e => change({ ...form, assetType: e.target.value })}>
+                            {INSTRUMENT_KINDS.map(([code]) => <option key={code} value={code}>{kindWord(code)}</option>)}
+                        </select>
+                    </label>
+                    <label className="block text-sm space-y-1">
+                        <span className="font-semibold">{t('setupWizard.instruments.name', 'The name your team calls it (optional)')}</span>
+                        <input className={inputClass} value={form.name} placeholder={kindWord(form.assetType)} maxLength={120} onChange={e => change({ ...form, name: e.target.value })} />
+                    </label>
+                </div>
+                <label className="block text-sm space-y-1">
+                    <span className="font-semibold">{t('setupWizard.instruments.serial', 'Serial number (optional)')}</span>
+                    <input className={inputClass} value={form.serialNumber} maxLength={120} onChange={e => change({ ...form, serialNumber: e.target.value })} />
+                </label>
+                <CalibrationFields value={form} onChange={change} t={t} />
+                <div className="flex items-center gap-3">
+                    <button type="submit" className={assets.length ? secondaryButton : primaryButton} disabled={saving}>
+                        <Plus size={16} aria-hidden="true" />{saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.instruments.add', 'Add this instrument')}
+                    </button>
+                    <Failed message={failed} />
+                </div>
+            </form>
             <StepChecks readiness={readiness} stepKey="instruments" t={t} />
-            <RegisterAssetModal show={adding} onClose={() => setAdding(false)} onSuccess={() => { setAdding(false); refresh(); }} />
-            {calibrating && (
-                <LogEventModal show asset={calibrating} eventType="CALIBRATION" canManage
-                    onClose={() => setCalibrating(null)} onSuccess={() => { setCalibrating(null); refresh(); }} />
-            )}
         </div>
     );
 }
 
-// ── 7. Check soils ──────────────────────────────────────────────────────────
+// ── 8. Control samples ──────────────────────────────────────────────────────────
 function SoilForm({ labId, kind, line, materials, reload, t, onDirty }) {
     const existing = materials.filter(material => material.kind === kind && material.status === 'ACTIVE');
     const [target, setTarget] = useState(existing[0]?.id || 'new');
@@ -611,7 +692,7 @@ function ReferenceSoilsStep({ labId, readiness, reload, t, onDirty }) {
     );
 }
 
-// ── 8. Team ─────────────────────────────────────────────────────────────────
+// ── 9. Team ─────────────────────────────────────────────────────────────────
 const JOB_WORDS = {
     LAB_MANAGER: 'Checks and signs results',
     SAMPLE_RECEPTION: 'Receives samples',
@@ -619,10 +700,40 @@ const JOB_WORDS = {
     AUDIT_USER: 'Quality checks'
 };
 
-function TeamStep({ labId, readiness, reload, t }) {
-    const [staff, setStaff] = useState([]), [inviting, setInviting] = useState(false);
+function TeamStep({ labId, readiness, reload, t, onDirty }) {
+    const [staff, setStaff] = useState([]), [roles, setRoles] = useState([]), [invited, setInvited] = useState([]);
+    const [form, setForm] = useState({ name: '', email: '', role: '' }), [copied, setCopied] = useState('');
+    const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
     const load = () => axios.get(`/api/labs/${encodeURIComponent(labId)}/staff`).then(res => setStaff(Array.isArray(res.data) ? res.data : [])).catch(() => {});
-    useEffect(() => { load(); }, [labId]);
+    useEffect(() => {
+        load();
+        axios.get(`/api/access/assignable-roles?labId=${encodeURIComponent(labId)}`).then(res => {
+            // Setup offers the jobs inside the lab. Other kinds of access are given from the Admin Panel.
+            const list = (res.data?.assignableRoles || []).map(row => row.key || row.role).filter(role => JOB_WORDS[role]);
+            setRoles(list);
+            setForm(current => ({ ...current, role: current.role || (list.includes('LAB_TECHNICIAN') ? 'LAB_TECHNICIAN' : list[0] || '') }));
+        }).catch(() => {});
+    }, [labId]);
+    const jobWord = role => t(`setupWizard.team.jobs.${role}`, JOB_WORDS[role] || role);
+    const change = next => { setForm(next); onDirty?.(Boolean(next.name.trim() || next.email.trim())); };
+    const invite = async event => {
+        event.preventDefault();
+        setSaving(true); setFailed('');
+        try {
+            const res = await axios.post('/api/staff/invitations', { name: form.name.trim(), email: form.email.trim().toLowerCase(), role: form.role, labId });
+            const result = res.data?.invitation || res.data || {};
+            const path = result.activationUrl || (result.token ? `/activate?token=${result.token}` : '');
+            const link = path.startsWith('/') ? `${window.location.origin}${path}` : path;
+            setInvited(list => [...list, { name: form.name.trim(), role: form.role, link }]);
+            setForm({ name: '', email: '', role: form.role });
+            onDirty?.(false);
+            await Promise.all([load(), reload()]);
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setSaving(false); }
+    };
+    const copy = async link => {
+        try { await navigator.clipboard.writeText(link); setCopied(link); setTimeout(() => setCopied(''), 2500); } catch { /* the link stays visible to copy by hand */ }
+    };
     return (
         <div className="space-y-4">
             {staff.length > 0 && (
@@ -630,21 +741,51 @@ function TeamStep({ labId, readiness, reload, t }) {
                     {staff.filter(person => person.isActive).map(person => (
                         <li key={person.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                             <span className="flex-1 font-semibold">{person.name || person.username}</span>
-                            <span className="text-xs text-sf-muted">{t(`setupWizard.team.jobs.${person.role}`, JOB_WORDS[person.role] || person.role)}</span>
+                            <span className="text-xs text-sf-muted">{jobWord(person.role)}</span>
                         </li>
                     ))}
                 </ul>
             )}
-            <button type="button" className={secondaryButton} onClick={() => setInviting(true)}><Plus size={16} aria-hidden="true" />{t('setupWizard.team.add', 'Add a person')}</button>
-            <p className="text-xs text-sf-muted">{t('setupWizard.team.linkHint', 'Each person gets a link that works once. Send it to them by email or message. They choose their own password.')}</p>
+            {invited.map(person => (
+                <div key={person.link || person.name} role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900 p-3 text-sm space-y-2">
+                    <p className="font-semibold">{t('setupWizard.team.invited', { name: person.name }, 'Send this link to {name}. It works once and lets them choose their own password.')}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <input readOnly className={`${inputClass} flex-1 min-w-0 font-mono text-xs`} value={person.link} aria-label={t('setupWizard.team.linkFor', { name: person.name }, 'Link for {name}')} onFocus={e => e.target.select()} />
+                        <button type="button" className={secondaryButton} onClick={() => copy(person.link)}>{copied === person.link ? t('setupWizard.team.copied', 'Copied') : t('setupWizard.team.copy', 'Copy the link')}</button>
+                    </div>
+                    <p className="text-xs">{t('setupWizard.team.linkOnce', 'Copy it now. For safety the link is shown only here.')}</p>
+                </div>
+            ))}
+            <form className="space-y-3 rounded-lg border border-sf-divider p-4" onSubmit={invite}>
+                <p className="font-semibold text-sm">{t('setupWizard.team.add', 'Add a person')}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block text-sm space-y-1">
+                        <span className="font-semibold">{t('setupWizard.team.name', 'Full name')}</span>
+                        <input className={inputClass} value={form.name} required maxLength={120} onChange={e => change({ ...form, name: e.target.value })} />
+                    </label>
+                    <label className="block text-sm space-y-1">
+                        <span className="font-semibold">{t('setupWizard.team.email', 'Email')}</span>
+                        <input type="email" className={inputClass} value={form.email} required maxLength={200} onChange={e => change({ ...form, email: e.target.value })} />
+                    </label>
+                </div>
+                <label className="block text-sm space-y-1">
+                    <span className="font-semibold">{t('setupWizard.team.job', 'What do they do?')}</span>
+                    <select className={inputClass} value={form.role} required onChange={e => change({ ...form, role: e.target.value })}>
+                        {roles.map(role => <option key={role} value={role}>{jobWord(role)}</option>)}
+                    </select>
+                </label>
+                <div className="flex items-center gap-3">
+                    <button type="submit" className={secondaryButton} disabled={saving || !form.role}><Plus size={16} aria-hidden="true" />{saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.team.addButton', 'Add and get their link')}</button>
+                    <Failed message={failed} />
+                </div>
+                <p className="text-xs text-sf-muted">{t('setupWizard.team.linkHint', 'Each person gets a link that works once. Send it to them by email or message. They choose their own password.')}</p>
+            </form>
             <StepChecks readiness={readiness} stepKey="team" t={t} />
-            <InviteStaffModal isOpen={inviting} onClose={() => setInviting(false)} defaultLabId={labId}
-                onSuccess={() => { load(); reload(); }} />
         </div>
     );
 }
 
-// ── 9. Connections ──────────────────────────────────────────────────────────
+// ── 10. Connections ──────────────────────────────────────────────────────────
 function saveAnswer(labId, answer) {
     return axios.post(`/api/labs/${encodeURIComponent(labId)}/setup/answers`, answer);
 }
@@ -685,7 +826,7 @@ function ConnectionsStep({ labId, readiness, reload, t, onNext }) {
     );
 }
 
-// ── 10. Try it ──────────────────────────────────────────────────────────────
+// ── 11. Try it ──────────────────────────────────────────────────────────────
 function TryItStep({ labId, readiness, reload, t }) {
     const noPrinter = readiness.answers?.labelPrinter === 'NONE';
     const done = !noPrinter && readiness.steps.find(step => step.key === 'tryIt')?.checks.every(row => row.status === 'ok');
@@ -720,7 +861,7 @@ function TryItStep({ labId, readiness, reload, t }) {
     );
 }
 
-// ── 11. Ready ───────────────────────────────────────────────────────────────
+// ── 12. Ready ───────────────────────────────────────────────────────────────
 function ReadyStep({ readiness, t }) {
     const rows = readiness.steps.flatMap(step => step.checks.map(row => ({ ...row, step: step.key })));
     const blocks = rows.filter(row => row.status === 'block'), later = rows.filter(row => row.status === 'later');
@@ -733,6 +874,16 @@ function ReadyStep({ readiness, t }) {
     };
     return (
         <div className="space-y-4">
+            {readiness.opened && readiness.ready && (
+                <div role="status" data-testid="wizard-finished" className="rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900 p-5 space-y-3">
+                    <p className="text-lg font-bold flex items-center gap-2"><CheckCircle2 size={22} aria-hidden="true" />{t('setupWizard.ready.openTitle', { name: readiness.labName }, '{name} is open.')}</p>
+                    <p className="text-sm">{t('setupWizard.ready.openBody', 'Setup is finished. The system is ready for your first real sample. To change an answer later, open "Lab setup" in the menu.')}</p>
+                    <div className="flex flex-wrap gap-3 print:hidden">
+                        <Link to="/reception" className={primaryButton}>{t('setupWizard.ready.firstSample', 'Receive your first sample')}</Link>
+                        <button type="button" className={secondaryButton} onClick={() => window.print()}>{t('setupWizard.ready.print', 'Print this summary')}</button>
+                    </div>
+                </div>
+            )}
             <p role="status" className={`border rounded-lg p-4 font-semibold ${tone}`}>{resultSentence(t, readiness)}</p>
             {blocks.length > 0 && (
                 <div className="space-y-2">
