@@ -3526,7 +3526,9 @@
     "acknowledgeMass": "Confirmar la advertencia de masa de esta muestra",
     "massCheckFailed": "No se pudieron cargar los requisitos de masa. El servidor comprobará cada fila al enviar.",
     "positionalUncertainty": "Incertidumbre posicional registrada (m)",
-    "manifestMultipleFilesNotice": "Se soltaron varios archivos; se utilizará {name}."
+    "manifestMultipleFilesNotice": "Se soltaron varios archivos; se utilizará {name}.",
+    "koboConflictIds": "Kobo tiene más de un registro para {count, plural, one {este ID de muestra} other {estos ID de muestra}}, por eso {count, plural, one {está retenido} other {están retenidos}}: {ids}. Corrija los ID en KoboToolbox, vuelva a sincronizar el proyecto y luego reciba la caja. O saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora.",
+    "heldIds": "{count, plural, one {Esta muestra está retenida} other {Estas muestras están retenidas}} y aún no se {count, plural, one {puede} other {pueden}} recibir: {ids}. Abra {count, plural, one {la muestra} other {cada una}} en Muestras y libere la retención en Retenciones de la muestra, o saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora."
   },
   "policyEditor": {
     "reasonRequiredHint": "Debes indicar un motivo para guardar.",

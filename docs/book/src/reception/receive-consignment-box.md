@@ -41,10 +41,25 @@ All accepted samples in the box move to **Accepted** (**Waiting for drying**) an
 
 ---
 
+## Receiving a Box of KoboToolbox Samples
+
+A box of samples collected with KoboToolbox can be received in one go, as long as **every Sample ID appears only once in Kobo**. If Kobo has two records with the same Sample ID, the LIMS can't tell which record is the bag on your desk. It puts that sample on hold when the project is synchronized, and the whole box can't be completed until the hold is cleared.
+
+Follow these steps in this order:
+
+1. **Find and correct ID mistakes in KoboToolbox.** Ask the field coordinator to check the form's data for repeated Sample IDs (for example two sites typed with the same barcode) and correct them in Kobo.
+2. **Bring the samples into the project.** Ask your **Laboratory Manager** to synchronize the project's Kobo form (see [KoboToolbox Field Integration](../usage/kobotoolbox.md)). Each sample then shows as **Awaiting arrival** in the project's **Samples & arrivals** tab.
+3. **Receive the box.** Use **Sample delivery box** as described in the steps above.
+
+If you click **Complete Intake** and see **Kobo has more than one record for these sample IDs, so they are on hold**, the message lists the IDs. You can either fix them in Kobo and sync again (steps 1 and 2), or take those bags out of the box, remove their rows, and receive the rest now.
+
+---
+
 ## If Something Goes Wrong
 
 - *If one bag in the box is not registered in the project manifest →* Set that bag aside and complete intake for the matched bags first. Then follow [Unknown or Duplicate Sample ID & Missing Location](unknown-or-duplicate-id.md) for the unmatched bag.
 - *If the* **Complete Intake** *button stays disabled →* Check whether any row has an unacknowledged **Mass deficit** warning or a missing required field.
+- *If* **Complete Intake** *says some sample IDs are on hold →* See [Receiving a Box of KoboToolbox Samples](#receiving-a-box-of-kobotoolbox-samples) above.
 - *If the box contains more or fewer bags than the paper manifest lists →* Record the bags physically present on your desk. Note the missing or extra bag codes in **Intake Notes / Visual Observations** so the project coordinator can follow up.
 
 ---

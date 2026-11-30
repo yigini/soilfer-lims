@@ -3526,7 +3526,9 @@
     "acknowledgeMass": "Acknowledge this sample’s mass warning",
     "massCheckFailed": "Mass requirements could not be loaded. The server will check each row when you submit.",
     "positionalUncertainty": "Recorded positional uncertainty (m)",
-    "manifestMultipleFilesNotice": "Multiple files dropped; using {name}."
+    "manifestMultipleFilesNotice": "Multiple files dropped; using {name}.",
+    "koboConflictIds": "Kobo has more than one record for {count, plural, one {this sample ID} other {these sample IDs}}, so {count, plural, one {it is} other {they are}} on hold: {ids}. Fix the IDs in KoboToolbox, sync the project again, then receive the box. Or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now.",
+    "heldIds": "{count, plural, one {This sample is} other {These samples are}} on hold and can't be received yet: {ids}. Open {count, plural, one {it} other {each one}} in Samples and release the hold under Sample holds, or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now."
   },
   "policyEditor": {
     "reasonRequiredHint": "A reason is required to save.",

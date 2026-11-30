@@ -267,7 +267,17 @@ const BatchIntake = ({
             const details = rowErrors.map(row => t(row.originalId ? 'batchIntake.submissionRowError' : 'batchIntake.submissionRowErrorWithoutId', {
                 row: row.row, id: row.originalId, message: row.message || row.error || message
             }));
-            alert(t('batchIntake.submissionFailed', { message: (takenId ? details : [message, ...details]).join('\n') }));
+            // Kobo records with a duplicated (or conflicting) Sample ID are held at sync and block the whole box.
+            const heldRows = rowErrors.filter(row => ['AMBIGUOUS_PROVENANCE_HOLD', 'SAMPLE_HELD'].includes(row.code));
+            const koboIds = heldRows.filter(row => row.sourceConflict).map(row => row.originalId).filter(Boolean);
+            const heldIds = heldRows.filter(row => !row.sourceConflict).map(row => row.originalId).filter(Boolean);
+            const guidance = [
+                koboIds.length ? t('batchIntake.koboConflictIds', { count: koboIds.length, ids: koboIds.join(', ') }) : null,
+                heldIds.length ? t('batchIntake.heldIds', { count: heldIds.length, ids: heldIds.join(', ') }) : null
+            ].filter(Boolean);
+            const otherDetails = details.filter((_, index) => !heldRows.includes(rowErrors[index]));
+            const lines = guidance.length ? [...guidance, ...otherDetails] : (takenId ? details : [message, ...details]);
+            alert(t('batchIntake.submissionFailed', { message: lines.join('\n') }));
         } finally {
             setSubmitting(false);
         }

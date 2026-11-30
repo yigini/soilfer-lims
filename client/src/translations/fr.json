@@ -3526,7 +3526,9 @@
     "acknowledgeMass": "Confirmer l’avertissement de masse de cet échantillon",
     "massCheckFailed": "Les besoins en masse n’ont pas pu être chargés. Le serveur vérifiera chaque ligne lors de l’envoi.",
     "positionalUncertainty": "Incertitude de position enregistrée (m)",
-    "manifestMultipleFilesNotice": "Plusieurs fichiers déposés ; utilisation de {name}."
+    "manifestMultipleFilesNotice": "Plusieurs fichiers déposés ; utilisation de {name}.",
+    "koboConflictIds": "Kobo contient plus d’un enregistrement pour {count, plural, one {cet identifiant} other {ces identifiants}}, {count, plural, one {il est donc bloqué} other {ils sont donc bloqués}} : {ids}. Corrigez les identifiants dans KoboToolbox, synchronisez à nouveau le projet, puis réceptionnez la boîte. Ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant.",
+    "heldIds": "{count, plural, one {Cet échantillon est bloqué} other {Ces échantillons sont bloqués}} et ne {count, plural, one {peut} other {peuvent}} pas encore être réceptionné{count, plural, one {} other {s}} : {ids}. Ouvrez {count, plural, one {l’échantillon} other {chacun d’eux}} dans Échantillons et levez le blocage dans Blocages de l’échantillon, ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant."
   },
   "policyEditor": {
     "reasonRequiredHint": "Un motif est nécessaire pour enregistrer.",
