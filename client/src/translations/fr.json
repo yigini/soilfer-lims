@@ -921,7 +921,8 @@
     "myLab": "Mon Laboratoire",
     "collapse": "Réduire",
     "expandSidebar": "Développer la barre latérale",
-    "collapseSidebar": "Réduire la barre latérale"
+    "collapseSidebar": "Réduire la barre latérale",
+    "labSetup": "Configuration du labo"
   },
   "header": {
     "notifications": "Notifications",
@@ -1565,6 +1566,7 @@
     "garden": "Jardin potager",
     "greenhouse": "Serre",
     "intakeConfirmedSubtitle": "Identité de l'échantillon établie et enregistrements synchronisés.",
+    "bundleOutsideList": "Le forfait de ce projet contient des analyses que votre laboratoire n'a pas cochées dans Configuration du labo ; il n'est donc pas proposé ici. Choisissez un autre forfait, ou ajoutez les analyses dans Configuration du labo.",
     "receiveBox": "Réceptionner une boîte"
   },
   "workItems": {
@@ -5709,12 +5711,13 @@
     },
     "steps": {
       "lab": "Votre laboratoire",
-      "rules": "Le niveau d'exigence du système",
-      "tests": "Les analyses que vous faites",
+      "rules": "Contrôle qualité",
+      "tests": "Vos analyses",
       "instruments": "Vos instruments",
-      "referenceSoils": "Sols de contrôle",
+      "referenceSoils": "Échantillons de contrôle",
       "team": "Votre équipe",
-      "tryIt": "Essayez"
+      "tryIt": "Étiquettes",
+      "connections": "Échantillons de terrain"
     },
     "checks": {
       "LAB_NAME": {
@@ -5734,16 +5737,16 @@
         "todo": "Ajoutez votre logo à vos certificats."
       },
       "RULE_SET_CHOSEN": {
-        "done": "Vous avez choisi le niveau d'exigence du système.",
-        "todo": "Choisissez le niveau d'exigence du système : souple pendant que l'équipe apprend, ou strict comme lors d'un audit ISO 17025."
+        "done": "Vous avez choisi le niveau d'exigence du contrôle qualité.",
+        "todo": "Choisissez le niveau d'exigence du contrôle qualité : souple pendant que l'équipe apprend, ou strict comme lors d'un audit ISO 17025."
       },
       "TEST_GROUP": {
-        "done": "{count, plural, one {1 groupe d'analyses est prêt} other {# groupes d'analyses sont prêts}} pour la réception.",
-        "todo": "Créez au moins un groupe d'analyses, pour que la réception puisse les commander en un clic."
+        "done": "{count, plural, one {1 forfait d'analyses est prêt} other {# forfaits d'analyses sont prêts}} pour la réception.",
+        "todo": "Créez au moins un forfait d'analyses, pour que la réception puisse commander les analyses en un clic."
       },
       "TEST_GROUP_NOT_ORDERABLE": {
-        "done": "Le groupe « {name} » est prêt.",
-        "todo": "Le groupe « {name} » ne peut pas encore être commandé. Ouvrez-le pour voir ce qui manque."
+        "done": "Le forfait « {name} » est prêt.",
+        "todo": "Le forfait « {name} » ne peut pas encore être commandé. Ouvrez-le pour voir ce qui manque."
       },
       "INSTRUMENT_LINKED": {
         "done": "{test} a un instrument.",
@@ -5758,12 +5761,12 @@
         "todo": "Ajoutez vos instruments et la date du dernier étalonnage de chacun."
       },
       "CHECK_SOIL_VALUE": {
-        "done": "Votre sol de contrôle a une valeur connue pour chaque analyse.",
-        "todo": "Votre sol de contrôle a besoin d'une valeur connue pour {count, plural, one {1 analyse} other {# analyses}} : {list}."
+        "done": "Votre échantillon de contrôle a une valeur connue pour chaque analyse.",
+        "todo": "Votre échantillon de contrôle a besoin d'une valeur connue pour {count, plural, one {1 analyse} other {# analyses}} : {list}."
       },
       "CERTIFIED_SOIL_VALUE": {
-        "done": "Votre sol certifié a une valeur pour chaque analyse.",
-        "todo": "Votre sol certifié a besoin de la valeur de son certificat pour {count, plural, one {1 analyse} other {# analyses}} : {list}."
+        "done": "Votre matériau de référence certifié (MRC) a une valeur pour chaque analyse.",
+        "todo": "Votre matériau de référence certifié (MRC) a besoin de la valeur de son certificat pour {count, plural, one {1 analyse} other {# analyses}} : {list}."
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 personne vérifie et signe} other {# personnes vérifient et signent}} les résultats.",
@@ -5777,10 +5780,6 @@
         "done": "{count, plural, one {1 personne fait} other {# personnes font}} les analyses.",
         "todo": "Ajoutez les personnes qui font les analyses. Pour l'instant, seul le responsable peut le faire."
       },
-      "SECOND_SIGNER": {
-        "done": "Deux personnes peuvent vérifier les résultats.",
-        "todo": "Vos règles demandent qu'une deuxième personne vérifie les résultats. Ajoutez un autre responsable."
-      },
       "EVERYONE_SIGNED_IN": {
         "done": "Tout le monde s'est connecté et a choisi son mot de passe.",
         "todo": "{count, plural, one {1 personne ne s'est pas encore connectée} other {# personnes ne se sont pas encore connectées}}. Renvoyez-leur leur lien."
@@ -5788,6 +5787,18 @@
       "LABEL_PRINTED": {
         "done": "Vous avez imprimé une étiquette : votre imprimante fonctionne.",
         "todo": "Imprimez une étiquette et scannez-la, pour tester votre imprimante et votre lecteur."
+      },
+      "KOBO_CONNECTED": {
+        "done": "KoboToolbox est connecté.",
+        "todo": "Connectez votre formulaire KoboToolbox : ouvrez Projets, choisissez votre projet et appuyez sur « Connecter KoboToolbox »."
+      },
+      "NO_LABEL_PRINTER": {
+        "done": "Votre laboratoire n'imprime pas d'étiquettes.",
+        "todo": "Votre laboratoire n'imprime pas d'étiquettes."
+      },
+      "ANALYSES_CHOSEN": {
+        "done": "Votre laboratoire fait {count, plural, one {1 analyse} other {# analyses}}.",
+        "todo": "Cochez les analyses que fait votre laboratoire, pour que le système ne vous interroge que sur celles-ci."
       }
     },
     "openWizard": "Configurer pas à pas"
@@ -5798,10 +5809,17 @@
     "welcome": {
       "language": "Quelle langue voulez-vous utiliser ?",
       "point1": "Nous posons une question simple à la fois sur le fonctionnement de votre laboratoire.",
-      "point2": "La plupart des réponses sont déjà remplies. Si elles vous conviennent, appuyez simplement sur Suivant.",
-      "point3": "Tout s'enregistre au fur et à mesure. Vous pouvez vous arrêter et revenir plus tard.",
+      "point2": "Certaines étapes peuvent attendre. Si vous en passez une, nous vous disons ce que cela implique.",
+      "point3": "Chaque étape s'enregistre quand vous la terminez. Vous pouvez vous arrêter et revenir plus tard.",
       "point4": "Vous pourrez modifier chaque réponse plus tard.",
-      "start": "Commencer"
+      "start": "Commencer",
+      "haveReady": "C'est plus rapide si vous avez ceci sous la main :",
+      "ready1": "La liste des analyses que fait votre laboratoire, et la méthode de chacune.",
+      "ready2": "Vos instruments et la date du dernier étalonnage de chacun.",
+      "ready3": "Les valeurs connues de votre échantillon de contrôle, et le certificat de votre matériau de référence certifié (MRC), si vous les avez.",
+      "ready4": "Les noms et adresses e-mail des membres de votre équipe.",
+      "ready5": "Votre imprimante d'étiquettes et votre lecteur, allumés.",
+      "readyNote": "Il vous manque quelque chose ? Commencez quand même. Vous pouvez passer une étape et y revenir."
     },
     "saved": "Enregistré.",
     "lab": {
@@ -5810,8 +5828,21 @@
       "timezone": "Fuseau horaire",
       "chooseTimezone": "Choisissez votre fuseau horaire",
       "email": "E-mail auquel votre personnel peut écrire pour obtenir de l'aide",
-      "logoHint": "Vous pourrez ajouter votre logo plus tard depuis",
-      "logoLink": "Identité visuelle"
+      "address": "Adresse (facultatif, imprimée sur les certificats)",
+      "phone": "Téléphone (facultatif, imprimé sur les certificats)",
+      "logoSaved": "Logo enregistré.",
+      "logoRemoved": "Logo supprimé.",
+      "logoTooBig": "Choisissez une image PNG ou JPG de moins de 2 Mo.",
+      "logo": "Votre logo (facultatif, imprimé sur les certificats)",
+      "logoAlt": "Votre logo",
+      "logoChange": "Choisir une autre image",
+      "logoChoose": "Choisir une image",
+      "logoRemove": "Supprimer",
+      "logoHelp": "PNG ou JPG, 2 Mo maximum. Pas encore de logo ? Laissez cela pour plus tard ; cela reste sur votre liste.",
+      "decimals": "Comment votre laboratoire écrit-il les nombres décimaux ?",
+      "decimalPoint": "6.5 (avec un point)",
+      "decimalComma": "6,5 (avec une virgule)",
+      "decimalsHelp": "Les résultats sont saisis et imprimés ainsi pour tout le laboratoire."
     },
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -5819,56 +5850,75 @@
       "changeLater": "Vous pouvez changer cela à tout moment. Chaque changement est enregistré avec une raison.",
       "BASIC": {
         "title": "Souple",
-        "body": "Vous avertit quand un contrôle semble faux, mais vous laisse continuer. Idéal pendant que l'équipe apprend.",
+        "body": "Vous avertit quand un résultat de contrôle qualité semble faux, mais vous laisse continuer. Idéal pendant que l'équipe apprend.",
         "tag": "Idéal pour apprendre"
       },
       "ISO17025_STRICT": {
         "title": "Strict",
-        "body": "Arrête le lot quand un contrôle échoue, et demande un sol de contrôle et un sol certifié, comme l'attend un audit ISO 17025."
+        "body": "Arrête le lot quand un résultat de contrôle qualité échoue, et demande un échantillon de contrôle et un matériau de référence certifié (MRC), comme l'attend un audit ISO 17025."
       },
       "ADVISORY": {
         "title": "Simple suivi",
-        "body": "Enregistre vos contrôles et donne des conseils, mais n'arrête jamais votre travail."
+        "body": "Enregistre vos résultats de contrôle qualité et donne des conseils, mais n'arrête jamais votre travail."
       }
     },
-    "tests": {
-      "make": "Créer un nouveau groupe d'analyses",
-      "groupName": "Nom du groupe, par exemple « Fertilité de base »",
-      "search": "Trouver une analyse",
-      "save": "Enregistrer le groupe ({count, plural, one {1 analyse} other {# analyses}})"
-    },
-    "cancel": "Annuler",
     "qc": {
       "batch": "Un lot contient jusqu'à {count} échantillons.",
       "blank": "{count, plural, one {1 blanc} other {# blancs}} dans chaque lot.",
       "duplicate": "Un duplicata tous les {count} échantillons.",
-      "lrm": "{count, plural, one {1 sol de contrôle} other {# sols de contrôle}} dans chaque lot.",
-      "crm": "Un sol certifié tous les {count} lots, en commençant par le premier.",
-      "modeBlock": "Si un contrôle échoue, le lot s'arrête jusqu'à ce que quelqu'un décide quoi faire.",
-      "modeWarn": "Si un contrôle échoue, vous voyez un avertissement et pouvez continuer.",
-      "modeAdvice": "Les contrôles sont enregistrés comme conseils et n'arrêtent jamais votre travail.",
-      "none": "Aucun contrôle n'est demandé dans un lot.",
-      "perTest": "Certaines analyses ont leurs propres chiffres. Vous pouvez les voir et les modifier sur la page Politiques.",
+      "lrm": "{count, plural, one {1 échantillon de contrôle} other {# échantillons de contrôle}} dans chaque lot.",
+      "crm": "Un matériau de référence certifié (MRC) tous les {count} lots, en commençant par le premier.",
+      "modeBlock": "Si un résultat de contrôle qualité échoue, le lot s'arrête jusqu'à ce que quelqu'un décide quoi faire.",
+      "modeWarn": "Si un résultat de contrôle qualité échoue, vous voyez un avertissement et pouvez continuer.",
+      "modeAdvice": "Les résultats de contrôle qualité sont enregistrés comme conseils et n'arrêtent jamais votre travail.",
+      "none": "Aucun échantillon de contrôle qualité n'est demandé dans un lot.",
       "yes": "Oui, c'est comme ça que nous travaillons",
-      "change": "Modifier"
+      "chooseFirst": "Choisissez d'abord le niveau d'exigence du contrôle qualité. Cette page montre ensuite ce que ce choix demande dans chaque lot.",
+      "goChoose": "Aller à cette étape",
+      "fineTune": "Si votre laboratoire travaille avec d'autres chiffres, vous pourrez modifier chacun après la configuration, sur la page Politiques. Pour changer le choix général, revenez une étape en arrière."
     },
     "instruments": {
       "lastCalibrated": "Dernier étalonnage le {date}",
       "noCalibration": "Aucun étalonnage enregistré",
       "recordCalibration": "Enregistrer un étalonnage",
-      "add": "Ajouter un instrument"
+      "add": "Ajouter cet instrument",
+      "calibratedOn": "Dernier étalonnage le (si vous le savez)",
+      "nextDue": "Prochain étalonnage prévu (facultatif)",
+      "another": "Ajouter un autre instrument",
+      "first": "Ajouter votre premier instrument",
+      "kind": "De quoi s'agit-il ?",
+      "name": "Le nom que lui donne votre équipe (facultatif)",
+      "serial": "Numéro de série (facultatif)",
+      "kinds": {
+        "BALANCE": "Balance",
+        "PH_METER": "pH-mètre",
+        "EC_METER": "Conductimètre",
+        "SPECTROMETER": "Spectrophotomètre",
+        "OVEN": "Étuve",
+        "SHAKER": "Agitateur",
+        "AUTO_ANALYZER": "Analyseur automatique",
+        "OTHER": "Autre chose"
+      },
+      "outcome": "Quel a été le résultat de cet étalonnage ?",
+      "outcomes": {
+        "UNSURE": "Je ne sais pas",
+        "PASS": "Conforme",
+        "FAIL": "Non conforme"
+      },
+      "outcomeNeeded": "Aucun étalonnage n'est enregistré tant que vous n'indiquez pas s'il est conforme ou non. Vous pourrez l'enregistrer plus tard.",
+      "calibrationSummary": "Étalonnage enregistré pendant la configuration du laboratoire"
     },
     "soils": {
-      "which": "Pour quel sol sont ces valeurs ?",
-      "newSoil": "Un nouveau sol",
-      "crmName": "Nom du sol certifié",
-      "lrmName": "Nom de votre sol de contrôle",
+      "which": "Pour quel matériau sont ces valeurs ?",
+      "newSoil": "Un nouveau",
+      "crmName": "Nom du matériau de référence certifié",
+      "lrmName": "Nom de votre échantillon de contrôle",
       "lot": "Numéro de flacon ou de lot",
       "test": "Analyse",
       "value": "Valeur connue",
       "partial": "Remplissez les valeurs que vous avez. Vous pourrez ajouter le reste plus tard.",
-      "notNeeded": "Avec les règles choisies, vos lots n'ont pas besoin de sol de contrôle. Rien à faire ici.",
-      "explain": "Un sol de contrôle est un sol dont vous connaissez déjà le résultat. Vous le passez avec chaque lot pour vérifier que vos résultats sont justes."
+      "notNeeded": "Avec le choix que vous avez fait, vos lots n'ont pas besoin d'échantillon de contrôle. Rien à faire ici.",
+      "explain": "Un échantillon de contrôle est un sol que votre laboratoire conserve et dont il connaît déjà le résultat (un matériau de référence interne). Vous l'analysez avec chaque lot pour confirmer que les résultats sont justes. Un matériau de référence certifié (MRC) est un sol acheté, livré avec un certificat de ses valeurs."
     },
     "team": {
       "add": "Ajouter une personne",
@@ -5878,12 +5928,22 @@
         "SAMPLE_RECEPTION": "Reçoit les échantillons",
         "LAB_TECHNICIAN": "Fait les analyses",
         "AUDIT_USER": "Contrôle qualité"
-      }
+      },
+      "invited": "Envoyez ce lien à {name}. Il fonctionne une seule fois et lui permet de choisir son mot de passe.",
+      "linkFor": "Lien pour {name}",
+      "copied": "Copié",
+      "copy": "Copier le lien",
+      "linkOnce": "Copiez-le maintenant. Par sécurité, le lien n'est affiché qu'ici.",
+      "name": "Nom complet",
+      "email": "E-mail",
+      "job": "Que fait cette personne ?",
+      "addButton": "Ajouter et obtenir son lien"
     },
     "connections": {
-      "kobo": "Si vous collectez des échantillons sur le terrain avec KoboToolbox, connectez votre formulaire depuis la page du projet. Les échantillons arrivent alors d'eux-mêmes à la réception.",
-      "open": "Ouvrir les projets",
-      "skip": "Sinon, appuyez simplement sur Suivant."
+      "explain": "KoboToolbox est une application mobile que certains projets utilisent pour enregistrer les échantillons sur le terrain. Si vous l'utilisez, les échantillons peuvent arriver d'eux-mêmes à la réception.",
+      "yes": "Oui, nous l'utilisons",
+      "no": "Non",
+      "yesNext": "Très bien. Pour connecter un formulaire, il faut votre projet et votre clé KoboToolbox ; cela se fait donc après la configuration : ouvrez Projets, choisissez votre projet et appuyez sur « Connecter KoboToolbox ». Cela reste sur votre liste d'ici là."
     },
     "tryIt": {
       "step1": "Choisissez la taille d'étiquette que vous utilisez et imprimez l'étiquette de test ci-dessous.",
@@ -5900,14 +5960,19 @@
       "scanHint": "La plupart des scanners appuient sur Entrée tout seuls. Sinon, appuyez sur Entrée.",
       "mismatch": "Ce n'est pas le code de l'étiquette de test. Vérifiez que vous avez scanné la nouvelle étiquette et réessayez.",
       "passed": "Votre imprimante et votre scanner fonctionnent. Vous êtes prêt pour de vrais échantillons.",
-      "realSample": "Vous voulez aussi essayer avec un vrai échantillon ? Vous pouvez en recevoir un dans",
-      "reception": "Réception des échantillons"
+      "noPrinter": "Nous n'imprimons pas d'étiquettes",
+      "noPrinterChosen": "Vous nous avez dit que votre laboratoire n'imprime pas d'étiquettes. Vous pouvez toujours écrire le code de l'échantillon à la main sur chaque sachet. Rien à faire ici.",
+      "hasPrinter": "Nous avons une imprimante d'étiquettes"
     },
     "ready": {
       "mustDo": "Encore à faire avant le premier vrai échantillon",
       "goThere": "Aller à cette étape",
       "later": "Vous pourrez terminer ceci plus tard",
-      "reminder": "Ces points restent sur votre tableau de bord jusqu'à ce qu'ils soient faits."
+      "reminder": "Ces points restent sur votre tableau de bord jusqu'à ce qu'ils soient faits.",
+      "openTitle": "{name} est ouvert.",
+      "openBody": "La configuration est terminée. Le système est prêt pour votre premier vrai échantillon. Pour modifier une réponse plus tard, ouvrez « Configuration du labo » dans le menu.",
+      "firstSample": "Recevoir votre premier échantillon",
+      "print": "Imprimer ce résumé"
     },
     "progress": "Étape {current} sur {total}",
     "minutesLeft": "Environ {minutes} minutes restantes",
@@ -5923,62 +5988,119 @@
       "welcome": {
         "short": "Bienvenue",
         "question": "Préparons votre laboratoire",
-        "why": "Environ 30 à 45 minutes. À la fin, un vrai échantillon peut aller de la réception jusqu'au certificat signé."
+        "why": "À la fin, un vrai échantillon peut aller de la réception jusqu'au certificat signé. Le temps restant est indiqué en haut."
       },
       "lab": {
         "short": "Votre labo",
         "question": "Parlez-nous de votre laboratoire",
-        "why": "Ce nom figure sur chaque certificat que vous envoyez."
+        "why": "Ce nom figure sur chaque certificat que vous envoyez.",
+        "skipNote": "Tant que ce n'est pas fait, les certificats affichent « My Laboratory » et le personnel n'a personne à qui écrire pour obtenir de l'aide."
       },
       "rules": {
-        "short": "Exigence",
-        "question": "Quel niveau d'exigence pour le système ?",
-        "why": "Cela décide de ce qui se passe quand un contrôle d'un lot semble faux."
+        "short": "Contrôle qualité",
+        "question": "Quel niveau d'exigence pour le contrôle qualité ?",
+        "why": "Cela décide de ce qui se passe quand un résultat de contrôle qualité d'un lot semble faux.",
+        "skipNote": "Tant que vous n'avez pas choisi, le système fonctionne en mode Strict."
       },
       "tests": {
         "short": "Analyses",
-        "question": "Quelles analyses faites-vous ?",
-        "why": "Regroupez les analyses que vous faites habituellement ensemble, pour que la réception les commande en un clic."
+        "question": "Quelles analyses fait votre laboratoire ?",
+        "why": "Cochez-les une fois. Tout le reste, de la réception aux échantillons de contrôle, suit votre liste.",
+        "skipNote": "Tant que vous n'avez pas coché vos analyses, les étapes suivantes portent sur toutes les analyses des forfaits du catalogue, y compris celles que vous ne faites peut-être pas."
       },
       "qc": {
-        "short": "Contrôles",
-        "question": "Comment contrôlez-vous vos résultats ?",
-        "why": "Ceci découle du choix que vous venez de faire. Si cela correspond à votre façon de travailler, dites simplement oui."
+        "short": "Dans chaque lot",
+        "question": "Est-ce ainsi que vous contrôlez un lot ?",
+        "why": "Le contrôle qualité (CQ), ce sont les blancs, les duplicatas et les échantillons de contrôle d'un lot. Ces chiffres découlent du choix que vous avez fait.",
+        "skipNote": "Tant que vous n'avez pas choisi, le système fonctionne en mode Strict."
       },
       "instruments": {
         "short": "Instruments",
         "question": "Quels instruments utilisez-vous ?",
-        "why": "Ajoutez votre balance, votre pH-mètre, etc., et la date du dernier étalonnage de chacun."
+        "why": "Ajoutez votre balance, votre pH-mètre, etc., et la date du dernier étalonnage de chacun.",
+        "skipNote": "Les résultats des analyses qui nécessitent un instrument ne peuvent pas être saisis tant qu'un instrument n'est pas ajouté et étalonné."
       },
       "referenceSoils": {
-        "short": "Sols de contrôle",
-        "question": "Utilisez-vous un sol de contrôle ?",
-        "why": "Vos lots l'utilisent pour montrer que les résultats sont justes."
+        "short": "Échantillons de contrôle",
+        "question": "Avez-vous un échantillon de contrôle ?",
+        "why": "Vos lots l'utilisent pour montrer que les résultats sont justes.",
+        "skipNote": "Les lots de ces analyses s'arrêteront au contrôle qualité tant que les valeurs ne sont pas saisies. Si vous n'avez pas encore d'échantillon de contrôle, revenez en arrière et choisissez Souple."
       },
       "team": {
         "short": "Équipe",
         "question": "Qui travaille dans votre laboratoire ?",
-        "why": "Ajoutez chaque personne et ce qu'elle fait. Chacun a son propre identifiant."
+        "why": "Ajoutez chaque personne et ce qu'elle fait. Chacun a son propre identifiant.",
+        "skipNote": "Personne ne peut vérifier et signer les résultats tant qu'un responsable de laboratoire n'est pas ajouté."
       },
       "connections": {
-        "short": "Connexions",
+        "short": "Échantillons de terrain",
         "question": "Collectez-vous des échantillons avec KoboToolbox ?",
         "why": "Seuls certains laboratoires l'utilisent."
       },
       "tryIt": {
-        "short": "Essayez",
-        "question": "Essayons",
-        "why": "Imprimez une étiquette et scannez-la. Si cela marche, votre imprimante et votre scanner sont prêts."
+        "short": "Étiquettes",
+        "question": "Votre imprimante d'étiquettes fonctionne-t-elle ?",
+        "why": "Imprimez une étiquette de test et scannez-la. Si cela marche, votre imprimante et votre lecteur sont prêts."
       },
       "ready": {
         "short": "Prêt",
         "question": "Votre laboratoire est-il prêt ?",
         "why": "Voici ce qui est fait et ce qui reste."
+      },
+      "packages": {
+        "short": "Forfaits",
+        "question": "Comment la réception commande-t-elle vos analyses ?",
+        "why": "Un forfait d'analyses regroupe les analyses que vous commandez habituellement ensemble, pour que la réception les commande en un clic.",
+        "skipNote": "La réception ne peut pas commander d'analyses tant qu'il n'y a pas au moins un forfait d'analyses."
       }
     },
     "settingUp": "Configuration de votre laboratoire",
+    "signOut": "Se déconnecter",
     "leave": "Quitter la configuration et aller au tableau de bord",
-    "signOut": "Se déconnecter"
+    "saveContinue": "Enregistrer et continuer",
+    "seeAllSteps": "Voir toutes les étapes",
+    "state": {
+      "ok": "Fait",
+      "block": "À faire",
+      "later": "Peut attendre",
+      "open": "Pas encore répondu"
+    },
+    "unsaved": {
+      "title": "Ce que vous avez saisi sur cette page n'est pas encore enregistré.",
+      "stay": "Rester et enregistrer",
+      "leave": "Quitter sans enregistrer"
+    },
+    "skipMeans": "Si vous passez :",
+    "openLabWhen": "Ce bouton fonctionne dès qu'il ne reste rien dans la première liste ci-dessus.",
+    "analyses": {
+      "loadFailed": "La liste des analyses ne s'est pas chargée. Veuillez recharger la page.",
+      "other": "Autres",
+      "startFrom": "Pour aller vite : cochez un ensemble tout prêt, puis ajustez-le.",
+      "search": "Chercher dans toutes les analyses, par exemple « pH » ou « phosphore »",
+      "searchLabel": "Chercher dans toutes les analyses",
+      "noMatch": "Aucune analyse ne correspond à cette recherche.",
+      "method": "Méthode utilisée par votre laboratoire",
+      "chooseMethod": "Choisir une méthode",
+      "methodIs": "Méthode : {method}",
+      "showAll": "Afficher les {count} analyses",
+      "hint": "Cochez seulement ce que votre laboratoire fait vraiment aujourd'hui. Les étapes suivantes ne demandent les instruments et les échantillons de contrôle que pour ces analyses. Vous pourrez en ajouter à tout moment.",
+      "save": "Enregistrer {count, plural, one {1 analyse} other {# analyses}} et continuer",
+      "needMethod": "Choisissez d'abord une méthode pour {name}.",
+      "yourList": "Votre liste ({count}) :"
+    },
+    "packages": {
+      "chooseFirst": "Cochez d'abord les analyses que fait votre laboratoire. Les forfaits sont créés à partir de cette liste.",
+      "ready": "La réception peut commander ces forfaits :",
+      "readyMade": "Tout prêt",
+      "none": "Il n'y a pas encore de forfait. Créez le premier ci-dessous. Le plus rapide : un seul forfait avec tout ce que vous faites.",
+      "outside": "Votre forfait « {name} » contient des analyses qui ne sont pas dans votre liste ; la réception ne le voit donc pas. Ajoutez-les à votre liste à l'étape précédente, ou modifiez le forfait après la configuration.",
+      "another": "Créer un autre forfait",
+      "first": "Créer votre premier forfait",
+      "name": "Nom du forfait, par exemple « Fertilité de base »",
+      "save": "Enregistrer le forfait ({count, plural, one {1 analyse} other {# analyses}})"
+    },
+    "close": "Fermer",
+    "toDashboard": "Aller au tableau de bord"
   },
   "qrScanner": {
     "title": "Scanner l’identifiant de l’échantillon",

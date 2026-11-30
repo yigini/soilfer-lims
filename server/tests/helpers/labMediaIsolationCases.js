@@ -20,6 +20,9 @@ add('POST /api/labs', '/api/labs', { code: '{labA}', name: 'Synthetic duplicate 
 add('PUT /api/labs/:id', '/api/labs/{labA}', { name: 'Synthetic changed laboratory' });
 add('POST /api/labs/:id/lifecycle-preview', '/api/labs/{labA}/lifecycle-preview', { targetState: 'PAUSED' });
 add('POST /api/labs/:id/lifecycle', '/api/labs/{labA}/lifecycle', { targetState: 'PAUSED', reason: 'Synthetic lifecycle change' });
+cases.push({ key: 'POST /api/labs/:id/setup/answers', path: '/api/labs/{labA}/setup/answers', body: { kobo: 'NO' }, mustDeny: true });
+cases.push({ key: 'GET /api/labs/:id/setup/analyses', path: '/api/labs/{labA}/setup/analyses', mustDeny: true });
+cases.push({ key: 'PUT /api/labs/:id/setup/analyses', path: '/api/labs/{labA}/setup/analyses', body: { codes: ['PH_H2O'] }, mustDeny: true });
 cases.push({ key: 'POST /api/labs/:id/setup/label-test', path: '/api/labs/{labA}/setup/label-test', body: { code: 'TEST-ABC123', scanned: 'TEST-ABC123' }, mustDeny: true });
 
 add('GET /api/kobo/configs', '/api/kobo/configs', null, { labId: '{labA}' });

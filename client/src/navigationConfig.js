@@ -106,6 +106,11 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}) {
         navItems.push({ icon: Settings, label: t('nav.admin', 'Admin Panel'), path: '/admin', exact: true });
     }
 
+    // The setup check and its wizard stay reachable after the lab has opened.
+    if (user?.role === 'LAB_MANAGER' && user?.labId) {
+        navItems.push({ icon: ClipboardList, label: t('nav.labSetup', 'Lab setup'), path: '/setup' });
+    }
+
     // General Information
     if (user) navItems.push({ icon: Settings, label: t('policies.title', 'Policies'), path: '/lab-policies' });
     navItems.push({ icon: Info, label: t('nav.about', 'About SoilFER'), path: '/about' });

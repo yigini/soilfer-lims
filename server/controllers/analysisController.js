@@ -44,8 +44,11 @@ exports.getAnalyses = async (req, res) => {
 
         const analyses = await prisma.analysis.findMany({ where, orderBy: { name: 'asc' } });
         const defaults = await require('../services/methodResolution').resolveDefaultSelections(analyses.map(a => a.code), user.labId);
+        // inScope is false only when the lab has said which analyses it runs and this is not one of them.
+        const scope = await require('../services/labAnalysisScope').forLab(user.labId);
         const parsed = analyses.map(a => {
             const description = catalogue.describeAnalysis(a);
+            description.inScope = !scope || scope.includes(a.code);
             if (defaults.get(a.code)?.error) {
                 description.configurationIssues.push(defaults.get(a.code).error);
                 description.orderable = false;
@@ -87,13 +90,15 @@ exports.getGroups = async (req, res) => {
         }
 
         const groups = await prisma.analysisGroup.findMany({ where });
-        const parsed = await Promise.all(groups.map(async g => {
+        const scope = await require('../services/labAnalysisScope').forLab(user.labId);
+        const withScope = group => ({ ...group, inScope: !scope || group.analyses.every(code => scope.includes(code)) });
+        const parsed = (await Promise.all(groups.map(async g => {
             const stored = catalogue.parseJson(g.analyses, null);
             if (!Array.isArray(stored) || !stored.length) return { ...g, analyses: [], orderable: false, configurationIssues: [{ reason: 'Package must contain a valid list of parameters.' }], canEdit: canModify(user, g) };
             const analyses = stored;
             const selection = await catalogue.validateSelection(analyses, { labId: user.role === 'SUPER_ADMIN' ? g.labId : user.labId });
             return { ...g, analyses, orderable: selection.valid, configurationIssues: selection.issues, canEdit: canModify(user, g) };
-        }));
+        }))).map(withScope);
         res.json(parsed);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch groups' });
