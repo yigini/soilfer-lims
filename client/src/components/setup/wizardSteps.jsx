@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { CheckCircle2, Circle, Clock, Plus, Search } from 'lucide-react';
@@ -185,6 +185,30 @@ function DecimalField({ labId, t }) {
     );
 }
 
+// Shows what the lab's sample codes will look like. Read from the lab's own numbering
+// policy by the server; no number is used up by looking.
+function SampleCodePreview({ readiness, t }) {
+    const code = readiness.sampleCode;
+    if (!code?.examples?.length) return null;
+    const parts = [
+        t('setupWizard.lab.codeLab', { code: code.labCode }, '{code} is the short code of your lab.'),
+        code.needsProject ? t('setupWizard.lab.codeProject', 'PROJECT is replaced by the code of the project the sample belongs to.') : null,
+        code.hasYear ? t('setupWizard.lab.codeYear', 'Then comes the year.') : null,
+        t('setupWizard.lab.codeNumber', 'The number goes up by one with every sample.'),
+        code.hasCheck ? t('setupWizard.lab.codeCheck', 'The last character is a check character. It catches typing mistakes.') : null
+    ].filter(Boolean);
+    return (
+        <div className="space-y-2 text-sm" data-testid="sample-code-preview">
+            <p className="font-semibold">{t('setupWizard.lab.codeTitle', 'This is how your sample codes will look')}</p>
+            <p className="flex flex-wrap gap-2">
+                {code.examples.map(example => <code key={example} className="rounded-md border border-sf-divider bg-gray-50 dark:bg-white/5 px-3 py-1.5 font-mono text-base">{example}</code>)}
+            </p>
+            <ul className="list-disc pl-5 space-y-0.5 text-xs text-sf-muted">{parts.map(part => <li key={part}>{part}</li>)}</ul>
+            <p className="text-xs text-sf-muted">{t('setupWizard.lab.codeChange', 'Every sample gets its own code, printed on its label. If you want a different pattern, change "Sample code pattern" on the Policies page before you receive your first real sample.')}</p>
+        </div>
+    );
+}
+
 function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
     const profile = readiness.profile || {};
     const guessZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
@@ -236,6 +260,7 @@ function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
             </label>
             {field('email', t('setupWizard.lab.email', 'Email your staff can write to for help'), { type: 'email', required: true, maxLength: 200 })}
             <DecimalField labId={labId} t={t} />
+            <SampleCodePreview readiness={readiness} t={t} />
             <LogoField reload={reload} t={t} />
             <div className="flex items-center gap-3">
                 <button type="submit" className={primaryButton} disabled={saving}>
@@ -517,13 +542,75 @@ function PackagesStep({ labId, readiness, reload, t, goToStep, onDirty }) {
 }
 
 // ── 6. How you check results ────────────────────────────────────────────────
-function QcStep({ labId, readiness, t, onNext, goToStep }) {
+// The everyday quality control numbers a lab may want to set for itself. Limits come from the policy registry.
+const QC_NUMBERS = [
+    ['qc.maxBatchSize', 'Most samples in one batch', 'Leave empty for no limit.'],
+    ['qc.blankPerBatch', 'Blanks in every batch', '0 means none.'],
+    ['qc.duplicateEvery', 'A duplicate every how many samples', '0 means no duplicates.'],
+    ['qc.lrmPerBatch', 'Control samples in every batch', '0 means none.'],
+    ['qc.crmEveryNBatches', 'A certified reference material (CRM) every how many batches', '0 means never.']
+];
+const QC_MODES = [
+    ['REQUIRED_BLOCKING', 'Stop the batch until someone decides what to do'],
+    ['REQUIRED_WARN', 'Show a warning and let us carry on'],
+    ['ADVISORY', 'Only record it as advice']
+];
+const qcKeyName = key => key.replace('.', '_');
+
+function QcNumbersForm({ labId, policy, reload, onSaved, onCancel, onDirty, t }) {
+    const [form, setForm] = useState(() => Object.fromEntries([...QC_NUMBERS.map(([key]) => [key, policy.values[key] ?? '']), ['qc.mode', policy.values['qc.mode']]]));
+    const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
+    const change = (key, value) => { setForm({ ...form, [key]: value }); onDirty?.(true); };
+    const save = async event => {
+        event.preventDefault();
+        const changes = Object.entries(form).map(([key, raw]) => ({ key, value: key === 'qc.mode' ? raw : raw === '' ? null : Number(raw) }))
+            .filter(row => row.value !== (policy.values[row.key] ?? null));
+        if (!changes.length) { onDirty?.(false); onSaved(); return; }
+        setSaving(true); setFailed('');
+        try {
+            await axios.patch(`/api/labs/${encodeURIComponent(labId)}/policies`, { changes, reason: WIZARD_REASON, expectedVersion: policy.version });
+            onDirty?.(false);
+            await reload?.();
+            onSaved();
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setSaving(false); }
+    };
+    return (
+        <form className="space-y-3 rounded-lg border border-sf-divider p-4" onSubmit={save} data-testid="qc-numbers-form">
+            {QC_NUMBERS.map(([key, label, help]) => {
+                const rule = policy.registry?.[key] || {};
+                return (
+                    <label key={key} className="block text-sm space-y-1">
+                        <span className="block font-semibold">{t(`setupWizard.qc.edit.${qcKeyName(key)}`, label)}</span>
+                        <input type="number" inputMode="numeric" step="1" min={rule.min ?? 0} max={rule.max ?? undefined} required={key !== 'qc.maxBatchSize'}
+                            className={`${inputClass} max-w-[10rem]`} value={form[key]} onChange={e => change(key, e.target.value)} />
+                        <span className="block text-xs text-sf-muted">{t(`setupWizard.qc.edit.${qcKeyName(key)}_help`, help)}</span>
+                    </label>
+                );
+            })}
+            <label className="block text-sm space-y-1">
+                <span className="font-semibold">{t('setupWizard.qc.edit.mode', 'When a quality control result fails')}</span>
+                <select className={inputClass} value={form['qc.mode']} onChange={e => change('qc.mode', e.target.value)}>
+                    {/* A value set elsewhere stays selectable, so saving here never changes it by accident. */}
+                    {!QC_MODES.some(([value]) => value === form['qc.mode']) && <option value={form['qc.mode']}>{form['qc.mode']}</option>}
+                    {QC_MODES.map(([value, label]) => <option key={value} value={value}>{t(`setupWizard.qc.edit.mode_${value}`, label)}</option>)}
+                </select>
+            </label>
+            <p className="text-xs text-sf-muted">{t('setupWizard.qc.edit.note', 'These numbers are for your whole lab. If you ask for control samples or a CRM, a later step asks for their values.')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" className={primaryButton} disabled={saving}>{saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.qc.edit.save', 'Save these numbers')}</button>
+                <button type="button" className={secondaryButton} onClick={() => { onDirty?.(false); onCancel(); }} disabled={saving}>{t('setupWizard.qc.edit.cancel', 'Cancel')}</button>
+                <Failed message={failed} />
+            </div>
+        </form>
+    );
+}
+
+function QcStep({ labId, readiness, reload, t, onNext, goToStep, onDirty }) {
     const chosen = readiness.steps.find(step => step.key === 'rules')?.checks[0]?.params?.presetCode || null;
-    const [values, setValues] = useState(null), [failed, setFailed] = useState('');
-    useEffect(() => {
-        if (!chosen) return;
-        axios.get(`/api/labs/${encodeURIComponent(labId)}/policies`).then(res => setValues(res.data.values)).catch(err => setFailed(apiError(t, err)));
-    }, [labId, t, chosen]);
+    const [policy, setPolicy] = useState(null), [failed, setFailed] = useState(''), [editing, setEditing] = useState(false), [saved, setSaved] = useState(false);
+    const load = useCallback(() => axios.get(`/api/labs/${encodeURIComponent(labId)}/policies`).then(res => setPolicy(res.data)).catch(err => setFailed(apiError(t, err))), [labId, t]);
+    useEffect(() => { if (chosen) load(); }, [chosen, load]);
     // Nothing to confirm until the lab has made its own choice in the step before.
     if (!chosen) {
         return (
@@ -534,6 +621,7 @@ function QcStep({ labId, readiness, t, onNext, goToStep }) {
         );
     }
     if (failed) return <Failed message={failed} />;
+    const values = policy?.values;
     if (!values) return <p role="status" className="text-sm text-sf-muted">{t('setupReadiness.loading', 'Checking your setup…')}</p>;
     const mode = values['qc.mode'];
     const lines = [
@@ -545,15 +633,29 @@ function QcStep({ labId, readiness, t, onNext, goToStep }) {
     ].filter(Boolean);
     const modeText = mode === 'REQUIRED_BLOCKING' ? t('setupWizard.qc.modeBlock', 'If a quality control result fails, the batch stops until someone decides what to do.')
         : mode === 'REQUIRED_WARN' ? t('setupWizard.qc.modeWarn', 'If a quality control result fails, you see a warning and can carry on.')
-            : t('setupWizard.qc.modeAdvice', 'Quality control results are recorded as advice and never stop your work.');
+            : mode === 'OFF' ? t('setupWizard.qc.modeOff', 'Quality control checking is switched off.')
+                : t('setupWizard.qc.modeAdvice', 'Quality control results are recorded as advice and never stop your work.');
     return (
         <div className="space-y-4">
             <ul className="list-disc pl-5 space-y-1.5 text-sm">
                 {lines.length ? lines.map(line => <li key={line}>{line}</li>) : <li>{t('setupWizard.qc.none', 'No quality control samples are asked for in a batch.')}</li>}
                 <li>{modeText}</li>
             </ul>
-            <p className="text-xs text-sf-muted">{t('setupWizard.qc.fineTune', 'If your lab works with different numbers, you can change each one after setup, on the Policies page. To change the overall choice, go back one step.')}</p>
-            <button type="button" className={primaryButton} onClick={() => onNext?.()}>{t('setupWizard.qc.yes', "Yes, that's how we work")}</button>
+            {saved && !editing && <Saved message={t('setupWizard.qc.edit.saved', 'Saved. The list above shows your numbers.')} />}
+            {editing ? (
+                <QcNumbersForm labId={labId} policy={policy} reload={reload} onDirty={onDirty} t={t}
+                    onCancel={() => setEditing(false)} onSaved={async () => { await load(); setEditing(false); setSaved(true); }} />
+            ) : (
+                <>
+                    <p className="text-xs text-sf-muted">{policy.canEdit
+                        ? t('setupWizard.qc.fineTune', 'If your lab works with different numbers, change them here. To change the overall choice, go back one step.')
+                        : t('setupWizard.qc.fineTuneAsk', 'If your lab works with different numbers, ask your lab manager to change them.')}</p>
+                    <div className="flex flex-wrap gap-3">
+                        <button type="button" className={primaryButton} onClick={() => onNext?.()}>{t('setupWizard.qc.yes', "Yes, that's how we work")}</button>
+                        {policy.canEdit && <button type="button" className={secondaryButton} onClick={() => { setSaved(false); setEditing(true); }}>{t('setupWizard.qc.edit.open', 'We use different numbers')}</button>}
+                    </div>
+                </>
+            )}
         </div>
     );
 }
@@ -973,7 +1075,7 @@ function TryItStep({ labId, readiness, reload, t }) {
 }
 
 // ── 12. Ready ───────────────────────────────────────────────────────────────
-function ReadyStep({ readiness, t }) {
+function ReadyStep({ labId, readiness, t }) {
     const rows = readiness.steps.flatMap(step => step.checks.map(row => ({ ...row, step: step.key })));
     const blocks = rows.filter(row => row.status === 'block'), later = rows.filter(row => row.status === 'later');
     const tone = readiness.ready ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900';
@@ -983,6 +1085,7 @@ function ReadyStep({ readiness, t }) {
         params.set('step', WIZARD_STEPS[stepIndex(row)]?.key || 'welcome');
         return `?${params.toString()}`;
     };
+    const practiceLink = `/setup/practice?labId=${encodeURIComponent(labId)}`;
     return (
         <div className="space-y-4">
             {readiness.opened && readiness.ready && (
@@ -996,6 +1099,11 @@ function ReadyStep({ readiness, t }) {
                 </div>
             )}
             <p role="status" className={`border rounded-lg p-4 font-semibold ${tone}`}>{resultSentence(t, readiness)}</p>
+            <div className="rounded-lg border border-sf-divider p-4 space-y-2 text-sm print:hidden" data-testid="wizard-practice">
+                <p className="font-semibold">{t('setupWizard.ready.practiceTitle', 'Want to see it work first?')}</p>
+                <p>{t('setupWizard.ready.practiceBody', 'Walk one pretend sample from reception to a certificate, with your own analyses and quality control numbers. It takes about five minutes and nothing is saved.')}</p>
+                <Link to={practiceLink} className={secondaryButton}>{t('setupWizard.ready.practice', 'Try a practice sample')}</Link>
+            </div>
             {blocks.length > 0 && (
                 <div className="space-y-2">
                     <h2 className="font-semibold">{t('setupWizard.ready.mustDo', 'Still to do before the first real sample')}</h2>

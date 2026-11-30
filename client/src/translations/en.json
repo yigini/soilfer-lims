@@ -5842,7 +5842,14 @@
       "decimals": "How does your lab write decimal numbers?",
       "decimalPoint": "6.5 (with a point)",
       "decimalComma": "6,5 (with a comma)",
-      "decimalsHelp": "Results are typed and printed this way for everyone in the lab."
+      "decimalsHelp": "Results are typed and printed this way for everyone in the lab.",
+      "codeTitle": "This is how your sample codes will look",
+      "codeLab": "{code} is the short code of your lab.",
+      "codeProject": "PROJECT is replaced by the code of the project the sample belongs to.",
+      "codeYear": "Then comes the year.",
+      "codeNumber": "The number goes up by one with every sample.",
+      "codeCheck": "The last character is a check character. It catches typing mistakes.",
+      "codeChange": "Every sample gets its own code, printed on its label. If you want a different pattern, change \"Sample code pattern\" on the Policies page before you receive your first real sample."
     },
     "save": "Save",
     "saving": "Saving…",
@@ -5875,7 +5882,30 @@
       "yes": "Yes, that's how we work",
       "chooseFirst": "First choose how strict quality control should be. This page then shows what that choice asks for in every batch.",
       "goChoose": "Go to that step",
-      "fineTune": "If your lab works with different numbers, you can change each one after setup, on the Policies page. To change the overall choice, go back one step."
+      "fineTune": "If your lab works with different numbers, change them here. To change the overall choice, go back one step.",
+      "modeOff": "Quality control checking is switched off.",
+      "fineTuneAsk": "If your lab works with different numbers, ask your lab manager to change them.",
+      "edit": {
+        "qc_maxBatchSize": "Most samples in one batch",
+        "qc_maxBatchSize_help": "Leave empty for no limit.",
+        "qc_blankPerBatch": "Blanks in every batch",
+        "qc_blankPerBatch_help": "0 means none.",
+        "qc_duplicateEvery": "A duplicate every how many samples",
+        "qc_duplicateEvery_help": "0 means no duplicates.",
+        "qc_lrmPerBatch": "Control samples in every batch",
+        "qc_lrmPerBatch_help": "0 means none.",
+        "qc_crmEveryNBatches": "A certified reference material (CRM) every how many batches",
+        "qc_crmEveryNBatches_help": "0 means never.",
+        "mode": "When a quality control result fails",
+        "mode_REQUIRED_BLOCKING": "Stop the batch until someone decides what to do",
+        "mode_REQUIRED_WARN": "Show a warning and let us carry on",
+        "mode_ADVISORY": "Only record it as advice",
+        "note": "These numbers are for your whole lab. If you ask for control samples or a CRM, a later step asks for their values.",
+        "save": "Save these numbers",
+        "cancel": "Cancel",
+        "saved": "Saved. The list above shows your numbers.",
+        "open": "We use different numbers"
+      }
     },
     "instruments": {
       "lastCalibrated": "Last calibrated {date}",
@@ -5972,7 +6002,10 @@
       "openTitle": "{name} is open.",
       "openBody": "Setup is finished. The system is ready for your first real sample. To change an answer later, open \"Lab setup\" in the menu.",
       "firstSample": "Receive your first sample",
-      "print": "Print this summary"
+      "print": "Print this summary",
+      "practiceTitle": "Want to see it work first?",
+      "practiceBody": "Walk one pretend sample from reception to a certificate, with your own analyses and quality control numbers. It takes about five minutes and nothing is saved.",
+      "practice": "Try a practice sample"
     },
     "progress": "Step {current} of {total}",
     "minutesLeft": "About {minutes} minutes left",
@@ -6117,5 +6150,117 @@
     "noCodeInImage": "No QR code or barcode was found in that image. Try a sharper, closer photo.",
     "retry": "Try camera again",
     "fromImage": "Scan from a photo"
+  },
+  "setupPractice": {
+    "realWork": "In real work:",
+    "receive": {
+      "body": "A farmer brings one bag of soil to your lab and asks for these analyses:",
+      "code": "When the sample is received, the system gives it its own code. For this practice sample it would be:",
+      "real": "the person at reception opens Sample Reception, fills in who brought the sample and ticks the analyses."
+    },
+    "label": {
+      "byHand": "Your lab does not print labels, so someone writes the sample code on the bag by hand. From now on, the code is how everyone finds this sample.",
+      "print": "The system prints a label with the sample code. Stick it on the bag. From now on, scanning the label is how everyone finds this sample.",
+      "real": "the code is given at reception, and it stays with the sample on every screen and on the certificate."
+    },
+    "practiceOnly": "Practice only",
+    "batch": {
+      "blank": "Blank",
+      "sample": "Your practice sample {code}",
+      "duplicate": "Duplicate of the practice sample",
+      "control": "Control sample",
+      "crm": "Certified reference material (CRM)",
+      "body": "Samples are measured together in a batch. With the quality control numbers you chose, a batch with this one sample would hold:",
+      "noQc": "Your lab asks for no quality control samples in a batch.",
+      "max": "A real batch can hold up to {count} samples.",
+      "real": "the system lays out the batch from these numbers, so nobody has to remember them."
+    },
+    "results": {
+      "rpd": "The two readings differ by {value}%. Your lab allows up to {max}%.",
+      "abs": "The two readings differ by {value}. Your lab allows up to {max}.",
+      "notNumber": "One of the readings is not a number. Type two numbers.",
+      "cannotCompare": "These two readings cannot be compared. Try two numbers above zero.",
+      "pass": "The duplicate passes. The batch can go on to be checked and signed.",
+      "failBlock": "The duplicate fails. In real work the batch would stop here until someone decides what to do.",
+      "failWarn": "The duplicate fails. In real work you would see a warning and could carry on.",
+      "failOff": "The duplicate fails, but quality control checking is switched off in your lab, so nothing would happen.",
+      "failAdvice": "The duplicate fails. In real work this would be recorded as advice and would not stop you.",
+      "error": "We couldn't check these readings. Please try again.",
+      "body": "A technician measures the sample and its duplicate and types both readings. Type any two readings here. The system checks them with the limit your lab uses.",
+      "bodySingle": "A technician measures the sample and types the reading. Your lab asks for no duplicates, so there is nothing to compare.",
+      "analysis": "Analysis",
+      "method": "Method your lab chose: {method}",
+      "first": "Reading of the sample",
+      "second": "Reading of the duplicate",
+      "checking": "Checking…",
+      "check": "Check these readings",
+      "record": "Use this reading",
+      "tryAgain": "Change a reading and check again to see what happens. None of this is saved.",
+      "real": "readings are typed at the bench or loaded from an instrument file, and the system checks every quality control sample the same way."
+    },
+    "review": {
+      "body": "Before a certificate goes out, someone who is allowed to sign looks at the results together with their quality control, and signs.",
+      "managers": "{count, plural, one {1 person} other {# people}} in your lab can sign.",
+      "technicians": "{count, plural, one {1 technician} other {# technicians}} can enter results.",
+      "reception": "{count, plural, one {1 person} other {# people}} at reception can receive samples.",
+      "managerToo": "A lab manager can also receive samples and enter results, so a small lab can start with one person.",
+      "real": "the signer sees every result next to its quality control before signing."
+    },
+    "certificate": {
+      "body": "Once the results are signed, the system makes the certificate. With your lab details it would look like this:",
+      "title": "Certificate of analysis",
+      "sample": "Sample",
+      "result": "Result",
+      "method": "Method",
+      "noLogo": "Your lab has no logo yet. You can add one on the first setup step.",
+      "real": "the certificate is a PDF with its own number, all the results of the sample and the name of the person who signed."
+    },
+    "noLab": "Open the practice sample from the setup of a lab.",
+    "error": "We couldn't load the practice sample. Please try again.",
+    "loading": "Getting the practice sample ready…",
+    "noAnalyses": "First tell us which analyses your lab runs. The practice sample uses your own list.",
+    "goAnalyses": "Choose your analyses",
+    "done": {
+      "title": "That is the whole journey of a sample",
+      "body": "Received, labelled, measured in a batch, checked, signed and sent out as a certificate. Nothing from this practice was saved, and no sample code was used up.",
+      "back": "Back to setup",
+      "again": "Do it again"
+    },
+    "banner": {
+      "title": "Practice.",
+      "body": "This sample is pretend. Nothing here is saved or mixed with your real records."
+    },
+    "leave": "Leave practice",
+    "progress": "Step {current} of {total}",
+    "navigation": "Practice navigation",
+    "back": "Back",
+    "finish": "Finish practice",
+    "next": "Next",
+    "stages": {
+      "receive": {
+        "short": "Receive",
+        "question": "A sample arrives"
+      },
+      "label": {
+        "short": "Label",
+        "question": "The sample gets its label"
+      },
+      "batch": {
+        "short": "Batch",
+        "question": "The sample joins a batch"
+      },
+      "results": {
+        "short": "Results",
+        "question": "The readings are typed and checked"
+      },
+      "review": {
+        "short": "Check and sign",
+        "question": "Someone checks and signs"
+      },
+      "certificate": {
+        "short": "Certificate",
+        "question": "The certificate is made"
+      }
+    }
   }
 }

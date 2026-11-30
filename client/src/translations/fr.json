@@ -5842,7 +5842,14 @@
       "decimals": "Comment votre laboratoire écrit-il les nombres décimaux ?",
       "decimalPoint": "6.5 (avec un point)",
       "decimalComma": "6,5 (avec une virgule)",
-      "decimalsHelp": "Les résultats sont saisis et imprimés ainsi pour tout le laboratoire."
+      "decimalsHelp": "Les résultats sont saisis et imprimés ainsi pour tout le laboratoire.",
+      "codeTitle": "Voici à quoi ressembleront vos codes d'échantillon",
+      "codeLab": "{code} est le code court de votre laboratoire.",
+      "codeProject": "PROJECT est remplacé par le code du projet auquel appartient l'échantillon.",
+      "codeYear": "Vient ensuite l'année.",
+      "codeNumber": "Le numéro augmente de un à chaque échantillon.",
+      "codeCheck": "Le dernier caractère est un caractère de contrôle. Il repère les fautes de frappe.",
+      "codeChange": "Chaque échantillon reçoit son propre code, imprimé sur son étiquette. Si vous voulez un autre modèle, modifiez « Format du code d’échantillon » sur la page Politiques avant de recevoir votre premier vrai échantillon."
     },
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -5875,7 +5882,30 @@
       "yes": "Oui, c'est comme ça que nous travaillons",
       "chooseFirst": "Choisissez d'abord le niveau d'exigence du contrôle qualité. Cette page montre ensuite ce que ce choix demande dans chaque lot.",
       "goChoose": "Aller à cette étape",
-      "fineTune": "Si votre laboratoire travaille avec d'autres chiffres, vous pourrez modifier chacun après la configuration, sur la page Politiques. Pour changer le choix général, revenez une étape en arrière."
+      "fineTune": "Si votre laboratoire travaille avec d'autres chiffres, modifiez-les ici. Pour changer le choix général, revenez une étape en arrière.",
+      "modeOff": "La vérification du contrôle qualité est désactivée.",
+      "fineTuneAsk": "Si votre laboratoire travaille avec d'autres chiffres, demandez au responsable du laboratoire de les modifier.",
+      "edit": {
+        "qc_maxBatchSize": "Nombre maximal d'échantillons dans un lot",
+        "qc_maxBatchSize_help": "Laissez vide pour ne pas fixer de limite.",
+        "qc_blankPerBatch": "Blancs dans chaque lot",
+        "qc_blankPerBatch_help": "0 signifie aucun.",
+        "qc_duplicateEvery": "Un duplicata tous les combien d'échantillons",
+        "qc_duplicateEvery_help": "0 signifie aucun duplicata.",
+        "qc_lrmPerBatch": "Échantillons de contrôle dans chaque lot",
+        "qc_lrmPerBatch_help": "0 signifie aucun.",
+        "qc_crmEveryNBatches": "Un matériau de référence certifié (MRC) tous les combien de lots",
+        "qc_crmEveryNBatches_help": "0 signifie jamais.",
+        "mode": "Quand un résultat de contrôle qualité échoue",
+        "mode_REQUIRED_BLOCKING": "Arrêter le lot jusqu'à ce que quelqu'un décide quoi faire",
+        "mode_REQUIRED_WARN": "Afficher un avertissement et nous laisser continuer",
+        "mode_ADVISORY": "Seulement l'enregistrer comme conseil",
+        "note": "Ces chiffres valent pour tout votre laboratoire. Si vous demandez des échantillons de contrôle ou un MRC, une étape suivante demande leurs valeurs.",
+        "save": "Enregistrer ces chiffres",
+        "cancel": "Annuler",
+        "saved": "Enregistré. La liste ci-dessus montre vos chiffres.",
+        "open": "Nous utilisons d'autres chiffres"
+      }
     },
     "instruments": {
       "lastCalibrated": "Dernier étalonnage le {date}",
@@ -5972,7 +6002,10 @@
       "openTitle": "{name} est ouvert.",
       "openBody": "La configuration est terminée. Le système est prêt pour votre premier vrai échantillon. Pour modifier une réponse plus tard, ouvrez « Configuration du labo » dans le menu.",
       "firstSample": "Recevoir votre premier échantillon",
-      "print": "Imprimer ce résumé"
+      "print": "Imprimer ce résumé",
+      "practiceTitle": "Envie de le voir fonctionner d'abord ?",
+      "practiceBody": "Suivez un échantillon fictif de la réception au certificat, avec vos propres analyses et vos chiffres de contrôle qualité. Cela prend environ cinq minutes et rien n'est enregistré.",
+      "practice": "Essayer un échantillon d'essai"
     },
     "progress": "Étape {current} sur {total}",
     "minutesLeft": "Environ {minutes} minutes restantes",
@@ -6117,5 +6150,117 @@
     "noCodeInImage": "Aucun code QR ou code-barres trouvé dans cette image. Essayez une photo plus nette et plus proche.",
     "retry": "Réessayer la caméra",
     "fromImage": "Scanner depuis une photo"
+  },
+  "setupPractice": {
+    "realWork": "Dans le travail réel :",
+    "receive": {
+      "body": "Un agriculteur apporte un sac de terre à votre laboratoire et demande ces analyses :",
+      "code": "Quand l'échantillon est reçu, le système lui donne son propre code. Pour cet échantillon d'essai, ce serait :",
+      "real": "la personne à la réception ouvre Réception d'échantillons, indique qui a apporté l'échantillon et coche les analyses."
+    },
+    "label": {
+      "byHand": "Votre laboratoire n'imprime pas d'étiquettes, alors quelqu'un écrit le code de l'échantillon à la main sur le sac. À partir de maintenant, c'est par ce code que tout le monde retrouve l'échantillon.",
+      "print": "Le système imprime une étiquette avec le code de l'échantillon. Collez-la sur le sac. À partir de maintenant, c'est en scannant l'étiquette que tout le monde retrouve l'échantillon.",
+      "real": "le code est donné à la réception et il suit l'échantillon sur chaque écran et sur le certificat."
+    },
+    "practiceOnly": "Essai seulement",
+    "batch": {
+      "blank": "Blanc",
+      "sample": "Votre échantillon d'essai {code}",
+      "duplicate": "Duplicata de l'échantillon d'essai",
+      "control": "Échantillon de contrôle",
+      "crm": "Matériau de référence certifié (MRC)",
+      "body": "Les échantillons sont mesurés ensemble dans un lot. Avec les chiffres de contrôle qualité que vous avez choisis, un lot avec ce seul échantillon contiendrait :",
+      "noQc": "Votre laboratoire ne demande aucun échantillon de contrôle qualité dans un lot.",
+      "max": "Un vrai lot peut contenir jusqu'à {count} échantillons.",
+      "real": "le système compose le lot à partir de ces chiffres, personne n'a donc besoin de les retenir."
+    },
+    "results": {
+      "rpd": "Les deux lectures diffèrent de {value} %. Votre laboratoire accepte jusqu'à {max} %.",
+      "abs": "Les deux lectures diffèrent de {value}. Votre laboratoire accepte jusqu'à {max}.",
+      "notNumber": "L'une des lectures n'est pas un nombre. Saisissez deux nombres.",
+      "cannotCompare": "Ces deux lectures ne peuvent pas être comparées. Essayez deux nombres supérieurs à zéro.",
+      "pass": "Le duplicata est accepté. Le lot peut passer à la vérification et à la signature.",
+      "failBlock": "Le duplicata échoue. Dans le travail réel, le lot s'arrêterait ici jusqu'à ce que quelqu'un décide quoi faire.",
+      "failWarn": "Le duplicata échoue. Dans le travail réel, vous verriez un avertissement et pourriez continuer.",
+      "failOff": "Le duplicata échoue, mais la vérification du contrôle qualité est désactivée dans votre laboratoire, donc rien ne se passerait.",
+      "failAdvice": "Le duplicata échoue. Dans le travail réel, cela serait enregistré comme conseil et ne vous arrêterait pas.",
+      "error": "Nous n'avons pas pu vérifier ces lectures. Veuillez réessayer.",
+      "body": "Un technicien mesure l'échantillon et son duplicata et saisit les deux lectures. Saisissez ici deux lectures de votre choix. Le système les vérifie avec la limite utilisée par votre laboratoire.",
+      "bodySingle": "Un technicien mesure l'échantillon et saisit la lecture. Votre laboratoire ne demande pas de duplicata, il n'y a donc rien à comparer.",
+      "analysis": "Analyse",
+      "method": "Méthode choisie par votre laboratoire : {method}",
+      "first": "Lecture de l'échantillon",
+      "second": "Lecture du duplicata",
+      "checking": "Vérification…",
+      "check": "Vérifier ces lectures",
+      "record": "Utiliser cette lecture",
+      "tryAgain": "Modifiez une lecture et vérifiez de nouveau pour voir ce qui se passe. Rien de tout cela n'est enregistré.",
+      "real": "les lectures sont saisies à la paillasse ou chargées depuis un fichier d'instrument, et le système vérifie chaque échantillon de contrôle qualité de la même façon."
+    },
+    "review": {
+      "body": "Avant qu'un certificat ne sorte, une personne autorisée à signer regarde les résultats avec leur contrôle qualité, puis signe.",
+      "managers": "{count, plural, one {1 personne peut} other {# personnes peuvent}} signer dans votre laboratoire.",
+      "technicians": "{count, plural, one {1 technicien peut} other {# techniciens peuvent}} saisir des résultats.",
+      "reception": "{count, plural, one {1 personne peut} other {# personnes peuvent}} recevoir des échantillons à la réception.",
+      "managerToo": "Un responsable de laboratoire peut aussi recevoir des échantillons et saisir des résultats, un petit laboratoire peut donc commencer avec une seule personne.",
+      "real": "la personne qui signe voit chaque résultat à côté de son contrôle qualité avant de signer."
+    },
+    "certificate": {
+      "body": "Une fois les résultats signés, le système produit le certificat. Avec les coordonnées de votre laboratoire, il ressemblerait à ceci :",
+      "title": "Certificat d'analyse",
+      "sample": "Échantillon",
+      "result": "Résultat",
+      "method": "Méthode",
+      "noLogo": "Votre laboratoire n'a pas encore de logo. Vous pouvez en ajouter un à la première étape de la configuration.",
+      "real": "le certificat est un PDF avec son propre numéro, tous les résultats de l'échantillon et le nom de la personne qui a signé."
+    },
+    "noLab": "Ouvrez l'échantillon d'essai depuis la configuration d'un laboratoire.",
+    "error": "Nous n'avons pas pu charger l'échantillon d'essai. Veuillez réessayer.",
+    "loading": "Préparation de l'échantillon d'essai…",
+    "noAnalyses": "Dites-nous d'abord quelles analyses votre laboratoire réalise. L'échantillon d'essai utilise votre propre liste.",
+    "goAnalyses": "Choisir vos analyses",
+    "done": {
+      "title": "Voilà tout le parcours d'un échantillon",
+      "body": "Reçu, étiqueté, mesuré dans un lot, vérifié, signé et envoyé sous forme de certificat. Rien de cet essai n'a été enregistré et aucun code d'échantillon n'a été utilisé.",
+      "back": "Retour à la configuration",
+      "again": "Recommencer"
+    },
+    "banner": {
+      "title": "Essai.",
+      "body": "Cet échantillon est fictif. Rien ici n'est enregistré ni mélangé à vos vrais dossiers."
+    },
+    "leave": "Quitter l'essai",
+    "progress": "Étape {current} sur {total}",
+    "navigation": "Navigation de l'essai",
+    "back": "Retour",
+    "finish": "Terminer l'essai",
+    "next": "Suivant",
+    "stages": {
+      "receive": {
+        "short": "Recevoir",
+        "question": "Un échantillon arrive"
+      },
+      "label": {
+        "short": "Étiquette",
+        "question": "L'échantillon reçoit son étiquette"
+      },
+      "batch": {
+        "short": "Lot",
+        "question": "L'échantillon rejoint un lot"
+      },
+      "results": {
+        "short": "Résultats",
+        "question": "Les lectures sont saisies et vérifiées"
+      },
+      "review": {
+        "short": "Vérifier et signer",
+        "question": "Quelqu'un vérifie et signe"
+      },
+      "certificate": {
+        "short": "Certificat",
+        "question": "Le certificat est produit"
+      }
+    }
   }
 }

@@ -5842,7 +5842,14 @@
       "decimals": "Como é que o seu laboratório escreve os números decimais?",
       "decimalPoint": "6.5 (com ponto)",
       "decimalComma": "6,5 (com vírgula)",
-      "decimalsHelp": "Os resultados são introduzidos e impressos assim para todo o laboratório."
+      "decimalsHelp": "Os resultados são introduzidos e impressos assim para todo o laboratório.",
+      "codeTitle": "É assim que os seus códigos de amostra vão ficar",
+      "codeLab": "{code} é o código curto do seu laboratório.",
+      "codeProject": "PROJECT é substituído pelo código do projeto a que a amostra pertence.",
+      "codeYear": "Depois vem o ano.",
+      "codeNumber": "O número aumenta um a cada amostra.",
+      "codeCheck": "O último carácter é um carácter de verificação. Apanha erros de digitação.",
+      "codeChange": "Cada amostra recebe o seu próprio código, impresso na etiqueta. Se quiser outro modelo, altere \"Padrão do código de amostra\" na página Políticas antes de receber a sua primeira amostra real."
     },
     "save": "Guardar",
     "saving": "A guardar…",
@@ -5875,7 +5882,30 @@
       "yes": "Sim, é assim que trabalhamos",
       "chooseFirst": "Escolha primeiro quão rigoroso deve ser o controlo de qualidade. Esta página mostra depois o que essa escolha pede em cada lote.",
       "goChoose": "Ir para esse passo",
-      "fineTune": "Se o seu laboratório trabalha com números diferentes, pode mudar cada um depois da configuração, na página Políticas. Para mudar a escolha geral, volte um passo atrás."
+      "fineTune": "Se o seu laboratório trabalha com outros números, altere-os aqui. Para mudar a escolha geral, volte um passo atrás.",
+      "modeOff": "A verificação do controlo de qualidade está desligada.",
+      "fineTuneAsk": "Se o seu laboratório trabalha com outros números, peça ao responsável do laboratório para os alterar.",
+      "edit": {
+        "qc_maxBatchSize": "Máximo de amostras num lote",
+        "qc_maxBatchSize_help": "Deixe vazio para não ter limite.",
+        "qc_blankPerBatch": "Brancos em cada lote",
+        "qc_blankPerBatch_help": "0 significa nenhum.",
+        "qc_duplicateEvery": "Um duplicado a cada quantas amostras",
+        "qc_duplicateEvery_help": "0 significa sem duplicados.",
+        "qc_lrmPerBatch": "Amostras de controlo em cada lote",
+        "qc_lrmPerBatch_help": "0 significa nenhuma.",
+        "qc_crmEveryNBatches": "Um material de referência certificado (MRC) a cada quantos lotes",
+        "qc_crmEveryNBatches_help": "0 significa nunca.",
+        "mode": "Quando um resultado de controlo de qualidade falha",
+        "mode_REQUIRED_BLOCKING": "Parar o lote até alguém decidir o que fazer",
+        "mode_REQUIRED_WARN": "Mostrar um aviso e deixar-nos continuar",
+        "mode_ADVISORY": "Apenas registar como conselho",
+        "note": "Estes números valem para todo o laboratório. Se pedir amostras de controlo ou um MRC, um passo mais à frente pede os seus valores.",
+        "save": "Guardar estes números",
+        "cancel": "Cancelar",
+        "saved": "Guardado. A lista acima mostra os seus números.",
+        "open": "Usamos outros números"
+      }
     },
     "instruments": {
       "lastCalibrated": "Última calibração a {date}",
@@ -5972,7 +6002,10 @@
       "openTitle": "{name} está aberto.",
       "openBody": "A configuração está concluída. O sistema está pronto para a sua primeira amostra real. Para mudar uma resposta mais tarde, abra \"Configuração do lab\" no menu.",
       "firstSample": "Receber a sua primeira amostra",
-      "print": "Imprimir este resumo"
+      "print": "Imprimir este resumo",
+      "practiceTitle": "Quer ver a funcionar primeiro?",
+      "practiceBody": "Acompanhe uma amostra a fingir da receção ao certificado, com as suas próprias análises e números de controlo de qualidade. Demora cerca de cinco minutos e nada é guardado.",
+      "practice": "Experimentar uma amostra de treino"
     },
     "progress": "Passo {current} de {total}",
     "minutesLeft": "Faltam cerca de {minutes} minutos",
@@ -6117,5 +6150,117 @@
     "noCodeInImage": "Não foi encontrado nenhum código QR ou de barras nessa imagem. Tente uma foto mais nítida e mais próxima.",
     "retry": "Tentar a câmara novamente",
     "fromImage": "Ler a partir de uma foto"
+  },
+  "setupPractice": {
+    "realWork": "No trabalho real:",
+    "receive": {
+      "body": "Um agricultor traz um saco de solo ao seu laboratório e pede estas análises:",
+      "code": "Quando a amostra é recebida, o sistema dá-lhe o seu próprio código. Para esta amostra de treino seria:",
+      "real": "a pessoa na receção abre Recepção de amostras, indica quem trouxe a amostra e assinala as análises."
+    },
+    "label": {
+      "byHand": "O seu laboratório não imprime etiquetas, por isso alguém escreve o código da amostra à mão no saco. A partir de agora, é por este código que todos encontram a amostra.",
+      "print": "O sistema imprime uma etiqueta com o código da amostra. Cole-a no saco. A partir de agora, é a ler a etiqueta que todos encontram a amostra.",
+      "real": "o código é dado na receção e acompanha a amostra em todos os ecrãs e no certificado."
+    },
+    "practiceOnly": "Apenas treino",
+    "batch": {
+      "blank": "Branco",
+      "sample": "A sua amostra de treino {code}",
+      "duplicate": "Duplicado da amostra de treino",
+      "control": "Amostra de controlo",
+      "crm": "Material de referência certificado (MRC)",
+      "body": "As amostras são medidas em conjunto num lote. Com os números de controlo de qualidade que escolheu, um lote só com esta amostra teria:",
+      "noQc": "O seu laboratório não pede amostras de controlo de qualidade num lote.",
+      "max": "Um lote real pode ter até {count} amostras.",
+      "real": "o sistema monta o lote a partir destes números, por isso ninguém precisa de os decorar."
+    },
+    "results": {
+      "rpd": "As duas leituras diferem {value}%. O seu laboratório aceita até {max}%.",
+      "abs": "As duas leituras diferem {value}. O seu laboratório aceita até {max}.",
+      "notNumber": "Uma das leituras não é um número. Escreva dois números.",
+      "cannotCompare": "Estas duas leituras não podem ser comparadas. Experimente dois números acima de zero.",
+      "pass": "O duplicado passa. O lote pode seguir para verificação e assinatura.",
+      "failBlock": "O duplicado falha. No trabalho real, o lote pararia aqui até alguém decidir o que fazer.",
+      "failWarn": "O duplicado falha. No trabalho real, veria um aviso e poderia continuar.",
+      "failOff": "O duplicado falha, mas a verificação do controlo de qualidade está desligada no seu laboratório, por isso nada aconteceria.",
+      "failAdvice": "O duplicado falha. No trabalho real, isto ficaria registado como conselho e não o impediria de continuar.",
+      "error": "Não foi possível verificar estas leituras. Tente novamente.",
+      "body": "Um técnico mede a amostra e o seu duplicado e escreve as duas leituras. Escreva aqui duas leituras quaisquer. O sistema verifica-as com o limite que o seu laboratório usa.",
+      "bodySingle": "Um técnico mede a amostra e escreve a leitura. O seu laboratório não pede duplicados, por isso não há nada para comparar.",
+      "analysis": "Análise",
+      "method": "Método escolhido pelo seu laboratório: {method}",
+      "first": "Leitura da amostra",
+      "second": "Leitura do duplicado",
+      "checking": "A verificar…",
+      "check": "Verificar estas leituras",
+      "record": "Usar esta leitura",
+      "tryAgain": "Altere uma leitura e verifique de novo para ver o que acontece. Nada disto é guardado.",
+      "real": "as leituras são escritas na bancada ou carregadas de um ficheiro do instrumento, e o sistema verifica todas as amostras de controlo de qualidade da mesma forma."
+    },
+    "review": {
+      "body": "Antes de um certificado sair, alguém autorizado a assinar vê os resultados junto com o seu controlo de qualidade e assina.",
+      "managers": "{count, plural, one {1 pessoa pode} other {# pessoas podem}} assinar no seu laboratório.",
+      "technicians": "{count, plural, one {1 técnico pode} other {# técnicos podem}} introduzir resultados.",
+      "reception": "{count, plural, one {1 pessoa pode} other {# pessoas podem}} receber amostras na receção.",
+      "managerToo": "Um responsável de laboratório também pode receber amostras e introduzir resultados, por isso um laboratório pequeno pode começar com uma só pessoa.",
+      "real": "quem assina vê cada resultado ao lado do seu controlo de qualidade antes de assinar."
+    },
+    "certificate": {
+      "body": "Depois de os resultados serem assinados, o sistema cria o certificado. Com os dados do seu laboratório ficaria assim:",
+      "title": "Certificado de análise",
+      "sample": "Amostra",
+      "result": "Resultado",
+      "method": "Método",
+      "noLogo": "O seu laboratório ainda não tem logótipo. Pode adicionar um no primeiro passo da configuração.",
+      "real": "o certificado é um PDF com o seu próprio número, todos os resultados da amostra e o nome de quem assinou."
+    },
+    "noLab": "Abra a amostra de treino a partir da configuração de um laboratório.",
+    "error": "Não foi possível carregar a amostra de treino. Tente novamente.",
+    "loading": "A preparar a amostra de treino…",
+    "noAnalyses": "Diga-nos primeiro que análises o seu laboratório faz. A amostra de treino usa a sua própria lista.",
+    "goAnalyses": "Escolher as suas análises",
+    "done": {
+      "title": "Este é todo o percurso de uma amostra",
+      "body": "Recebida, etiquetada, medida num lote, verificada, assinada e enviada como certificado. Nada deste treino foi guardado e nenhum código de amostra foi gasto.",
+      "back": "Voltar à configuração",
+      "again": "Fazer de novo"
+    },
+    "banner": {
+      "title": "Treino.",
+      "body": "Esta amostra é a fingir. Nada aqui é guardado nem misturado com os seus registos reais."
+    },
+    "leave": "Sair do treino",
+    "progress": "Passo {current} de {total}",
+    "navigation": "Navegação do treino",
+    "back": "Voltar",
+    "finish": "Terminar o treino",
+    "next": "Seguinte",
+    "stages": {
+      "receive": {
+        "short": "Receber",
+        "question": "Chega uma amostra"
+      },
+      "label": {
+        "short": "Etiqueta",
+        "question": "A amostra recebe a sua etiqueta"
+      },
+      "batch": {
+        "short": "Lote",
+        "question": "A amostra entra num lote"
+      },
+      "results": {
+        "short": "Resultados",
+        "question": "As leituras são escritas e verificadas"
+      },
+      "review": {
+        "short": "Verificar e assinar",
+        "question": "Alguém verifica e assina"
+      },
+      "certificate": {
+        "short": "Certificado",
+        "question": "O certificado é criado"
+      }
+    }
   }
 }

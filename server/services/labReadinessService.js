@@ -285,6 +285,23 @@ function summarize(lab, checks, now) {
         counts: { block: blocking, later, ok: checks.length - blocking - later }, answers: setupAnswers(lab), steps };
 }
 
+// What the lab's next sample codes will look like, from its own numbering
+// policy. Read-only: no counter is touched, so the preview costs no number.
+async function sampleCodePreview(db, lab, now) {
+    try {
+        const { formatCode } = require('./sampleCodeService');
+        const { publicationYear } = require('./reportNumberService');
+        const format = await policyService.get(lab.id, 'sample.codeFormat', { db });
+        const needsProject = format.includes('{PROJECT}');
+        const year = publicationYear(now, lab.timezone);
+        const make = sequence => formatCode(format, { labCode: lab.code, year, sequence, projectCode: needsProject ? 'PROJECT' : undefined });
+        return { format, labCode: lab.code, examples: [make(1), make(2)], needsProject, hasCheck: format.includes('{CHK}'),
+            hasYear: /\{YY(YY)?\}/.test(format) };
+    } catch {
+        return null;
+    }
+}
+
 async function evaluate(labReference, options = {}) {
     const db = options.db || prisma;
     const now = options.now || new Date();
@@ -303,7 +320,7 @@ async function evaluate(labReference, options = {}) {
         ...await connectionChecks(db, lab),
         ...await tryItChecks(db, lab)
     ];
-    return { ...summarize(lab, checks, now), opened };
+    return { ...summarize(lab, checks, now), opened, sampleCode: await sampleCodePreview(db, lab, now) };
 }
 
 // Same access as the lab staff roster: platform admins, national users for
@@ -320,4 +337,4 @@ async function canView(user, labId, db = prisma) {
     return false;
 }
 
-module.exports = { evaluate, canView, recordLabelTest, saveSetup, STEPS, PLACEHOLDER_LAB_NAMES };
+module.exports = { evaluate, canView, recordLabelTest, saveSetup, sampleCodePreview, STEPS, PLACEHOLDER_LAB_NAMES };
