@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.18.0',
+        date: 'November 30, 2026',
+        tag: 'Project reception and lab setup',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Start delivery-box intake from a project, choose samples awaiting arrival, and apply per-project Kobo layer depths where needed.',
+            'Choose the lab’s analyses and methods, configure its reception packages, and finish setup in the wizard.',
+            'Reload older tabs when another tab changes the signed-in account.'
+        ]
+    },
+    {
         version: 'v1.17.0',
         date: 'November 30, 2026',
         tag: 'Lab setup and Kobo reception',
