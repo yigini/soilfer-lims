@@ -97,6 +97,94 @@ function timeZones() {
     try { return Intl.supportedValuesOf('timeZone'); } catch { return []; }
 }
 
+// The logo is kept with the lab's other branding, so it is read, changed and saved as one record.
+const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+function LogoField({ reload, t }) {
+    const [branding, setBranding] = useState(null), [saving, setSaving] = useState(false), [saved, setSaved] = useState(''), [failed, setFailed] = useState('');
+    useEffect(() => {
+        axios.get('/api/admin/settings').then(res => setBranding((res.data?.data || res.data)?.branding || {})).catch(() => setBranding({}));
+    }, []);
+    const store = async logoUrl => {
+        setSaving(true); setSaved(''); setFailed('');
+        try {
+            const next = { ...branding, logoUrl };
+            await axios.put('/api/admin/settings/branding', next);
+            setBranding(next);
+            setSaved(logoUrl ? t('setupWizard.lab.logoSaved', 'Logo saved.') : t('setupWizard.lab.logoRemoved', 'Logo removed.'));
+            await reload();
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setSaving(false); }
+    };
+    const pick = event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        setSaved('');
+        if (!/^image\/(png|jpeg)$/.test(file.type) || file.size > LOGO_MAX_BYTES) {
+            setFailed(t('setupWizard.lab.logoTooBig', 'Choose a PNG or JPG picture smaller than 2 MB.'));
+            return;
+        }
+        const reader = new FileReader();
+        reader.onloadend = () => store(reader.result);
+        reader.readAsDataURL(file);
+    };
+    if (!branding) return null;
+    return (
+        <div className="space-y-2 text-sm">
+            <p className="font-semibold">{t('setupWizard.lab.logo', 'Your logo (optional, printed on certificates)')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+                {branding.logoUrl && <img src={branding.logoUrl} alt={t('setupWizard.lab.logoAlt', 'Your logo')} className="h-12 w-auto max-w-[10rem] object-contain border border-sf-divider rounded bg-white p-1" />}
+                <label className={`${secondaryButton} cursor-pointer`}>
+                    {saving ? t('setupWizard.saving', 'Saving…') : branding.logoUrl ? t('setupWizard.lab.logoChange', 'Choose another picture') : t('setupWizard.lab.logoChoose', 'Choose a picture')}
+                    <input type="file" accept="image/png,image/jpeg" className="sr-only" onChange={pick} disabled={saving} />
+                </label>
+                {branding.logoUrl && <button type="button" className="text-sm hover:underline" onClick={() => store('')} disabled={saving}>{t('setupWizard.lab.logoRemove', 'Remove')}</button>}
+                <Saved message={saved} /><Failed message={failed} />
+            </div>
+            <p className="text-xs text-sf-muted">{t('setupWizard.lab.logoHelp', 'PNG or JPG, up to 2 MB. No logo yet? Leave this for later; it stays on your list.')}</p>
+        </div>
+    );
+}
+
+// How the lab writes decimals. Saved through the audited policy route, like every other rule.
+function DecimalField({ labId, t }) {
+    const [policy, setPolicy] = useState(null), [saving, setSaving] = useState(''), [failed, setFailed] = useState('');
+    const load = () => axios.get(`/api/labs/${encodeURIComponent(labId)}/policies`).then(res => setPolicy(res.data)).catch(() => {});
+    useEffect(() => { load(); }, [labId]);
+    if (!policy?.values) return null;
+    const current = policy.values['numbers.decimalSeparator'];
+    const choose = async decimal => {
+        if (decimal === current) return;
+        setSaving(decimal); setFailed('');
+        try {
+            const thousands = policy.values['numbers.thousandsSeparator'];
+            // The two separators can never be the same sign, so a clash swaps them.
+            const changes = [{ key: 'numbers.decimalSeparator', value: decimal }];
+            if (thousands === decimal) changes.push({ key: 'numbers.thousandsSeparator', value: decimal === ',' ? '.' : ',' });
+            await axios.patch(`/api/labs/${encodeURIComponent(labId)}/policies`, { changes, reason: WIZARD_REASON, expectedVersion: policy.version });
+            await load();
+        } catch (err) { setFailed(apiError(t, err)); await load(); }
+        finally { setSaving(''); }
+    };
+    const option = (decimal, label) => (
+        <button type="button" onClick={() => choose(decimal)} disabled={Boolean(saving)} aria-pressed={current === decimal}
+            className={`rounded-lg border-2 px-4 py-2 text-sm font-semibold ${current === decimal ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' : 'border-sf-divider hover:border-emerald-400'}`}>
+            {saving === decimal ? t('setupWizard.saving', 'Saving…') : label}
+        </button>
+    );
+    return (
+        <div className="space-y-2 text-sm">
+            <p className="font-semibold">{t('setupWizard.lab.decimals', 'How does your lab write decimal numbers?')}</p>
+            <div className="flex flex-wrap gap-3">
+                {option('.', t('setupWizard.lab.decimalPoint', '6.5 (with a point)'))}
+                {option(',', t('setupWizard.lab.decimalComma', '6,5 (with a comma)'))}
+            </div>
+            <p className="text-xs text-sf-muted">{t('setupWizard.lab.decimalsHelp', 'Results are typed and printed this way for everyone in the lab.')}</p>
+            <Failed message={failed} />
+        </div>
+    );
+}
+
 function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
     const profile = readiness.profile || {};
     const guessZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
@@ -147,7 +235,8 @@ function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
                 </select>
             </label>
             {field('email', t('setupWizard.lab.email', 'Email your staff can write to for help'), { type: 'email', required: true, maxLength: 200 })}
-            <p className="text-xs text-sf-muted">{t('setupWizard.lab.logoLater', 'You can add your logo after setup, in Admin Panel under Branding. It stays on your list until then.')}</p>
+            <DecimalField labId={labId} t={t} />
+            <LogoField reload={reload} t={t} />
             <div className="flex items-center gap-3">
                 <button type="submit" className={primaryButton} disabled={saving}>
                     {saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.saveContinue', 'Save and continue')}

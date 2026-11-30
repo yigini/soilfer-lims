@@ -106,6 +106,13 @@ describe('setup wizard screens', () => {
         expect(shell).toContain("if (readiness.data?.opened) { navigate('/'); return; }");
     });
 
+    test('the lab page saves decimals through the audited policy route and keeps the rest of the branding', () => {
+        expect(steps).toContain("const changes = [{ key: 'numbers.decimalSeparator', value: decimal }];");
+        expect(steps).toMatch(/policies`, \{ changes, reason: WIZARD_REASON, expectedVersion: policy\.version \}/);
+        // The logo is saved together with the branding that is already there, never instead of it.
+        expect(steps).toMatch(/const next = \{ \.\.\.branding, logoUrl \};\s+await axios\.put\('\/api\/admin\/settings\/branding', next\)/);
+    });
+
     test('the wizard uses lab terms, not invented ones', () => {
         const en = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', 'en.json'), 'utf8'));
         const text = JSON.stringify([en.setupWizard, en.setupReadiness]);
