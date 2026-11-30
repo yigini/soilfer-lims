@@ -40,7 +40,7 @@ function harness(name) {
             if (dependency === 'lucide-react') return new Proxy({}, { get: () => () => null });
             if (dependency.includes('LanguageContext')) return { useLanguage: () => ({
                 t: (key, params) => params?.row ? `${key} ${params.row} ${params.id ?? ''}: ${params.message}`
-                    : params?.message ? `${key}: ${params.message}` : key
+                    : params?.message ? `${key}: ${params.message}` : params?.ids ? `${key} ${params.count}: ${params.ids}` : key
             }) };
             if (dependency.includes('useIntakeRules')) return () => ({ rules: require('../helpers/intakeRulesFixture')() });
             if (dependency.includes('audioCues')) return { playSuccessChime() {}, playErrorBuzz() {} };
@@ -105,6 +105,22 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
             await submit(409, { code: 'SAMPLE_ID_IN_USE', row: 2, originalId: 'bag-2', message: 'This sample ID is already registered.' });
             expect(h.alert).toHaveBeenLastCalledWith(
                 'batchIntake.submissionFailed: batchIntake.submissionRowError 2 bag-2: This sample ID is already registered.');
+
+            // #504: Kobo duplicate holds are grouped into one plain message that names the IDs.
+            await submit(422, { error: 'PROVENANCE_HOLD', code: 'AMBIGUOUS_PROVENANCE_HOLD', errors: [
+                { row: 1, originalId: 'bag-1', code: 'AMBIGUOUS_PROVENANCE_HOLD', sourceConflict: true, message: 'Resolve all sample holds before physical intake.' },
+                { row: 2, originalId: 'bag-2', code: 'AMBIGUOUS_PROVENANCE_HOLD', sourceConflict: true, message: 'Resolve all sample holds before physical intake.' }
+            ] });
+            expect(h.alert).toHaveBeenLastCalledWith('batchIntake.submissionFailed: batchIntake.koboConflictIds 2: bag-1, bag-2');
+
+            await submit(422, { error: 'Rows failed validation.', errors: [
+                { row: 1, originalId: 'bag-1', code: 'SAMPLE_HELD', message: 'Resolve all sample holds before acceptance.' },
+                { row: 2, originalId: 'bag-2', message: 'Sample intake is locked.' }
+            ] });
+            expect(h.alert).toHaveBeenLastCalledWith([
+                'batchIntake.submissionFailed: batchIntake.heldIds 1: bag-1',
+                'batchIntake.submissionRowError 2 bag-2: Sample intake is locked.'
+            ].join('\n'));
         } finally { jest.restoreAllMocks(); }
     });
 

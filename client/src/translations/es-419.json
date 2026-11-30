@@ -3526,7 +3526,9 @@
     "acknowledgeMass": "Confirmar la advertencia de masa de esta muestra",
     "massCheckFailed": "No se pudieron cargar los requisitos de masa. El servidor comprobará cada fila al enviar.",
     "positionalUncertainty": "Incertidumbre posicional registrada (m)",
-    "manifestMultipleFilesNotice": "Se soltaron varios archivos; se usará {name}."
+    "manifestMultipleFilesNotice": "Se soltaron varios archivos; se usará {name}.",
+    "koboConflictIds": "Kobo tiene más de un registro para {count, plural, one {este ID de muestra} other {estos ID de muestra}}, por eso {count, plural, one {está retenido} other {están retenidos}}: {ids}. Corrija los ID en KoboToolbox, vuelva a sincronizar el proyecto y luego reciba la caja. O saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora.",
+    "heldIds": "{count, plural, one {Esta muestra está retenida} other {Estas muestras están retenidas}} y aún no se {count, plural, one {puede} other {pueden}} recibir: {ids}. Abra {count, plural, one {la muestra} other {cada una}} en Muestras y libere la retención en Retenciones de la muestra, o saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora."
   },
   "policyEditor": {
     "reasonRequiredHint": "Debe indicar un motivo para guardar.",
@@ -5899,5 +5901,21 @@
     "settingUp": "Preparando su laboratorio",
     "signOut": "Cerrar sesión",
     "leave": "Salir de la configuración e ir al panel"
+  },
+  "qrScanner": {
+    "title": "Escanear ID de muestra",
+    "starting": "Iniciando la cámara… Si el navegador lo pide, elija Permitir.",
+    "align": "Alinee el código QR o de barras dentro del marco",
+    "active": "Escáner activo",
+    "denied": "El acceso a la cámara está bloqueado. Permita la cámara para este sitio en su navegador (icono del candado en la barra de direcciones). En un Mac, revise también Ajustes del Sistema → Privacidad y seguridad → Cámara y active su navegador.",
+    "noCamera": "No se encontró ninguna cámara en este dispositivo. Puede escanear una foto de la etiqueta.",
+    "busy": "Otra aplicación está usando la cámara (por ejemplo Teams o Zoom). Ciérrela e inténtelo de nuevo.",
+    "insecure": "La cámara solo funciona en una dirección segura (https). Abra el LIMS con https:// e inténtelo de nuevo.",
+    "unsupported": "Este navegador no puede usar la cámara. Puede escanear una foto de la etiqueta.",
+    "failed": "No se pudo iniciar la cámara. Inténtelo de nuevo o escanee una foto de la etiqueta.",
+    "readingImage": "Leyendo la imagen…",
+    "noCodeInImage": "No se encontró ningún código QR o de barras en esa imagen. Pruebe con una foto más nítida y cercana.",
+    "retry": "Probar la cámara de nuevo",
+    "fromImage": "Escanear desde una foto"
   }
 }

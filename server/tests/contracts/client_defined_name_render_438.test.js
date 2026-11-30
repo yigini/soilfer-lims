@@ -54,7 +54,7 @@ async function mount(file, { sample, workspace, search = '' } = {}) {
                 if (name.includes('mapConfig')) return { parseCoordinates: () => null };
                 if (name.includes('syncEngine')) return { recordSyncOperation: jest.fn() };
                 if (name.includes('workItemEvidence')) return { workItemEvidenceText: () => '' };
-                if (/coordinateResolver|i18nHelper/.test(name)) return load(path.resolve(path.dirname(filename), name + '.js'));
+                if (/coordinateResolver|i18nHelper|sampleDepth/.test(name)) return load(path.resolve(path.dirname(filename), name + '.js'));
                 if (/WalkInForm|ComplianceChecklist|IntakeContextFields/.test(name)) return load(path.resolve(path.dirname(filename), name + '.jsx'));
                 return harmlessModule();
             }
