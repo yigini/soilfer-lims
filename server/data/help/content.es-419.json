@@ -7522,8 +7522,8 @@
           "title": "Qué hacer",
           "steps": [
             {
-              "action": "En el panel, haga clic en Continuar la configuración en la tarjeta Termine de configurar su laboratorio.",
-              "expected": "El asistente se abre en el primer paso que aún no está hecho."
+              "action": "Si la configuración aún impide recibir la primera muestra real, el asistente se abre automáticamente al iniciar sesión como responsable del laboratorio. Para volver desde el panel, haga clic en Continuar la configuración.",
+              "expected": "El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel."
             },
             {
               "action": "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde.",
@@ -7555,7 +7555,7 @@
         "docs/book/src/admin/setup-wizard.md"
       ],
       "steps": [
-        "En el panel, haga clic en Continuar la configuración en la tarjeta Termine de configurar su laboratorio. (Esperado: El asistente se abre en el primer paso que aún no está hecho.)",
+        "Si la configuración aún impide recibir la primera muestra real, el asistente se abre automáticamente al iniciar sesión como responsable del laboratorio. Para volver desde el panel, haga clic en Continuar la configuración. (Esperado: El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel.)",
         "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde. (Esperado: Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas.)",
         "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
       ],

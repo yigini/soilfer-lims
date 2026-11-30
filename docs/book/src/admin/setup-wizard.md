@@ -9,7 +9,7 @@ The setup wizard takes you from a fresh install to a lab that can take its first
 
 ## Open the Wizard
 
-- On your dashboard, the card **Finish setting up your lab** shows until your lab is ready. Click **Continue setup**.
+- When a laboratory manager or a super administrator assigned to that lab signs in and a setup item still blocks the first real sample, the wizard opens automatically in full screen. To return to it from the dashboard, click **Continue setup** on the setup card.
 - Or go to **Is your lab ready?** (`/setup`) and click **Set up step by step**.
 - Or open `/setup/wizard` directly.
 
@@ -31,7 +31,7 @@ The setup wizard takes you from a fresh install to a lab that can take its first
 | **Try it** | Print one test label and scan it back, to check your printer and scanner. This does not create a sample. | No, but recommended |
 | **Ready** | What is done, what is still to do before the first real sample, and what can wait. | — |
 
-Use **Back** and **Next** at the bottom of each screen. If a step is not finished yet you can press **Skip for now** and come back to it. On the first screen, **I'll do this later** takes you back to the dashboard. **All steps** shows where you are.
+Use **Back** and **Next** at the bottom of each screen. If a step is unfinished, **Skip for now** lets you come back to it. To return to the dashboard, use **I'll do this later** on the first screen or **Leave setup and go to the dashboard** on later screens. You can resume from the dashboard during the same sign-in session. **All steps** shows where you are.
 
 ---
 

@@ -7522,8 +7522,8 @@
           "title": "What to do",
           "steps": [
             {
-              "action": "On the dashboard, click Continue setup on the Finish setting up your lab card.",
-              "expected": "The wizard opens at the first step that is not done yet."
+              "action": "If setup still blocks the first real sample, the wizard opens automatically for a laboratory manager on sign-in. To return to it from the dashboard, click Continue setup.",
+              "expected": "The wizard starts on the welcome screen. Choose I'll do this later or Leave setup and go to the dashboard to leave it for this sign-in session."
             },
             {
               "action": "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later.",
@@ -7555,7 +7555,7 @@
         "docs/book/src/admin/setup-wizard.md"
       ],
       "steps": [
-        "On the dashboard, click Continue setup on the Finish setting up your lab card. (Expected: The wizard opens at the first step that is not done yet.)",
+        "If setup still blocks the first real sample, the wizard opens automatically for a laboratory manager on sign-in. To return to it from the dashboard, click Continue setup. (Expected: The wizard starts on the welcome screen. Choose I'll do this later or Leave setup and go to the dashboard to leave it for this sign-in session.)",
         "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later. (Expected: Each answer saves through the normal screens, with a reason recorded for rule changes.)",
         "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step. (Expected: Open the lab becomes available. Items that can wait stay on your dashboard until they are done.)"
       ],

@@ -7522,8 +7522,8 @@
           "title": "O que fazer",
           "steps": [
             {
-              "action": "No painel, clique em Continuar a configuração no cartão Termine a configuração do seu laboratório.",
-              "expected": "O assistente abre no primeiro passo que ainda não está feito."
+              "action": "Se a configuração ainda impedir a primeira amostra real, o assistente abre automaticamente quando o gestor do laboratório inicia sessão. Para voltar ao assistente a partir do painel, clique em Continuar a configuração.",
+              "expected": "O assistente começa no ecrã de boas-vindas. Para voltar ao painel durante esta sessão, selecione Faço isto mais tarde ou Sair da configuração e ir para o painel."
             },
             {
               "action": "Responda a cada pergunta: o seu laboratório, o rigor do sistema (Flexível, Rigoroso ou Só registar), os grupos de análises, os controlos do lote, os instrumentos, os solos de controlo e a equipa. A maioria das respostas já vem preenchida; se estiverem certas, carregue em Seguinte. Use Saltar por agora para voltar mais tarde.",
@@ -7555,7 +7555,7 @@
         "docs/book/src/admin/setup-wizard.md"
       ],
       "steps": [
-        "No painel, clique em Continuar a configuração no cartão Termine a configuração do seu laboratório. (Esperado: O assistente abre no primeiro passo que ainda não está feito.)",
+        "Se a configuração ainda impedir a primeira amostra real, o assistente abre automaticamente quando o gestor do laboratório inicia sessão. Para voltar ao assistente a partir do painel, clique em Continuar a configuração. (Esperado: O assistente começa no ecrã de boas-vindas. Para voltar ao painel durante esta sessão, selecione Faço isto mais tarde ou Sair da configuração e ir para o painel.)",
         "Responda a cada pergunta: o seu laboratório, o rigor do sistema (Flexível, Rigoroso ou Só registar), os grupos de análises, os controlos do lote, os instrumentos, os solos de controlo e a equipa. A maioria das respostas já vem preenchida; se estiverem certas, carregue em Seguinte. Use Saltar por agora para voltar mais tarde. (Esperado: Cada resposta é guardada através dos ecrãs habituais, com um motivo registado nas mudanças de regras.)",
         "No passo Experimentar, clique em Imprimir a etiqueta de teste e leia-a com o leitor. No último passo, corrija cada ponto em A fazer antes da primeira amostra real com Ir para este passo. (Esperado: Abrir o laboratório fica disponível. Os pontos que podem esperar ficam no seu painel até estarem feitos.)"
       ],

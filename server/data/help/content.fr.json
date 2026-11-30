@@ -7522,8 +7522,8 @@
           "title": "Que faire",
           "steps": [
             {
-              "action": "Sur le tableau de bord, cliquez sur Continuer la configuration dans la carte Terminez la configuration de votre laboratoire.",
-              "expected": "L’assistant s’ouvre à la première étape qui n’est pas encore faite."
+              "action": "Si la configuration bloque encore le premier échantillon réel, l’assistant s’ouvre automatiquement à la connexion du responsable du laboratoire. Pour y revenir depuis le tableau de bord, cliquez sur Continuer la configuration.",
+              "expected": "L’assistant commence à l’écran d’accueil. Pour revenir au tableau de bord pendant cette session, choisissez Je le ferai plus tard ou Quitter la configuration et aller au tableau de bord."
             },
             {
               "action": "Répondez à chaque question : votre laboratoire, le niveau d’exigence du système (Souple, Strict ou Simple suivi), vos groupes d’analyses, les contrôles de série, les instruments, les sols de contrôle et l’équipe. La plupart des réponses sont déjà remplies : si elles vous conviennent, appuyez sur Suivant. Utilisez Passer pour le moment pour y revenir plus tard.",
@@ -7555,7 +7555,7 @@
         "docs/book/src/admin/setup-wizard.md"
       ],
       "steps": [
-        "Sur le tableau de bord, cliquez sur Continuer la configuration dans la carte Terminez la configuration de votre laboratoire. (Attendu : L’assistant s’ouvre à la première étape qui n’est pas encore faite.)",
+        "Si la configuration bloque encore le premier échantillon réel, l’assistant s’ouvre automatiquement à la connexion du responsable du laboratoire. Pour y revenir depuis le tableau de bord, cliquez sur Continuer la configuration. (Attendu: L’assistant commence à l’écran d’accueil. Pour revenir au tableau de bord pendant cette session, choisissez Je le ferai plus tard ou Quitter la configuration et aller au tableau de bord.)",
         "Répondez à chaque question : votre laboratoire, le niveau d’exigence du système (Souple, Strict ou Simple suivi), vos groupes d’analyses, les contrôles de série, les instruments, les sols de contrôle et l’équipe. La plupart des réponses sont déjà remplies : si elles vous conviennent, appuyez sur Suivant. Utilisez Passer pour le moment pour y revenir plus tard. (Attendu : Chaque réponse s’enregistre via les écrans habituels, avec un motif noté pour les changements de règles.)",
         "À l’étape Essayez, cliquez sur Imprimer l’étiquette de test et scannez-la. À la dernière étape, corrigez chaque point sous À faire avant le premier vrai échantillon avec Aller à cette étape. (Attendu : Ouvrir le laboratoire devient disponible. Les points qui peuvent attendre restent sur votre tableau de bord jusqu’à ce qu’ils soient faits.)"
       ],
