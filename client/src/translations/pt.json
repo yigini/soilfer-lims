@@ -3526,7 +3526,9 @@
     "acknowledgeMass": "Confirmar o aviso de massa desta amostra",
     "massCheckFailed": "Não foi possível carregar os requisitos de massa. O servidor verificará cada linha ao enviar.",
     "positionalUncertainty": "Incerteza de posição registrada (m)",
-    "manifestMultipleFilesNotice": "Vários arquivos soltos; usando {name}."
+    "manifestMultipleFilesNotice": "Vários arquivos soltos; usando {name}.",
+    "koboConflictIds": "O Kobo tem mais de um registo para {count, plural, one {este ID de amostra} other {estes IDs de amostra}}, por isso {count, plural, one {está retido} other {estão retidos}}: {ids}. Corrija os IDs no KoboToolbox, sincronize o projeto novamente e depois receba a caixa. Ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora.",
+    "heldIds": "{count, plural, one {Esta amostra está bloqueada} other {Estas amostras estão bloqueadas}} e ainda não {count, plural, one {pode} other {podem}} ser recebida{count, plural, one {} other {s}}: {ids}. Abra {count, plural, one {a amostra} other {cada uma}} em Amostras e levante o bloqueio em Bloqueios da amostra, ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora."
   },
   "policyEditor": {
     "reasonRequiredHint": "É necessário indicar um motivo para guardar.",

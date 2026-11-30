@@ -77,10 +77,13 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
             // Check for active provenance hold (Finding 4: Ambiguous specimen identity must remain visibly unresolved)
             if (!body.isDraft && !['REJECT', 'REJECTED'].includes(body.decision) &&
                 await require('./sampleHoldService').isHeld(prisma, sample)) {
+                // Kobo sync raises this hold when the form has conflicting records for one Sample ID (usually a duplicated ID).
+                const sourceConflict = require('./sampleHoldService').legacyHoldState(sample).active;
                 throw new IntakeError(409, {
                     error: 'PROVENANCE_HOLD',
                     code: 'AMBIGUOUS_PROVENANCE_HOLD',
-                    message: `Cannot process intake for sample '${sample.originalId}': ${require('./sampleHoldService').legacyHoldState(sample).active ? 'Ambiguous field specimen identity. ' : ''}Resolve all sample holds before physical intake.`
+                    sourceConflict,
+                    message: `Cannot process intake for sample '${sample.originalId}': ${sourceConflict ? 'Ambiguous field specimen identity. ' : ''}Resolve all sample holds before physical intake.`
                 });
             }
 
