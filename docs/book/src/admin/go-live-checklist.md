@@ -5,6 +5,9 @@
 
 Use this one-page checklist before you receive your first real box of soil samples. Tick off each item in order. Your reception desk, bench technicians, and reviewers will then work smoothly on day one.
 
+> [!TIP]
+> The [setup wizard](./setup-wizard.md) does much of sections 1 to 8 for you, one question at a time: lab profile, support contact, team, rule set, test groups and batch checks, instruments, check soils and a label test. The **Is your lab ready?** page (`/setup`) then shows what is still left, with a **Fix this** link for each item. Use this checklist to double-check, and for the parts the wizard does not cover.
+
 ---
 
 ## 1. Laboratory Profile, Timezone & Report Branding

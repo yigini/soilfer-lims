@@ -29,31 +29,49 @@ export default function DataConnectionsTab({
         try {
             const res = await axios.post(`/api/projects/${project.id}/kobo-connections/${configId}/sync`);
             const d = res.data || {};
-            const parts = [`Sync complete: ${d.newSamples || 0} new samples imported`];
-            if (typeof d.fetched === 'number') parts[0] += ` from ${d.fetched} new Kobo submission${d.fetched === 1 ? '' : 's'}`;
-            parts[0] += '.';
+            const imported = d.newSamples || 0;
+            const parts = [typeof d.fetched === 'number'
+                ? t('projects.connections.syncDoneFrom', { count: imported, fetched: d.fetched },
+                    'Sync complete: {count, plural, one {# new sample} other {# new samples}} imported from {fetched, plural, one {# new Kobo submission} other {# new Kobo submissions}}.')
+                : t('projects.connections.syncDone', { count: imported },
+                    'Sync complete: {count, plural, one {# new sample} other {# new samples}} imported.')];
             if (d.message && d.message !== 'No new submissions') parts.push(d.message);
-            if (d.fetched === 0 || d.message === 'No new submissions') parts.push('Kobo returned no new submissions for this form.');
+            if (d.fetched === 0 || d.message === 'No new submissions') parts.push(t('projects.connections.syncNoNew', 'Kobo returned no new submissions for this form.'));
             if (d.unrecognized > 0) {
-                parts.push(`${d.unrecognized} submission${d.unrecognized === 1 ? ' has' : 's have'} no site ID or barcode the LIMS recognises (expected fields such as site_id, barcode_d1, barcode_d2). They will be read again on the next sync once the form or the field mapping is fixed.`);
-                if (Array.isArray(d.unrecognizedFieldNames) && d.unrecognizedFieldNames.length) parts.push(`Fields found in the form: ${d.unrecognizedFieldNames.join(', ')}.`);
+                parts.push(t('projects.connections.syncUnrecognized', { count: d.unrecognized },
+                    '{count, plural, one {# submission has} other {# submissions have}} no site ID or barcode the LIMS recognises (expected fields such as site_id, barcode_d1, barcode_d2). They will be read again on the next sync once the form or the field mapping is fixed.'));
+                if (Array.isArray(d.unrecognizedFieldNames) && d.unrecognizedFieldNames.length) {
+                    parts.push(t('projects.connections.syncFieldsFound', { fields: d.unrecognizedFieldNames.join(', ') }, 'Fields found in the form: {fields}.'));
+                }
             }
             if (d.skipped > 0) {
                 const reasons = Array.isArray(d.skippedReasons) ? [...new Set(d.skippedReasons.map(r => String(r.reason || '').split(':')[0]).filter(Boolean))] : [];
-                parts.push(`${d.skipped} sample${d.skipped === 1 ? ' was' : 's were'} skipped${reasons.length ? ` (${reasons.join(', ')})` : ''}.`);
-                if (Array.isArray(d.collisionOwners) && d.collisionOwners.length) {
-                    const owners = d.collisionOwners
-                        .filter(o => o.projectCode && o.labId)
-                        .map(o => `${o.count} in project ${o.projectCode}, lab ${o.labId}${o.examples?.length ? ` (e.g. ${o.examples.join(', ')})` : ''}`);
-                    parts.push('Some sample IDs already belong to another project or lab. Check whether this Kobo form was copied or barcodes were reused. Use new barcodes for new samples.');
-                    if (owners.length) parts.push(`Existing owners: ${owners.join(', ')}.`);
+                const otherReasons = reasons.filter(reason => reason !== 'FOREIGN_SCOPE_COLLISION');
+                parts.push(otherReasons.length
+                    ? t('projects.connections.syncSkippedWhy', { count: d.skipped, reasons: otherReasons.join(', ') },
+                        '{count, plural, one {# sample was} other {# samples were}} skipped ({reasons}).')
+                    : t('projects.connections.syncSkipped', { count: d.skipped },
+                        '{count, plural, one {# sample was} other {# samples were}} skipped.'));
+                const owners = Array.isArray(d.collisionOwners) ? d.collisionOwners : [];
+                if (owners.length || reasons.includes('FOREIGN_SCOPE_COLLISION')) {
+                    parts.push(t('projects.connections.syncForeignCollision',
+                        'Some sample IDs already belong to another project or lab. Check whether this Kobo form was copied or barcodes were reused. Use new barcodes for new samples.'));
+                    for (const owner of owners) {
+                        if (!owner.projectCode || !owner.labId) continue;
+                        const values = { count: owner.count, project: owner.projectCode, lab: owner.labId };
+                        parts.push(owner.examples?.length
+                            ? t('projects.connections.syncCollisionOwnerExamples', { ...values, examples: owner.examples.join(', ') },
+                                '{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab} (for example {examples}).')
+                            : t('projects.connections.syncCollisionOwner', values,
+                                '{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab}.'));
+                    }
                 }
             }
             const warn = (d.newSamples || 0) === 0 && (d.unrecognized > 0 || d.skipped > 0 || (d.message && d.message !== 'No new submissions'));
             setActionMsg({ type: warn ? 'error' : 'success', text: parts.join(' ') });
             if (typeof onKoboConfigChanged === 'function') onKoboConfigChanged();
         } catch (err) {
-            setActionMsg({ type: 'error', text: err.response?.data?.message || err.response?.data?.error || err.message || 'Sync failed' });
+            setActionMsg({ type: 'error', text: err.response?.data?.message || err.response?.data?.error || err.message || t('projects.connections.syncFailed', 'Sync failed') });
         } finally {
             setSyncing(false);
         }
@@ -68,11 +86,13 @@ export default function DataConnectionsTab({
             const res = await axios.post(`/api/projects/${project.id}/kobo-connections/${configId}/toggle`, {
                 isActive: !currentlyActive
             });
-            setActionMsg({ type: 'success', text: `Connection status updated to ${res.data.isActive ? 'Active' : 'Disabled'}.` });
+            setActionMsg({ type: 'success', text: res.data.isActive
+                ? t('projects.connections.toggledOn', 'Connection status updated to Active.')
+                : t('projects.connections.toggledOff', 'Connection status updated to Disabled.') });
             // Reload the connection so the badge and the button match the saved state.
             if (typeof onKoboConfigChanged === 'function') await onKoboConfigChanged();
         } catch (err) {
-            setActionMsg({ type: 'error', text: err.response?.data?.message || err.response?.data?.error || err.message || 'Toggle failed' });
+            setActionMsg({ type: 'error', text: err.response?.data?.message || err.response?.data?.error || err.message || t('projects.connections.toggleFailed', 'Toggle failed') });
         } finally {
             setToggling(false);
         }

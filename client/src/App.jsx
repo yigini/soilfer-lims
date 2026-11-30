@@ -280,9 +280,12 @@ const RequireAuth = ({ children, permission, requiredRole, bare = false }) => {
                 <HelpProvider>
                     {bare ? (
                         // Full-screen pages such as the first-run setup wizard: no side menu.
-                        <React.Suspense fallback={<LazyFallback />}>
-                            {children}
-                        </React.Suspense>
+                        <>
+                            <React.Suspense fallback={<LazyFallback />}>
+                                {children}
+                            </React.Suspense>
+                            <ContextHelpDrawer />
+                        </>
                     ) : (
                         <Layout>
                             <React.Suspense fallback={<LazyFallback />}>

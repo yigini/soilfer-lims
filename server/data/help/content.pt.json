@@ -6747,7 +6747,7 @@
       "category": "connect",
       "kind": "guide",
       "title": "Importar e inspecionar registos de campo do KoBo",
-      "summary": "Sincronize registos de levantamento de campo do KoboToolbox e compreenda porque é que as amostras sincronizadas começam no estado Esperado até à receção física.",
+      "summary": "Ligue um formulário KoboToolbox a um projeto, sincronize os registos de campo, leia a mensagem de Sincronizar agora e compreenda porque é que as amostras sincronizadas começam no estado Esperado até à receção física.",
       "roles": [
         "PROJECT_MANAGER",
         "MASTER_USER",
@@ -6761,24 +6761,37 @@
         "projects",
         "reception"
       ],
-      "minutes": 3,
-      "quick": "A sincronização de um formulário KoboToolbox importa os dados de colheita de campo para o sistema com o estado Esperado. A sincronização nunca marca uma amostra como recebida. A equipa de receção tem sempre de inspecionar o saco físico em Recepção de amostras e clicar em Concluir Recepção (ou Aceitar e imprimir etiqueta).",
+      "minutes": 4,
+      "quick": "No separador Ligações de dados do projeto, abra Ligar um formulário Kobo, indique o URL do servidor Kobo, o ID do formulário e um token da API do mesmo servidor e clique em Ligar e testar. Clique em Sincronizar agora para trazer os novos registos: a mensagem diz quantas amostras entraram e porque é que algumas não entraram. As amostras sincronizadas começam no estado Esperado. A sincronização nunca marca uma amostra como recebida. A equipa de receção tem sempre de inspecionar o saco físico em Recepção de amostras e clicar em Concluir Recepção (ou Aceitar e imprimir etiqueta).",
       "before": [
         "Confirme que iniciou sessão com permissões de Gerente de Projetos, Gerente de Laboratório ou administrador.",
-        "Verifique se a ligação ao KoboToolbox e o mapeamento de campos do projeto estão configurados em Projetos."
+        "Tenha à mão o URL do servidor Kobo, o ID do formulário e um token da API do mesmo servidor Kobo. Só um gestor do laboratório do projeto (ou um administrador) pode ligar, alterar ou sincronizar a ligação."
       ],
       "sections": [
         {
-          "title": "1. Sincronização e limites de estado",
+          "title": "1. Ligar o formulário Kobo",
           "steps": [
             {
-              "action": "Abra Projetos, selecione o projeto associado ao KoboToolbox e acione uma sincronização manual (ou aguarde pela sincronização automática agendada).",
-              "expected": "As novas submissões do levantamento de campo aparecem no sistema com o estado Esperado e sem data de receção. A sincronização importa dados de campo. Nunca confirma a chegada física de um saco de solo."
+              "action": "Abra Projetos, abra o projeto e escolha o separador Ligações de dados. No cartão Recolha de campo Kobo, abra Ligar um formulário Kobo, indique o URL do servidor Kobo, o ID do formulário e o token da API e clique em Ligar e testar.",
+              "expected": "O cartão mostra Configurada. Se o Kobo recusar os dados, a mensagem diz que a ligação fica desativada: verifique se o token vem do mesmo servidor que o formulário."
+            },
+            {
+              "action": "Para mudar mais tarde o servidor, o formulário ou o token, abra Definições da ligação no mesmo cartão e clique em Guardar e testar. Deixe a caixa do token vazia para manter o token atual.",
+              "expected": "A mensagem indica o nome do formulário ligado. Depois de mudar de formulário, a sincronização seguinte lê o novo formulário desde o início."
             }
           ]
         },
         {
-          "title": "2. Datas distintas e rastreabilidade",
+          "title": "2. Sincronizar e ler a mensagem",
+          "steps": [
+            {
+              "action": "Clique em Sincronizar agora no separador Ligações de dados (ou em Sincronizar Todos os Projectos na página Amostras), ou aguarde pela sincronização automática.",
+              "expected": "A mensagem diz quantas amostras novas foram importadas e a partir de quantas submissões novas do Kobo. As submissões sem ID de local ou código de barras reconhecido são contadas, com os campos encontrados no formulário, e voltam a ser lidas na próxima sincronização depois de corrigir o formulário ou o mapeamento. As novas submissões do levantamento de campo aparecem no sistema com o estado Esperado e sem data de receção. A sincronização importa dados de campo. Nunca confirma a chegada física de um saco de solo."
+            }
+          ]
+        },
+        {
+          "title": "3. Datas distintas e rastreabilidade",
           "steps": [
             {
               "action": "Abra uma amostra importada no Registo de amostras. Inspecione as respetivas datas no separador Visão geral.",
@@ -6787,7 +6800,7 @@
           ]
         },
         {
-          "title": "3. Prontidão a jusante e futuros formulários de receção",
+          "title": "4. Prontidão a jusante e futuros formulários de receção",
           "steps": [
             {
               "action": "Verifique a Bancada de trabalho para confirmar que as amostras no estado Esperado permanecem fora das filas de bancada até darem entrada na Recepção de amostras.",
@@ -6821,16 +6834,24 @@
           "symptom": "Um coordenador de projeto vê 30 registos sincronizados do KoboToolbox e pergunta porque é que o contador de recebidas hoje continua a zero.",
           "why": "Os registos sincronizados do KoboToolbox representam amostras de campo em trânsito (Esperado). O indicador de recebidas hoje conta apenas sacos físicos aceites na Recepção de amostras.",
           "action": "Quando os sacos físicos chegarem, abra a Recepção de amostras, leia cada saco no modo Amostra de projeto. Clique em Concluir Recepção (ou Aceitar e imprimir etiqueta)."
+        },
+        {
+          "symptom": "Sincronizar agora diz que o Kobo não devolveu submissões novas, ou que algumas submissões não têm ID de local nem código de barras reconhecido.",
+          "why": "A equipa de campo ainda não enviou formulários novos, está ligado o formulário errado, ou o formulário usa nomes de campos que o sistema não espera.",
+          "action": "Verifique o ID do formulário em Definições da ligação. Se a mensagem listar os campos encontrados no formulário, corrija o formulário ou o mapeamento de campos do perfil de solo: essas submissões voltam a ser lidas na próxima sincronização."
         }
       ],
       "sources": [
+        "client/src/components/projects/KoboConnectionSettings.jsx",
+        "client/src/components/projects/DataConnectionsTab.jsx",
         "client/src/pages/Projects.jsx",
         "client/src/pages/DataResults.jsx",
         "client/src/pages/CountryData.jsx",
         "docs/book/src/usage/kobotoolbox.md"
       ],
       "steps": [
-        "Abra Projetos, selecione o projeto associado ao KoboToolbox e acione uma sincronização manual (ou aguarde pela sincronização automática agendada). (Esperado: As novas submissões do levantamento de campo aparecem no sistema com o estado Esperado e sem data de receção. A sincronização importa dados de campo. Nunca confirma a chegada física de um saco de solo.)",
+        "Abra Projetos, abra o projeto e escolha o separador Ligações de dados. Abra Ligar um formulário Kobo, indique o URL do servidor, o ID do formulário e o token da API e clique em Ligar e testar. (Esperado: O cartão Recolha de campo Kobo mostra Configurada.)",
+        "Clique em Sincronizar agora no separador Ligações de dados, ou aguarde pela sincronização automática. (Esperado: A mensagem diz quantas amostras novas foram importadas. As amostras aparecem no estado Esperado e sem data de receção. A sincronização importa dados de campo e nunca confirma a chegada física de um saco de solo.)",
         "Abra uma amostra importada no Registo de amostras. Inspecione as respetivas datas no separador Visão geral. (Esperado: Quatro datas diferentes são mantidas separadas: data de colheita no campo, hora de submissão no KoboToolbox, hora de sincronização no sistema e data de receção no laboratório.)",
         "Verifique a Bancada de trabalho para confirmar que as amostras no estado Esperado permanecem fora das filas de bancada até darem entrada na Recepção de amostras. (Esperado: As tarefas de secagem e de bancada permanecem bloqueadas até que a equipa de receção inspecione o saco físico. Clique em Concluir Recepção (ou Aceitar e imprimir etiqueta).)"
       ],
@@ -7467,6 +7488,82 @@
       "related": [
         "start-first-login",
         "quality-support"
+      ],
+      "feature": "core",
+      "reviewOwner": "Lab operations lead"
+    },
+    {
+      "id": "admin-setup-wizard",
+      "category": "admin",
+      "kind": "guide",
+      "title": "Configurar o seu laboratório com o assistente",
+      "summary": "Os gestores configuram um laboratório novo uma pergunta de cada vez e depois verificam o que ainda falta antes da primeira amostra real.",
+      "roles": [
+        "SUPER_ADMIN",
+        "LAB_MANAGER",
+        "MASTER_USER"
+      ],
+      "keywords": [
+        "admin-setup-wizard",
+        "admin",
+        "setup",
+        "wizard",
+        "readiness",
+        "go-live"
+      ],
+      "minutes": 4,
+      "quick": "No seu painel, clique em Continuar a configuração no cartão Termine a configuração do seu laboratório (ou abra O seu laboratório está pronto? e clique em Configurar passo a passo). Responda a uma pergunta por ecrã e carregue em Seguinte. Tudo fica guardado à medida que avança. No fim, Abrir o laboratório funciona quando já não falta nada antes da primeira amostra real.",
+      "before": [
+        "Tenha à mão o nome do laboratório, o fuso horário, um e-mail de ajuda para o pessoal, as análises que faz, os seus instrumentos e a data da última calibração, os valores do seu solo de controlo e os nomes da sua equipa.",
+        "Só um Gestor de laboratório, Super administrador ou Utilizador principal pode abrir o assistente."
+      ],
+      "sections": [
+        {
+          "title": "O que fazer",
+          "steps": [
+            {
+              "action": "Se a configuração ainda impedir a primeira amostra real, o assistente abre automaticamente quando o gestor do laboratório inicia sessão. Para voltar ao assistente a partir do painel, clique em Continuar a configuração.",
+              "expected": "O assistente começa no ecrã de boas-vindas. Para voltar ao painel durante esta sessão, selecione Faço isto mais tarde ou Sair da configuração e ir para o painel."
+            },
+            {
+              "action": "Responda a cada pergunta: o seu laboratório, o rigor do sistema (Flexível, Rigoroso ou Só registar), os grupos de análises, os controlos do lote, os instrumentos, os solos de controlo e a equipa. A maioria das respostas já vem preenchida; se estiverem certas, carregue em Seguinte. Use Saltar por agora para voltar mais tarde.",
+              "expected": "Cada resposta é guardada através dos ecrãs habituais, com um motivo registado nas mudanças de regras."
+            },
+            {
+              "action": "No passo Experimentar, clique em Imprimir a etiqueta de teste e leia-a com o leitor. No último passo, corrija cada ponto em A fazer antes da primeira amostra real com Ir para este passo.",
+              "expected": "Abrir o laboratório fica disponível. Os pontos que podem esperar ficam no seu painel até estarem feitos."
+            }
+          ]
+        }
+      ],
+      "fields": [],
+      "example": "Uma gestora nova responde ao assistente em cerca de 40 minutos, escolhe Flexível enquanto a equipa aprende, cria um grupo Fertilidade básica, junta dois técnicos e uma rececionista, imprime uma etiqueta de teste e abre o laboratório.",
+      "success": "O seu laboratório está pronto? já não mostra nada a fazer antes da primeira amostra real.",
+      "nextActor": "A equipa de receção, que já pode receber a primeira amostra real",
+      "problems": [
+        {
+          "symptom": "Abrir o laboratório continua desativado no último passo.",
+          "why": "Ainda falta algo que bloquearia uma amostra real, por exemplo um grupo de análises, um instrumento para uma análise que precisa dele, ou um valor de solo de controlo exigido pelas suas regras.",
+          "action": "Clique em Ir para este passo ao lado de cada ponto em A fazer antes da primeira amostra real, corrija-o e volte ao último passo."
+        }
+      ],
+      "sources": [
+        "client/src/pages/SetupWizard.jsx",
+        "client/src/pages/SetupReadiness.jsx",
+        "client/src/components/setup/wizardSteps.jsx",
+        "server/services/labReadinessService.js",
+        "docs/book/src/admin/setup-wizard.md"
+      ],
+      "steps": [
+        "Se a configuração ainda impedir a primeira amostra real, o assistente abre automaticamente quando o gestor do laboratório inicia sessão. Para voltar ao assistente a partir do painel, clique em Continuar a configuração. (Esperado: O assistente começa no ecrã de boas-vindas. Para voltar ao painel durante esta sessão, selecione Faço isto mais tarde ou Sair da configuração e ir para o painel.)",
+        "Responda a cada pergunta: o seu laboratório, o rigor do sistema (Flexível, Rigoroso ou Só registar), os grupos de análises, os controlos do lote, os instrumentos, os solos de controlo e a equipa. A maioria das respostas já vem preenchida; se estiverem certas, carregue em Seguinte. Use Saltar por agora para voltar mais tarde. (Esperado: Cada resposta é guardada através dos ecrãs habituais, com um motivo registado nas mudanças de regras.)",
+        "No passo Experimentar, clique em Imprimir a etiqueta de teste e leia-a com o leitor. No último passo, corrija cada ponto em A fazer antes da primeira amostra real com Ir para este passo. (Esperado: Abrir o laboratório fica disponível. Os pontos que podem esperar ficam no seu painel até estarem feitos.)"
+      ],
+      "caution": "O assistente não bloqueia nada e pode mudar cada resposta mais tarde. Mudar o rigor do sistema muda o que acontece quando um controlo do lote falha, por isso combine-o com o responsável da qualidade.",
+      "related": [
+        "admin-labs",
+        "admin-users",
+        "admin-branding"
       ],
       "feature": "core",
       "reviewOwner": "Lab operations lead"

@@ -4,6 +4,7 @@ import axios from 'axios';
 import { ArrowLeft, ArrowRight, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import HelpButton from '../components/help/HelpButton';
 import { useLabReadiness } from '../components/setup/useLabReadiness';
 import { WIZARD_STEPS, stepState } from '../components/setup/wizardSteps';
 import { markSetupLater } from '../components/setup/setupLater';
@@ -51,9 +52,12 @@ export default function SetupWizard() {
                     <img src="/assets/img/logo-dark.png" alt="SoilFER LIMS" className="h-8 w-auto hidden dark:block" />
                     <span className="text-sm text-sf-muted truncate">{t('setupWizard.settingUp', 'Setting up your lab')}</span>
                 </div>
-                <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 text-sm text-sf-muted hover:underline shrink-0">
-                    <LogOut size={15} aria-hidden="true" />{t('setupWizard.signOut', 'Sign out')}
-                </button>
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <HelpButton />
+                    <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 text-sm text-sf-muted hover:underline">
+                        <LogOut size={15} aria-hidden="true" />{t('setupWizard.signOut', 'Sign out')}
+                    </button>
+                </div>
             </div>
         </header>
     );
