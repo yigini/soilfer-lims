@@ -5713,6 +5713,10 @@
       "NO_LABEL_PRINTER": {
         "done": "Su laboratorio no imprime etiquetas.",
         "todo": "Su laboratorio no imprime etiquetas."
+      },
+      "ANALYSES_CHOSEN": {
+        "done": "Su laboratorio hace {count, plural, one {1 análisis} other {# análisis}}.",
+        "todo": "Marque los análisis que hace su laboratorio, para que el sistema pregunte solo por esos."
       }
     },
     "openWizard": "Configurar paso a paso"
@@ -5726,7 +5730,14 @@
       "point2": "Algunos pasos pueden esperar. Si omite uno, le decimos qué significa.",
       "point3": "Cada paso se guarda cuando lo termina. Puede parar y volver más tarde.",
       "point4": "Puede cambiar cada respuesta más tarde.",
-      "start": "Empezar"
+      "start": "Empezar",
+      "haveReady": "Es más rápido si tiene esto a mano:",
+      "ready1": "La lista de los análisis que hace su laboratorio y el método de cada uno.",
+      "ready2": "Sus instrumentos y la fecha de la última calibración de cada uno.",
+      "ready3": "Los valores conocidos de su muestra de control y el certificado de su material de referencia certificado (MRC), si los tiene.",
+      "ready4": "Los nombres y correos electrónicos de las personas de su equipo.",
+      "ready5": "Su impresora de etiquetas y su lector, encendidos.",
+      "readyNote": "¿Le falta algo? Empiece igualmente. Puede omitir un paso y volver a él."
     },
     "saved": "Guardado.",
     "lab": {
@@ -5735,7 +5746,9 @@
       "timezone": "Zona horaria",
       "chooseTimezone": "Elija su zona horaria",
       "email": "Correo al que su personal puede escribir para pedir ayuda",
-      "logoLater": "Puede añadir su logotipo después de la configuración, en el Panel de administración, en Marca. Queda en su lista hasta entonces."
+      "logoLater": "Puede añadir su logotipo después de la configuración, en el Panel de administración, en Marca. Queda en su lista hasta entonces.",
+      "address": "Dirección (opcional, impresa en los certificados)",
+      "phone": "Teléfono (opcional, impreso en los certificados)"
     },
     "save": "Guardar",
     "saving": "Guardando…",
@@ -5755,13 +5768,6 @@
         "body": "Registra sus resultados de control de calidad y da consejos, pero nunca detiene su trabajo."
       }
     },
-    "tests": {
-      "make": "Crear un nuevo paquete de análisis",
-      "groupName": "Nombre del paquete, por ejemplo \"Fertilidad básica\"",
-      "search": "Buscar un análisis",
-      "save": "Guardar el paquete ({count, plural, one {1 análisis} other {# análisis}})"
-    },
-    "cancel": "Cancelar",
     "qc": {
       "batch": "Un lote tiene hasta {count} muestras.",
       "blank": "{count, plural, one {1 blanco} other {# blancos}} en cada lote.",
@@ -5850,7 +5856,7 @@
       "welcome": {
         "short": "Bienvenida",
         "question": "Preparemos su laboratorio",
-        "why": "Unos 30 a 45 minutos. Al terminar, una muestra real puede ir de recepción a un certificado firmado."
+        "why": "Al terminar, una muestra real puede ir de recepción a un certificado firmado. El tiempo que falta se muestra arriba."
       },
       "lab": {
         "short": "Su laboratorio",
@@ -5866,9 +5872,9 @@
       },
       "tests": {
         "short": "Análisis",
-        "question": "¿Qué análisis hace?",
-        "why": "Un paquete de análisis reúne los análisis que suele pedir juntos, para que recepción los pida en un clic.",
-        "skipNote": "Recepción no puede pedir análisis hasta que haya al menos un paquete de análisis."
+        "question": "¿Qué análisis hace su laboratorio?",
+        "why": "Márquelos una vez. Todo lo demás, desde recepción hasta las muestras de control, sigue su lista.",
+        "skipNote": "Hasta que marque sus análisis, los pasos siguientes preguntan por todos los análisis de los paquetes del catálogo, incluidos los que quizá no hace."
       },
       "qc": {
         "short": "En cada lote",
@@ -5908,6 +5914,12 @@
         "short": "Listo",
         "question": "¿Está listo su laboratorio?",
         "why": "Esto es lo que está hecho y lo que falta."
+      },
+      "packages": {
+        "short": "Paquetes",
+        "question": "¿Cómo pide recepción sus análisis?",
+        "why": "Un paquete de análisis reúne los análisis que suele pedir juntos, para que recepción los pida en un clic.",
+        "skipNote": "Recepción no puede pedir análisis hasta que haya al menos un paquete de análisis."
       }
     },
     "settingUp": "Preparando su laboratorio",
@@ -5927,6 +5939,33 @@
       "leave": "Salir sin guardar"
     },
     "skipMeans": "Si lo omite:",
-    "openLabWhen": "Este botón funciona cuando no quede nada en la primera lista de arriba."
+    "openLabWhen": "Este botón funciona cuando no quede nada en la primera lista de arriba.",
+    "analyses": {
+      "loadFailed": "La lista de análisis no se cargó. Recargue la página.",
+      "other": "Otros",
+      "startFrom": "Para empezar rápido: marque un conjunto ya hecho y luego ajústelo.",
+      "search": "Buscar en todos los análisis, por ejemplo \"pH\" o \"fósforo\"",
+      "searchLabel": "Buscar en todos los análisis",
+      "noMatch": "Ningún análisis coincide con esa búsqueda.",
+      "method": "Método que usa su laboratorio",
+      "chooseMethod": "Elegir un método",
+      "methodIs": "Método: {method}",
+      "showAll": "Mostrar los {count} análisis",
+      "hint": "Marque solo lo que su laboratorio hace realmente hoy. Los pasos siguientes preguntan por instrumentos y muestras de control solo para estos análisis. Puede añadir más en cualquier momento.",
+      "save": "Guardar {count, plural, one {1 análisis} other {# análisis}} y continuar",
+      "needMethod": "Elija primero un método para {name}.",
+      "yourList": "Su lista ({count}):"
+    },
+    "packages": {
+      "chooseFirst": "Primero marque los análisis que hace su laboratorio. Los paquetes se crean a partir de esa lista.",
+      "ready": "Recepción puede pedir estos paquetes:",
+      "readyMade": "Ya hecho",
+      "none": "Todavía no hay ningún paquete. Cree el primero abajo. Lo más rápido es un paquete con todo lo que hace.",
+      "outside": "Su paquete «{name}» tiene análisis que no están en su lista, por eso recepción no lo ve. Añádalos a su lista en el paso anterior, o cambie el paquete después de la configuración.",
+      "another": "Crear otro paquete",
+      "first": "Crear su primer paquete",
+      "name": "Nombre del paquete, por ejemplo \"Fertilidad básica\"",
+      "save": "Guardar el paquete ({count, plural, one {1 análisis} other {# análisis}})"
+    }
   }
 }

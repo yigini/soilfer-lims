@@ -5713,6 +5713,10 @@
       "NO_LABEL_PRINTER": {
         "done": "O seu laboratório não imprime etiquetas.",
         "todo": "O seu laboratório não imprime etiquetas."
+      },
+      "ANALYSES_CHOSEN": {
+        "done": "O seu laboratório faz {count, plural, one {1 análise} other {# análises}}.",
+        "todo": "Marque as análises que o seu laboratório faz, para que o sistema só pergunte por essas."
       }
     },
     "openWizard": "Configurar passo a passo"
@@ -5726,7 +5730,14 @@
       "point2": "Alguns passos podem esperar. Quando salta um, dizemos-lhe o que isso significa.",
       "point3": "Cada passo é guardado quando o termina. Pode parar e voltar mais tarde.",
       "point4": "Pode mudar todas as respostas mais tarde.",
-      "start": "Começar"
+      "start": "Começar",
+      "haveReady": "É mais rápido se tiver isto à mão:",
+      "ready1": "A lista das análises que o seu laboratório faz e o método de cada uma.",
+      "ready2": "Os seus instrumentos e a data da última calibração de cada um.",
+      "ready3": "Os valores conhecidos da sua amostra de controlo e o certificado do seu material de referência certificado (MRC), se os tiver.",
+      "ready4": "Os nomes e endereços de email das pessoas da sua equipa.",
+      "ready5": "A sua impressora de etiquetas e o leitor, ligados.",
+      "readyNote": "Falta-lhe alguma coisa? Comece na mesma. Pode saltar um passo e voltar a ele."
     },
     "saved": "Guardado.",
     "lab": {
@@ -5735,7 +5746,9 @@
       "timezone": "Fuso horário",
       "chooseTimezone": "Escolha o seu fuso horário",
       "email": "Email para onde a equipa pode escrever a pedir ajuda",
-      "logoLater": "Pode adicionar o seu logótipo depois da configuração, no Painel de administração, em Marca. Fica na sua lista até lá."
+      "logoLater": "Pode adicionar o seu logótipo depois da configuração, no Painel de administração, em Marca. Fica na sua lista até lá.",
+      "address": "Morada (opcional, impressa nos certificados)",
+      "phone": "Telefone (opcional, impresso nos certificados)"
     },
     "save": "Guardar",
     "saving": "A guardar…",
@@ -5755,13 +5768,6 @@
         "body": "Regista os seus resultados de controlo de qualidade e dá conselhos, mas nunca para o seu trabalho."
       }
     },
-    "tests": {
-      "make": "Criar um novo pacote de análises",
-      "groupName": "Nome do pacote, por exemplo \"Fertilidade básica\"",
-      "search": "Procurar uma análise",
-      "save": "Guardar o pacote ({count, plural, one {1 análise} other {# análises}})"
-    },
-    "cancel": "Cancelar",
     "qc": {
       "batch": "Um lote tem até {count} amostras.",
       "blank": "{count, plural, one {1 branco} other {# brancos}} em cada lote.",
@@ -5850,7 +5856,7 @@
       "welcome": {
         "short": "Bem-vindo",
         "question": "Vamos preparar o seu laboratório",
-        "why": "Cerca de 30 a 45 minutos. No fim, uma amostra real pode ir da receção até um certificado assinado."
+        "why": "No fim, uma amostra real pode ir da receção até um certificado assinado. O tempo que falta aparece no topo."
       },
       "lab": {
         "short": "O seu lab",
@@ -5866,9 +5872,9 @@
       },
       "tests": {
         "short": "Análises",
-        "question": "Que análises faz?",
-        "why": "Um pacote de análises junta as análises que costuma pedir em conjunto, para que a receção as peça num clique.",
-        "skipNote": "A receção não pode pedir análises enquanto não houver pelo menos um pacote de análises."
+        "question": "Que análises faz o seu laboratório?",
+        "why": "Marque-as uma vez. Tudo o resto, da receção às amostras de controlo, segue a sua lista.",
+        "skipNote": "Até marcar as suas análises, os passos seguintes perguntam por todas as análises dos pacotes do catálogo, incluindo as que talvez não faça."
       },
       "qc": {
         "short": "Em cada lote",
@@ -5908,6 +5914,12 @@
         "short": "Pronto",
         "question": "O seu laboratório está pronto?",
         "why": "Eis o que está feito e o que falta."
+      },
+      "packages": {
+        "short": "Pacotes",
+        "question": "Como é que a receção pede as suas análises?",
+        "why": "Um pacote de análises junta as análises que costuma pedir em conjunto, para que a receção as peça num clique.",
+        "skipNote": "A receção não pode pedir análises enquanto não houver pelo menos um pacote de análises."
       }
     },
     "settingUp": "A preparar o seu laboratório",
@@ -5927,6 +5939,33 @@
       "leave": "Sair sem guardar"
     },
     "skipMeans": "Se saltar:",
-    "openLabWhen": "Este botão funciona quando não restar nada na primeira lista acima."
+    "openLabWhen": "Este botão funciona quando não restar nada na primeira lista acima.",
+    "analyses": {
+      "loadFailed": "A lista de análises não carregou. Recarregue a página.",
+      "other": "Outras",
+      "startFrom": "Para começar depressa: marque um conjunto já feito e depois ajuste-o.",
+      "search": "Procurar em todas as análises, por exemplo \"pH\" ou \"fósforo\"",
+      "searchLabel": "Procurar em todas as análises",
+      "noMatch": "Nenhuma análise corresponde a essa procura.",
+      "method": "Método que o seu laboratório usa",
+      "chooseMethod": "Escolher um método",
+      "methodIs": "Método: {method}",
+      "showAll": "Mostrar as {count} análises",
+      "hint": "Marque apenas o que o seu laboratório faz realmente hoje. Os passos seguintes só perguntam por instrumentos e amostras de controlo para estas análises. Pode adicionar mais a qualquer momento.",
+      "save": "Guardar {count, plural, one {1 análise} other {# análises}} e continuar",
+      "needMethod": "Escolha primeiro um método para {name}.",
+      "yourList": "A sua lista ({count}):"
+    },
+    "packages": {
+      "chooseFirst": "Marque primeiro as análises que o seu laboratório faz. Os pacotes são feitos a partir dessa lista.",
+      "ready": "A receção pode pedir estes pacotes:",
+      "readyMade": "Já feito",
+      "none": "Ainda não há nenhum pacote. Crie o primeiro abaixo. O mais rápido é um pacote com tudo o que faz.",
+      "outside": "O seu pacote «{name}» tem análises que não estão na sua lista, por isso a receção não o vê. Adicione-as à sua lista no passo anterior, ou mude o pacote depois da configuração.",
+      "another": "Criar outro pacote",
+      "first": "Criar o seu primeiro pacote",
+      "name": "Nome do pacote, por exemplo \"Fertilidade básica\"",
+      "save": "Guardar o pacote ({count, plural, one {1 análise} other {# análises}})"
+    }
   }
 }

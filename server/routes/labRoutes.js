@@ -748,4 +748,28 @@ router.post('/:id/setup/answers', checkPermission('MANAGE_BRANDING'), async (req
     }
 });
 
+// ─── GET /api/labs/:id/setup/analyses ─── The tick list of analyses for the setup wizard, with the lab's saved answer
+router.get('/:id/setup/analyses', checkPermission('MANAGE_BRANDING'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        if (!await readiness.canView(req.user, req.params.id)) return res.status(403).json({ error: 'You cannot set up this laboratory.', code: 'READINESS_FORBIDDEN' });
+        res.json(await require('../services/labAnalysisScope').options(req.params.id));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[GET /api/labs/${req.params.id}/setup/analyses]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to load the list of analyses', code: err.code || 'SETUP_ANALYSES_FAILED' });
+    }
+});
+
+// ─── PUT /api/labs/:id/setup/analyses ─── Save the analyses the lab runs and the method chosen for each
+router.put('/:id/setup/analyses', checkPermission('MANAGE_BRANDING'), checkPermission('MANAGE_ANALYSES'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        if (!await readiness.canView(req.user, req.params.id)) return res.status(403).json({ error: 'You cannot set up this laboratory.', code: 'READINESS_FORBIDDEN' });
+        res.json(await require('../services/labAnalysisScope').save(req.user, req.params.id, req.body || {}));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[PUT /api/labs/${req.params.id}/setup/analyses]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to save the list of analyses', code: err.code || 'SETUP_ANALYSES_FAILED', issues: err.issues });
+    }
+});
+
 module.exports = router;

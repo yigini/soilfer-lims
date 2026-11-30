@@ -253,7 +253,8 @@ const Reception = () => {
                     axios.get('/api/config/analyses'),
                     axios.get('/api/projects')
                 ]);
-                setGroups(gRes.data.filter(g => g.orderable));
+                // Once a lab has said which analyses it runs, reception offers only those.
+                setGroups(gRes.data.filter(g => g.orderable && g.inScope !== false));
                 setAnalyses(aRes.data);
                 setAvailableProjects(Array.isArray(pRes.data) ? pRes.data : pRes.data.data || []);
 
@@ -2025,7 +2026,7 @@ const Reception = () => {
                                     <input value={searchAnalysis} onChange={e => setSearchAnalysis(e.target.value)} placeholder="Search analysis code..." className="flex-1 p-2 border border-sf-divider rounded bg-sf-surface text-sf-text" />
                                     {searchAnalysis && (
                                         <div className="absolute top-full left-0 w-full bg-sf-surface border border-sf-divider shadow-lg rounded z-10 max-h-40 overflow-y-auto">
-                                            {analyses.filter(a => a.orderable && !effectiveList.includes(a.code) && a.name.toLowerCase().includes(searchAnalysis.toLowerCase())).map(a => (
+                                            {analyses.filter(a => a.orderable && a.inScope !== false && !effectiveList.includes(a.code) && a.name.toLowerCase().includes(searchAnalysis.toLowerCase())).map(a => (
                                                 <div key={a.code} onClick={() => { toggleAnalysis(a.code); setSearchAnalysis(''); }} className="p-2 hover:bg-sf-raised cursor-pointer text-sm text-sf-text">
                                                     {getAnalysisDisplayName(a.code, a.name)}
                                                 </div>

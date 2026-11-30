@@ -46,10 +46,10 @@ describe('setup wizard screens', () => {
             for (const match of source.matchAll(/t\('(setupWizard\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
         }
         const stepKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*Component:/g)].map(match => match[1]);
-        expect(stepKeys).toEqual(['welcome', 'lab', 'rules', 'tests', 'qc', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'ready']);
+        expect(stepKeys).toEqual(['welcome', 'lab', 'rules', 'tests', 'packages', 'qc', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'ready']);
         for (const key of stepKeys) for (const part of ['short', 'question', 'why']) keys.add(`setupWizard.steps.${key}.${part}`);
         const skipNoteKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*\n\s+skipNote:/g)].map(match => match[1]);
-        expect(skipNoteKeys).toEqual(['lab', 'rules', 'tests', 'qc', 'instruments', 'referenceSoils', 'team']);
+        expect(skipNoteKeys).toEqual(['lab', 'rules', 'tests', 'packages', 'qc', 'instruments', 'referenceSoils', 'team']);
         for (const key of skipNoteKeys) keys.add(`setupWizard.steps.${key}.skipNote`);
         for (const state of ['ok', 'block', 'later', 'open']) keys.add(`setupWizard.state.${state}`);
         for (const code of ['BASIC', 'ISO17025_STRICT', 'ADVISORY']) for (const part of ['title', 'body']) keys.add(`setupWizard.rules.${code}.${part}`);
@@ -82,6 +82,15 @@ describe('setup wizard screens', () => {
         expect(steps).toContain("saveAnswer(labId, { kobo: value })");
         expect(steps).toContain("saveAnswer(labId, { labelPrinter: value })");
         expect(shell).toMatch(/axios\.post\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/answers`, \{ opened: true \}\)/);
+    });
+
+    test('the lab ticks its own analyses, and reception offers only those', () => {
+        expect(steps).toMatch(/axios\.put\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/analyses`, \{ codes: chosenRows\.map\(row => row\.code\), methods: chosenMethods \}\)/);
+        // A ticked analysis with several methods cannot be saved until one is chosen.
+        expect(steps).toContain('disabled={saving || !chosenRows.length || needMethod.length > 0}');
+        const reception = read('pages/Reception.jsx');
+        expect(reception).toContain('gRes.data.filter(g => g.orderable && g.inScope !== false)');
+        expect(reception).toContain('a.orderable && a.inScope !== false &&');
     });
 
     test('the wizard uses lab terms, not invented ones', () => {

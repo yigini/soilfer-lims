@@ -15,10 +15,12 @@ async function user(labId, role, extra = {}) {
         role, labId, isActive: true, mustChangePassword: false, ...extra } });
 }
 
-async function fixture() {
+// By default the fixture lab has already ticked its one analysis in the wizard.
+async function fixture({ answered = true } = {}) {
     const labId = randomUUID(), analysis = `rd-${randomUUID()}`;
     // The local installer names the first lab "My Laboratory" and leaves the timezone empty.
-    await prisma.lab.create({ data: { id: labId, code: labId, name: 'My Laboratory', country: 'TEST' } });
+    await prisma.lab.create({ data: { id: labId, code: labId, name: 'My Laboratory', country: 'TEST',
+        settings: answered ? JSON.stringify({ analysisScope: { codes: [analysis] } }) : null } });
     await prisma.analysis.create({ data: { code: analysis, name: 'Readiness fixture extractable test', units: 'mg/kg',
         unitCode: 'mg/kg', status: 'active', labId, validation: JSON.stringify({ min: 0, max: 100 }) } });
     await prisma.analysisGroup.create({ data: { id: randomUUID(), name: 'Readiness fixture group', labId, analyses: JSON.stringify([analysis]) } });
@@ -180,6 +182,89 @@ describe('lab setup readiness', () => {
         expect((await as(f.manager).send({ opened: true })).status).toBe(200);
         expect((await readiness.evaluate(f.labId)).opened).toBe(true);
         expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_OPENED' } })).toBe(1);
+    });
+
+    test('a new lab is asked which analyses it runs, and the answer narrows everything after it', async () => {
+        const f = await fixture({ answered: false }), other = await fixture();
+        const second = `rd-${randomUUID()}`;
+        await prisma.analysis.create({ data: { code: second, name: 'Readiness fixture second test', units: 'mg/kg', unitCode: 'mg/kg',
+            status: 'active', labId: f.labId, validation: JSON.stringify({ min: 0, max: 100 }) } });
+        const widePackage = randomUUID();
+        await prisma.analysisGroup.create({ data: { id: widePackage, name: 'Readiness fixture wide package', labId: f.labId, analyses: JSON.stringify([f.analysis, second]) } });
+        await completeProfile(f.labId);
+        await choosePreset(f.labId, 'ISO17025_STRICT');
+        let result = await readiness.evaluate(f.labId);
+        expect(find(result, 'ANALYSES_CHOSEN')).toMatchObject({ status: 'block', params: { count: 0 } });
+        // Before the answer, every analysis in every package counts.
+        expect(find(result, 'CHECK_SOIL_VALUE').params.tests.map(test => test.analysisCode)).toEqual(expect.arrayContaining([f.analysis, second]));
+
+        const url = `/api/labs/${f.labId}/setup/analyses`, technician = await user(f.labId, 'LAB_TECHNICIAN');
+        const list = await request(app).get(url).set('Authorization', token(f.manager));
+        expect(list.status).toBe(200);
+        expect(list.body.chosen).toBeNull();
+        expect(list.body.analyses.find(row => row.code === f.analysis)).toMatchObject({ name: 'Readiness fixture extractable test', needsMethod: false });
+        expect(list.body.analyses.some(row => row.code === other.analysis)).toBe(false);
+        expect(list.body.packages.find(row => row.id === widePackage)).toMatchObject({ own: true, analyses: [f.analysis, second] });
+        expect((await request(app).get(url).set('Authorization', token(technician))).status).toBe(403);
+        expect((await request(app).get(url).set('Authorization', token(other.manager))).status).toBe(403);
+
+        const put = who => request(app).put(url).set('Authorization', token(who));
+        expect((await put(f.manager).send({ codes: [] })).status).toBe(400);
+        expect((await put(f.manager).send({ codes: [f.analysis, f.analysis] })).status).toBe(400);
+        const foreign = await put(f.manager).send({ codes: [other.analysis] });
+        expect(foreign.status).toBe(400);
+        expect(foreign.body.code).toBe('SETUP_ANALYSES_NOT_ORDERABLE');
+        expect((await put(f.manager).send({ codes: [f.analysis], methods: { [second]: 'x' } })).status).toBe(400);
+        expect((await put(other.manager).send({ codes: [f.analysis] })).status).toBe(403);
+        expect((await put(technician).send({ codes: [f.analysis] })).status).toBe(403);
+        expect((await readiness.evaluate(f.labId)).steps.flatMap(step => step.checks).find(row => row.code === 'ANALYSES_CHOSEN').status).toBe('block');
+
+        const saved = await put(f.manager).send({ codes: [f.analysis] });
+        expect(saved.status).toBe(200);
+        expect(saved.body.chosen).toEqual([f.analysis]);
+        result = await readiness.evaluate(f.labId);
+        expect(find(result, 'ANALYSES_CHOSEN')).toMatchObject({ status: 'ok', params: { count: 1 } });
+        // Only the ticked analysis needs a control sample value now.
+        expect(find(result, 'CHECK_SOIL_VALUE').params.tests.map(test => test.analysisCode)).toEqual([f.analysis]);
+        // The lab's own package that reaches outside the list is flagged; the one inside it still counts.
+        expect(find(result, 'TEST_GROUP')).toMatchObject({ status: 'ok', params: { count: 1 } });
+        expect(find(result, 'TEST_GROUP_NOT_ORDERABLE')).toMatchObject({ status: 'later', params: { name: 'Readiness fixture wide package' } });
+        expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_ANALYSES' } })).toBe(1);
+
+        // Reception's lists carry the answer.
+        const groups = await request(app).get('/api/config/groups').set('Authorization', token(f.manager));
+        expect(groups.body.find(row => row.id === widePackage).inScope).toBe(false);
+        expect(groups.body.find(row => row.name === 'Readiness fixture group').inScope).toBe(true);
+        const analyses = await request(app).get('/api/config/analyses').set('Authorization', token(f.manager));
+        expect(analyses.body.find(row => row.code === second).inScope).toBe(false);
+        expect(analyses.body.find(row => row.code === f.analysis).inScope).toBe(true);
+        // Another lab that has answered differently is not affected.
+        const others = await request(app).get('/api/config/analyses').set('Authorization', token(other.manager));
+        expect(others.body.find(row => row.code === other.analysis).inScope).toBe(true);
+    });
+
+    test('a method chosen in the tick list becomes the lab default', async () => {
+        const f = await fixture({ answered: false });
+        const [first, second] = [randomUUID(), randomUUID()];
+        for (const id of [first, second]) await prisma.methodology.create({ data: { id, analysisCode: f.analysis, name: `Fixture method ${id}`, isDefault: true, labId: f.labId } });
+        const url = `/api/labs/${f.labId}/setup/analyses`;
+        const list = await request(app).get(url).set('Authorization', token(f.manager));
+        expect(list.body.analyses.find(row => row.code === f.analysis)).toMatchObject({ needsMethod: true, methodId: null });
+        // Two defaults and no choice: it cannot be ordered, so it cannot be saved as it is.
+        expect((await request(app).put(url).set('Authorization', token(f.manager)).send({ codes: [f.analysis] })).status).toBe(400);
+        const saved = await request(app).put(url).set('Authorization', token(f.manager)).send({ codes: [f.analysis], methods: { [f.analysis]: second } });
+        expect(saved.status).toBe(200);
+        expect((await prisma.labMethodDefault.findUnique({ where: { labId_analysisCode: { labId: f.labId, analysisCode: f.analysis } } })).methodologyId).toBe(second);
+        const after = await request(app).get(url).set('Authorization', token(f.manager));
+        expect(after.body.analyses.find(row => row.code === f.analysis)).toMatchObject({ needsMethod: false, methodId: second });
+    });
+
+    test('a lab that is already open is not asked for its list of analyses', async () => {
+        const f = await fixture({ answered: false });
+        await prisma.lab.update({ where: { id: f.labId }, data: { settings: JSON.stringify({ setupOpenedAt: new Date().toISOString() }) } });
+        const result = await readiness.evaluate(f.labId);
+        expect(find(result, 'ANALYSES_CHOSEN')).toBeUndefined();
+        expect(find(result, 'TEST_GROUP').status).toBe('ok');
     });
 
     test('the check never asks for a second signer, because nothing enforces that rule yet', async () => {

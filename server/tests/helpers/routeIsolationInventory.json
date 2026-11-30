@@ -372,6 +372,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/labs/:id/setup/analyses",
+    "registration": 1
+  },
+  {
     "key": "GET /api/labs/:id/staff",
     "registration": 1
   },
@@ -1809,6 +1813,10 @@
   },
   {
     "key": "PUT /api/labs/:id",
+    "registration": 1
+  },
+  {
+    "key": "PUT /api/labs/:id/setup/analyses",
     "registration": 1
   },
   {

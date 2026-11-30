@@ -5713,6 +5713,10 @@
       "NO_LABEL_PRINTER": {
         "done": "Your lab doesn't print labels.",
         "todo": "Your lab doesn't print labels."
+      },
+      "ANALYSES_CHOSEN": {
+        "done": "Your lab runs {count, plural, one {1 analysis} other {# analyses}}.",
+        "todo": "Tick the analyses your lab runs, so the system asks only about those."
       }
     },
     "openWizard": "Set up step by step"
@@ -5726,7 +5730,14 @@
       "point2": "Some steps can wait. When you skip one, we tell you what that means.",
       "point3": "Each step saves when you finish it. You can stop and come back later.",
       "point4": "You can change every answer later.",
-      "start": "Let's start"
+      "start": "Let's start",
+      "haveReady": "It goes faster if you have these next to you:",
+      "ready1": "The list of analyses your lab runs, and the method for each.",
+      "ready2": "Your instruments and the date each one was last calibrated.",
+      "ready3": "The known values of your control sample, and the certificate of your certified reference material (CRM), if you have them.",
+      "ready4": "The names and email addresses of the people in your team.",
+      "ready5": "Your label printer and scanner, switched on.",
+      "readyNote": "Missing something? Start anyway. You can skip a step and come back to it."
     },
     "saved": "Saved.",
     "lab": {
@@ -5735,7 +5746,9 @@
       "timezone": "Time zone",
       "chooseTimezone": "Choose your time zone",
       "email": "Email your staff can write to for help",
-      "logoLater": "You can add your logo after setup, in Admin Panel under Branding. It stays on your list until then."
+      "logoLater": "You can add your logo after setup, in Admin Panel under Branding. It stays on your list until then.",
+      "address": "Street address (optional, printed on certificates)",
+      "phone": "Phone (optional, printed on certificates)"
     },
     "save": "Save",
     "saving": "Saving…",
@@ -5755,13 +5768,6 @@
         "body": "Records your quality control results and shows advice, but never stops your work."
       }
     },
-    "tests": {
-      "make": "Make a new analysis package",
-      "groupName": "Name of the package, for example \"Basic fertility\"",
-      "search": "Find an analysis",
-      "save": "Save the package ({count, plural, one {1 analysis} other {# analyses}})"
-    },
-    "cancel": "Cancel",
     "qc": {
       "batch": "A batch holds up to {count} samples.",
       "blank": "{count, plural, one {1 blank} other {# blanks}} in every batch.",
@@ -5850,7 +5856,7 @@
       "welcome": {
         "short": "Welcome",
         "question": "Let's get your lab ready",
-        "why": "About 30 to 45 minutes. When you finish, a real sample can go from reception to a signed certificate."
+        "why": "When you finish, a real sample can go from reception to a signed certificate. The time left is shown at the top."
       },
       "lab": {
         "short": "Your lab",
@@ -5866,9 +5872,9 @@
       },
       "tests": {
         "short": "Analyses",
-        "question": "Which analyses do you run?",
-        "why": "An analysis package holds the analyses you usually order together, so reception can order them in one click.",
-        "skipNote": "Reception cannot order analyses until there is at least one analysis package."
+        "question": "Which analyses does your lab run?",
+        "why": "Tick them once. Everything after this, from reception to control samples, follows your list.",
+        "skipNote": "Until you tick your analyses, the next steps ask about every analysis in the catalogue packages, including ones you may not run."
       },
       "qc": {
         "short": "In every batch",
@@ -5908,6 +5914,12 @@
         "short": "Ready",
         "question": "Is your lab ready?",
         "why": "Here is what is done and what is left."
+      },
+      "packages": {
+        "short": "Packages",
+        "question": "How does reception order your analyses?",
+        "why": "An analysis package holds the analyses you usually order together, so reception can order them in one click.",
+        "skipNote": "Reception cannot order analyses until there is at least one analysis package."
       }
     },
     "settingUp": "Setting up your lab",
@@ -5927,6 +5939,33 @@
       "leave": "Leave without saving"
     },
     "skipMeans": "If you skip:",
-    "openLabWhen": "This button works once nothing is left in the first list above."
+    "openLabWhen": "This button works once nothing is left in the first list above.",
+    "analyses": {
+      "loadFailed": "The list of analyses did not load. Please reload the page.",
+      "other": "Other",
+      "startFrom": "Quick start: tick a ready-made set, then adjust it.",
+      "search": "Search all analyses, for example \"pH\" or \"phosphorus\"",
+      "searchLabel": "Search all analyses",
+      "noMatch": "No analysis matches that search.",
+      "method": "Method your lab uses",
+      "chooseMethod": "Choose a method",
+      "methodIs": "Method: {method}",
+      "showAll": "Show all {count} analyses",
+      "hint": "Tick only what your lab really runs today. The next steps ask about instruments and control samples for these analyses only. You can add more at any time.",
+      "save": "Save {count, plural, one {1 analysis} other {# analyses}} and continue",
+      "needMethod": "Choose a method for {name} first.",
+      "yourList": "Your list ({count}):"
+    },
+    "packages": {
+      "chooseFirst": "First tick the analyses your lab runs. Packages are made from that list.",
+      "ready": "Reception can order these packages:",
+      "readyMade": "Ready-made",
+      "none": "There is no package yet. Make the first one below. The quickest is one package with everything you run.",
+      "outside": "Your package \"{name}\" holds analyses that are not on your list, so reception does not see it. Add them to your list in the step before, or change the package after setup.",
+      "another": "Make another package",
+      "first": "Make your first package",
+      "name": "Name of the package, for example \"Basic fertility\"",
+      "save": "Save the package ({count, plural, one {1 analysis} other {# analyses}})"
+    }
   }
 }

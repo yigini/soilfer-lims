@@ -10,6 +10,7 @@ const { resolveDefaultSelections } = require('./methodResolution');
 const { resolveEquipmentRequirement } = require('./workbenchReadinessService');
 const referenceRules = require('./referenceMaterialRules');
 const { isNonMeasurement } = require('./workItemKinds');
+const analysisScope = require('./labAnalysisScope');
 
 // The name the local-mode installer gives the first lab (seed.js).
 const PLACEHOLDER_LAB_NAMES = new Set(['My Laboratory']);
@@ -61,21 +62,29 @@ async function ruleChecks(db, lab) {
         { presetCode: policy?.presetCode || null }, { path: '/lab-policies' })];
 }
 
-// The tests a lab really runs are the tests in the groups its reception orders from.
-async function testChecks(db, lab) {
-    const fix = { path: '/admin', query: { tab: 'analysis' } };
+// The analyses a lab really runs are the ones its manager ticked in the wizard.
+// A lab that has not answered falls back to every package its reception can see.
+async function testChecks(db, lab, opened) {
+    const fix = { path: '/setup/wizard', query: { step: 'tests' } };
+    const scope = analysisScope.codesOf(lab);
+    const inScope = codes => !scope || codes.every(code => scope.includes(code));
     const groups = await db.analysisGroup.findMany({ where: { OR: labScope(lab) }, orderBy: { name: 'asc' } });
     const usable = [], broken = [];
     for (const group of groups) {
         const codes = parseJson(group.analyses, null);
-        if (!Array.isArray(codes) || !codes.length) { broken.push(group.name); continue; }
+        if (!Array.isArray(codes) || !codes.length) { if (group.labId) broken.push(group.name); continue; }
+        // A shared package that holds analyses this lab does not run is simply not offered to it.
+        if (!inScope(codes)) { if (group.labId) broken.push(group.name); continue; }
         const selection = await catalogue.validateSelection(codes, { labId: lab.id, db });
-        (selection.valid ? usable : broken).push(selection.valid ? { name: group.name, codes } : group.name);
+        if (selection.valid) usable.push({ name: group.name, codes });
+        else if (group.labId || !scope) broken.push(group.name);
     }
-    const codes = [...new Set(usable.flatMap(group => group.codes))];
-    const checks = [check('tests', 'TEST_GROUP', usable.length ? 'ok' : 'block', { count: usable.length }, fix)];
+    const checks = [];
+    // An open lab that never answered keeps working as before; a new lab is asked.
+    if (scope || !opened) checks.push(check('tests', 'ANALYSES_CHOSEN', scope ? 'ok' : 'block', { count: scope?.length || 0 }, fix));
+    checks.push(check('tests', 'TEST_GROUP', usable.length ? 'ok' : 'block', { count: usable.length }, fix));
     for (const name of broken) checks.push(check('tests', 'TEST_GROUP_NOT_ORDERABLE', usable.length ? 'later' : 'block', { name }, fix));
-    return { checks, codes };
+    return { checks, codes: scope || [...new Set(usable.flatMap(group => group.codes))] };
 }
 
 async function testsWithMethods(db, lab, codes) {
@@ -281,7 +290,8 @@ async function evaluate(labReference, options = {}) {
     const now = options.now || new Date();
     const lab = await policyService.resolveLab(labReference, db);
     if (!lab) throw Object.assign(new Error('Laboratory not found.'), { statusCode: 404, code: 'LAB_NOT_FOUND' });
-    const tests = await testChecks(db, lab);
+    const opened = await isOpened(db, lab);
+    const tests = await testChecks(db, lab, opened);
     const withMethods = await testsWithMethods(db, lab, tests.codes);
     const checks = [
         ...await labChecks(db, lab),
@@ -293,7 +303,7 @@ async function evaluate(labReference, options = {}) {
         ...await connectionChecks(db, lab),
         ...await tryItChecks(db, lab)
     ];
-    return { ...summarize(lab, checks, now), opened: await isOpened(db, lab) };
+    return { ...summarize(lab, checks, now), opened };
 }
 
 // Same access as the lab staff roster: platform admins, national users for

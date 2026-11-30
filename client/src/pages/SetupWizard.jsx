@@ -9,7 +9,7 @@ import { WIZARD_STEPS, stepState } from '../components/setup/wizardSteps';
 import { markSetupLater } from '../components/setup/setupLater';
 
 // Minutes each step usually takes, for the "about N minutes left" line.
-const MINUTES = { welcome: 1, lab: 3, rules: 3, tests: 5, qc: 3, instruments: 5, referenceSoils: 5, team: 5, connections: 1, tryIt: 3, ready: 1 };
+const MINUTES = { welcome: 1, lab: 3, rules: 3, tests: 5, packages: 2, qc: 3, instruments: 5, referenceSoils: 5, team: 5, connections: 1, tryIt: 3, ready: 1 };
 
 // The word shown next to each step in the list of all steps.
 const STATE_WORDS = { ok: 'Done', block: 'To do', later: 'Can wait', open: 'Not answered yet' };

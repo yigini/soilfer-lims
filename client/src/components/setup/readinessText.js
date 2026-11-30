@@ -19,6 +19,8 @@ const CHECK_TEXT = {
     LAB_LOGO: ['Your logo is on your certificates.', 'Add your logo to your certificates.'],
     RULE_SET_CHOSEN: ['You chose how strict quality control should be.',
         'Choose how strict quality control should be: relaxed while your team is learning, or strict like an ISO 17025 audit.'],
+    ANALYSES_CHOSEN: ['Your lab runs {count, plural, one {1 analysis} other {# analyses}}.',
+        'Tick the analyses your lab runs, so the system asks only about those.'],
     TEST_GROUP: ['{count, plural, one {1 analysis package is} other {# analysis packages are}} ready for reception.',
         'Make at least one analysis package, so reception can order analyses in one click.'],
     TEST_GROUP_NOT_ORDERABLE: ['The package "{name}" is ready.', 'The package "{name}" cannot be ordered yet. Open it to see what is missing.'],

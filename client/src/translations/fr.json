@@ -5713,6 +5713,10 @@
       "NO_LABEL_PRINTER": {
         "done": "Votre laboratoire n'imprime pas d'étiquettes.",
         "todo": "Votre laboratoire n'imprime pas d'étiquettes."
+      },
+      "ANALYSES_CHOSEN": {
+        "done": "Votre laboratoire fait {count, plural, one {1 analyse} other {# analyses}}.",
+        "todo": "Cochez les analyses que fait votre laboratoire, pour que le système ne vous interroge que sur celles-ci."
       }
     },
     "openWizard": "Configurer pas à pas"
@@ -5726,7 +5730,14 @@
       "point2": "Certaines étapes peuvent attendre. Si vous en passez une, nous vous disons ce que cela implique.",
       "point3": "Chaque étape s'enregistre quand vous la terminez. Vous pouvez vous arrêter et revenir plus tard.",
       "point4": "Vous pourrez modifier chaque réponse plus tard.",
-      "start": "Commencer"
+      "start": "Commencer",
+      "haveReady": "C'est plus rapide si vous avez ceci sous la main :",
+      "ready1": "La liste des analyses que fait votre laboratoire, et la méthode de chacune.",
+      "ready2": "Vos instruments et la date du dernier étalonnage de chacun.",
+      "ready3": "Les valeurs connues de votre échantillon de contrôle, et le certificat de votre matériau de référence certifié (MRC), si vous les avez.",
+      "ready4": "Les noms et adresses e-mail des membres de votre équipe.",
+      "ready5": "Votre imprimante d'étiquettes et votre lecteur, allumés.",
+      "readyNote": "Il vous manque quelque chose ? Commencez quand même. Vous pouvez passer une étape et y revenir."
     },
     "saved": "Enregistré.",
     "lab": {
@@ -5735,7 +5746,9 @@
       "timezone": "Fuseau horaire",
       "chooseTimezone": "Choisissez votre fuseau horaire",
       "email": "E-mail auquel votre personnel peut écrire pour obtenir de l'aide",
-      "logoLater": "Vous pourrez ajouter votre logo après la configuration, dans le panneau d'administration, sous Image de marque. Il reste sur votre liste d'ici là."
+      "logoLater": "Vous pourrez ajouter votre logo après la configuration, dans le panneau d'administration, sous Image de marque. Il reste sur votre liste d'ici là.",
+      "address": "Adresse (facultatif, imprimée sur les certificats)",
+      "phone": "Téléphone (facultatif, imprimé sur les certificats)"
     },
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -5755,13 +5768,6 @@
         "body": "Enregistre vos résultats de contrôle qualité et donne des conseils, mais n'arrête jamais votre travail."
       }
     },
-    "tests": {
-      "make": "Créer un nouveau forfait d'analyses",
-      "groupName": "Nom du forfait, par exemple « Fertilité de base »",
-      "search": "Trouver une analyse",
-      "save": "Enregistrer le forfait ({count, plural, one {1 analyse} other {# analyses}})"
-    },
-    "cancel": "Annuler",
     "qc": {
       "batch": "Un lot contient jusqu'à {count} échantillons.",
       "blank": "{count, plural, one {1 blanc} other {# blancs}} dans chaque lot.",
@@ -5850,7 +5856,7 @@
       "welcome": {
         "short": "Bienvenue",
         "question": "Préparons votre laboratoire",
-        "why": "Environ 30 à 45 minutes. À la fin, un vrai échantillon peut aller de la réception jusqu'au certificat signé."
+        "why": "À la fin, un vrai échantillon peut aller de la réception jusqu'au certificat signé. Le temps restant est indiqué en haut."
       },
       "lab": {
         "short": "Votre labo",
@@ -5866,9 +5872,9 @@
       },
       "tests": {
         "short": "Analyses",
-        "question": "Quelles analyses faites-vous ?",
-        "why": "Un forfait d'analyses regroupe les analyses que vous commandez habituellement ensemble, pour que la réception les commande en un clic.",
-        "skipNote": "La réception ne peut pas commander d'analyses tant qu'il n'y a pas au moins un forfait d'analyses."
+        "question": "Quelles analyses fait votre laboratoire ?",
+        "why": "Cochez-les une fois. Tout le reste, de la réception aux échantillons de contrôle, suit votre liste.",
+        "skipNote": "Tant que vous n'avez pas coché vos analyses, les étapes suivantes portent sur toutes les analyses des forfaits du catalogue, y compris celles que vous ne faites peut-être pas."
       },
       "qc": {
         "short": "Dans chaque lot",
@@ -5908,6 +5914,12 @@
         "short": "Prêt",
         "question": "Votre laboratoire est-il prêt ?",
         "why": "Voici ce qui est fait et ce qui reste."
+      },
+      "packages": {
+        "short": "Forfaits",
+        "question": "Comment la réception commande-t-elle vos analyses ?",
+        "why": "Un forfait d'analyses regroupe les analyses que vous commandez habituellement ensemble, pour que la réception les commande en un clic.",
+        "skipNote": "La réception ne peut pas commander d'analyses tant qu'il n'y a pas au moins un forfait d'analyses."
       }
     },
     "settingUp": "Configuration de votre laboratoire",
@@ -5927,6 +5939,33 @@
       "leave": "Quitter sans enregistrer"
     },
     "skipMeans": "Si vous passez :",
-    "openLabWhen": "Ce bouton fonctionne dès qu'il ne reste rien dans la première liste ci-dessus."
+    "openLabWhen": "Ce bouton fonctionne dès qu'il ne reste rien dans la première liste ci-dessus.",
+    "analyses": {
+      "loadFailed": "La liste des analyses ne s'est pas chargée. Veuillez recharger la page.",
+      "other": "Autres",
+      "startFrom": "Pour aller vite : cochez un ensemble tout prêt, puis ajustez-le.",
+      "search": "Chercher dans toutes les analyses, par exemple « pH » ou « phosphore »",
+      "searchLabel": "Chercher dans toutes les analyses",
+      "noMatch": "Aucune analyse ne correspond à cette recherche.",
+      "method": "Méthode utilisée par votre laboratoire",
+      "chooseMethod": "Choisir une méthode",
+      "methodIs": "Méthode : {method}",
+      "showAll": "Afficher les {count} analyses",
+      "hint": "Cochez seulement ce que votre laboratoire fait vraiment aujourd'hui. Les étapes suivantes ne demandent les instruments et les échantillons de contrôle que pour ces analyses. Vous pourrez en ajouter à tout moment.",
+      "save": "Enregistrer {count, plural, one {1 analyse} other {# analyses}} et continuer",
+      "needMethod": "Choisissez d'abord une méthode pour {name}.",
+      "yourList": "Votre liste ({count}) :"
+    },
+    "packages": {
+      "chooseFirst": "Cochez d'abord les analyses que fait votre laboratoire. Les forfaits sont créés à partir de cette liste.",
+      "ready": "La réception peut commander ces forfaits :",
+      "readyMade": "Tout prêt",
+      "none": "Il n'y a pas encore de forfait. Créez le premier ci-dessous. Le plus rapide : un seul forfait avec tout ce que vous faites.",
+      "outside": "Votre forfait « {name} » contient des analyses qui ne sont pas dans votre liste ; la réception ne le voit donc pas. Ajoutez-les à votre liste à l'étape précédente, ou modifiez le forfait après la configuration.",
+      "another": "Créer un autre forfait",
+      "first": "Créer votre premier forfait",
+      "name": "Nom du forfait, par exemple « Fertilité de base »",
+      "save": "Enregistrer le forfait ({count, plural, one {1 analyse} other {# analyses}})"
+    }
   }
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { CheckCircle2, Circle, Clock, Plus, Search } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAnalysisNames, notifyCatalogueChanged } from '../../context/AnalysisCatalogueContext';
 import InviteStaffModal from '../staff/InviteStaffModal';
 import RegisterAssetModal from '../equipment/RegisterAssetModal';
 import LogEventModal from '../equipment/LogEventModal';
@@ -27,8 +28,8 @@ const inputClass = 'w-full border border-sf-divider rounded-md px-3 py-2 text-sm
 const primaryButton = 'inline-flex items-center gap-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-sm font-semibold disabled:opacity-50';
 const secondaryButton = 'inline-flex items-center gap-1.5 rounded-md border border-sf-divider px-3 py-2 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-white/5';
 
-function StepChecks({ readiness, stepKey, t, showFix = false }) {
-    const rows = readiness.steps.find(step => step.key === stepKey)?.checks || [];
+function StepChecks({ readiness, stepKey, t, showFix = false, codes = null }) {
+    const rows = (readiness.steps.find(step => step.key === stepKey)?.checks || []).filter(row => !codes || codes.includes(row.code));
     if (!rows.length) return null;
     return (
         <ul className="space-y-2 border-t border-sf-divider pt-4" aria-label={t('setupWizard.whereYouAre', 'Where you are')}>
@@ -72,6 +73,17 @@ function WelcomeStep({ t, onNext }) {
                     ))}
                 </div>
             </div>
+            <div className="rounded-lg border border-sf-divider p-4 space-y-2">
+                <p className="text-sm font-semibold">{t('setupWizard.welcome.haveReady', 'It goes faster if you have these next to you:')}</p>
+                <ul className="list-disc pl-5 space-y-1 text-sm">
+                    <li>{t('setupWizard.welcome.ready1', 'The list of analyses your lab runs, and the method for each.')}</li>
+                    <li>{t('setupWizard.welcome.ready2', 'Your instruments and the date each one was last calibrated.')}</li>
+                    <li>{t('setupWizard.welcome.ready3', 'The known values of your control sample, and the certificate of your certified reference material (CRM), if you have them.')}</li>
+                    <li>{t('setupWizard.welcome.ready4', 'The names and email addresses of the people in your team.')}</li>
+                    <li>{t('setupWizard.welcome.ready5', 'Your label printer and scanner, switched on.')}</li>
+                </ul>
+                <p className="text-xs text-sf-muted">{t('setupWizard.welcome.readyNote', 'Missing something? Start anyway. You can skip a step and come back to it.')}</p>
+            </div>
             <ul className="list-disc pl-5 space-y-1.5 text-sm">
                 <li>{t('setupWizard.welcome.point1', 'We ask one simple question at a time about how your lab works.')}</li>
                 <li>{t('setupWizard.welcome.point2', 'Some steps can wait. When you skip one, we tell you what that means.')}</li>
@@ -93,7 +105,7 @@ function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
     const guessZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
     const [form, setForm] = useState(() => ({
         name: profile.name === 'My Laboratory' ? '' : profile.name || '',
-        city: profile.city || '', email: profile.email || '',
+        city: profile.city || '', email: profile.email || '', address: profile.address || '', phone: profile.phone || '',
         // A new lab starts on UTC. Offer this computer's own time zone instead, for the manager to confirm.
         timezone: (profile.timezone && profile.timezone !== 'UTC' ? profile.timezone : guessZone) || profile.timezone || ''
     }));
@@ -107,7 +119,8 @@ function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
         setSaving(true); setFailed('');
         try {
             await axios.patch(`/api/labs/${encodeURIComponent(labId)}/profile`, {
-                name: form.name.trim(), city: form.city.trim() || null, email: form.email.trim() || null, timezone: form.timezone || null
+                name: form.name.trim(), address: form.address.trim() || null, city: form.city.trim() || null, phone: form.phone.trim() || null,
+                email: form.email.trim() || null, timezone: form.timezone || null
             });
             onDirty?.(false);
             await reload();
@@ -124,7 +137,11 @@ function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
     return (
         <form className="space-y-4" onSubmit={save}>
             {field('name', t('setupWizard.lab.name', "Your lab's name, as it should appear on certificates"), { required: true, maxLength: 200 })}
-            {field('city', t('setupWizard.lab.city', 'City'), { maxLength: 120 })}
+            {field('address', t('setupWizard.lab.address', 'Street address (optional, printed on certificates)'), { maxLength: 240 })}
+            <div className="grid gap-4 sm:grid-cols-2">
+                {field('city', t('setupWizard.lab.city', 'City'), { maxLength: 120 })}
+                {field('phone', t('setupWizard.lab.phone', 'Phone (optional, printed on certificates)'), { type: 'tel', maxLength: 60 })}
+            </div>
             <label className="block text-sm space-y-1">
                 <span className="font-semibold">{t('setupWizard.lab.timezone', 'Time zone')}</span>
                 <select className={inputClass} value={form.timezone} onChange={e => change('timezone', e.target.value)} required>
@@ -189,81 +206,231 @@ function RulesStep({ labId, readiness, reload, t }) {
     );
 }
 
-// ── 4. Tests ────────────────────────────────────────────────────────────────
-function TestsStep({ readiness, reload, t, onDirty }) {
-    const [groups, setGroups] = useState([]), [analyses, setAnalyses] = useState([]);
-    const [making, setMaking] = useState(false), [name, setName] = useState(''), [picked, setPicked] = useState([]), [search, setSearch] = useState('');
+// ── 4. Analyses ─────────────────────────────────────────────────────────────
+function useAnalysisOptions(labId, stamp) {
+    const [data, setData] = useState(null), [failed, setFailed] = useState(false);
+    useEffect(() => {
+        let current = true;
+        axios.get(`/api/labs/${encodeURIComponent(labId)}/setup/analyses`)
+            .then(res => { if (current) { setData(res.data); setFailed(false); } })
+            .catch(() => { if (current) setFailed(true); });
+        return () => { current = false; };
+    }, [labId, stamp]);
+    return { data, failed };
+}
+
+const unitText = unit => String(unit || '').replace(/_/g, ' ');
+
+function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
+    const getName = useAnalysisNames();
+    const { data, failed: loadFailed } = useAnalysisOptions(labId, 0);
+    const [picked, setPicked] = useState(() => new Set()), [methods, setMethods] = useState({});
+    const [search, setSearch] = useState(''), [showAll, setShowAll] = useState(false);
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
-    const load = async () => {
-        const [g, a] = await Promise.all([axios.get('/api/config/groups'), axios.get('/api/config/analyses', { params: { orderable: 'true' } })]);
-        setGroups(Array.isArray(g.data) ? g.data : []);
-        setAnalyses(Array.isArray(a.data) ? a.data : []);
+    useEffect(() => { if (data) setPicked(new Set(data.chosen || [])); }, [data]);
+    if (loadFailed) return <Failed message={t('setupWizard.analyses.loadFailed', 'The list of analyses did not load. Please reload the page.')} />;
+    if (!data) return <p role="status" className="text-sm text-sf-muted">{t('setupReadiness.loading', 'Checking your setup…')}</p>;
+
+    const change = next => { setPicked(next); onDirty?.(true); };
+    const toggle = code => { const next = new Set(picked); if (next.has(code)) next.delete(code); else next.add(code); change(next); };
+    const addSet = codes => change(new Set([...picked, ...codes.filter(code => data.analyses.some(row => row.code === code))]));
+    const methodOf = row => methods[row.code] ?? row.methodId ?? '';
+    const words = search.trim().toLowerCase();
+    const saved = new Set(data.chosen || []);
+    // The short list: the common analyses, plus anything this lab already ticked. Searching looks at everything.
+    const visible = data.analyses.filter(row => words
+        ? `${getName(row.code, row.name)} ${row.code}`.toLowerCase().includes(words)
+        : showAll || row.common || picked.has(row.code) || saved.has(row.code));
+    const sections = [];
+    for (const row of visible) {
+        const title = row.category || t('setupWizard.analyses.other', 'Other');
+        const section = sections.find(item => item.title === title) || sections[sections.push({ title, rows: [] }) - 1];
+        section.rows.push(row);
+    }
+    const chosenRows = data.analyses.filter(row => picked.has(row.code));
+    const needMethod = chosenRows.filter(row => row.methods.length > 1 && !methodOf(row));
+    const sets = data.packages.filter(group => !group.own && group.analyses.length);
+    const hidden = data.analyses.length - visible.length;
+
+    const save = async () => {
+        setSaving(true); setFailed('');
+        try {
+            const chosenMethods = {};
+            for (const row of chosenRows) if (methods[row.code] && methods[row.code] !== row.methodId) chosenMethods[row.code] = methods[row.code];
+            await axios.put(`/api/labs/${encodeURIComponent(labId)}/setup/analyses`, { codes: chosenRows.map(row => row.code), methods: chosenMethods });
+            onDirty?.(false);
+            notifyCatalogueChanged();
+            await reload();
+            onNext?.({ saved: true });
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setSaving(false); }
     };
-    useEffect(() => { load().catch(() => {}); }, []);
-    useEffect(() => { onDirty?.(making && Boolean(name.trim() || picked.length)); }, [making, name, picked, onDirty]);
-    const names = new Map(analyses.map(row => [row.code, row.name]));
-    const visible = analyses.filter(row => !search || `${row.name} ${row.code}`.toLowerCase().includes(search.toLowerCase()));
-    const toggle = code => setPicked(list => list.includes(code) ? list.filter(c => c !== code) : [...list, code]);
+
+    return (
+        <div className="space-y-4">
+            {sets.length > 0 && (
+                <div className="space-y-2">
+                    <p className="text-sm font-semibold">{t('setupWizard.analyses.startFrom', 'Quick start: tick a ready-made set, then adjust it.')}</p>
+                    <div className="flex flex-wrap gap-2">
+                        {sets.map(group => (
+                            <button key={group.id} type="button" className={secondaryButton} onClick={() => addSet(group.analyses)}>
+                                <Plus size={14} aria-hidden="true" />{group.name} ({group.analyses.length})
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <label className="flex items-center gap-2 text-sm">
+                <Search size={16} aria-hidden="true" />
+                <input className={inputClass} placeholder={t('setupWizard.analyses.search', 'Search all analyses, for example "pH" or "phosphorus"')}
+                    aria-label={t('setupWizard.analyses.searchLabel', 'Search all analyses')} value={search} onChange={e => setSearch(e.target.value)} />
+            </label>
+            <div className="border border-sf-divider rounded-md max-h-[28rem] overflow-y-auto" data-testid="analysis-tick-list">
+                {sections.length === 0 && <p className="p-3 text-sm text-sf-muted">{t('setupWizard.analyses.noMatch', 'No analysis matches that search.')}</p>}
+                {sections.map(section => (
+                    <fieldset key={section.title}>
+                        <legend className="w-full bg-gray-50 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-sf-muted sticky top-0">{section.title}</legend>
+                        <ul className="divide-y divide-sf-divider">
+                            {section.rows.map(row => {
+                                const on = picked.has(row.code);
+                                return (
+                                    <li key={row.code} className="px-3 py-2 text-sm">
+                                        <label className="flex items-start gap-2 cursor-pointer">
+                                            <input type="checkbox" className="mt-1" checked={on} onChange={() => toggle(row.code)} />
+                                            <span className="flex-1">
+                                                {getName(row.code, row.name)}
+                                                {row.unit && <span className="text-xs text-sf-muted"> · {unitText(row.unit)}</span>}
+                                            </span>
+                                        </label>
+                                        {on && row.methods.length > 1 && (
+                                            <label className="mt-1.5 ml-6 flex flex-wrap items-center gap-2 text-xs">
+                                                <span className="text-sf-muted">{t('setupWizard.analyses.method', 'Method your lab uses')}</span>
+                                                <select className="border border-sf-divider rounded-md px-2 py-1 bg-white dark:bg-transparent max-w-full" value={methodOf(row)}
+                                                    onChange={e => { setMethods({ ...methods, [row.code]: e.target.value }); onDirty?.(true); }}>
+                                                    {!methodOf(row) && <option value="">{t('setupWizard.analyses.chooseMethod', 'Choose a method')}</option>}
+                                                    {row.methods.map(method => <option key={method.id} value={method.id}>{method.name}</option>)}
+                                                </select>
+                                            </label>
+                                        )}
+                                        {on && row.methods.length === 1 && <p className="mt-1 ml-6 text-xs text-sf-muted">{t('setupWizard.analyses.methodIs', { method: row.methods[0].name }, 'Method: {method}')}</p>}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </fieldset>
+                ))}
+            </div>
+            {!words && hidden > 0 && (
+                <button type="button" className="text-sm text-blue-700 font-semibold hover:underline" onClick={() => setShowAll(true)}>
+                    {t('setupWizard.analyses.showAll', { count: data.analyses.length }, 'Show all {count} analyses')}
+                </button>
+            )}
+            {chosenRows.length > 0 && (
+                <p className="text-sm" data-testid="analysis-your-list">
+                    <span className="font-semibold">{t('setupWizard.analyses.yourList', { count: chosenRows.length }, 'Your list ({count}):')}</span>{' '}
+                    {chosenRows.map(row => getName(row.code, row.name)).join(', ')}
+                </p>
+            )}
+            <p className="text-xs text-sf-muted">{t('setupWizard.analyses.hint', 'Tick only what your lab really runs today. The next steps ask about instruments and control samples for these analyses only. You can add more at any time.')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className={primaryButton} onClick={save} disabled={saving || !chosenRows.length || needMethod.length > 0}>
+                    {saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.analyses.save', { count: chosenRows.length }, 'Save {count, plural, one {1 analysis} other {# analyses}} and continue')}
+                </button>
+                {needMethod.length > 0 && <p className="text-sm text-amber-700">{t('setupWizard.analyses.needMethod', { name: getName(needMethod[0].code, needMethod[0].name) }, 'Choose a method for {name} first.')}</p>}
+                <Failed message={failed} />
+            </div>
+            <StepChecks readiness={readiness} stepKey="tests" codes={['ANALYSES_CHOSEN']} t={t} />
+        </div>
+    );
+}
+
+// ── 5. Packages ─────────────────────────────────────────────────────────────
+function PackagesStep({ labId, readiness, reload, t, goToStep, onDirty }) {
+    const getName = useAnalysisNames();
+    const { data, failed: loadFailed } = useAnalysisOptions(labId, readiness.evaluatedAt);
+    const [name, setName] = useState(''), [picked, setPicked] = useState(null);
+    const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
+    if (loadFailed) return <Failed message={t('setupWizard.analyses.loadFailed', 'The list of analyses did not load. Please reload the page.')} />;
+    if (!data) return <p role="status" className="text-sm text-sf-muted">{t('setupReadiness.loading', 'Checking your setup…')}</p>;
+    if (!data.chosen) {
+        return (
+            <div className="space-y-3 text-sm">
+                <p>{t('setupWizard.packages.chooseFirst', 'First tick the analyses your lab runs. Packages are made from that list.')}</p>
+                <button type="button" className={primaryButton} onClick={() => goToStep?.('tests')}>{t('setupWizard.qc.goChoose', 'Go to that step')}</button>
+            </div>
+        );
+    }
+    const scope = new Set(data.chosen);
+    const mine = data.analyses.filter(row => scope.has(row.code));
+    const names = new Map(data.analyses.map(row => [row.code, getName(row.code, row.name)]));
+    const fits = data.packages.filter(group => group.analyses.length && group.analyses.every(code => scope.has(code)));
+    const outside = data.packages.filter(group => group.own && !fits.includes(group));
+    // Nothing ticked by hand yet means "everything we run", the most common first package.
+    const chosen = picked || new Set(mine.map(row => row.code));
+    const toggle = code => { const next = new Set(chosen); if (next.has(code)) next.delete(code); else next.add(code); setPicked(next); onDirty?.(true); };
     const create = async event => {
         event.preventDefault();
         setSaving(true); setFailed('');
         try {
             const id = `grp-${(globalThis.crypto?.randomUUID?.() || Date.now().toString(36))}`;
-            await axios.post('/api/config/groups', { id, name: name.trim(), analyses: picked });
-            setMaking(false); setName(''); setPicked([]);
-            await Promise.all([load(), reload()]);
+            await axios.post('/api/config/groups', { id, name: name.trim(), analyses: mine.filter(row => chosen.has(row.code)).map(row => row.code) });
+            setName(''); setPicked(null);
+            onDirty?.(false);
+            await reload();
         } catch (err) { setFailed(apiError(t, err)); }
         finally { setSaving(false); }
     };
     return (
         <div className="space-y-4">
-            {groups.length > 0 && (
-                <ul className="space-y-2">
-                    {groups.map(group => (
-                        <li key={group.id} className="rounded-md border border-sf-divider p-3">
-                            <p className="font-semibold text-sm flex items-center gap-2">
-                                {group.orderable ? <CheckCircle2 size={16} className="text-emerald-600" aria-hidden="true" /> : <Circle size={16} className="text-amber-600" aria-hidden="true" />}
-                                {group.name}
-                            </p>
-                            <p className="text-xs text-sf-muted mt-1">{group.analyses.map(code => names.get(code) || code).join(', ')}</p>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {!making && <button type="button" className={secondaryButton} onClick={() => setMaking(true)}><Plus size={16} aria-hidden="true" />{t('setupWizard.tests.make', 'Make a new analysis package')}</button>}
-            {making && (
-                <form className="space-y-3 rounded-lg border border-sf-divider p-4" onSubmit={create}>
-                    <label className="block text-sm space-y-1">
-                        <span className="font-semibold">{t('setupWizard.tests.groupName', 'Name of the package, for example "Basic fertility"')}</span>
-                        <input className={inputClass} value={name} onChange={e => setName(e.target.value)} required maxLength={120} />
-                    </label>
-                    <label className="flex items-center gap-2 text-sm">
-                        <Search size={16} aria-hidden="true" />
-                        <input className={inputClass} placeholder={t('setupWizard.tests.search', 'Find an analysis')} value={search} onChange={e => setSearch(e.target.value)} />
-                    </label>
-                    <div className="max-h-72 overflow-y-auto border border-sf-divider rounded-md divide-y divide-sf-divider">
-                        {visible.map(row => (
-                            <label key={row.code} className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer">
-                                <input type="checkbox" checked={picked.includes(row.code)} onChange={() => toggle(row.code)} />
-                                <span>{row.name}</span>
-                            </label>
+            {fits.length > 0 ? (
+                <div className="space-y-2">
+                    <p className="text-sm font-semibold">{t('setupWizard.packages.ready', 'Reception can order these packages:')}</p>
+                    <ul className="space-y-2">
+                        {fits.map(group => (
+                            <li key={group.id} className="rounded-md border border-sf-divider p-3">
+                                <p className="font-semibold text-sm flex items-center gap-2">
+                                    <CheckCircle2 size={16} className="text-emerald-600" aria-hidden="true" />{group.name}
+                                    {!group.own && <span className="text-xs font-normal rounded-full bg-gray-100 text-gray-700 px-2 py-0.5">{t('setupWizard.packages.readyMade', 'Ready-made')}</span>}
+                                </p>
+                                <p className="text-xs text-sf-muted mt-1">{group.analyses.map(code => names.get(code) || code).join(', ')}</p>
+                            </li>
                         ))}
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <button type="submit" className={primaryButton} disabled={saving || !picked.length || !name.trim()}>
-                            {t('setupWizard.tests.save', { count: picked.length }, 'Save the package ({count, plural, one {1 analysis} other {# analyses}})')}
-                        </button>
-                        <button type="button" className="text-sm hover:underline" onClick={() => setMaking(false)}>{t('setupWizard.cancel', 'Cancel')}</button>
-                    </div>
+                    </ul>
+                </div>
+            ) : <p className="text-sm">{t('setupWizard.packages.none', 'There is no package yet. Make the first one below. The quickest is one package with everything you run.')}</p>}
+            {outside.map(group => (
+                <p key={group.id} className="text-sm flex items-start gap-2">
+                    <Circle size={16} className="text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    {t('setupWizard.packages.outside', { name: group.name }, 'Your package "{name}" holds analyses that are not on your list, so reception does not see it. Add them to your list in the step before, or change the package after setup.')}
+                </p>
+            ))}
+            <form className="space-y-3 rounded-lg border border-sf-divider p-4" onSubmit={create}>
+                <p className="font-semibold text-sm">{fits.length ? t('setupWizard.packages.another', 'Make another package') : t('setupWizard.packages.first', 'Make your first package')}</p>
+                <label className="block text-sm space-y-1">
+                    <span className="font-semibold">{t('setupWizard.packages.name', 'Name of the package, for example "Basic fertility"')}</span>
+                    <input className={inputClass} value={name} onChange={e => { setName(e.target.value); onDirty?.(Boolean(e.target.value.trim())); }} required maxLength={120} />
+                </label>
+                <div className="max-h-64 overflow-y-auto border border-sf-divider rounded-md divide-y divide-sf-divider">
+                    {mine.map(row => (
+                        <label key={row.code} className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer">
+                            <input type="checkbox" checked={chosen.has(row.code)} onChange={() => toggle(row.code)} />
+                            <span>{names.get(row.code)}</span>
+                        </label>
+                    ))}
+                </div>
+                <div className="flex items-center gap-3">
+                    <button type="submit" className={fits.length ? secondaryButton : primaryButton} disabled={saving || !chosen.size || !name.trim()}>
+                        {t('setupWizard.packages.save', { count: mine.filter(row => chosen.has(row.code)).length }, 'Save the package ({count, plural, one {1 analysis} other {# analyses}})')}
+                    </button>
                     <Failed message={failed} />
-                </form>
-            )}
-            <StepChecks readiness={readiness} stepKey="tests" t={t} />
+                </div>
+            </form>
+            <StepChecks readiness={readiness} stepKey="tests" codes={['TEST_GROUP', 'TEST_GROUP_NOT_ORDERABLE']} t={t} />
         </div>
     );
 }
 
-// ── 5. How you check results ────────────────────────────────────────────────
+// ── 6. How you check results ────────────────────────────────────────────────
 function QcStep({ labId, readiness, t, onNext, goToStep }) {
     const chosen = readiness.steps.find(step => step.key === 'rules')?.checks[0]?.params?.presetCode || null;
     const [values, setValues] = useState(null), [failed, setFailed] = useState('');
@@ -558,10 +725,10 @@ function ReadyStep({ readiness, t }) {
     const rows = readiness.steps.flatMap(step => step.checks.map(row => ({ ...row, step: step.key })));
     const blocks = rows.filter(row => row.status === 'block'), later = rows.filter(row => row.status === 'later');
     const tone = readiness.ready ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900';
-    const stepIndex = key => WIZARD_STEPS.findIndex(step => step.readinessKey === key);
+    const stepIndex = row => WIZARD_STEPS.findIndex(step => step.readinessKey === row.step && (!step.codes || step.codes.includes(row.code)));
     const link = row => {
         const params = new URLSearchParams(window.location.search);
-        params.set('step', WIZARD_STEPS[stepIndex(row.step)]?.key || 'welcome');
+        params.set('step', WIZARD_STEPS[stepIndex(row)]?.key || 'welcome');
         return `?${params.toString()}`;
     };
     return (
@@ -600,12 +767,14 @@ function ReadyStep({ readiness, t }) {
 }
 
 export const WIZARD_STEPS = [
-    { key: 'welcome', short: 'Welcome', question: "Let's get your lab ready", why: 'About 30 to 45 minutes. When you finish, a real sample can go from reception to a signed certificate.', Component: WelcomeStep, ownsNext: true },
+    { key: 'welcome', short: 'Welcome', question: "Let's get your lab ready", why: 'When you finish, a real sample can go from reception to a signed certificate. The time left is shown at the top.', Component: WelcomeStep, ownsNext: true },
     { key: 'lab', readinessKey: 'lab', short: 'Your lab', question: 'Tell us about your lab', why: 'This name appears on every certificate you send.', Component: LabStep, ownsNext: true,
         skipNote: 'Until this is done, certificates show "My Laboratory" and staff have nobody to write to for help.' },
     { key: 'rules', readinessKey: 'rules', short: 'Quality control', question: 'How strict should quality control be?', why: 'This decides what happens when a quality control result in a batch looks wrong.', Component: RulesStep,
         skipNote: 'Until you choose, the system works as Strict.' },
-    { key: 'tests', readinessKey: 'tests', short: 'Analyses', question: 'Which analyses do you run?', why: 'An analysis package holds the analyses you usually order together, so reception can order them in one click.', Component: TestsStep,
+    { key: 'tests', readinessKey: 'tests', codes: ['ANALYSES_CHOSEN'], short: 'Analyses', question: 'Which analyses does your lab run?', why: 'Tick them once. Everything after this, from reception to control samples, follows your list.', Component: AnalysesStep, ownsNext: true,
+        skipNote: 'Until you tick your analyses, the next steps ask about every analysis in the catalogue packages, including ones you may not run.' },
+    { key: 'packages', readinessKey: 'tests', codes: ['TEST_GROUP', 'TEST_GROUP_NOT_ORDERABLE'], short: 'Packages', question: 'How does reception order your analyses?', why: 'An analysis package holds the analyses you usually order together, so reception can order them in one click.', Component: PackagesStep,
         skipNote: 'Reception cannot order analyses until there is at least one analysis package.' },
     { key: 'qc', readinessKey: 'rules', short: 'In every batch', question: 'Is this how you check a batch?', why: 'Quality control (QC) means the blanks, duplicates and control samples in a batch. These numbers come from the choice you made.', Component: QcStep, ownsNext: true,
         skipNote: 'Until you choose, the system works as Strict.' },
@@ -620,6 +789,8 @@ export const WIZARD_STEPS = [
     { key: 'ready', short: 'Ready', question: 'Is your lab ready?', why: 'Here is what is done and what is left.', Component: ReadyStep, skippable: false }
 ];
 
+const RANK = { ok: 0, later: 1, block: 2 };
+
 // The readiness answer for one wizard step: ok, later, block, or null when the step has no check.
 export function stepState(step, readiness) {
     if (step.key === 'ready') return readiness.ready ? 'ok' : 'block';
@@ -627,6 +798,8 @@ export function stepState(step, readiness) {
     // Not answered yet is not the same as done.
     if (step.key === 'connections' && !readiness.answers?.kobo) return null;
     const found = readiness.steps.find(row => row.key === step.readinessKey);
-    if (!found || !found.checks.length) return 'ok';
-    return found.status;
+    // Two wizard pages can share one readiness step; each answers for its own lines.
+    const rows = (found?.checks || []).filter(row => !step.codes || step.codes.includes(row.code));
+    if (!rows.length) return step.codes?.includes('ANALYSES_CHOSEN') ? null : 'ok';
+    return rows.reduce((worst, row) => (RANK[row.status] > RANK[worst] ? row.status : worst), 'ok');
 }
