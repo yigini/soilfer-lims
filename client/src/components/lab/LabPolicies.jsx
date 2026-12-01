@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useLanguage } from '../../context/LanguageContext';
 import QcRules from './QcRules';
+import { announceLabModeChange } from '../../context/LabModeContext';
 
 export function PolicyValueEditor({ definition, value, onChange, t }) {
     if (definition.type === 'intakeRules') return <div className="space-y-4">{Object.entries(value).map(([profile, groups]) =>
@@ -124,6 +125,8 @@ export default function LabPolicies({ labId }) {
         try {
             await axios.patch(`/api/labs/${encodeURIComponent(labId)}/policies`, { ...payload, expectedVersion: data.version });
             setEditing(null); setReason(''); setPresetReason(''); setRefresh(v => v + 1);
+            // The menu follows the laboratory's version, so a change here reaches it at once.
+            if ((payload.changes || []).some(change => change.key === 'workflow.mode')) announceLabModeChange();
         } catch (e) { setError(t(`policies.errors.${e.response?.data?.code}`, e.response?.data?.error || t('policies.saveFailed'))); }
         finally { setSaving(false); }
     };

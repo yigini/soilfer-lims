@@ -3722,7 +3722,8 @@
       "reception_intakeRules": "Reception and sample context rules",
       "qc_controlChartMinPoints": "Minimum control-chart baseline points",
       "inventory_technicianLotsStartQuarantined": "New technician-prepared lots start in quarantine",
-      "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off"
+      "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off",
+      "workflow_mode": "Laboratory version (simple or full)"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -3826,7 +3827,9 @@
       "REQUIRED": "Required",
       "NOT_REQUIRED": "Not required",
       "BLOCK": "Block",
-      "ALLOW": "Allow"
+      "ALLOW": "Allow",
+      "SIMPLE": "Simple version",
+      "ADVANCED": "Full version"
     },
     "units": {
       "samples": "samples",
@@ -3855,7 +3858,8 @@
       "qc_requireBatchQc": "AUTO requires batch QC for measurement methods with enabled resolved QC criteria. A method override can require or waive batch membership and evaluation.",
       "qc_calibrationFailAction": "Choose the action for failed initial or continuing calibration verification and calibration blanks.",
       "inventory_technicianLotsStartQuarantined": "Hold newly prepared technician lots until a manager releases them. Manager stock receipts are unchanged.",
-      "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset."
+      "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset.",
+      "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time."
     },
     "criticality": {
       "CRITICAL": "Critical",
@@ -6089,6 +6093,11 @@
         "question": "Let's get your lab ready",
         "why": "When you finish, a real sample can go from reception to a signed certificate. The time left is shown at the top."
       },
+      "version": {
+        "short": "Version",
+        "question": "Which version suits your lab?",
+        "why": "The simple version shows only what the basic work of a soil lab needs. The full version shows everything."
+      },
       "lab": {
         "short": "Your lab",
         "question": "Tell us about your lab",
@@ -6409,5 +6418,22 @@
     "doneTitle": "Password Changed",
     "doneBody": "Your new password is saved. Please sign in again with it.",
     "signInAgain": "Log In Again"
+  },
+  "labVersion": {
+    "title": "Which version does your lab use?",
+    "nowSimple": "Your lab uses the simple version. Switch to the full version when you need more.",
+    "nowAdvanced": "Your lab uses the full version. The simple version shows a shorter menu.",
+    "saveFailed": "That did not save. Please try again.",
+    "saving": "Saving…",
+    "sameData": "Both versions use the same samples, results and history. You can change this at any time and nothing is lost.",
+    "SIMPLE": {
+      "title": "Simple version",
+      "tag": "Good for a small lab",
+      "body": "Three jobs: a manager, analysts and an auditor. A short menu with only what the basic work needs."
+    },
+    "ADVANCED": {
+      "title": "Full version",
+      "body": "Every module and every job, for labs that need the complete system."
+    }
   }
 }

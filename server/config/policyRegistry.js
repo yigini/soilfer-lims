@@ -142,6 +142,11 @@ key('inventory.technicianLotsStartQuarantined', 'boolean', true, false, false, {
 key('equipment.requireEquipment', 'enum', 'AUTO', 'AUTO', 'AUTO', { allowedValues: ['AUTO', 'REQUIRED', 'NOT_REQUIRED'] });
 key('equipment.unconfiguredReadiness', 'equipmentReadinessMap', { CRITICAL: 'BLOCK', IMPORTANT: 'WARN', NON_CRITICAL: 'ALLOW' },
     undefined, undefined, { scope: 'LAB' });
+// Simple mode (1 Dec 2026 team decision): a laboratory works either with the short
+// three-role workflow or with every module. It is the same data either way, so a
+// laboratory can change this at any time. Every preset starts on the full version.
+key('workflow.mode', 'enum', 'ADVANCED', 'ADVANCED', 'ADVANCED',
+    { scope: 'LAB', allowedValues: ['SIMPLE', 'ADVANCED'], help: 'policies.help.workflow_mode' });
 key('pt.zScoreLimits', 'ptZScoreLimits', { questionable: 2, unsatisfactory: 3 }, undefined, undefined,
     { scope: 'LAB', analysisOverridesAll: true });
 

@@ -712,6 +712,16 @@ const labPolicyController = require('../controllers/labPolicyController');
 router.get('/:id/policies', checkPermission('VIEW_LAB_POLICIES'), labPolicyController.getPolicies);
 router.patch('/:id/policies', checkPermission('MANAGE_LAB_POLICIES'), labPolicyController.updatePolicies);
 
+// ─── GET /api/labs/:id/mode ─── Which version the laboratory works with: SIMPLE or ADVANCED
+router.get('/:id/mode', checkPermission('VIEW_LAB_POLICIES'), async (req, res) => {
+    try {
+        res.json(await require('../services/labModeService').view(req.user, req.params.id));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[GET /api/labs/${req.params.id}/mode]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to read the laboratory version', code: err.code || 'LAB_MODE_FAILED' });
+    }
+});
+
 // ─── GET /api/labs/:id/readiness ─── Read-only setup checklist (setup wizard)
 router.get('/:id/readiness', async (req, res) => {
     const readiness = require('../services/labReadinessService');

@@ -9,6 +9,7 @@ import { checkText, fixHref, isWaitingOnInvite } from './readinessText';
 import { resultSentence } from './useLabReadiness';
 import LabelTest from './LabelTest';
 import KoboSetup from './KoboSetup';
+import LabVersionChoice, { VERSION_REASON_SETUP } from './LabVersion';
 
 // Audit reason for every change the wizard saves. Kept in English, like other audit reasons.
 export const WIZARD_REASON = 'Initial lab setup (setup wizard)';
@@ -284,6 +285,16 @@ const PRESET_CARDS = [
     { code: 'ISO17025_STRICT', title: 'Strict', body: 'Stops the batch when a quality control result fails, and asks for a control sample and a certified reference material (CRM), like an ISO 17025 audit expects.' },
     { code: 'ADVISORY', title: 'Just keep track', body: 'Records your quality control results and shows advice, but never stops your work.' }
 ];
+
+// ── 2. Simple or full version ───────────────────────────────────────────────
+// The lab's own `workflow.mode` setting. Both versions keep the same data, so
+// this is a choice of how much the lab sees, never a one-way door.
+function VersionStep({ labId, readiness, reload, t }) {
+    return <LabVersionChoice labId={labId} mode={readiness.mode || 'ADVANCED'} t={t} reason={VERSION_REASON_SETUP} onChanged={reload} />;
+}
+
+// The jobs the simple version offers: a manager, analysts and an auditor.
+const SIMPLE_JOBS = ['LAB_MANAGER', 'LAB_TECHNICIAN', 'AUDIT_USER'];
 
 function RulesStep({ labId, readiness, reload, t }) {
     const current = readiness.steps.find(step => step.key === 'rules')?.checks[0]?.params?.presetCode || null;
@@ -938,6 +949,7 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
     const [form, setForm] = useState({ name: '', email: '', role: '' }), [copied, setCopied] = useState('');
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
     const needsManager = readiness.steps.find(step => step.key === 'team')?.checks.some(row => row.code === 'PERSON_SIGNS' && row.status !== 'ok');
+    const simple = readiness.mode === 'SIMPLE';
     const lab = encodeURIComponent(labId);
     const load = () => Promise.all([
         axios.get(`/api/labs/${lab}/staff`).then(res => setStaff(Array.isArray(res.data) ? res.data : [])).catch(() => {}),
@@ -997,13 +1009,14 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
         load();
         axios.get(`/api/access/assignable-roles?labId=${encodeURIComponent(labId)}`).then(res => {
             // Setup offers the jobs inside the lab. Other kinds of access are given from the Admin Panel.
-            const list = (res.data?.assignableRoles || []).map(row => row.key || row.role).filter(role => JOB_WORDS[role]);
+            const list = (res.data?.assignableRoles || []).map(row => row.key || row.role).filter(role => JOB_WORDS[role])
+                .filter(role => !simple || SIMPLE_JOBS.includes(role));
             setRoles(list);
             // A lab with nobody to sign results needs its manager first; after that, technicians are the usual next people.
             const first = needsManager && list.includes('LAB_MANAGER') ? 'LAB_MANAGER' : list.includes('LAB_TECHNICIAN') ? 'LAB_TECHNICIAN' : list[0] || '';
             setForm(current => ({ ...current, role: current.role || first }));
         }).catch(() => {});
-    }, [labId]);
+    }, [labId, simple]);
     const jobWord = role => t(`setupWizard.team.jobs.${role}`, JOB_WORDS[role] || role);
     const change = next => { setForm(next); onDirty?.(Boolean(next.name.trim() || next.email.trim())); };
     const invite = async event => {
@@ -1251,6 +1264,7 @@ function ReadyStep({ labId, readiness, reload, t }) {
 
 export const WIZARD_STEPS = [
     { key: 'welcome', short: 'Welcome', question: "Let's get your lab ready", why: 'When you finish, a real sample can go from reception to a signed certificate. The time left is shown at the top.', Component: WelcomeStep, ownsNext: true },
+    { key: 'version', short: 'Version', question: 'Which version suits your lab?', why: 'The simple version shows only what the basic work of a soil lab needs. The full version shows everything.', Component: VersionStep },
     { key: 'lab', readinessKey: 'lab', short: 'Your lab', question: 'Tell us about your lab', why: 'This name appears on every certificate you send.', Component: LabStep, ownsNext: true,
         skipNote: 'Until this is done, certificates show "My Laboratory" and staff have nobody to write to for help.' },
     { key: 'rules', readinessKey: 'rules', short: 'Quality control', question: 'How strict should quality control be?', why: 'This decides what happens when a quality control result in a batch looks wrong.', Component: RulesStep,

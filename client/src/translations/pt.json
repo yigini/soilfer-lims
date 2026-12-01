@@ -3722,7 +3722,8 @@
       "reception_intakeRules": "Regras de receção e contexto da amostra",
       "qc_controlChartMinPoints": "Mínimo de pontos de base para cartas de controlo",
       "inventory_technicianLotsStartQuarantined": "Novos lotes preparados por técnicos começam em quarentena",
-      "equipment_technicianEventsRequireSignoff": "Eventos de equipamento dos técnicos requerem validação do responsável"
+      "equipment_technicianEventsRequireSignoff": "Eventos de equipamento dos técnicos requerem validação do responsável",
+      "workflow_mode": "Versão do laboratório (simples ou completa)"
     },
     "title": "Políticas",
     "yes": "Sim",
@@ -3826,7 +3827,9 @@
       "REQUIRED": "Obrigatório",
       "NOT_REQUIRED": "Não obrigatório",
       "BLOCK": "Bloquear",
-      "ALLOW": "Permitir"
+      "ALLOW": "Permitir",
+      "SIMPLE": "Versão simples",
+      "ADVANCED": "Versão completa"
     },
     "units": {
       "samples": "amostras",
@@ -3855,7 +3858,8 @@
       "qc_requireBatchQc": "AUTO exige CQ de lote para métodos de medição com critérios de CQ resolvidos habilitados. Uma exceção de método pode exigir ou dispensar a participação no lote e sua avaliação.",
       "qc_calibrationFailAction": "Escolha a ação após falhas na verificação inicial ou contínua da calibração e nos brancos de calibração.",
       "inventory_technicianLotsStartQuarantined": "Retém novos lotes preparados por técnicos até à libertação por um responsável. As receções de stock dos responsáveis mantêm-se iguais.",
-      "equipment_technicianEventsRequireSignoff": "Regista os eventos dos técnicos como pendentes de decisão do responsável. Os eventos falhados exigem sempre essa decisão, em todos os perfis."
+      "equipment_technicianEventsRequireSignoff": "Regista os eventos dos técnicos como pendentes de decisão do responsável. Os eventos falhados exigem sempre essa decisão, em todos os perfis.",
+      "workflow_mode": "A versão simples mostra um menu curto e três funções: gerente, analista e auditor. A versão completa mostra todos os módulos. As duas usam os mesmos dados, por isso pode mudar em qualquer altura."
     },
     "criticality": {
       "CRITICAL": "Crítico",
@@ -6089,6 +6093,11 @@
         "question": "Vamos preparar o seu laboratório",
         "why": "No fim, uma amostra real pode ir da receção até um certificado assinado. O tempo que falta aparece no topo."
       },
+      "version": {
+        "short": "Versão",
+        "question": "Que versão serve melhor ao seu laboratório?",
+        "why": "A versão simples mostra só o que o trabalho básico de um laboratório de solos precisa. A versão completa mostra tudo."
+      },
       "lab": {
         "short": "O seu lab",
         "question": "Fale-nos do seu laboratório",
@@ -6409,5 +6418,22 @@
     "doneTitle": "Palavra-passe alterada",
     "doneBody": "A nova palavra-passe está guardada. Inicie sessão novamente com ela.",
     "signInAgain": "Iniciar sessão novamente"
+  },
+  "labVersion": {
+    "title": "Que versão o seu laboratório usa?",
+    "nowSimple": "O seu laboratório usa a versão simples. Mude para a versão completa quando precisar de mais.",
+    "nowAdvanced": "O seu laboratório usa a versão completa. A versão simples mostra um menu mais curto.",
+    "saveFailed": "Não foi possível guardar. Tente novamente.",
+    "saving": "A guardar…",
+    "sameData": "As duas versões usam as mesmas amostras, os mesmos resultados e o mesmo histórico. Pode mudar em qualquer altura sem perder nada.",
+    "SIMPLE": {
+      "title": "Versão simples",
+      "tag": "Boa para um laboratório pequeno",
+      "body": "Três funções: um gerente, analistas e um auditor. Um menu curto, só com o que o trabalho básico precisa."
+    },
+    "ADVANCED": {
+      "title": "Versão completa",
+      "body": "Todos os módulos e todas as funções, para laboratórios que precisam do sistema completo."
+    }
   }
 }
