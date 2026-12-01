@@ -149,7 +149,7 @@ describe('simple mode: what people see', () => {
         expect(context).toMatch(/catch \{\s+\/\/ When the answer cannot be read, nothing is hidden\.\s+setState\(ADVANCED\);/);
         expect(context).not.toMatch(/localStorage|sessionStorage/);
         expect(read('main.jsx')).toMatch(/<AuthProvider>[\s\S]*<LabModeProvider>[\s\S]*<App \/>[\s\S]*<\/LabModeProvider>/);
-        expect(read('App.jsx')).toContain('}, { simple: labMode.simple });');
+        expect(read('App.jsx')).toContain('}, { simple: Boolean(labMode?.simple) });');
     });
 
     test('the wizard asks which version, and the Lab setup page can switch at any time', () => {

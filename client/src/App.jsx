@@ -127,7 +127,7 @@ const Layout = ({ children }) => {
     const navItems = buildNavItems(user, t, {
         LayoutDashboard, Package, TestTube2, ClipboardList, Beaker, ShieldAlert,
         FileText, Activity, Monitor, FileSpreadsheet, Table, User, Settings, Info
-    }, { simple: labMode.simple });
+    }, { simple: Boolean(labMode?.simple) });
 
     const sidebarWidth = sidebarCollapsed ? 'w-16' : 'w-64';
     const marginClass = sidebarCollapsed ? 'md:ml-16' : 'md:ml-64';
