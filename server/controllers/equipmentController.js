@@ -10,6 +10,8 @@ exports.getEquipment = async (req, res) => {
     try {
         const { labId, role } = req.user;
         const query = (role === 'SUPER_ADMIN' && !labId) ? {} : (labId ? { labId } : {});
+        // A platform administrator may narrow the register to one laboratory.
+        if (role === 'SUPER_ADMIN' && !labId && typeof req.query.labId === 'string' && req.query.labId) query.labId = req.query.labId;
 
         // Support type / assetType and status filtering
         const typeParam = req.query.type || req.query.assetType;

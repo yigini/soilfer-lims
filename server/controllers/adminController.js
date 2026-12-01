@@ -34,11 +34,17 @@ exports.getSettings = async (req, res) => {
     try {
         let settings = { branding: {}, id: 'global' };
 
+        // A platform administrator setting up one laboratory (the setup wizard) names it;
+        // nobody else can read another laboratory's branding this way.
+        const actingLabId = req.user?.role === 'SUPER_ADMIN' && !req.user.labId && typeof req.query?.labId === 'string' && req.query.labId
+            ? req.query.labId : null;
+        const settingsLabId = actingLabId || req.user?.labId || null;
+
         // Context-aware settings fetching
-        if (req.user && req.user.labId) {
+        if (settingsLabId) {
             // Fetch Lab Settings if user belongs to a lab
             const lab = await prisma.lab.findUnique({
-                where: { id: req.user.labId },
+                where: { id: settingsLabId },
                 select: { branding: true, settings: true }
             });
 
@@ -90,10 +96,18 @@ exports.updateBranding = async (req, res) => {
     };
 
     try {
-        if (req.user.labId) {
+        // A platform administrator setting up one laboratory (the setup wizard) names it,
+        // so that lab's logo is never written into the branding every lab shares.
+        const actingLabId = req.user.role === 'SUPER_ADMIN' && !req.user.labId && typeof req.body.labId === 'string' && req.body.labId
+            ? req.body.labId : null;
+        if (actingLabId && !await prisma.lab.findUnique({ where: { id: actingLabId }, select: { id: true } })) {
+            return res.error(404, 'LAB_NOT_FOUND', 'Laboratory not found');
+        }
+        const brandingLabId = actingLabId || req.user.labId;
+        if (brandingLabId) {
             // Update Lab Specific Branding
             await prisma.lab.update({
-                where: { id: req.user.labId },
+                where: { id: brandingLabId },
                 data: {
                     branding: JSON.stringify(newBranding)
                 }

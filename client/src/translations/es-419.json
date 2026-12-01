@@ -892,7 +892,15 @@
     "username": "Nombre de usuario",
     "password": "Contraseña",
     "signin": "Iniciar Sesión",
-    "error": "Credenciales inválidas"
+    "error": "Credenciales inválidas",
+    "firstRun": {
+      "title": "Bienvenido. Esta es una instalación nueva.",
+      "signIn": "Inicie sesión con el nombre de usuario \"{username}\" y la contraseña de un solo uso creada durante la instalación.",
+      "choose": "Después elige su propia contraseña.",
+      "nextNetwork": "Después le ayudamos a añadir su primer laboratorio y a su responsable.",
+      "nextLab": "Después le guiamos en la preparación de su laboratorio, una pregunta cada vez.",
+      "where": "La persona que instaló SoilFER LIMS tiene la contraseña de un solo uso. Es la que eligió, o se guardó en un archivo privado en el servidor (el registro de arranque indica dónde)."
+    }
   },
   "nav": {
     "dashboard": "Panel de control",
@@ -2443,7 +2451,18 @@
     "unscheduled": "Sin programar",
     "logCalibration": "Registrar calibración",
     "performanceVerification": "Verificación del desempeño",
-    "logVerification": "Registrar verificación"
+    "logVerification": "Registrar verificación",
+    "labLabel": "Laboratorio",
+    "labChoose": "Elija el laboratorio al que pertenece este instrumento",
+    "labNone": "Todavía no hay ningún laboratorio. Añada primero un laboratorio, en el menú \"Configuración del lab\". Un instrumento siempre pertenece a un laboratorio.",
+    "newNote": "Un instrumento nuevo aparece como \"todavía sin configurar\" hasta que registre su primera calibración.",
+    "errors": {
+      "EQUIPMENT_LAB_REQUIRED": "Elija el laboratorio al que pertenece este instrumento.",
+      "LAB_NOT_FOUND": "Ese laboratorio no existe. Recargue la página y elija de nuevo.",
+      "EQUIPMENT_NAME_REQUIRED": "Dé un nombre al instrumento.",
+      "EQUIPMENT_TYPE_REQUIRED": "Elija el tipo de instrumento.",
+      "saveFailed": "El instrumento no se guardó. Compruebe su conexión e inténtelo de nuevo. Si sigue fallando, avise a su administrador."
+    }
   },
   "inventory": {
     "title": "Reactivos e Inventario",
@@ -5747,7 +5766,8 @@
       "referenceSoils": "Muestras de control",
       "team": "Su equipo",
       "tryIt": "Etiquetas",
-      "connections": "Muestras de campo"
+      "connections": "Muestras de campo",
+      "switchOn": "Activación"
     },
     "checks": {
       "LAB_NAME": {
@@ -5823,7 +5843,7 @@
       },
       "KOBO_CONNECTED": {
         "done": "KoboToolbox está conectado.",
-        "todo": "Conecte su formulario de KoboToolbox: abra Proyectos, elija su proyecto y pulse \"Conectar KoboToolbox\"."
+        "todo": "Conecte su formulario de KoboToolbox. El paso \"Muestras de campo\" de la preparación crea el proyecto y la conexión."
       },
       "NO_LABEL_PRINTER": {
         "done": "Su laboratorio no imprime etiquetas.",
@@ -5832,6 +5852,14 @@
       "ANALYSES_CHOSEN": {
         "done": "Su laboratorio hace {count, plural, one {1 análisis} other {# análisis}}.",
         "todo": "Marque los análisis que hace su laboratorio, para que el sistema pregunte solo por esos."
+      },
+      "KOBO_NOT_VERIFIED": {
+        "done": "KoboToolbox está conectado.",
+        "todo": "KoboToolbox no aceptó los datos de la conexión, así que todavía no llegan muestras de campo. Corríjalos en el paso \"Muestras de campo\" de la preparación."
+      },
+      "LAB_SWITCHED_ON": {
+        "done": "El laboratorio está activado.",
+        "todo": "El laboratorio está en pausa o cerrado. Un administrador de la red lo vuelve a activar; hasta entonces, recepción no puede dar un código a una muestra."
       }
     },
     "openWizard": "Configurar paso a paso"
@@ -6001,6 +6029,7 @@
       "email": "Correo electrónico",
       "job": "¿Qué hace esta persona?",
       "addButton": "Añadir y obtener su enlace",
+      "managerInvited": "Cuando un responsable de laboratorio entra por primera vez, esta preparación se abre para esa persona, y todo lo ya respondido se conserva.",
       "pending": "Invitada. Esperando a que abra su enlace.",
       "newLink": "Crear un enlace nuevo",
       "cancelInvite": "Cancelar invitación",
@@ -6010,8 +6039,7 @@
     "connections": {
       "explain": "KoboToolbox es una aplicación de teléfono que algunos proyectos usan para registrar muestras en el campo. Si la usa, las muestras pueden llegar solas a recepción.",
       "yes": "Sí, lo usamos",
-      "no": "No, no lo usamos",
-      "yesNext": "Muy bien. Para conectar un formulario hacen falta su proyecto y su clave de KoboToolbox, así que se hace después de la configuración: abra Proyectos, elija su proyecto y pulse \"Conectar KoboToolbox\". Queda en su lista hasta entonces."
+      "no": "No, no lo usamos"
     },
     "tryIt": {
       "step1": "Elija el tamaño de etiqueta que usa e imprima la etiqueta de prueba de abajo.",
@@ -6157,7 +6185,8 @@
       "hint": "Marque solo lo que su laboratorio hace realmente hoy. Los pasos siguientes preguntan por instrumentos y muestras de control solo para estos análisis. Puede añadir más en cualquier momento.",
       "save": "Guardar {count, plural, one {1 análisis} other {# análisis}} y continuar",
       "needMethod": "Elija primero un método para {name}.",
-      "yourList": "Su lista ({count}):"
+      "yourList": "Su lista ({count}):",
+      "noCatalogue": "Esta instalación todavía no tiene lista de análisis, así que no hay nada que elegir. El catálogo estándar no se cargó al instalar SoilFER LIMS. Pida a quien lo instaló que cargue el catálogo y después vuelva a este paso."
     },
     "packages": {
       "chooseFirst": "Primero marque los análisis que hace su laboratorio. Los paquetes se crean a partir de esa lista.",
@@ -6171,7 +6200,67 @@
       "save": "Guardar el paquete ({count, plural, one {1 análisis} other {# análisis}})"
     },
     "close": "Cerrar",
-    "toDashboard": "Ir al panel"
+    "toDashboard": "Ir al panel",
+    "settingUpLab": "Preparando {name}",
+    "changeLab": "Cambiar de laboratorio",
+    "openLabWhenOn": "Este botón funciona cuando un administrador de la red vuelva a activar el laboratorio.",
+    "firstLab": {
+      "noneTitle": "Añada su primer laboratorio",
+      "noneWhy": "Esta instalación sirve a una red de laboratorios y todavía no tiene ninguno. No se puede preparar nada más hasta que exista el primer laboratorio, así que lo crea aquí.",
+      "pickTitle": "¿Qué laboratorio quiere preparar?",
+      "pickWhy": "Usted atiende varios laboratorios. La preparación siempre trabaja en uno solo, así que elija cuál.",
+      "off": "Aún no activado",
+      "another": "Añadir otro laboratorio",
+      "name": "El nombre del laboratorio, tal como debe aparecer en los certificados",
+      "code": "Código corto",
+      "codeHelp": "2 a 10 letras o números. Empieza todos los códigos de muestra de este laboratorio y no se puede cambiar después.",
+      "codeInvalid": "El código corto necesita de 2 a 10 letras mayúsculas o números, sin espacios.",
+      "country": "País",
+      "countryHelp": "Los usuarios nacionales ven los laboratorios de su país. Escríbalo igual para todos los laboratorios de un mismo país.",
+      "create": "Crear el laboratorio",
+      "createdTitle": "{name} está creado.",
+      "createdBody": "Falta prepararlo: sus análisis, el control de calidad, los instrumentos y el equipo. ¿Quién lo hace?",
+      "selfTitle": "Lo preparo yo, ahora",
+      "selfBody": "Usted responde las preguntas por este laboratorio. Aun así puede invitar a su responsable por el camino.",
+      "inviteTitle": "Su responsable lo prepara",
+      "inviteBody": "Usted invita ahora al responsable del laboratorio. Cuando entre por primera vez, esta preparación se abre para esa persona.",
+      "switchNote": "Un laboratorio nuevo empieza desactivado. Se activa solo cuando termina su configuración y el laboratorio se abre en el último paso."
+    },
+    "kobo": {
+      "title": "Conecte su formulario de KoboToolbox",
+      "needs": "Las muestras de campo siempre pertenecen a un proyecto. Por eso esta página necesita un proyecto y, después, los datos de su formulario de KoboToolbox. Si todavía no tiene proyecto, lo crea aquí mismo.",
+      "loadFailed": "Sus proyectos no se cargaron. Recargue la página.",
+      "project": "¿A qué proyecto pertenecen las muestras de campo?",
+      "newProject": "Un proyecto nuevo",
+      "firstProject": "Un proyecto nuevo (todavía no tiene ninguno)",
+      "connected": "Este proyecto está conectado al formulario de KoboToolbox {form}. Las nuevas muestras de campo llegan solas a recepción.",
+      "notAccepted": "Los datos del formulario {form} están guardados, pero KoboToolbox no los aceptó, así que todavía no llegan muestras. Revise abajo la dirección del servidor, el ID del formulario y el token. El token debe venir del mismo servidor que el formulario.",
+      "projectName": "Nombre del proyecto",
+      "projectCode": "Código corto del proyecto",
+      "projectCodeHelp": "Letras mayúsculas, números y guiones. No se puede cambiar después.",
+      "codeInvalid": "El código del proyecto necesita de 2 a 40 letras mayúsculas, números o guiones.",
+      "serverInvalid": "La dirección del servidor debe empezar por https://",
+      "kind": "¿Qué tipo de proyecto es?",
+      "kindSoilfer": "Un proyecto nacional SoilFER",
+      "kindSoilferBody": "Las muestras se registran en KoboToolbox en el campo. Recepción solo acepta una muestra que no esté en KoboToolbox como excepción registrada.",
+      "kindOther": "Otro proyecto que usa KoboToolbox",
+      "kindOtherBody": "Las muestras vienen de su formulario de KoboToolbox, sin las reglas adicionales de SoilFER.",
+      "where": "Necesita tres cosas de KoboToolbox. La dirección del servidor es la que ve en su navegador al abrir KoboToolbox. El ID del formulario es el código largo en la dirección de su formulario. El token de la API está en Configuración de la cuenta y, después, Seguridad.",
+      "server": "Dirección de su servidor de KoboToolbox",
+      "formId": "ID del formulario",
+      "token": "Token de la API",
+      "createAndConnect": "Crear el proyecto y conectar",
+      "connect": "Conectar y probar",
+      "later": "¿No tiene el token a mano? Omita este paso. Queda en su lista, y esta página está aquí cuando vuelva.",
+      "needsSwitchOnTitle": "Primero active este laboratorio",
+      "needsSwitchOn": "KoboToolbox solo puede enviar muestras a un laboratorio activado. Termine los demás pasos y abra el laboratorio en el último paso, lo que lo activa. Después vuelva aquí para conectar su formulario. Este paso se queda en su lista hasta entonces.",
+      "goSwitchOn": "Ir al último paso"
+    },
+    "switchOn": {
+      "title": "{name} todavía no está activado.",
+      "paused": "Este laboratorio fue pausado o cerrado. Un administrador de la red lo vuelve a activar desde Gestión de laboratorio.",
+      "auto": "Un laboratorio nuevo empieza desactivado, para que no se reciba ninguna muestra real por error. Se activa solo cuando usted abre el laboratorio con el botón al final de esta página. Hasta entonces, recepción no puede dar un código a una muestra."
+    }
   },
   "qrScanner": {
     "title": "Escanear ID de muestra",
@@ -6301,5 +6390,24 @@
         "question": "Se crea el certificado"
       }
     }
+  },
+  "passwordChange": {
+    "title": "Actualización de seguridad obligatoria",
+    "why": "La contraseña con la que acaba de entrar solo servía para empezar. Elija su propia contraseña para continuar. Solo usted debe conocerla.",
+    "current": "Contraseña Temporal Actual",
+    "currentHint": "Ingrese la contraseña temporal",
+    "new": "Nueva contraseña personal",
+    "newHint": "Al menos {count} caracteres",
+    "confirm": "Confirme la nueva contraseña",
+    "confirmHint": "Repita la nueva contraseña",
+    "saving": "Guardando…",
+    "save": "Actualizar e Ingresar",
+    "signOut": "Cancelar y cerrar sesión",
+    "tooShort": "Su nueva contraseña necesita al menos {count} caracteres.",
+    "mismatch": "Las dos contraseñas nuevas no son iguales.",
+    "failed": "Su contraseña no se cambió. Revise e inténtelo de nuevo.",
+    "doneTitle": "Contraseña Actualizada",
+    "doneBody": "Su nueva contraseña está guardada. Inicie sesión de nuevo con ella.",
+    "signInAgain": "Iniciar Sesión Nuevamente"
   }
 }

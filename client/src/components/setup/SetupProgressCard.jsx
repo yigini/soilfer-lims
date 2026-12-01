@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { Link, Navigate } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useLabReadiness, resultSentence } from './useLabReadiness';
-import { setupLaterChosen } from './setupLater';
+import { setupLaterChosen, NO_LAB } from './setupLater';
 
 // Shown on a manager's dashboard until their lab has nothing left to set up.
 // While something still blocks a first real sample, the manager is taken
@@ -15,6 +16,17 @@ export default function SetupProgressCard() {
     const { t } = useLanguage();
     const canSee = ['LAB_MANAGER', 'SUPER_ADMIN'].includes(user?.role) && Boolean(user?.labId) && hasPermission('MANAGE_BRANDING');
     const { data } = useLabReadiness(canSee ? user.labId : null);
+    // A platform administrator on a new network has no laboratory at all yet.
+    // Setup is where the first one is made, so they are taken there once per session.
+    const platformAdmin = user?.role === 'SUPER_ADMIN' && !user?.labId;
+    const [labCount, setLabCount] = useState(null);
+    useEffect(() => {
+        if (!platformAdmin) return undefined;
+        let current = true;
+        axios.get('/api/labs').then(res => { if (current && Array.isArray(res.data)) setLabCount(res.data.length); }).catch(() => {});
+        return () => { current = false; };
+    }, [platformAdmin]);
+    if (platformAdmin && labCount === 0 && !setupLaterChosen(NO_LAB)) return <Navigate to="/setup/wizard" replace />;
     if (!canSee || !data || data.result === 'READY') return null;
     const almost = data.result === 'ALMOST';
     if (almost && !data.opened && !setupLaterChosen(user.labId)) return <Navigate to="/setup/wizard" replace />;

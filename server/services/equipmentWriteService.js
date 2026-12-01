@@ -32,6 +32,21 @@ async function addEquipment(user, body, { db = prisma } = {}) {
         }
     }
 
+    // Say what is missing instead of letting the database refuse the row with a bare failure.
+    // A platform administrator has no laboratory of their own, so they must name one.
+    if (!targetLabId) {
+        throw inputError(400, { code: 'EQUIPMENT_LAB_REQUIRED', error: 'Choose the laboratory this instrument belongs to.' });
+    }
+    if (!(await db.lab.findUnique({ where: { id: String(targetLabId) }, select: { id: true } }))) {
+        throw inputError(400, { code: 'LAB_NOT_FOUND', error: 'That laboratory does not exist.' });
+    }
+    if (typeof name !== 'string' || !name.trim()) {
+        throw inputError(400, { code: 'EQUIPMENT_NAME_REQUIRED', error: 'Give the instrument a name.' });
+    }
+    if (typeof assetType !== 'string' || !assetType.trim()) {
+        throw inputError(400, { code: 'EQUIPMENT_TYPE_REQUIRED', error: 'Choose the type of instrument.' });
+    }
+
     const asset = await db.equipmentAsset.create({
         data: {
             id: uuidv4(),

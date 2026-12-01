@@ -5,9 +5,11 @@ import { minimumPasswordLength } from '../lib/passwordPolicy';
 import { useAuth } from '../context/AuthContext';
 import { Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import { useDialog } from '../context/DialogContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const ForcePasswordChangeModal = () => {
     const { user, logout } = useAuth();
+    const { t } = useLanguage();
     const minPasswordLength = minimumPasswordLength(user);
     const { showDialog } = useDialog();
 
@@ -25,12 +27,12 @@ const ForcePasswordChangeModal = () => {
         setError('');
 
         if ([...newPassword].length < minPasswordLength) {
-            setError('New password must be at least ' + minPasswordLength + ' characters long');
+            setError(t('passwordChange.tooShort', { count: minPasswordLength }, 'Your new password needs at least {count} characters.'));
             return;
         }
 
         if (newPassword !== confirmPassword) {
-            setError('New passwords do not match');
+            setError(t('passwordChange.mismatch', 'The two new passwords are not the same.'));
             return;
         }
 
@@ -42,17 +44,17 @@ const ForcePasswordChangeModal = () => {
             });
 
             showDialog({
-                title: 'Password Changed',
-                message: 'Your password has been updated successfully. Please log in with your new password.',
+                title: t('passwordChange.doneTitle', 'Password Changed'),
+                message: t('passwordChange.doneBody', 'Your new password is saved. Please sign in again with it.'),
                 type: 'success',
-                confirmText: 'Log In Again',
+                confirmText: t('passwordChange.signInAgain', 'Log In Again'),
                 onConfirm: () => {
                     logout(); // Force re-login with clean state
                 }
             });
 
         } catch (err) {
-            setError(err.response?.data?.message || err.response?.data?.error || 'Failed to change password');
+            setError(err.response?.data?.message || err.response?.data?.error || t('passwordChange.failed', 'Your password was not changed. Please check and try again.'));
             setLoading(false);
         }
     };
@@ -67,9 +69,9 @@ const ForcePasswordChangeModal = () => {
                     <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-md border border-white/20 shadow-xl">
                         <Lock className="text-white" size={40} />
                     </div>
-                    <h2 className="text-3xl font-black text-white mb-2 leading-tight">Security Update Required</h2>
+                    <h2 className="text-3xl font-black text-white mb-2 leading-tight">{t('passwordChange.title', 'Security Update Required')}</h2>
                     <p className="text-emerald-100/80 text-sm font-medium">
-                        Your password was reset by an administrator. Please establish a private password to continue.
+                        {t('passwordChange.why', 'The password you just signed in with was only for getting started. Choose your own password to continue. Only you should know it.')}
                     </p>
                 </div>
 
@@ -83,37 +85,37 @@ const ForcePasswordChangeModal = () => {
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-wider text-sf-muted ml-1">Current Temporary Password</label>
+                            <label className="text-xs font-black uppercase tracking-wider text-sf-muted ml-1">{t('passwordChange.current', 'Current Temporary Password')}</label>
                             <input
                                 type="password"
                                 value={currentPassword}
                                 onChange={e => setCurrentPassword(e.target.value)}
                                 className="w-full p-4 bg-sf-canvas border-2 border-sf-divider focus:border-sf-primary focus:ring-4 focus:ring-sf-primary/10 rounded-2xl outline-none transition-all font-semibold text-sf-text placeholder:text-sf-muted"
-                                placeholder="Enter temp password"
+                                placeholder={t('passwordChange.currentHint', 'Enter temp password')}
                                 required
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-wider text-sf-muted ml-1">New Private Password</label>
+                            <label className="text-xs font-black uppercase tracking-wider text-sf-muted ml-1">{t('passwordChange.new', 'New Private Password')}</label>
                             <input
                                 type="password"
                                 value={newPassword}
                                 onChange={e => setNewPassword(e.target.value)}
                                 className="w-full p-4 bg-sf-canvas border-2 border-sf-divider focus:border-sf-primary focus:ring-4 focus:ring-sf-primary/10 rounded-2xl outline-none transition-all font-semibold text-sf-text placeholder:text-sf-muted"
-                                placeholder={'Min. ' + minPasswordLength + ' characters'}
+                                placeholder={t('passwordChange.newHint', { count: minPasswordLength }, 'Min. {count} characters')}
                                 required
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-wider text-sf-muted ml-1">Confirm New Password</label>
+                            <label className="text-xs font-black uppercase tracking-wider text-sf-muted ml-1">{t('passwordChange.confirm', 'Confirm New Password')}</label>
                             <input
                                 type="password"
                                 value={confirmPassword}
                                 onChange={e => setConfirmPassword(e.target.value)}
                                 className="w-full p-4 bg-sf-canvas border-2 border-sf-divider focus:border-sf-primary focus:ring-4 focus:ring-sf-primary/10 rounded-2xl outline-none transition-all font-semibold text-sf-text placeholder:text-sf-muted"
-                                placeholder="Repeat new password"
+                                placeholder={t('passwordChange.confirmHint', 'Repeat new password')}
                                 required
                             />
                         </div>
@@ -125,7 +127,7 @@ const ForcePasswordChangeModal = () => {
                                 ${loading ? 'opacity-75 cursor-not-allowed' : ''}
                             `}
                         >
-                            {loading ? 'Securing Account...' : 'Update & Access System'}
+                            {loading ? t('passwordChange.saving', 'Securing Account...') : t('passwordChange.save', 'Update & Access System')}
                         </button>
                     </form>
 
@@ -133,7 +135,7 @@ const ForcePasswordChangeModal = () => {
                         onClick={logout}
                         className="w-full mt-6 py-2 text-sm font-bold text-sf-muted hover:text-sf-text transition-colors"
                     >
-                        Cancel & Sign Out
+                        {t('passwordChange.signOut', 'Cancel & Sign Out')}
                     </button>
                 </div>
             </div>

@@ -892,7 +892,15 @@
     "username": "Username",
     "password": "Password",
     "signin": "Sign In",
-    "error": "Invalid credentials"
+    "error": "Invalid credentials",
+    "firstRun": {
+      "title": "Welcome. This is a new installation.",
+      "signIn": "Sign in with the username \"{username}\" and the one-time password made during installation.",
+      "choose": "You then choose your own password.",
+      "nextNetwork": "After that we help you add your first laboratory and its manager.",
+      "nextLab": "After that we guide you through setting up your lab, one question at a time.",
+      "where": "The person who installed SoilFER LIMS has the one-time password. It is the one they chose, or it was saved in a private file on the server (the start-up log says where)."
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -2443,7 +2451,18 @@
     "unscheduled": "Unscheduled",
     "logCalibration": "Log calibration",
     "performanceVerification": "Performance verification",
-    "logVerification": "Log verification"
+    "logVerification": "Log verification",
+    "labLabel": "Laboratory",
+    "labChoose": "Choose the laboratory this instrument belongs to",
+    "labNone": "There is no laboratory yet. Add a laboratory first, in the \"Lab setup\" menu. An instrument always belongs to one laboratory.",
+    "newNote": "A new instrument shows as \"not set up yet\" until you log its first calibration.",
+    "errors": {
+      "EQUIPMENT_LAB_REQUIRED": "Choose the laboratory this instrument belongs to.",
+      "LAB_NOT_FOUND": "That laboratory does not exist. Reload the page and choose again.",
+      "EQUIPMENT_NAME_REQUIRED": "Give the instrument a name.",
+      "EQUIPMENT_TYPE_REQUIRED": "Choose the type of instrument.",
+      "saveFailed": "The instrument was not saved. Check your connection and try again. If it keeps failing, tell your administrator."
+    }
   },
   "inventory": {
     "title": "Reagents & Inventory",
@@ -5747,7 +5766,8 @@
       "referenceSoils": "Control samples",
       "team": "Your team",
       "tryIt": "Labels",
-      "connections": "Field samples"
+      "connections": "Field samples",
+      "switchOn": "Switched on"
     },
     "checks": {
       "LAB_NAME": {
@@ -5823,7 +5843,7 @@
       },
       "KOBO_CONNECTED": {
         "done": "KoboToolbox is connected.",
-        "todo": "Connect your KoboToolbox form: open Projects, choose your project and press \"Connect KoboToolbox\"."
+        "todo": "Connect your KoboToolbox form. The \"Field samples\" step of setup makes the project and the connection."
       },
       "NO_LABEL_PRINTER": {
         "done": "Your lab doesn't print labels.",
@@ -5832,6 +5852,14 @@
       "ANALYSES_CHOSEN": {
         "done": "Your lab runs {count, plural, one {1 analysis} other {# analyses}}.",
         "todo": "Tick the analyses your lab runs, so the system asks only about those."
+      },
+      "KOBO_NOT_VERIFIED": {
+        "done": "KoboToolbox is connected.",
+        "todo": "KoboToolbox did not accept your connection details, so no field samples arrive yet. Correct them in the \"Field samples\" step of setup."
+      },
+      "LAB_SWITCHED_ON": {
+        "done": "The laboratory is switched on.",
+        "todo": "The laboratory is paused or closed. A network administrator switches it back on; until then reception cannot give a sample its code."
       }
     },
     "openWizard": "Set up step by step"
@@ -6001,6 +6029,7 @@
       "email": "Email",
       "job": "What do they do?",
       "addButton": "Add and get their link",
+      "managerInvited": "When a lab manager signs in for the first time, this setup opens for them, with everything already answered kept.",
       "pending": "Invited. Waiting for them to open their link.",
       "newLink": "Make a new link",
       "cancelInvite": "Cancel invitation",
@@ -6010,8 +6039,7 @@
     "connections": {
       "explain": "KoboToolbox is a phone app some projects use to record samples in the field. If you use it, the samples can arrive at reception by themselves.",
       "yes": "Yes, we use it",
-      "no": "No, we don't",
-      "yesNext": "Good. Connecting a form needs your project and your KoboToolbox key, so it is done after setup: open Projects, choose your project and press \"Connect KoboToolbox\". It stays on your list until then."
+      "no": "No, we don't"
     },
     "tryIt": {
       "step1": "Choose the label size you use and print the test label below.",
@@ -6157,7 +6185,8 @@
       "hint": "Tick only what your lab really runs today. The next steps ask about instruments and control samples for these analyses only. You can add more at any time.",
       "save": "Save {count, plural, one {1 analysis} other {# analyses}} and continue",
       "needMethod": "Choose a method for {name} first.",
-      "yourList": "Your list ({count}):"
+      "yourList": "Your list ({count}):",
+      "noCatalogue": "This installation has no list of analyses yet, so there is nothing to choose from. The standard catalogue was not loaded when SoilFER LIMS was installed. Ask the person who installed it to load the catalogue, then come back to this step."
     },
     "packages": {
       "chooseFirst": "First tick the analyses your lab runs. Packages are made from that list.",
@@ -6171,7 +6200,67 @@
       "save": "Save the package ({count, plural, one {1 analysis} other {# analyses}})"
     },
     "close": "Close",
-    "toDashboard": "Go to the dashboard"
+    "toDashboard": "Go to the dashboard",
+    "settingUpLab": "Setting up {name}",
+    "changeLab": "Change laboratory",
+    "openLabWhenOn": "This button works once a network administrator switches the laboratory back on.",
+    "firstLab": {
+      "noneTitle": "Add your first laboratory",
+      "noneWhy": "This installation serves a network of laboratories, and it has none yet. Nothing else can be set up until the first laboratory exists, so you make it here.",
+      "pickTitle": "Which laboratory do you want to set up?",
+      "pickWhy": "You look after several laboratories. Setup always works on one of them, so choose which.",
+      "off": "Not switched on yet",
+      "another": "Add another laboratory",
+      "name": "The laboratory's name, as it should appear on certificates",
+      "code": "Short code",
+      "codeHelp": "2 to 10 letters or numbers. It starts every sample code of this laboratory and cannot be changed later.",
+      "codeInvalid": "The short code needs 2 to 10 capital letters or numbers, without spaces.",
+      "country": "Country",
+      "countryHelp": "National users see the laboratories of their country. Write it the same way for every laboratory of one country.",
+      "create": "Create the laboratory",
+      "createdTitle": "{name} is created.",
+      "createdBody": "It still needs its setup: its analyses, quality control, instruments and team. Who does that?",
+      "selfTitle": "I set it up myself, now",
+      "selfBody": "You answer the questions for this laboratory. You can still invite its manager on the way.",
+      "inviteTitle": "Its manager sets it up",
+      "inviteBody": "You invite the lab manager now. When they sign in for the first time, this setup opens for them.",
+      "switchNote": "A new laboratory starts switched off. It switches on by itself when its setup is finished and the lab is opened at the last step."
+    },
+    "kobo": {
+      "title": "Connect your KoboToolbox form",
+      "needs": "Field samples always belong to a project. So this page needs a project, and then the details of your KoboToolbox form. If you have no project yet, you make it right here.",
+      "loadFailed": "Your projects did not load. Please reload the page.",
+      "project": "Which project do the field samples belong to?",
+      "newProject": "A new project",
+      "firstProject": "A new project (you have none yet)",
+      "connected": "This project is connected to the KoboToolbox form {form}. New field samples arrive at reception by themselves.",
+      "notAccepted": "The details for form {form} are saved, but KoboToolbox did not accept them, so no samples arrive yet. Check the server address, the form ID and the token below. The token must come from the same server as the form.",
+      "projectName": "Name of the project",
+      "projectCode": "Short code of the project",
+      "projectCodeHelp": "Capital letters, numbers and hyphens. It cannot be changed later.",
+      "codeInvalid": "The project code needs 2 to 40 capital letters, numbers or hyphens.",
+      "serverInvalid": "The server address must start with https://",
+      "kind": "What kind of project is it?",
+      "kindSoilfer": "A SoilFER country project",
+      "kindSoilferBody": "Samples are registered in KoboToolbox in the field. Reception takes a sample that is not in KoboToolbox only as a recorded exception.",
+      "kindOther": "Another project that uses KoboToolbox",
+      "kindOtherBody": "Samples come from your KoboToolbox form, without the extra SoilFER rules.",
+      "where": "From KoboToolbox you need three things. The server address is what you see in your browser when you open KoboToolbox. The form ID is the long code in the address of your form. The API token is under Account settings, then Security.",
+      "server": "Address of your KoboToolbox server",
+      "formId": "Form ID",
+      "token": "API token",
+      "createAndConnect": "Create the project and connect",
+      "connect": "Connect and test",
+      "later": "No token at hand? Skip this step. It stays on your list, and this page is here when you come back.",
+      "needsSwitchOnTitle": "First switch on this laboratory",
+      "needsSwitchOn": "KoboToolbox can only send samples to a laboratory that is switched on. Finish the other steps and open the lab at the last step, which switches it on. Then come back here to connect your form. This step stays on your list until then.",
+      "goSwitchOn": "Go to the last step"
+    },
+    "switchOn": {
+      "title": "{name} is not switched on yet.",
+      "paused": "This laboratory was paused or closed. A network administrator switches it back on from Lab Management.",
+      "auto": "A new laboratory starts switched off, so no real sample is received by accident. It switches on by itself when you open the lab with the button at the bottom of this page. Until then reception cannot give a sample its code."
+    }
   },
   "qrScanner": {
     "title": "Scan Sample ID",
@@ -6301,5 +6390,24 @@
         "question": "The certificate is made"
       }
     }
+  },
+  "passwordChange": {
+    "title": "Security Update Required",
+    "why": "The password you just signed in with was only for getting started. Choose your own password to continue. Only you should know it.",
+    "current": "Current Temporary Password",
+    "currentHint": "Enter temp password",
+    "new": "New Private Password",
+    "newHint": "Min. {count} characters",
+    "confirm": "Confirm New Password",
+    "confirmHint": "Repeat new password",
+    "saving": "Securing Account...",
+    "save": "Update & Access System",
+    "signOut": "Cancel & Sign Out",
+    "tooShort": "Your new password needs at least {count} characters.",
+    "mismatch": "The two new passwords are not the same.",
+    "failed": "Your password was not changed. Please check and try again.",
+    "doneTitle": "Password Changed",
+    "doneBody": "Your new password is saved. Please sign in again with it.",
+    "signInAgain": "Log In Again"
   }
 }
