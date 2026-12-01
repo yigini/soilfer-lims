@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.18.0] - 2026-11-30
+
+### Added
+- Open delivery-box intake from a project reception session. Select samples awaiting arrival or paste sample IDs, and review holds before submission (#507).
+- Configure D1 and D2 depth ranges in project settings. Reception uses the configured range when a Kobo sample supplies only a layer code and records when a project default was applied (#507).
+- In Lab setup, select the analyses and methods your lab uses and build packages from that list. Readiness uses the selected analyses to identify required instruments and control sample values (#509).
+
+### Changed
+- The setup wizard explains unfinished steps, warns about unsaved edits, and records when the lab opens. It includes forms for instruments and staff, and records calibration outcomes only when the manager confirms a pass or fail (#509).
+
+### Fixed
+- Reload a stale tab when another tab changes or removes the signed-in identity. Refreshing the same user's session keeps the tab open (#511).
+
 ## [1.17.0] - 2026-11-30
 
 ### Added

@@ -1,10 +1,17 @@
-# Release Notes (1.11–1.17)
+# Release Notes (1.11–1.18)
 
-This page summarizes what laboratory staff, managers, and server administrators will notice in SoilFER-LIMS **1.17.0**, followed by earlier updates.
+This page summarizes what laboratory staff, managers, and server administrators will notice in SoilFER-LIMS **1.18.0**, followed by earlier updates.
 
 For step-by-step update instructions, see [Updating SoilFER-LIMS](./updates.md).
 
 ---
+
+## Version 1.18.0 — 2026-11-30
+
+- **Receive a box from a project.** Open a project reception session and choose **Receive a box**. Add individual samples awaiting arrival or paste sample IDs from the courier sheet. Review held samples before submitting the box.
+- **Set Kobo layer depths per project.** Enter the centimetre ranges for D1 and D2 in project settings. Reception carries forward a recorded depth when available. It uses and labels the project default when the sample carries only a layer code.
+- **Set up the analyses your lab runs.** Choose the analyses and methods in **Lab setup**, then build reception packages from that list. The wizard explains unfinished steps, warns before leaving unsaved changes, and shows a finish page when the lab opens.
+- **Keep the signed-in user consistent across tabs.** If the account changes in another tab, older tabs reload so the displayed user and permissions match the active session.
 
 ## Version 1.17.0 — 2026-11-30
 
