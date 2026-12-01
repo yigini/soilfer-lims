@@ -103,6 +103,27 @@ describe('Samples deletion eligibility', () => {
         await click([...document.querySelectorAll('button')].find(button => button.textContent === english.common.delete));
         await React.act(async () => jest.advanceTimersByTimeAsync(10_000));
         expect(api.delete).toHaveBeenCalledWith('/api/samples/RECEIVED', expect.any(Object));
+        // #501: a known refusal is explained in plain words instead of the raw server text.
+        expect(showDialog).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', message: english.samples.deleteBlockedAccepted }));
+    });
+
+    test('#501 the bulk bar counts the selection and explains why accepted samples are not deleted', async () => {
+        await click(byRow('ACCEPTED').querySelector('input[type="checkbox"]'));
+        expect(t).toHaveBeenCalledWith('samples.samplesSelected', { count: 1 });
+        const note = document.querySelector('[data-testid="samples-bulk-delete-note"]');
+        expect(note.textContent).toContain(english.samples.deleteOnlyIntakeHint);
+        expect(t).toHaveBeenCalledWith('samples.deleteSomeBlocked', { count: 1 });
+        await click(byRow('RECEIVED').querySelector('input[type="checkbox"]'));
+        expect(t).toHaveBeenCalledWith('samples.samplesSelected', { count: 2 });
+    });
+
+    test('#501 an unknown refusal still shows the server message', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        const message = 'Something unexpected.';
+        api.delete.mockRejectedValue({ response: { data: { error: 'SOMETHING_ELSE', message } } });
+        await click(deleteButton('RECEIVED'));
+        await click([...document.querySelectorAll('button')].find(button => button.textContent === english.common.delete));
+        await React.act(async () => jest.advanceTimersByTimeAsync(10_000));
         expect(showDialog).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', message }));
     });
 });

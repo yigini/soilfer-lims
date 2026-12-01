@@ -808,7 +808,9 @@
     "partialTitle": "Importation partiellement terminée",
     "receiptTitle": "Reçu d’importation",
     "receiptCounts": "{count} spectres enregistrés ; {failed} échecs.",
-    "retryFailed": "Vérifier et réessayer les entrées restantes"
+    "retryFailed": "Vérifier et réessayer les entrées restantes",
+    "physicalQuantityYAxis": "Grandeur physique (axe Y)",
+    "physicalQuantityHelp": "La grandeur physique est ce que mesurent les valeurs spectrales sur l'axe Y. Choisissez la grandeur indiquée dans l'export de votre instrument. Ce choix s'applique à tous les spectres du fichier."
   },
   "numbers": {
     "ambiguous": "Précisez le séparateur décimal ou de milliers.",
@@ -1455,7 +1457,13 @@
       "attention": "Attention",
       "progress": "Progression",
       "updated": "Mis à jour"
-    }
+    },
+    "deleteBlockedAccepted": "Cet échantillon ne peut pas être supprimé car le laboratoire l'a déjà accepté. Seuls les échantillons encore à la réception peuvent être supprimés, pour que l'historique des échantillons acceptés reste traçable. Pour le renvoyer, ouvrez l'échantillon et utilisez Annuler la réception (responsable du laboratoire).",
+    "deleteBlockedResults": "Cet échantillon ne peut pas être supprimé car il a déjà des résultats. Les résultats sont conservés comme preuve. S'il ne doit pas être analysé, annulez l'échantillon.",
+    "deleteBlockedWork": "Cet échantillon ne peut pas être supprimé car un travail d'analyse a déjà été terminé ou soumis. S'il ne doit pas continuer, annulez l'échantillon.",
+    "deleteBlockedCustody": "Cet échantillon ne peut pas être supprimé car sa manipulation physique (traçabilité) est déjà enregistrée. Cet enregistrement doit être conservé. Annulez plutôt l'échantillon.",
+    "deleteSomeBlocked": "{count, plural, one {1 échantillon sélectionné a déjà été accepté} other {# échantillons sélectionnés ont déjà été acceptés}} par le laboratoire et ne peuvent pas être supprimés.",
+    "deleteOnlyIntakeHint": "Seuls les échantillons encore à la réception peuvent être supprimés. Ainsi, l'historique des échantillons acceptés reste traçable. Pour en renvoyer un, ouvrez-le et utilisez Annuler la réception (responsable du laboratoire)."
   },
   "reception": {
     "notDeclared": "Non déclaré",
@@ -1754,7 +1762,9 @@
     "executeInWorkbench": "Exécuter sur le banc de travail →",
     "constantWeight": "Poids constant",
     "homogenizedFraction": "Fraction homogénéisée",
-    "evidenceNeedsVerification": "La preuve nécessite une vérification"
+    "evidenceNeedsVerification": "La preuve nécessite une vérification",
+    "openWorksheet": "Ouvrir la feuille de travail",
+    "viewWorkAndResults": "Voir le travail et les résultats"
   },
   "queue": {
     "title": "Liste de tâches",
@@ -2071,7 +2081,17 @@
       "manageCatalogue": "Gérer les définitions du catalogue",
       "selectPackage": "Sélectionner le forfait d'analyse",
       "changePackage": "Changer de forfait",
-      "configurePlan": "Configurer le plan analytique"
+      "configurePlan": "Configurer le plan analytique",
+      "createPackage": "Créer un paquet d'analyses",
+      "createPackageHint": "Un paquet est un ensemble d'analyses que la réception peut commander en un clic. Donnez-lui un nom et cochez ses analyses.",
+      "packageName": "Nom du paquet",
+      "packageAnalyses": "Analyses de ce paquet",
+      "savePackage": "Enregistrer le paquet ({count, plural, one {1 analyse} other {# analyses}})",
+      "createPackageFailed": "Le paquet n'a pas été enregistré. Veuillez réessayer.",
+      "cannotCreatePackage": "Seuls les responsables de laboratoire peuvent créer de nouveaux paquets d'analyses. Vous pouvez quand même choisir un paquet existant.",
+      "createPackageWhere": "Besoin d'un nouveau paquet ? Utilisez « Créer un paquet d'analyses » dans l'onglet Plan d'analyse.",
+      "noAnalysesInScope": "Votre laboratoire n'a encore aucune analyse prête à commander. Cochez d'abord dans la configuration du laboratoire les analyses que vous réalisez.",
+      "openLabSetup": "Ouvrir la configuration du laboratoire"
     },
     "team": {
       "scopedNotice": "You are viewing your laboratory’s participation. Other laboratories’ staff and internal sample details are isolated.",
@@ -5780,15 +5800,18 @@
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 personne vérifie et signe} other {# personnes vérifient et signent}} les résultats.",
-        "todo": "Ajoutez un responsable de laboratoire qui vérifie et signe les résultats."
+        "todo": "Ajoutez un responsable de laboratoire qui vérifie et signe les résultats.",
+        "waiting": "{invited, plural, one {1 personne a été invitée} other {# personnes ont été invitées}} à vérifier et signer les résultats. Elles doivent encore ouvrir leur lien."
       },
       "PERSON_RECEIVES": {
         "done": "{count, plural, one {1 personne reçoit} other {# personnes reçoivent}} les échantillons.",
-        "todo": "Ajoutez les personnes qui reçoivent les échantillons. Pour l'instant, seul le responsable peut le faire."
+        "todo": "Ajoutez les personnes qui reçoivent les échantillons. Pour l'instant, seul le responsable peut le faire.",
+        "waiting": "{invited, plural, one {1 personne a été invitée} other {# personnes ont été invitées}} à recevoir les échantillons. Elles doivent encore ouvrir leur lien."
       },
       "PERSON_TESTS": {
         "done": "{count, plural, one {1 personne fait} other {# personnes font}} les analyses.",
-        "todo": "Ajoutez les personnes qui font les analyses. Pour l'instant, seul le responsable peut le faire."
+        "todo": "Ajoutez les personnes qui font les analyses. Pour l'instant, seul le responsable peut le faire.",
+        "waiting": "{invited, plural, one {1 personne a été invitée} other {# personnes ont été invitées}} à faire les analyses. Elles doivent encore ouvrir leur lien."
       },
       "EVERYONE_SIGNED_IN": {
         "done": "Tout le monde s'est connecté et a choisi son mot de passe.",
@@ -5977,7 +6000,12 @@
       "name": "Nom complet",
       "email": "E-mail",
       "job": "Que fait cette personne ?",
-      "addButton": "Ajouter et obtenir son lien"
+      "addButton": "Ajouter et obtenir son lien",
+      "pending": "Invitée. En attente de l’ouverture de son lien.",
+      "newLink": "Créer un nouveau lien",
+      "cancelInvite": "Annuler l'invitation",
+      "newLinkHint": "Un nouveau lien remplace l'ancien, qui ne fonctionne plus.",
+      "refresh": "Vérifier à nouveau"
     },
     "connections": {
       "explain": "KoboToolbox est une application mobile que certains projets utilisent pour enregistrer les échantillons sur le terrain. Si vous l'utilisez, les échantillons peuvent arriver d'eux-mêmes à la réception.",

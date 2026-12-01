@@ -559,8 +559,11 @@ const SpectraBatchUpload = ({
                     </div>
                 </div>
 
-                <label className="mb-4 block text-sm font-medium">
-                    {t('spectralWorkflow.physicalQuantity')}
+                <label className="mb-4 block text-sm font-medium" data-testid="spectral-quantity-field">
+                    {t('spectralWorkflow.physicalQuantityYAxis', 'Physical quantity (Y-axis)')} <span className="text-red-600" aria-hidden="true">*</span>
+                    <span className="mt-0.5 block text-xs font-normal text-sf-muted">
+                        {t('spectralWorkflow.physicalQuantityHelp', 'Physical quantity is what the spectral values measure on the Y-axis. Choose the quantity stated in your instrument export. This choice applies to every scan in the file.')}
+                    </span>
                     <select
                         required
                         disabled={loading}

@@ -9,7 +9,11 @@ import { FlaskConical, Layers, Tag } from 'lucide-react';
 
 const AnalysisConfig = () => {
     const { t } = useLanguage();
-    const [view, setView] = useState('analyses'); // analyses, groups, categories
+    // #493: the Analysis Plan links straight to the packages with ?view=groups.
+    const [view, setView] = useState(() => {
+        const requested = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('view') : null;
+        return ['analyses', 'groups', 'categories'].includes(requested) ? requested : 'analyses';
+    });
     const { analyses } = useAnalysisCatalogue();
     const [counts, setCounts] = useState({ groups: '…', categories: '…' });
     useEffect(() => {

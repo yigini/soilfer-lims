@@ -365,6 +365,21 @@ const Samples = () => {
 
     // --- Delete Flow ---
 
+    // Deletes are kept to samples still at intake on purpose: once a sample is accepted
+    // its custody and work history must stay traceable. Explain that in plain words.
+    const deleteErrorMessage = (err, fallback) => {
+        const code = err.response?.data?.error;
+        const known = {
+            ILLEGAL_STATUS_TRANSITION: 'samples.deleteBlockedAccepted',
+            CANNOT_DELETE_SAMPLE_WITH_RESULTS: 'samples.deleteBlockedResults',
+            ACTIVE_WORK_IN_PROGRESS: 'samples.deleteBlockedWork',
+            SAMPLE_CUSTODY_RETAINED: 'samples.deleteBlockedCustody'
+        };
+        if (known[code]) return t(known[code]);
+        return err.response?.data?.message || (typeof code === 'string' ? code : null) || fallback;
+    };
+    const blockedSelectedCount = selected.length - selectedDeletableIds.length;
+
     const initiateDelete = (id) => {
         setDeleteTarget(id);
     };
@@ -416,7 +431,7 @@ const Samples = () => {
             fetchData();
         } catch (err) {
             console.error("Failed to delete sample", err);
-            const msg = err.response?.data?.message || err.response?.data?.error || t('samples.deleteFailed');
+            const msg = deleteErrorMessage(err, t('samples.deleteFailed'));
             showDialog({ title: t('common.error', 'Error'), message: msg, type: 'error' });
             // Revert UI if failed
             undoDelete(id);
@@ -450,7 +465,7 @@ const Samples = () => {
             fetchData();
         } catch (err) {
             console.error("Batch delete failed", err);
-            const message = err.response?.data?.message || err.response?.data?.error || t('samples.batchDeleteFailed');
+            const message = deleteErrorMessage(err, t('samples.batchDeleteFailed'));
             showDialog({ title: t('common.error', 'Error'), message, type: 'error' });
         } finally {
             setLoading(false);
@@ -462,18 +477,17 @@ const Samples = () => {
             {/* Floating Bulk Actions Bar */}
             {selected.length > 0 && user?.role === 'SUPER_ADMIN' && (
                 <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-bottom-8 duration-300 w-[calc(100%-2rem)] max-w-lg md:w-auto md:max-w-none">
-                    <div className="bg-sf-raised border border-sf-divider shadow-2xl rounded-2xl px-4 md:px-6 py-3 md:py-4 flex items-center gap-4 md:gap-8 backdrop-blur-xl text-sf-text">
-                        <div className="flex items-center gap-3 border-r border-sf-divider pr-8">
-                            <div className="bg-emerald-500 text-white text-xs font-bold h-6 w-6 flex items-center justify-center rounded-full shadow-lg shadow-emerald-500/20">
-                                {selected.length}
-                            </div>
-                            <span className="text-sf-text font-medium text-sm">{t('samples.samplesSelected', 'Samples Selected')}</span>
+                    <div className="bg-sf-raised border border-sf-divider shadow-2xl rounded-2xl px-4 md:px-6 py-3 md:py-4 backdrop-blur-xl text-sf-text md:max-w-xl" data-testid="samples-bulk-bar">
+                        <div className="flex items-center gap-4 md:gap-6">
+                        <div className="flex items-center gap-3 border-r border-sf-divider pr-4 md:pr-6 whitespace-nowrap">
+                            <span className="text-sf-text font-medium text-sm">{t('samples.samplesSelected', { count: selected.length })}</span>
                         </div>
 
                         <div className="flex items-center gap-4">
                             <button
                                 onClick={handleBatchDelete}
                                 disabled={loading || !selectedDeletableIds.length}
+                                title={blockedSelectedCount > 0 ? t('samples.deleteOnlyIntakeHint') : undefined}
                                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-all duration-200 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed group"
                             >
                                 <Trash2 size={18} className="transition-transform group-hover:scale-110" />
@@ -487,6 +501,13 @@ const Samples = () => {
                                 {t('common.cancel', 'Cancel')}
                             </button>
                         </div>
+                        </div>
+                        {blockedSelectedCount > 0 && (
+                            <p className="mt-2 text-xs leading-relaxed text-sf-muted" role="note" data-testid="samples-bulk-delete-note">
+                                {t('samples.deleteSomeBlocked', { count: blockedSelectedCount })}{' '}
+                                {t('samples.deleteOnlyIntakeHint')}
+                            </p>
+                        )}
                     </div>
                 </div>
             )}
