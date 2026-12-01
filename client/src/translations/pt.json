@@ -5202,7 +5202,17 @@
       "add": "Adicionar {count} à caixa"
     },
     "depth": "Profundidade",
-    "projectDefault": "valor do projeto"
+    "projectDefault": "valor do projeto",
+    "samplingDate": "Data de colheita",
+    "landUse": "Uso da terra",
+    "bagSamplingDate": "Data de colheita de {id}",
+    "bagLandUse": "Uso da terra de {id}",
+    "boxValue": "caixa",
+    "useBoxValue": "usar valor da caixa",
+    "sameAsBox": "Igual à caixa ({value})",
+    "bagDetailsMissing": "Alguns sacos não têm data de colheita ou uso da terra. Preencha-os nos dados da caixa ou na lista: {ids}",
+    "dateUnreadable": "Não foi possível ler esta data. Use AAAA-MM-DD ou DD/MM/AAAA, ou indique-a na lista.",
+    "perBagHint": "Estes são os valores de toda a caixa. Se alguns sacos foram colhidos noutro dia ou noutro campo, altere a data ou o uso da terra desses sacos na lista abaixo."
   },
   "labDirectory": {
     "governance": "Governação da rede de instalações",

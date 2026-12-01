@@ -5202,7 +5202,17 @@
       "add": "Agregar {count} a la caja"
     },
     "depth": "Profundidad",
-    "projectDefault": "valor del proyecto"
+    "projectDefault": "valor del proyecto",
+    "samplingDate": "Fecha de muestreo",
+    "landUse": "Uso del suelo",
+    "bagSamplingDate": "Fecha de muestreo de {id}",
+    "bagLandUse": "Uso del suelo de {id}",
+    "boxValue": "caja",
+    "useBoxValue": "usar valor de la caja",
+    "sameAsBox": "Igual que la caja ({value})",
+    "bagDetailsMissing": "Algunas bolsas no tienen fecha de muestreo o uso del suelo. Complétalos en los datos de la caja o en la lista: {ids}",
+    "dateUnreadable": "No se pudo leer esta fecha. Usa AAAA-MM-DD o DD/MM/AAAA, o indícala en la lista.",
+    "perBagHint": "Estos son los valores de toda la caja. Si algunas bolsas se muestrearon otro día o en otro campo, cambia la fecha o el uso del suelo de esas bolsas en la lista de abajo."
   },
   "labDirectory": {
     "governance": "Gestión de la red de instalaciones",
