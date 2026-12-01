@@ -54,6 +54,7 @@ const DataResults = React.lazy(() => import('./pages/DataResults'));
 const CountryData = React.lazy(() => import('./pages/CountryData'));
 const QADashboard = React.lazy(() => import('./pages/QADashboard'));
 const MyWork = React.lazy(() => import('./pages/MyWork'));
+const SharedWorkbench = React.lazy(() => import('./pages/SharedWorkbench'));
 const TechWorkbench = React.lazy(() => import('./pages/TechWorkbench'));
 const ManagerQueue = React.lazy(() => import('./pages/ManagerQueue'));
 const About = React.lazy(() => import('./pages/About'));
@@ -323,6 +324,8 @@ function App() {
 
                 {/* Restricted Routes */}
                 <Route path="/my-work" element={<RequireAuth permission="ENTER_RESULTS"><MyWork /></RequireAuth>} />
+                {/* Simple version: the manager and the analysts share this page; the server decides who may do what. */}
+                <Route path="/shared-workbench" element={<RequireAuth><SharedWorkbench /></RequireAuth>} />
                 <Route path="/workbench" element={<RequireAuth permission="ENTER_RESULTS"><TechWorkbench /></RequireAuth>} />
                 <Route path="/manager-queue" element={<RequireAuth permission="APPROVE_RESULTS"><ManagerQueue /></RequireAuth>} />
                 <Route path="/reception" element={<RequireAuth permission="RECEIVE_SAMPLE"><Reception /></RequireAuth>} />

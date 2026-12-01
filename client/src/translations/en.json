@@ -932,7 +932,8 @@
     "collapse": "Collapse",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
-    "labSetup": "Lab setup"
+    "labSetup": "Lab setup",
+    "sharedWorkbench": "Shared workbench"
   },
   "header": {
     "notifications": "Notifications",
@@ -6434,6 +6435,66 @@
     "ADVANCED": {
       "title": "Full version",
       "body": "Every module and every job, for labs that need the complete system."
+    }
+  },
+  "sharedWorkbench": {
+    "title": "Shared workbench",
+    "loading": "Loading the shared workbench…",
+    "refresh": "Refresh",
+    "urgent": "Urgent",
+    "aColleague": "A colleague",
+    "failed": "That did not work. Please try again.",
+    "onlySimple": "The shared workbench belongs to the simple version. Your lab uses the full version, where the manager gives work to each person.",
+    "leadManager": "Pass work here and any analyst can take it. You see who took what.",
+    "leadAnalyst": "Take the work you will analyse. Once you take it, it is locked to you.",
+    "passed": "Passed to the shared workbench. Any analyst can take it now.",
+    "passedSome": "{passed} passed. {refused} could not be passed: {why}",
+    "took": "It is yours now. Nobody else can report on it.",
+    "putBackDone": "Back on the shared workbench. Any analyst can take it.",
+    "passAll": "Pass all {count} to the analysts",
+    "pass": "Pass",
+    "take": "Take",
+    "putBack": "Put back",
+    "openWork": "Enter results",
+    "release": "Release",
+    "cancel": "Cancel",
+    "releaseTitle": "Release {sample} from {name}?",
+    "releaseHint": "It goes back to the shared workbench for any analyst. Say why, so the history shows it.",
+    "releaseReason": "Reason",
+    "status": {
+      "ASSIGNED": "Taken, not started",
+      "IN_PROGRESS": "Being analysed",
+      "COMPLETED": "Results entered",
+      "REPEAT_REQUIRED": "Sent back: analyse again"
+    },
+    "refused": {
+      "taken": "{name} already took this one. The list is now up to date.",
+      "notPassed": "The manager has not passed this work to the shared workbench yet.",
+      "notOpen": "This work is no longer open. The list is now up to date.",
+      "started": "This work has already started, so it stays with the person who took it.",
+      "colleague": "A colleague holds this work. Only that person or the manager can put it back."
+    },
+    "waiting": {
+      "title": "Waiting for you to pass",
+      "hint": "Accepted samples whose work no analyst can see yet.",
+      "empty": "Nothing is waiting. New work shows here when a sample is accepted."
+    },
+    "open": {
+      "title": "Open for any analyst",
+      "hintAnalyst": "The first person to take a piece of work keeps it.",
+      "hintManager": "Passed, and not taken by anybody yet.",
+      "empty": "Nothing is open right now."
+    },
+    "mine": {
+      "title": "Yours",
+      "hint": "Locked to you. If the manager sends a result back, it comes back here.",
+      "empty": "You have not taken any work yet."
+    },
+    "taken": {
+      "titleAnalyst": "Taken by colleagues",
+      "titleManager": "Who took what",
+      "hint": "Locked to the person named. Nobody else can report on it.",
+      "empty": "Nobody holds any work right now."
     }
   }
 }

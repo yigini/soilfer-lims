@@ -72,6 +72,7 @@ Find the English name used in this Manual in the first column, then look across 
 | Projects | Proyectos | Proyectos | Projets | Projetos |
 | Sample Reception | Recepción de muestras | Recepción de muestras | Réception d'échantillons | Recepção de amostras |
 | Samples | Muestras | Muestras | Échantillons | Amostras |
+| Shared workbench | Mesa de trabajo compartida | Mesa de trabajo compartida | Poste de travail partagé | Bancada partilhada |
 | My Work | Mi trabajo | Mis Asignaciones | Mon travail | Meu trabalho |
 | Workbench | Mesa de trabajo | Mesa de trabajo | Poste de travail | Bancada de trabalho |
 | Manager Task List | Lista de tareas | Lista de tareas | Liste de tâches | Lista de tarefas |

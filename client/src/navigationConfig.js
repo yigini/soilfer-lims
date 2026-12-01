@@ -51,6 +51,11 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
     // 3. Samples Registry
     navItems.push({ icon: TestTube2, label: t('nav.samples', 'Samples'), path: '/samples' });
 
+    // Simple version only: the manager passes work to one shared workbench and any analyst takes it.
+    if (options.simple && user?.labId && ['LAB_MANAGER', 'LAB_TECHNICIAN'].includes(user?.role)) {
+        navItems.push({ icon: ClipboardList, label: t('nav.sharedWorkbench', 'Shared workbench'), path: '/shared-workbench' });
+    }
+
     // 4. Technician Work & Workbench
     if (user?.role === 'LAB_TECHNICIAN') {
         navItems.push({ icon: ClipboardList, label: t('nav.myWork', 'My Work'), path: '/my-work' });

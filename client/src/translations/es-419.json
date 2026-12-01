@@ -932,7 +932,8 @@
     "collapse": "Plegar",
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Plegar barra lateral",
-    "labSetup": "Configuración del lab"
+    "labSetup": "Configuración del lab",
+    "sharedWorkbench": "Mesa de trabajo compartida"
   },
   "header": {
     "notifications": "Notificaciones",
@@ -6434,6 +6435,66 @@
     "ADVANCED": {
       "title": "Versión completa",
       "body": "Todos los módulos y todas las funciones, para laboratorios que necesitan el sistema completo."
+    }
+  },
+  "sharedWorkbench": {
+    "title": "Mesa de trabajo compartida",
+    "loading": "Cargando la mesa de trabajo compartida…",
+    "refresh": "Actualizar",
+    "urgent": "Urgente",
+    "aColleague": "Un colega",
+    "failed": "No funcionó. Inténtelo de nuevo.",
+    "onlySimple": "La mesa de trabajo compartida pertenece a la versión simple. Su laboratorio usa la versión completa, donde el responsable asigna el trabajo a cada persona.",
+    "leadManager": "Pase el trabajo aquí y cualquier analista puede tomarlo. Usted ve quién tomó qué.",
+    "leadAnalyst": "Tome el trabajo que va a analizar. Cuando lo toma, queda reservado para usted.",
+    "passed": "Pasado a la mesa de trabajo compartida. Cualquier analista puede tomarlo ahora.",
+    "passedSome": "{passed} pasados. {refused} no se pudieron pasar: {why}",
+    "took": "Ahora es suyo. Nadie más puede informar resultados sobre él.",
+    "putBackDone": "De vuelta en la mesa de trabajo compartida. Cualquier analista puede tomarlo.",
+    "passAll": "Pasar los {count} a los analistas",
+    "pass": "Pasar",
+    "take": "Tomar",
+    "putBack": "Devolver",
+    "openWork": "Ingresar resultados",
+    "release": "Liberar",
+    "cancel": "Cancelar",
+    "releaseTitle": "¿Liberar {sample} de {name}?",
+    "releaseHint": "Vuelve a la mesa de trabajo compartida para cualquier analista. Indique por qué, para que quede en el historial.",
+    "releaseReason": "Motivo",
+    "status": {
+      "ASSIGNED": "Tomado, sin empezar",
+      "IN_PROGRESS": "En análisis",
+      "COMPLETED": "Resultados ingresados",
+      "REPEAT_REQUIRED": "Devuelto: analizar de nuevo"
+    },
+    "refused": {
+      "taken": "{name} ya tomó este trabajo. La lista está actualizada.",
+      "notPassed": "El responsable todavía no pasó este trabajo a la mesa de trabajo compartida.",
+      "notOpen": "Este trabajo ya no está abierto. La lista está actualizada.",
+      "started": "Este trabajo ya empezó, así que se queda con la persona que lo tomó.",
+      "colleague": "Un colega tiene este trabajo. Solo esa persona o el responsable pueden devolverlo."
+    },
+    "waiting": {
+      "title": "Esperando que usted lo pase",
+      "hint": "Muestras aceptadas cuyo trabajo ningún analista puede ver todavía.",
+      "empty": "No hay nada esperando. El trabajo nuevo aparece aquí cuando se acepta una muestra."
+    },
+    "open": {
+      "title": "Abierto para cualquier analista",
+      "hintAnalyst": "La primera persona que toma un trabajo se lo queda.",
+      "hintManager": "Pasado, y todavía no tomado por nadie.",
+      "empty": "No hay nada abierto en este momento."
+    },
+    "mine": {
+      "title": "Suyo",
+      "hint": "Reservado para usted. Si el responsable devuelve un resultado, vuelve aquí.",
+      "empty": "Todavía no tomó ningún trabajo."
+    },
+    "taken": {
+      "titleAnalyst": "Tomado por colegas",
+      "titleManager": "Quién tomó qué",
+      "hint": "Reservado para la persona indicada. Nadie más puede informar resultados sobre él.",
+      "empty": "Nadie tiene trabajo en este momento."
     }
   }
 }

@@ -932,7 +932,8 @@
     "collapse": "Réduire",
     "expandSidebar": "Développer la barre latérale",
     "collapseSidebar": "Réduire la barre latérale",
-    "labSetup": "Configuration du labo"
+    "labSetup": "Configuration du labo",
+    "sharedWorkbench": "Poste de travail partagé"
   },
   "header": {
     "notifications": "Notifications",
@@ -6434,6 +6435,66 @@
     "ADVANCED": {
       "title": "Version complète",
       "body": "Tous les modules et toutes les fonctions, pour les laboratoires qui ont besoin du système complet."
+    }
+  },
+  "sharedWorkbench": {
+    "title": "Poste de travail partagé",
+    "loading": "Chargement du poste de travail partagé…",
+    "refresh": "Actualiser",
+    "urgent": "Urgent",
+    "aColleague": "Un collègue",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "onlySimple": "Le poste de travail partagé fait partie de la version simple. Votre laboratoire utilise la version complète, où le responsable attribue le travail à chaque personne.",
+    "leadManager": "Passez le travail ici et n'importe quel analyste peut le prendre. Vous voyez qui a pris quoi.",
+    "leadAnalyst": "Prenez le travail que vous allez analyser. Une fois pris, il vous est réservé.",
+    "passed": "Passé au poste de travail partagé. N'importe quel analyste peut le prendre maintenant.",
+    "passedSome": "{passed} passés. {refused} n'ont pas pu être passés : {why}",
+    "took": "Il est à vous maintenant. Personne d'autre ne peut saisir de résultats dessus.",
+    "putBackDone": "De retour sur le poste de travail partagé. N'importe quel analyste peut le prendre.",
+    "passAll": "Passer les {count} aux analystes",
+    "pass": "Passer",
+    "take": "Prendre",
+    "putBack": "Remettre",
+    "openWork": "Saisir les résultats",
+    "release": "Libérer",
+    "cancel": "Annuler",
+    "releaseTitle": "Libérer {sample} de {name} ?",
+    "releaseHint": "Il retourne sur le poste de travail partagé pour n'importe quel analyste. Indiquez pourquoi, pour que l'historique le montre.",
+    "releaseReason": "Motif",
+    "status": {
+      "ASSIGNED": "Pris, pas commencé",
+      "IN_PROGRESS": "En cours d'analyse",
+      "COMPLETED": "Résultats saisis",
+      "REPEAT_REQUIRED": "Renvoyé : à analyser de nouveau"
+    },
+    "refused": {
+      "taken": "{name} a déjà pris ce travail. La liste est maintenant à jour.",
+      "notPassed": "Le responsable n'a pas encore passé ce travail au poste de travail partagé.",
+      "notOpen": "Ce travail n'est plus ouvert. La liste est maintenant à jour.",
+      "started": "Ce travail a déjà commencé, il reste donc à la personne qui l'a pris.",
+      "colleague": "Un collègue détient ce travail. Seule cette personne ou le responsable peut le remettre."
+    },
+    "waiting": {
+      "title": "En attente que vous le passiez",
+      "hint": "Échantillons acceptés dont le travail n'est encore visible par aucun analyste.",
+      "empty": "Rien n'attend. Le nouveau travail apparaît ici quand un échantillon est accepté."
+    },
+    "open": {
+      "title": "Ouvert à tout analyste",
+      "hintAnalyst": "La première personne qui prend un travail le garde.",
+      "hintManager": "Passé, et pas encore pris.",
+      "empty": "Rien n'est ouvert pour le moment."
+    },
+    "mine": {
+      "title": "À vous",
+      "hint": "Réservé pour vous. Si le responsable renvoie un résultat, il revient ici.",
+      "empty": "Vous n'avez encore pris aucun travail."
+    },
+    "taken": {
+      "titleAnalyst": "Pris par des collègues",
+      "titleManager": "Qui a pris quoi",
+      "hint": "Réservé à la personne indiquée. Personne d'autre ne peut saisir de résultats dessus.",
+      "empty": "Personne ne détient de travail pour le moment."
     }
   }
 }

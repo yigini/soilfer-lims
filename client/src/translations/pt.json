@@ -932,7 +932,8 @@
     "collapse": "Recolher",
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Recolher barra lateral",
-    "labSetup": "Configuração do lab"
+    "labSetup": "Configuração do lab",
+    "sharedWorkbench": "Bancada partilhada"
   },
   "header": {
     "notifications": "Notificações",
@@ -6434,6 +6435,66 @@
     "ADVANCED": {
       "title": "Versão completa",
       "body": "Todos os módulos e todas as funções, para laboratórios que precisam do sistema completo."
+    }
+  },
+  "sharedWorkbench": {
+    "title": "Bancada partilhada",
+    "loading": "A carregar a bancada partilhada…",
+    "refresh": "Atualizar",
+    "urgent": "Urgente",
+    "aColleague": "Um colega",
+    "failed": "Não funcionou. Tente de novo.",
+    "onlySimple": "A bancada partilhada pertence à versão simples. O seu laboratório usa a versão completa, onde o responsável atribui o trabalho a cada pessoa.",
+    "leadManager": "Passe o trabalho para aqui e qualquer analista pode pegá-lo. Você vê quem pegou o quê.",
+    "leadAnalyst": "Pegue o trabalho que vai analisar. Depois de o pegar, fica reservado para si.",
+    "passed": "Passado para a bancada partilhada. Qualquer analista pode pegá-lo agora.",
+    "passedSome": "{passed} passados. {refused} não puderam ser passados: {why}",
+    "took": "Agora é seu. Mais ninguém pode reportar resultados sobre ele.",
+    "putBackDone": "De volta à bancada partilhada. Qualquer analista pode pegá-lo.",
+    "passAll": "Passar os {count} aos analistas",
+    "pass": "Passar",
+    "take": "Pegar",
+    "putBack": "Devolver",
+    "openWork": "Introduzir resultados",
+    "release": "Libertar",
+    "cancel": "Cancelar",
+    "releaseTitle": "Libertar {sample} de {name}?",
+    "releaseHint": "Volta à bancada partilhada para qualquer analista. Diga porquê, para ficar no histórico.",
+    "releaseReason": "Motivo",
+    "status": {
+      "ASSIGNED": "Pegado, não iniciado",
+      "IN_PROGRESS": "Em análise",
+      "COMPLETED": "Resultados introduzidos",
+      "REPEAT_REQUIRED": "Devolvido: analisar de novo"
+    },
+    "refused": {
+      "taken": "{name} já pegou este trabalho. A lista está atualizada.",
+      "notPassed": "O responsável ainda não passou este trabalho para a bancada partilhada.",
+      "notOpen": "Este trabalho já não está aberto. A lista está atualizada.",
+      "started": "Este trabalho já começou, por isso fica com a pessoa que o pegou.",
+      "colleague": "Um colega tem este trabalho. Só essa pessoa ou o responsável pode devolvê-lo."
+    },
+    "waiting": {
+      "title": "À espera que você passe",
+      "hint": "Amostras aceites cujo trabalho nenhum analista consegue ver ainda.",
+      "empty": "Nada à espera. O trabalho novo aparece aqui quando uma amostra é aceite."
+    },
+    "open": {
+      "title": "Aberto a qualquer analista",
+      "hintAnalyst": "A primeira pessoa que pega um trabalho fica com ele.",
+      "hintManager": "Passado, e ainda não pegado por ninguém.",
+      "empty": "Nada está aberto neste momento."
+    },
+    "mine": {
+      "title": "Seus",
+      "hint": "Reservado para si. Se o responsável devolver um resultado, ele volta para aqui.",
+      "empty": "Ainda não pegou nenhum trabalho."
+    },
+    "taken": {
+      "titleAnalyst": "Pegado por colegas",
+      "titleManager": "Quem pegou o quê",
+      "hint": "Reservado para a pessoa indicada. Mais ninguém pode reportar resultados sobre ele.",
+      "empty": "Ninguém tem trabalho neste momento."
     }
   }
 }

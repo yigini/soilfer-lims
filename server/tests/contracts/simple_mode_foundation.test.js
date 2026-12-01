@@ -125,15 +125,18 @@ describe('simple mode: what people see', () => {
             const person = { role, labId: 'LAB-1' };
             const full = paths(person), same = paths(person, { simple: false }), short = paths(person, { simple: true });
             expect(same).toEqual(full);
-            expect(short).toEqual(full.filter(item => !SIMPLE_MODE_HIDDEN_PATHS.includes(item)));
+            // The shared workbench is the one page the simple version adds (manager and analysts).
+            expect(short.filter(item => item !== '/shared-workbench')).toEqual(full.filter(item => !SIMPLE_MODE_HIDDEN_PATHS.includes(item)));
+            expect(short.includes('/shared-workbench')).toBe(['LAB_MANAGER', 'LAB_TECHNICIAN'].includes(role));
+            expect(full).not.toContain('/shared-workbench');
         }
     });
 
     test('the three jobs keep the pages their work needs', () => {
         expect(paths({ role: 'LAB_MANAGER', labId: 'LAB-1' }, { simple: true })).toEqual(
-            ['/', '/projects', '/reception', '/samples', '/manager-queue', '/qa', '/result-reports', '/equipment', '/users', '/setup', '/lab-policies', '/about']);
+            ['/', '/projects', '/reception', '/samples', '/shared-workbench', '/manager-queue', '/qa', '/result-reports', '/equipment', '/users', '/setup', '/lab-policies', '/about']);
         expect(paths({ role: 'LAB_TECHNICIAN', labId: 'LAB-1' }, { simple: true })).toEqual(
-            ['/', '/samples', '/my-work', '/workbench', '/result-reports', '/equipment', '/projects', '/lab-policies', '/about']);
+            ['/', '/samples', '/shared-workbench', '/my-work', '/workbench', '/result-reports', '/equipment', '/projects', '/lab-policies', '/about']);
         expect(paths({ role: 'AUDIT_USER', labId: 'LAB-1' }, { simple: true })).toEqual(
             ['/', '/projects', '/samples', '/qa', '/result-reports', '/equipment', '/lab-policies', '/about']);
     });
