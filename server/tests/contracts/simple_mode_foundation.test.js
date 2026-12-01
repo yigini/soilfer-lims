@@ -78,12 +78,18 @@ describe('simple mode: the laboratory version', () => {
         expect(simple.body.values['workflow.mode']).toBe('SIMPLE');
         const seen = await getMode(f.labId, f.analyst);
         expect(seen.body).toMatchObject({ mode: 'SIMPLE', canSwitch: false, roles: ['LAB_MANAGER', 'LAB_TECHNICIAN', 'AUDIT_USER'] });
-        expect((await readiness.evaluate(f.labId)).mode).toBe('SIMPLE');
+        const simpleCheck = await readiness.evaluate(f.labId);
+        expect(simpleCheck.mode).toBe('SIMPLE');
+        // Reception is not a job on the simple version, so the team step does not ask for one.
+        const teamCodes = check => check.steps.find(step => step.key === 'team').checks.map(row => row.code);
+        expect(teamCodes(simpleCheck)).toEqual(['PERSON_SIGNS', 'PERSON_TESTS', 'EVERYONE_SIGNED_IN']);
 
         const back = await setMode(f.labId, f.manager, 'ADVANCED', 'We need every module now');
         expect(back.status).toBe(200);
         expect((await getMode(f.labId, f.manager)).body).toMatchObject({ mode: 'ADVANCED', canSwitch: true, roles: null });
-        expect((await readiness.evaluate(f.labId)).mode).toBe('ADVANCED');
+        const fullCheck = await readiness.evaluate(f.labId);
+        expect(fullCheck.mode).toBe('ADVANCED');
+        expect(teamCodes(fullCheck)).toEqual(['PERSON_SIGNS', 'PERSON_RECEIVES', 'PERSON_TESTS', 'EVERYONE_SIGNED_IN']);
 
         const logs = await prisma.auditLog.findMany({ where: { labId: f.labId, action: 'UPDATE_POLICY' }, orderBy: { timestamp: 'asc' } });
         expect(logs).toHaveLength(2);

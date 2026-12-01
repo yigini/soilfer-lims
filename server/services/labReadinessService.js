@@ -162,7 +162,7 @@ async function referenceChecks(db, lab, tests, now) {
             { count: row.missing.length, needed: row.needed, tests: row.missing }, fix));
 }
 
-async function teamChecks(db, lab, now) {
+async function teamChecks(db, lab, now, mode) {
     const fix = { path: '/admin/labs', query: { labId: lab.id, tab: 'people' } };
     const users = await db.user.findMany({ where: { labId: lab.id, isActive: true }, select: { role: true, mustChangePassword: true } });
     const count = role => users.filter(user => user.role === role).length;
@@ -175,7 +175,9 @@ async function teamChecks(db, lab, now) {
         // A manager can receive samples and enter results too, so a missing
         // receptionist or technician slows the lab down but stops nothing.
         check('team', 'PERSON_SIGNS', managers ? 'ok' : 'block', { count: managers, invited: invited('LAB_MANAGER') }, fix),
-        check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix),
+        // The simple version has three jobs and the manager receives the samples,
+        // so a simple laboratory is not asked for a reception person.
+        ...(mode === 'SIMPLE' ? [] : [check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix)]),
         check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix)
     ];
     // review.secondPersonRequired is not enforced anywhere yet, so the check
@@ -331,18 +333,18 @@ async function evaluate(labReference, options = {}) {
     const status = await lifecycleStatus(db, lab);
     const tests = await testChecks(db, lab, opened);
     const withMethods = await testsWithMethods(db, lab, tests.codes);
+    const mode = await require('./labModeService').modeOf(lab.id, { db });
     const checks = [
         ...await labChecks(db, lab),
         ...await ruleChecks(db, lab),
         ...tests.checks,
         ...await instrumentChecks(db, lab, withMethods, now),
         ...await referenceChecks(db, lab, withMethods, now),
-        ...await teamChecks(db, lab, now),
+        ...await teamChecks(db, lab, now, mode),
         ...await connectionChecks(db, lab),
         ...await tryItChecks(db, lab),
         ...switchOnChecks(lab, status)
     ];
-    const mode = await require('./labModeService').modeOf(lab.id, { db });
     return { ...summarize(lab, checks, now), mode, opened, active: Boolean(lab.isActive), switchesOnWhenOpened: !lab.isActive && status === 'SETUP', sampleCode: await sampleCodePreview(db, lab, now) };
 }
 
