@@ -24,6 +24,8 @@ cases.push({ key: 'POST /api/labs/:id/setup/answers', path: '/api/labs/{labA}/se
 cases.push({ key: 'GET /api/labs/:id/setup/analyses', path: '/api/labs/{labA}/setup/analyses', mustDeny: true });
 cases.push({ key: 'PUT /api/labs/:id/setup/analyses', path: '/api/labs/{labA}/setup/analyses', body: { codes: ['PH_H2O'] }, mustDeny: true });
 cases.push({ key: 'POST /api/labs/:id/setup/label-test', path: '/api/labs/{labA}/setup/label-test', body: { code: 'TEST-ABC123', scanned: 'TEST-ABC123' }, mustDeny: true });
+cases.push({ key: 'GET /api/labs/:id/setup/practice', path: '/api/labs/{labA}/setup/practice', mustDeny: true });
+cases.push({ key: 'POST /api/labs/:id/setup/practice/check', path: '/api/labs/{labA}/setup/practice/check', body: { analysisCode: 'PH_H2O', first: '6.5', second: '6.6' }, mustDeny: true });
 
 add('GET /api/kobo/configs', '/api/kobo/configs', null, { labId: '{labA}' });
 add('GET /api/kobo/config/:labId', '/api/kobo/config/{labA}');

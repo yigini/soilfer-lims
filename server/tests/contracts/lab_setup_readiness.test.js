@@ -184,6 +184,21 @@ describe('lab setup readiness', () => {
         expect(await prisma.auditLog.count({ where: { entityId: f.labId, action: 'SETUP_OPENED' } })).toBe(1);
     });
 
+    test('the readiness answer previews the sample code without using up a number', async () => {
+        const f = await fixture();
+        const { verifyCheckCharacter } = require('../../services/sampleCodeService');
+        const before = await prisma.$queryRaw`SELECT COUNT(*) AS n FROM "LabSequence" WHERE "labId" = ${f.labId}`;
+        const { sampleCode } = await readiness.evaluate(f.labId, { now: new Date('2026-06-01T12:00:00Z') });
+        expect(sampleCode.format).toBe('{LAB}-{YY}-{SEQ:6}{CHK}');
+        expect(sampleCode).toMatchObject({ labCode: f.labId, needsProject: false, hasCheck: true, hasYear: true });
+        expect(sampleCode.examples).toHaveLength(2);
+        expect(sampleCode.examples[0].startsWith(`${f.labId}-26-000001`)).toBe(true);
+        expect(sampleCode.examples[1].startsWith(`${f.labId}-26-000002`)).toBe(true);
+        expect(sampleCode.examples.every(verifyCheckCharacter)).toBe(true);
+        const after = await prisma.$queryRaw`SELECT COUNT(*) AS n FROM "LabSequence" WHERE "labId" = ${f.labId}`;
+        expect(Number(after[0].n)).toBe(Number(before[0].n));
+    });
+
     test('a new lab is asked which analyses it runs, and the answer narrows everything after it', async () => {
         const f = await fixture({ answered: false }), other = await fixture();
         const second = `rd-${randomUUID()}`;

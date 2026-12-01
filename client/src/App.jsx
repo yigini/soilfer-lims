@@ -2,6 +2,7 @@ import React from 'react';
 const LabPoliciesPage = React.lazy(() => import('./pages/LabPolicies'));
 const SetupReadiness = React.lazy(() => import('./pages/SetupReadiness'));
 const SetupWizard = React.lazy(() => import('./pages/SetupWizard'));
+const SetupPractice = React.lazy(() => import('./pages/SetupPractice'));
 import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import {
     LayoutDashboard,
@@ -337,6 +338,7 @@ function App() {
                 <Route path="/lab-policies" element={<RequireAuth permission="VIEW_LAB_POLICIES"><LabPoliciesPage /></RequireAuth>} />
                 <Route path="/setup" element={<RequireAuth permission="MANAGE_BRANDING"><SetupReadiness /></RequireAuth>} />
                 <Route path="/setup/wizard" element={<RequireAuth permission="MANAGE_BRANDING" bare><SetupWizard /></RequireAuth>} />
+                <Route path="/setup/practice" element={<RequireAuth permission="MANAGE_BRANDING" bare><SetupPractice /></RequireAuth>} />
                 <Route path="/admin/legacy-import" element={<RequireAuth permission="RECEIVE_SAMPLE"><LegacyImport /></RequireAuth>} />
 
                 {/* General Access */}

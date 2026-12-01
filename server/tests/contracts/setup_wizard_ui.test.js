@@ -113,6 +113,30 @@ describe('setup wizard screens', () => {
         expect(steps).toMatch(/const next = \{ \.\.\.branding, logoUrl \};\s+await axios\.put\('\/api\/admin\/settings\/branding', next\)/);
     });
 
+    test('the lab page shows the sample code the server worked out, and never builds one itself', () => {
+        expect(steps).toContain('const code = readiness.sampleCode;');
+        expect(steps).toContain('<SampleCodePreview readiness={readiness} t={t} />');
+        expect(steps).not.toMatch(/\{SEQ|\{CHK\}/);
+    });
+
+    test('everyday quality control numbers can be changed inside the wizard, through the audited policy route', () => {
+        const keys = ['qc.maxBatchSize', 'qc.blankPerBatch', 'qc.duplicateEvery', 'qc.lrmPerBatch', 'qc.crmEveryNBatches'];
+        for (const key of keys) expect(steps).toContain(`['${key}',`);
+        // Only what changed is sent, with the reason and the version the manager saw.
+        expect(steps).toContain('.filter(row => row.value !== (policy.values[row.key] ?? null));');
+        expect(steps).toMatch(/policies`, \{ changes, reason: WIZARD_REASON, expectedVersion: policy\.version \}\);\s+onDirty\?\.\(false\);\s+await reload\?\.\(\);/);
+        // Limits come from the policy registry, and people who may not edit get no form.
+        expect(steps).toContain('min={rule.min ?? 0} max={rule.max ?? undefined}');
+        expect(steps).toContain('{policy.canEdit && <button');
+        expect(steps).not.toContain('you can change each one after setup, on the Policies page');
+        const names = [...keys.flatMap(key => [key.replace('.', '_'), `${key.replace('.', '_')}_help`]),
+            'mode', 'mode_REQUIRED_BLOCKING', 'mode_REQUIRED_WARN', 'mode_ADVISORY', 'note', 'save', 'cancel', 'saved', 'open'];
+        for (const locale of LOCALES) {
+            const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
+            for (const name of names) expect(typeof lookup(tree, `setupWizard.qc.edit.${name}`)).toBe('string');
+        }
+    });
+
     test('a calibration is recorded only with the result the manager attests', () => {
         expect(steps).not.toMatch(/outcome: 'PASS'/);
         expect(steps).toContain("const attested = dates => Boolean(dates.calibrated) && ['PASS', 'FAIL'].includes(dates.outcome);");

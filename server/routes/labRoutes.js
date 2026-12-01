@@ -772,4 +772,28 @@ router.put('/:id/setup/analyses', checkPermission('MANAGE_BRANDING'), checkPermi
     }
 });
 
+// ─── GET /api/labs/:id/setup/practice ─── What the guided practice sample shows, from the lab's own setup. Read-only.
+router.get('/:id/setup/practice', checkPermission('MANAGE_BRANDING'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        if (!await readiness.canView(req.user, req.params.id)) return res.status(403).json({ error: 'You cannot set up this laboratory.', code: 'READINESS_FORBIDDEN' });
+        res.json(await require('../services/labPracticeService').kit(req.params.id));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[GET /api/labs/${req.params.id}/setup/practice]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to load the practice sample', code: err.code || 'PRACTICE_FAILED' });
+    }
+});
+
+// ─── POST /api/labs/:id/setup/practice/check ─── Check two practice readings with the lab's own duplicate rule. Stores nothing.
+router.post('/:id/setup/practice/check', checkPermission('MANAGE_BRANDING'), async (req, res) => {
+    const readiness = require('../services/labReadinessService');
+    try {
+        if (!await readiness.canView(req.user, req.params.id)) return res.status(403).json({ error: 'You cannot set up this laboratory.', code: 'READINESS_FORBIDDEN' });
+        res.json(await require('../services/labPracticeService').checkDuplicate(req.params.id, req.body || {}));
+    } catch (err) {
+        if (!err.statusCode) console.error(`[POST /api/labs/${req.params.id}/setup/practice/check]`, err);
+        res.status(err.statusCode || 500).json({ error: err.statusCode ? err.message : 'Failed to check the practice readings', code: err.code || 'PRACTICE_FAILED' });
+    }
+});
+
 module.exports = router;
