@@ -18,7 +18,8 @@ export default function ProjectActionsModal({
     counts,
     capabilities = {},
     onSuccess,
-    initialActionType = 'menu'
+    initialActionType = 'menu',
+    initialBundle = null
 }) {
     const navigate = useNavigate();
     const { t } = useLanguage();
@@ -91,7 +92,7 @@ export default function ProjectActionsModal({
             setEditDescription(project?.description || '');
             setEditExpectedCount(project?.expectedSampleCount || '');
             setEditDeadline(project?.deliveryDeadline ? String(project.deliveryDeadline).split('T')[0] : '');
-            setEditBundle(project?.defaultAnalysisBundle || '');
+            setEditBundle(initialBundle || project?.defaultAnalysisBundle || '');
             setEditRetention(retentionSetting(project));
             setEditLayerDepths(layerDepthSetting(project));
             setEditStatus(project?.status || 'ACTIVE');
@@ -101,7 +102,7 @@ export default function ProjectActionsModal({
             setBlockerNotice(null);
             setLabAccessError('');
         }
-    }, [isOpen, initialActionType]);
+    }, [isOpen, initialActionType, initialBundle]);
 
     // Retain unresolved operation across background prop refreshes and modal reopens for the same actor
     React.useEffect(() => {
@@ -938,6 +939,9 @@ export default function ProjectActionsModal({
                                         </option>
                                     ))}
                                 </select>
+                                <p className="mt-1 text-[11px] text-sf-muted">
+                                    {t('projects.plan.createPackageWhere', 'Need a new package? Use "Create analysis package" on the Analysis Plan tab.')}
+                                </p>
                             </div>
                         </div>
 

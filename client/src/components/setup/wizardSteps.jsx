@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { CheckCircle2, Circle, Clock, Plus, Search } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, Plus, RefreshCw, Search } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAnalysisNames, notifyCatalogueChanged } from '../../context/AnalysisCatalogueContext';
-import { checkText, fixHref } from './readinessText';
+import { checkText, fixHref, isWaitingOnInvite } from './readinessText';
 import { resultSentence } from './useLabReadiness';
 import LabelTest from './LabelTest';
 
@@ -14,7 +14,8 @@ export const WIZARD_REASON = 'Initial lab setup (setup wizard)';
 const STATUS_STYLE = {
     ok: { Icon: CheckCircle2, tone: 'text-emerald-600' },
     later: { Icon: Clock, tone: 'text-amber-600' },
-    block: { Icon: Circle, tone: 'text-red-600' }
+    block: { Icon: Circle, tone: 'text-red-600' },
+    waiting: { Icon: Clock, tone: 'text-sf-muted' }
 };
 
 function apiError(t, err) {
@@ -31,7 +32,7 @@ function StepChecks({ readiness, stepKey, t, showFix = false, codes = null }) {
     return (
         <ul className="space-y-2 border-t border-sf-divider pt-4" aria-label={t('setupWizard.whereYouAre', 'Where you are')}>
             {rows.map(row => {
-                const { Icon, tone } = STATUS_STYLE[row.status] || STATUS_STYLE.block;
+                const { Icon, tone } = isWaitingOnInvite(row) ? STATUS_STYLE.waiting : (STATUS_STYLE[row.status] || STATUS_STYLE.block);
                 const href = showFix && row.status !== 'ok' ? fixHref(row.fix) : null;
                 return (
                     <li key={`${row.code}-${row.params?.analysisCode || row.params?.name || ''}`} className="flex items-start gap-2.5 text-sm">
@@ -811,11 +812,69 @@ const JOB_WORDS = {
     AUDIT_USER: 'Quality checks'
 };
 
+// #508: how often the team step looks again while someone still has to open their link.
+const TEAM_REFRESH_MS = 20000;
+
 function TeamStep({ labId, readiness, reload, t, onDirty }) {
     const [staff, setStaff] = useState([]), [roles, setRoles] = useState([]), [invited, setInvited] = useState([]);
+    const [pending, setPending] = useState([]), [refreshing, setRefreshing] = useState(false), [busyInvite, setBusyInvite] = useState('');
     const [form, setForm] = useState({ name: '', email: '', role: '' }), [copied, setCopied] = useState('');
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
-    const load = () => axios.get(`/api/labs/${encodeURIComponent(labId)}/staff`).then(res => setStaff(Array.isArray(res.data) ? res.data : [])).catch(() => {});
+    const lab = encodeURIComponent(labId);
+    const load = () => Promise.all([
+        axios.get(`/api/labs/${lab}/staff`).then(res => setStaff(Array.isArray(res.data) ? res.data : [])).catch(() => {}),
+        axios.get(`/api/staff/invitations?labId=${lab}`)
+            .then(res => setPending((Array.isArray(res.data) ? res.data : []).filter(row => !row.isExpired)))
+            .catch(() => {})
+    ]);
+    // The invited person opens their link in another window or device, so the
+    // wizard is never told. Look again when the user comes back, and every few
+    // seconds while an invitation is still waiting.
+    const refresh = async () => {
+        setRefreshing(true);
+        try { await Promise.all([load(), reload()]); } finally { setRefreshing(false); }
+    };
+    const refreshRef = React.useRef(refresh);
+    refreshRef.current = refresh;
+    useEffect(() => {
+        const onBack = () => { if (document.visibilityState !== 'hidden') refreshRef.current(); };
+        window.addEventListener('focus', onBack);
+        document.addEventListener('visibilitychange', onBack);
+        return () => { window.removeEventListener('focus', onBack); document.removeEventListener('visibilitychange', onBack); };
+    }, []);
+    useEffect(() => {
+        if (!pending.length) return undefined;
+        const timer = setInterval(() => { if (document.visibilityState !== 'hidden') refreshRef.current(); }, TEAM_REFRESH_MS);
+        return () => clearInterval(timer);
+    }, [pending.length]);
+    // A link is shown only while its invitation is still waiting.
+    const pendingEmails = new Set(pending.map(row => String(row.email || '').toLowerCase()));
+    const shownLinks = invited.filter(person => !person.email || pendingEmails.has(person.email));
+    const linkFromResult = result => {
+        const path = result.activationUrl || (result.token ? `/activate?token=${result.token}` : '');
+        return path.startsWith('/') ? `${window.location.origin}${path}` : path;
+    };
+    const newLink = async row => {
+        setBusyInvite(row.id); setFailed('');
+        try {
+            const res = await axios.post(`/api/staff/invitations/${encodeURIComponent(row.id)}/reissue`, {});
+            const result = res.data?.invitation || res.data || {};
+            const email = String(row.email || '').toLowerCase();
+            setInvited(list => [...list.filter(person => person.email !== email), { name: row.name || row.email, email, role: row.role, link: linkFromResult(result) }]);
+            await load();
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setBusyInvite(''); }
+    };
+    const cancelInvite = async row => {
+        setBusyInvite(row.id); setFailed('');
+        try {
+            await axios.post(`/api/staff/invitations/${encodeURIComponent(row.id)}/revoke`, {});
+            const email = String(row.email || '').toLowerCase();
+            setInvited(list => list.filter(person => person.email !== email));
+            await refresh();
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setBusyInvite(''); }
+    };
     useEffect(() => {
         load();
         axios.get(`/api/access/assignable-roles?labId=${encodeURIComponent(labId)}`).then(res => {
@@ -833,9 +892,8 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
         try {
             const res = await axios.post('/api/staff/invitations', { name: form.name.trim(), email: form.email.trim().toLowerCase(), role: form.role, labId });
             const result = res.data?.invitation || res.data || {};
-            const path = result.activationUrl || (result.token ? `/activate?token=${result.token}` : '');
-            const link = path.startsWith('/') ? `${window.location.origin}${path}` : path;
-            setInvited(list => [...list, { name: form.name.trim(), role: form.role, link }]);
+            const link = linkFromResult(result);
+            setInvited(list => [...list, { name: form.name.trim(), email: form.email.trim().toLowerCase(), role: form.role, link }]);
             setForm({ name: '', email: '', role: form.role });
             onDirty?.(false);
             await Promise.all([load(), reload()]);
@@ -847,17 +905,32 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
     };
     return (
         <div className="space-y-4">
-            {staff.length > 0 && (
-                <ul className="divide-y divide-sf-divider border border-sf-divider rounded-md">
+            {(staff.length > 0 || pending.length > 0) && (
+                <ul className="divide-y divide-sf-divider border border-sf-divider rounded-md" data-testid="team-list">
                     {staff.filter(person => person.isActive).map(person => (
                         <li key={person.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                             <span className="flex-1 font-semibold">{person.name || person.username}</span>
                             <span className="text-xs text-sf-muted">{jobWord(person.role)}</span>
                         </li>
                     ))}
+                    {pending.map(row => (
+                        <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm" data-testid="team-pending">
+                            <span className="flex-1 min-w-0">
+                                <span className="font-semibold">{row.name || row.email}</span>
+                                <span className="block text-xs text-sf-muted">{t('setupWizard.team.pending', 'Invited. Waiting for them to open their link.')}</span>
+                            </span>
+                            <span className="text-xs text-sf-muted">{jobWord(row.role)}</span>
+                            <button type="button" className="text-xs font-semibold text-blue-700 hover:underline disabled:opacity-50" disabled={Boolean(busyInvite)} onClick={() => newLink(row)}>
+                                {t('setupWizard.team.newLink', 'Make a new link')}
+                            </button>
+                            <button type="button" className="text-xs font-semibold text-red-700 hover:underline disabled:opacity-50" disabled={Boolean(busyInvite)} onClick={() => cancelInvite(row)}>
+                                {t('setupWizard.team.cancelInvite', 'Cancel invitation')}
+                            </button>
+                        </li>
+                    ))}
                 </ul>
             )}
-            {invited.map(person => (
+            {shownLinks.map(person => (
                 <div key={person.link || person.name} role="status" className="rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900 p-3 text-sm space-y-2">
                     <p className="font-semibold">{t('setupWizard.team.invited', { name: person.name }, 'Send this link to {name}. It works once and lets them choose their own password.')}</p>
                     <div className="flex flex-wrap items-center gap-2">
@@ -891,7 +964,14 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
                 </div>
                 <p className="text-xs text-sf-muted">{t('setupWizard.team.linkHint', 'Each person gets a link that works once. Send it to them by email or message. They choose their own password.')}</p>
             </form>
+            {pending.length > 0 && <p className="text-xs text-sf-muted">{t('setupWizard.team.newLinkHint', 'A new link replaces the old one, which stops working.')}</p>}
             <StepChecks readiness={readiness} stepKey="team" t={t} />
+            <div className="flex justify-end">
+                <button type="button" className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline disabled:opacity-50" onClick={refresh} disabled={refreshing}>
+                    <RefreshCw size={14} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
+                    {t('setupWizard.team.refresh', 'Check again')}
+                </button>
+            </div>
         </div>
     );
 }

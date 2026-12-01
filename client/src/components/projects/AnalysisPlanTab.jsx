@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Beaker, Layers, Activity, AlertCircle, CheckCircle2, ArrowRight, Settings } from 'lucide-react';
+import { Layers, AlertCircle, Settings, Plus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import CreatePackageModal from './CreatePackageModal';
+
+// #493: the package list lives in Admin, Lab configuration, Analysis packages.
+export const PACKAGES_ADMIN_PATH = '/admin?tab=lab-config&view=groups';
 
 export default function AnalysisPlanTab({
     project,
@@ -12,6 +17,17 @@ export default function AnalysisPlanTab({
 }) {
     const navigate = useNavigate();
     const { t } = useLanguage();
+    const { hasPermission } = useAuth() || {};
+    const canCreatePackage = Boolean(hasPermission?.('MANAGE_ANALYSES'));
+    const canChoosePackage = Boolean(capabilities.canEditPlan && onOpenConfigurePlan);
+    const [createOpen, setCreateOpen] = useState(false);
+    const packageCreated = group => {
+        setCreateOpen(false);
+        // Open the project settings with the new package already picked, so the
+        // user confirms it for this project in the usual place.
+        if (canChoosePackage) onOpenConfigurePlan({ bundle: group.id });
+        else loadPlanData();
+    };
 
     const [loading, setLoading] = useState(false);
     const [bundleGroup, setBundleGroup] = useState(null);
@@ -20,7 +36,6 @@ export default function AnalysisPlanTab({
     const [fetchError, setFetchError] = useState(null);
 
     const bundleName = project?.defaultAnalysisBundle;
-    const isManager = ['SUPER_ADMIN', 'ADMIN', 'MASTER_USER', 'LAB_MANAGER', 'PROJECT_MANAGER'].includes(userRole);
 
     const loadPlanData = React.useCallback(async () => {
         setLoading(true);
@@ -122,13 +137,14 @@ export default function AnalysisPlanTab({
                                     {t('projects.plan.currentBadge', 'Active bundle')}
                                 </span>
                             )}
-                            {capabilities.canEditPlan && onOpenConfigurePlan && (
+                            {canChoosePackage && (
                                 <button
-                                    onClick={onOpenConfigurePlan}
-                                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-sf-border bg-sf-inset hover:bg-sf-hover text-sf-primary transition-colors"
+                                    onClick={() => onOpenConfigurePlan()}
+                                    data-testid="plan-choose-package"
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-sf-primary text-white hover:bg-sf-primary-hover shadow-sm transition-colors"
                                 >
                                     <Settings className="w-3.5 h-3.5" />
-                                    <span>{bundleName ? t('projects.plan.changePackage', 'Change package') : t('projects.plan.selectPackage', 'Select package')}</span>
+                                    <span>{bundleName ? t('projects.plan.changePackage', 'Change package') : t('projects.plan.selectPackage', 'Select analysis package')}</span>
                                 </button>
                             )}
                         </div>
@@ -173,30 +189,6 @@ export default function AnalysisPlanTab({
                                     {t('projects.plan.emptyDesc', 'This project does not define an automatic analysis package. Incoming samples will receive tests assigned individually or specified upon physical receipt.')}
                                 </p>
                             </div>
-                            {capabilities.canEditPlan && onOpenConfigurePlan ? (
-                                <div className="flex items-center justify-center gap-2 pt-2">
-                                    <button
-                                        onClick={onOpenConfigurePlan}
-                                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-sf-primary text-white hover:bg-sf-primary-hover shadow-sm transition-colors"
-                                    >
-                                        <Settings className="w-3.5 h-3.5" />
-                                        <span>{t('projects.plan.selectPackage', 'Select analysis package')}</span>
-                                    </button>
-                                    <button
-                                        onClick={() => navigate('/admin/methods')}
-                                        className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-sf-border bg-sf-surface hover:bg-sf-hover text-sf-muted transition-colors"
-                                    >
-                                        <span>{t('projects.plan.openCatalogue', 'Configure packages in catalogue →')}</span>
-                                    </button>
-                                </div>
-                            ) : isManager && (
-                                <button
-                                    onClick={() => navigate('/admin/methods')}
-                                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-sf-border bg-sf-surface hover:bg-sf-hover text-sf-primary transition-colors"
-                                >
-                                    <span>{t('projects.plan.openCatalogue', 'Configure packages in catalogue →')}</span>
-                                </button>
-                            )}
                         </div>
                     ) : resolvedAnalyses.length === 0 ? (
                         /* Honest Empty State: Bundle assigned but no methods found in catalogue */
@@ -207,9 +199,9 @@ export default function AnalysisPlanTab({
                             <p className="text-xs text-sf-muted">
                                 {t('projects.plan.bundleUnresolvedDesc', 'Project specifies bundle "{bundleName}", but no active parameter list was found in the laboratory analysis catalogue.', { bundleName })}
                             </p>
-                            {isManager && (
+                            {canCreatePackage && (
                                 <button
-                                    onClick={() => navigate('/admin/methods')}
+                                    onClick={() => navigate(PACKAGES_ADMIN_PATH)}
                                     className="text-xs font-semibold text-sf-primary hover:underline pt-1 inline-block"
                                 >
                                     {t('projects.plan.createPackageInCatalogue', 'Define this package in catalogue →')}
@@ -255,24 +247,26 @@ export default function AnalysisPlanTab({
                         </p>
                     </div>
 
-                    {isManager ? (
-                        <div className="flex items-center gap-2 flex-wrap">
-                            {capabilities.canEditPlan && onOpenConfigurePlan && (
-                                <button
-                                    onClick={onOpenConfigurePlan}
-                                    className="text-xs font-semibold px-4 py-2 rounded-lg border border-sf-primary bg-sf-primary/10 hover:bg-sf-primary/20 text-sf-primary transition-colors inline-flex items-center gap-1.5"
-                                >
-                                    <Settings className="w-3.5 h-3.5" />
-                                    <span>{t('projects.plan.configurePlan', 'Configure project plan')}</span>
-                                </button>
-                            )}
+                    {canCreatePackage ? (
+                        <div className="flex items-center gap-2 flex-wrap" data-testid="plan-package-actions">
                             <button
-                                onClick={() => navigate('/admin/methods')}
+                                onClick={() => setCreateOpen(true)}
+                                className="text-xs font-semibold px-4 py-2 rounded-lg border border-sf-primary bg-sf-primary/10 hover:bg-sf-primary/20 text-sf-primary transition-colors inline-flex items-center gap-1.5"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>{t('projects.plan.createPackage', 'Create analysis package')}</span>
+                            </button>
+                            <button
+                                onClick={() => navigate(PACKAGES_ADMIN_PATH)}
                                 className="text-xs font-semibold px-4 py-2 rounded-lg border border-sf-border bg-sf-surface hover:bg-sf-hover text-sf-text transition-colors"
                             >
-                                {t('projects.plan.manageCatalogue', 'Manage catalogue definitions')}
+                                {t('projects.plan.openCatalogue', 'Configure packages in catalogue →')}
                             </button>
                         </div>
+                    ) : canChoosePackage ? (
+                        <p className="text-xs text-sf-muted">
+                            {t('projects.plan.cannotCreatePackage', 'Only lab managers can make new analysis packages. You can still choose one of the existing packages.')}
+                        </p>
                     ) : (
                         <p className="text-xs text-sf-muted">
                             {t('projects.plan.readOnlyNotice', 'Your role has view-only access to this analysis plan. Contact the project manager to request modifications.')}
@@ -334,6 +328,7 @@ export default function AnalysisPlanTab({
                     </button>
                 </div>
             </aside>
+            <CreatePackageModal isOpen={createOpen} onClose={() => setCreateOpen(false)} onCreated={packageCreated} />
         </div>
     );
 }
