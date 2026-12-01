@@ -47,11 +47,12 @@ function harness(name) {
             if (dependency.includes('coordParser')) return { parseCoordinates: () => ({ lat: 14.5, lng: -89.4, uncertaintyM: 10 }) };
             if (dependency.includes('spreadsheetImport')) return { MAX_FILE_SIZE: 5242880 };
             if (dependency === 'xlsx') return {};
-            if (dependency.includes('utils/sampleDepth')) {
-                const depthModule = { exports: {} };
-                vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname, '../../../client/src/utils/sampleDepth.js'), 'utf8'), { loader: 'js', format: 'cjs' }).code,
-                    { module: depthModule, exports: depthModule.exports, JSON, Number, String, Object });
-                return depthModule.exports;
+            const util = ['sampleDepth', 'bagSampling'].find(name => dependency.includes(`utils/${name}`));
+            if (util) {
+                const utilModule = { exports: {} };
+                vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname, `../../../client/src/utils/${util}.js`), 'utf8'), { loader: 'js', format: 'cjs' }).code,
+                    { module: utilModule, exports: utilModule.exports, JSON, Number, String, Object, Date, Set });
+                return utilModule.exports;
             }
             const child = path.basename(dependency);
             return children[child] || (children[child] = () => null);

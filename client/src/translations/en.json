@@ -5202,7 +5202,17 @@
       "add": "Add {count} to the box"
     },
     "depth": "Depth",
-    "projectDefault": "project default"
+    "projectDefault": "project default",
+    "samplingDate": "Sampling date",
+    "landUse": "Land use",
+    "bagSamplingDate": "Sampling date for {id}",
+    "bagLandUse": "Land use for {id}",
+    "boxValue": "box",
+    "useBoxValue": "use box value",
+    "sameAsBox": "Same as box ({value})",
+    "bagDetailsMissing": "Some bags have no sampling date or land use. Fill them in the box details or in the list: {ids}",
+    "dateUnreadable": "This date could not be read. Use YYYY-MM-DD or DD/MM/YYYY, or set it in the list.",
+    "perBagHint": "These are the values for the whole box. If some bags were sampled on another day or in another field, change the date or land use for those bags in the list below."
   },
   "labDirectory": {
     "governance": "Facility Network Governance",
