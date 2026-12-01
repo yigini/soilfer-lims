@@ -5859,7 +5859,7 @@
       },
       "LAB_SWITCHED_ON": {
         "done": "The laboratory is switched on.",
-        "todo": "The laboratory is not switched on yet. A network administrator switches it on; until then reception cannot give a sample its code."
+        "todo": "The laboratory is paused or closed. A network administrator switches it back on; until then reception cannot give a sample its code."
       }
     },
     "openWizard": "Set up step by step"
@@ -6203,7 +6203,7 @@
     "toDashboard": "Go to the dashboard",
     "settingUpLab": "Setting up {name}",
     "changeLab": "Change laboratory",
-    "openLabWhenOn": "This button works once the laboratory is switched on.",
+    "openLabWhenOn": "This button works once a network administrator switches the laboratory back on.",
     "firstLab": {
       "noneTitle": "Add your first laboratory",
       "noneWhy": "This installation serves a network of laboratories, and it has none yet. Nothing else can be set up until the first laboratory exists, so you make it here.",
@@ -6224,7 +6224,7 @@
       "selfBody": "You answer the questions for this laboratory. You can still invite its manager on the way.",
       "inviteTitle": "Its manager sets it up",
       "inviteBody": "You invite the lab manager now. When they sign in for the first time, this setup opens for them.",
-      "switchNote": "A new laboratory starts switched off. You switch it on at the last step of setup, when it is ready for real samples."
+      "switchNote": "A new laboratory starts switched off. It switches on by itself when its setup is finished and the lab is opened at the last step."
     },
     "kobo": {
       "title": "Connect your KoboToolbox form",
@@ -6253,15 +6253,13 @@
       "connect": "Connect and test",
       "later": "No token at hand? Skip this step. It stays on your list, and this page is here when you come back.",
       "needsSwitchOnTitle": "First switch on this laboratory",
-      "needsSwitchOn": "KoboToolbox can only send samples to a laboratory that is switched on. Finish the other steps and switch the laboratory on at the last step. Then come back here to connect your form. This step stays on your list until then.",
+      "needsSwitchOn": "KoboToolbox can only send samples to a laboratory that is switched on. Finish the other steps and open the lab at the last step, which switches it on. Then come back here to connect your form. This step stays on your list until then.",
       "goSwitchOn": "Go to the last step"
     },
     "switchOn": {
       "title": "{name} is not switched on yet.",
       "paused": "This laboratory was paused or closed. A network administrator switches it back on from Lab Management.",
-      "admin": "A new laboratory starts switched off, so no real sample is received by accident. Switch it on when it is ready. Until then reception cannot give a sample its code.",
-      "manager": "In your network, a network administrator switches each new laboratory on. Finish the steps here, then ask them to switch your laboratory on. Until then reception cannot give a sample its code.",
-      "button": "Switch on this laboratory"
+      "auto": "A new laboratory starts switched off, so no real sample is received by accident. It switches on by itself when you open the lab with the button at the bottom of this page. Until then reception cannot give a sample its code."
     }
   },
   "qrScanner": {

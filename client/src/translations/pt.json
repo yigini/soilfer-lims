@@ -5859,7 +5859,7 @@
       },
       "LAB_SWITCHED_ON": {
         "done": "O laboratório está ativado.",
-        "todo": "O laboratório ainda não está ativado. É um administrador da rede que o ativa; até lá, a receção não consegue dar um código a uma amostra."
+        "todo": "O laboratório está em pausa ou fechado. Um administrador da rede volta a ativá-lo; até lá, a receção não consegue dar um código a uma amostra."
       }
     },
     "openWizard": "Configurar passo a passo"
@@ -6203,7 +6203,7 @@
     "toDashboard": "Ir para o painel",
     "settingUpLab": "A preparar {name}",
     "changeLab": "Mudar de laboratório",
-    "openLabWhenOn": "Este botão funciona assim que o laboratório estiver ativado.",
+    "openLabWhenOn": "Este botão funciona quando um administrador da rede voltar a ativar o laboratório.",
     "firstLab": {
       "noneTitle": "Adicione o seu primeiro laboratório",
       "noneWhy": "Esta instalação serve uma rede de laboratórios e ainda não tem nenhum. Nada mais pode ser preparado enquanto o primeiro laboratório não existir, por isso cria-o aqui.",
@@ -6224,7 +6224,7 @@
       "selfBody": "Responde às perguntas por este laboratório. Pode, ainda assim, convidar o responsável pelo caminho.",
       "inviteTitle": "O responsável prepara-o",
       "inviteBody": "Convida agora o responsável do laboratório. Quando entrar pela primeira vez, esta preparação abre-se para essa pessoa.",
-      "switchNote": "Um laboratório novo começa desativado. Ativa-o no último passo da preparação, quando estiver pronto para amostras reais."
+      "switchNote": "Um laboratório novo começa desativado. Fica ativado sozinho quando a configuração termina e o laboratório é aberto no último passo."
     },
     "kobo": {
       "title": "Ligue o seu formulário KoboToolbox",
@@ -6253,15 +6253,13 @@
       "connect": "Ligar e testar",
       "later": "Não tem o token à mão? Salte este passo. Fica na sua lista, e esta página está aqui quando voltar.",
       "needsSwitchOnTitle": "Primeiro ative este laboratório",
-      "needsSwitchOn": "O KoboToolbox só pode enviar amostras para um laboratório ativado. Termine os outros passos e ative o laboratório no último passo. Depois volte aqui para ligar o seu formulário. Este passo fica na sua lista até lá.",
+      "needsSwitchOn": "O KoboToolbox só pode enviar amostras para um laboratório ativado. Termine os outros passos e abra o laboratório no último passo, o que o ativa. Depois volte aqui para ligar o seu formulário. Este passo fica na sua lista até lá.",
       "goSwitchOn": "Ir para o último passo"
     },
     "switchOn": {
       "title": "{name} ainda não está ativado.",
       "paused": "Este laboratório foi posto em pausa ou encerrado. Um administrador da rede volta a ativá-lo em Gestão de laboratório.",
-      "admin": "Um laboratório novo começa desativado, para que nenhuma amostra real seja recebida por engano. Ative-o quando estiver pronto. Até lá, a receção não consegue dar um código a uma amostra.",
-      "manager": "Na sua rede, é um administrador da rede que ativa cada laboratório novo. Termine os passos aqui e depois peça-lhe para ativar o seu laboratório. Até lá, a receção não consegue dar um código a uma amostra.",
-      "button": "Ativar este laboratório"
+      "auto": "Um laboratório novo começa desativado, para que nenhuma amostra real seja recebida por engano. Fica ativado sozinho quando abre o laboratório com o botão no fundo desta página. Até lá, a receção não consegue dar um código a uma amostra."
     }
   },
   "qrScanner": {

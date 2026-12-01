@@ -53,32 +53,51 @@ describe('first run and setup for a chosen laboratory', () => {
         expect(res.body).toEqual({ firstRun: false });
     });
 
-    test('a laboratory that is switched off is not ready, cannot be opened, and says why', async () => {
+    test('a new laboratory switches itself on when its finished setup is opened, and not before', async () => {
         const f = await readyLab({ isActive: false });
         await prisma.$executeRawUnsafe(`INSERT INTO "LabLifecycleState" ("labId", "operationalStatus", "revision", "updatedAt") VALUES (?, 'SETUP', 1, CURRENT_TIMESTAMP)`, f.labId);
         let result = await readiness.evaluate(f.labId);
-        expect(find(result, 'LAB_SWITCHED_ON')).toMatchObject({ step: 'switchOn', status: 'block', params: { status: 'SETUP' } });
-        expect(result.active).toBe(false);
-        expect(result.ready).toBe(false);
-        // Everything the manager can do is done, yet the lab cannot be called open.
-        expect(result.steps.flatMap(step => step.checks).filter(row => row.status === 'block').map(row => row.code)).toEqual(['LAB_SWITCHED_ON']);
+        // Being new is not a stop of its own: the page is told the lab switches on when it is opened.
+        expect(find(result, 'LAB_SWITCHED_ON')).toBeUndefined();
+        expect(result).toMatchObject({ active: false, switchesOnWhenOpened: true, ready: true });
+        // An ordinary setup answer does not switch anything on.
+        const answers = body => request(app).post(`/api/labs/${f.labId}/setup/answers`).set('Authorization', token(f.manager)).send(body);
+        expect((await answers({ kobo: 'NO' })).status).toBe(200);
+        expect((await prisma.lab.findUnique({ where: { id: f.labId } })).isActive).toBe(false);
+        // The manager still cannot use the general lifecycle switch.
+        expect((await request(app).post(`/api/labs/${f.labId}/lifecycle-preview`).set('Authorization', token(f.manager)).send({ targetState: 'ACTIVE' })).status).toBe(403);
+
+        expect((await answers({ opened: true })).status).toBe(200);
+        expect((await prisma.lab.findUnique({ where: { id: f.labId } })).isActive).toBe(true);
+        const state = await prisma.$queryRawUnsafe('SELECT "operationalStatus", "revision" FROM "LabLifecycleState" WHERE "labId" = ?', f.labId);
+        expect(state[0]).toMatchObject({ operationalStatus: 'ACTIVE' });
+        expect(Number(state[0].revision)).toBe(2);
+        const audit = await prisma.auditLog.findMany({ where: { entityId: f.labId, action: 'LIFECYCLE_TRANSITION' } });
+        expect(audit).toHaveLength(1);
+        expect(audit[0]).toMatchObject({ performedBy: f.manager.username, details: expect.stringContaining('from SETUP to ACTIVE') });
+        result = await readiness.evaluate(f.labId);
+        expect(result).toMatchObject({ active: true, switchesOnWhenOpened: false, opened: true });
+    });
+
+    test('a new laboratory with setup left to do stays off, and a paused one is never switched on by setup', async () => {
+        const unfinished = randomUUID();
+        await prisma.lab.create({ data: { id: unfinished, code: unfinished, name: 'Unfinished', country: 'FRTEST', isActive: false } });
+        await prisma.$executeRawUnsafe(`INSERT INTO "LabLifecycleState" ("labId", "operationalStatus", "revision", "updatedAt") VALUES (?, 'SETUP', 1, CURRENT_TIMESTAMP)`, unfinished);
+        const early = await request(app).post(`/api/labs/${unfinished}/setup/answers`).set('Authorization', token(admin)).send({ opened: true });
+        expect(early.status).toBe(409);
+        expect((await prisma.lab.findUnique({ where: { id: unfinished } })).isActive).toBe(false);
+
+        const f = await readyLab({ isActive: false });
+        await prisma.$executeRawUnsafe(`INSERT INTO "LabLifecycleState" ("labId", "operationalStatus", "revision", "updatedAt") VALUES (?, 'PAUSED', 3, CURRENT_TIMESTAMP)`, f.labId);
+        const result = await readiness.evaluate(f.labId);
+        expect(find(result, 'LAB_SWITCHED_ON')).toMatchObject({ step: 'switchOn', status: 'block', params: { status: 'PAUSED' } });
+        expect(result).toMatchObject({ active: false, switchesOnWhenOpened: false, ready: false });
         const open = await request(app).post(`/api/labs/${f.labId}/setup/answers`).set('Authorization', token(f.manager)).send({ opened: true });
         expect(open.status).toBe(409);
         expect(open.body.code).toBe('SETUP_NOT_READY');
-
-        // The lab's own manager cannot switch it on; a platform administrator can, with a reason on record.
-        const preview = who => request(app).post(`/api/labs/${f.labId}/lifecycle-preview`).set('Authorization', token(who)).send({ targetState: 'ACTIVE' });
-        expect((await preview(f.manager)).status).toBe(403);
-        const reviewed = await preview(admin);
-        expect(reviewed.status).toBe(200);
-        const on = await request(app).post(`/api/labs/${f.labId}/lifecycle`).set('Authorization', token(admin))
-            .send({ targetState: 'ACTIVE', reason: 'Laboratory set up and switched on (setup wizard)', reviewToken: reviewed.body.reviewToken });
-        expect(on.status).toBe(200);
-        result = await readiness.evaluate(f.labId);
-        expect(find(result, 'LAB_SWITCHED_ON')).toBeUndefined();
-        expect(result.active).toBe(true);
-        expect(result.ready).toBe(true);
-        expect((await request(app).post(`/api/labs/${f.labId}/setup/answers`).set('Authorization', token(f.manager)).send({ opened: true })).status).toBe(200);
+        expect((await prisma.lab.findUnique({ where: { id: f.labId } })).isActive).toBe(false);
+        // The direct call refuses too: only a laboratory that was never on is switched on this way.
+        expect(await require('../../services/labLifecycleService').activateAfterSetup(f.manager, f.labId, prisma)).toBeNull();
     });
 
     test('a lab that is switched on gets no extra line', async () => {

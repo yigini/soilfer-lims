@@ -255,7 +255,7 @@ export default function SetupWizard() {
             {openFailed && <p role="alert" className="text-sm text-red-700 text-right">{openFailed}</p>}
             {last && readiness.data && !readiness.data.ready && (
                 <p className="text-sm text-sf-muted text-right">{onlySwitchOnLeft
-                    ? t('setupWizard.openLabWhenOn', 'This button works once the laboratory is switched on.')
+                    ? t('setupWizard.openLabWhenOn', 'This button works once a network administrator switches the laboratory back on.')
                     : t('setupWizard.openLabWhen', 'This button works once nothing is left in the first list above.')}</p>
             )}
             {index > 0 && (

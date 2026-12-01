@@ -50,7 +50,7 @@ export default function FirstLab({ labs, t, onChosen, onCreated, onLater }) {
                         <span className="block text-sm text-sf-muted">{t('setupWizard.firstLab.inviteBody', 'You invite the lab manager now. When they sign in for the first time, this setup opens for them.')}</span>
                     </button>
                 </div>
-                <p className="text-xs text-sf-muted">{t('setupWizard.firstLab.switchNote', 'A new laboratory starts switched off. You switch it on at the last step of setup, when it is ready for real samples.')}</p>
+                <p className="text-xs text-sf-muted">{t('setupWizard.firstLab.switchNote', 'A new laboratory starts switched off. It switches on by itself when its setup is finished and the lab is opened at the last step.')}</p>
             </section>
         );
     }

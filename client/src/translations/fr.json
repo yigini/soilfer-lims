@@ -5859,7 +5859,7 @@
       },
       "LAB_SWITCHED_ON": {
         "done": "Le laboratoire est activé.",
-        "todo": "Le laboratoire n'est pas encore activé. Un administrateur du réseau l'active ; d'ici là, la réception ne peut pas attribuer de code à un échantillon."
+        "todo": "Le laboratoire est en pause ou fermé. Un administrateur du réseau le remet en service ; jusque-là, la réception ne peut pas donner de code à un échantillon."
       }
     },
     "openWizard": "Configurer pas à pas"
@@ -6203,7 +6203,7 @@
     "toDashboard": "Aller au tableau de bord",
     "settingUpLab": "Configuration de {name}",
     "changeLab": "Changer de laboratoire",
-    "openLabWhenOn": "Ce bouton fonctionne une fois le laboratoire activé.",
+    "openLabWhenOn": "Ce bouton fonctionne dès qu'un administrateur du réseau remet le laboratoire en service.",
     "firstLab": {
       "noneTitle": "Ajoutez votre premier laboratoire",
       "noneWhy": "Cette installation sert un réseau de laboratoires, et elle n'en a encore aucun. Rien d'autre ne peut être configuré tant que le premier laboratoire n'existe pas ; vous le créez donc ici.",
@@ -6224,7 +6224,7 @@
       "selfBody": "Vous répondez aux questions pour ce laboratoire. Vous pouvez tout de même inviter son responsable en chemin.",
       "inviteTitle": "Son responsable le configure",
       "inviteBody": "Vous invitez le responsable du laboratoire maintenant. À sa première connexion, cette configuration s'ouvre pour lui.",
-      "switchNote": "Un nouveau laboratoire démarre désactivé. Vous l'activez à la dernière étape de la configuration, quand il est prêt pour de vrais échantillons."
+      "switchNote": "Un nouveau laboratoire démarre hors service. Il se met en service tout seul quand sa configuration est terminée et que le laboratoire est ouvert à la dernière étape."
     },
     "kobo": {
       "title": "Connectez votre formulaire KoboToolbox",
@@ -6253,15 +6253,13 @@
       "connect": "Connecter et tester",
       "later": "Pas de jeton sous la main ? Passez cette étape. Elle reste dans votre liste, et cette page vous attend à votre retour.",
       "needsSwitchOnTitle": "Mettez d'abord ce laboratoire en service",
-      "needsSwitchOn": "KoboToolbox ne peut envoyer des échantillons qu'à un laboratoire en service. Terminez les autres étapes et mettez le laboratoire en service à la dernière étape. Revenez ensuite ici pour connecter votre formulaire. Cette étape reste sur votre liste jusque-là.",
+      "needsSwitchOn": "KoboToolbox ne peut envoyer des échantillons qu'à un laboratoire en service. Terminez les autres étapes et ouvrez le laboratoire à la dernière étape, ce qui le met en service. Revenez ensuite ici pour connecter votre formulaire. Cette étape reste sur votre liste jusque-là.",
       "goSwitchOn": "Aller à la dernière étape"
     },
     "switchOn": {
       "title": "{name} n'est pas encore activé.",
       "paused": "Ce laboratoire a été mis en pause ou fermé. Un administrateur du réseau le réactive depuis Gestion de laboratoire.",
-      "admin": "Un nouveau laboratoire démarre désactivé, afin qu'aucun vrai échantillon ne soit reçu par erreur. Activez-le quand il est prêt. D'ici là, la réception ne peut pas attribuer de code à un échantillon.",
-      "manager": "Dans votre réseau, un administrateur du réseau active chaque nouveau laboratoire. Terminez les étapes ici, puis demandez-lui d'activer votre laboratoire. D'ici là, la réception ne peut pas attribuer de code à un échantillon.",
-      "button": "Activer ce laboratoire"
+      "auto": "Un nouveau laboratoire démarre hors service, pour qu'aucun échantillon réel ne soit reçu par erreur. Il se met en service tout seul quand vous ouvrez le laboratoire avec le bouton en bas de cette page. Jusque-là, la réception ne peut pas donner de code à un échantillon."
     }
   },
   "qrScanner": {

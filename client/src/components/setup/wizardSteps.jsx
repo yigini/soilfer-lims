@@ -1170,40 +1170,18 @@ function TryItStep({ labId, readiness, reload, t }) {
 }
 
 // ── 12. Ready ───────────────────────────────────────────────────────────────
-// In a network of labs every new laboratory starts switched off, and only a
-// platform administrator switches it on. Until then reception cannot give a
-// sample its code, so the wizard says so instead of calling the lab open.
-const SWITCH_ON_REASON = 'Laboratory set up and switched on (setup wizard)';
-function SwitchOn({ labId, readiness, reload, t }) {
-    const { user } = useAuth();
-    const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
-    const row = readiness.steps.find(step => step.key === 'switchOn')?.checks.find(check => check.code === 'LAB_SWITCHED_ON');
-    if (!row) return null;
-    const admin = user?.role === 'SUPER_ADMIN';
-    // Only a lab that was never on is switched on here. A lab someone paused or closed is not reopened from setup.
-    const isNew = row.params?.status === 'SETUP';
-    const switchOn = async () => {
-        setSaving(true); setFailed('');
-        try {
-            const base = `/api/labs/${encodeURIComponent(labId)}`;
-            const preview = await axios.post(`${base}/lifecycle-preview`, { targetState: 'ACTIVE' });
-            await axios.post(`${base}/lifecycle`, { targetState: 'ACTIVE', reason: SWITCH_ON_REASON, reviewToken: preview.data.reviewToken });
-            await reload();
-        } catch (err) { setFailed(apiError(t, err)); }
-        finally { setSaving(false); }
-    };
+// In a network of labs every new laboratory starts switched off, and reception
+// cannot give a sample its code. Opening the lab at the end of setup switches it
+// on (the server does it), so until then the wizard says so.
+function SwitchOn({ readiness, t }) {
+    // A paused or closed laboratory is a real stop, and only a platform administrator lifts it.
+    const paused = readiness.steps.find(step => step.key === 'switchOn')?.checks.some(check => check.code === 'LAB_SWITCHED_ON');
+    if (!paused && !readiness.switchesOnWhenOpened) return null;
     return (
         <div role="status" data-testid="wizard-switch-on" className="rounded-lg border border-amber-300 bg-amber-50 text-amber-900 p-4 space-y-2 text-sm print:hidden">
             <p className="font-semibold">{t('setupWizard.switchOn.title', { name: readiness.labName }, '{name} is not switched on yet.')}</p>
-            <p>{!isNew ? t('setupWizard.switchOn.paused', 'This laboratory was paused or closed. A network administrator switches it back on from Lab Management.')
-                : admin ? t('setupWizard.switchOn.admin', 'A new laboratory starts switched off, so no real sample is received by accident. Switch it on when it is ready. Until then reception cannot give a sample its code.')
-                    : t('setupWizard.switchOn.manager', 'In your network, a network administrator switches each new laboratory on. Finish the steps here, then ask them to switch your laboratory on. Until then reception cannot give a sample its code.')}</p>
-            {admin && isNew && (
-                <button type="button" className={primaryButton} onClick={switchOn} disabled={saving}>
-                    {saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.switchOn.button', 'Switch on this laboratory')}
-                </button>
-            )}
-            <Failed message={failed} />
+            <p>{paused ? t('setupWizard.switchOn.paused', 'This laboratory was paused or closed. A network administrator switches it back on from Lab Management.')
+                : t('setupWizard.switchOn.auto', 'A new laboratory starts switched off, so no real sample is received by accident. It switches on by itself when you open the lab with the button at the bottom of this page. Until then reception cannot give a sample its code.')}</p>
         </div>
     );
 }
@@ -1233,7 +1211,7 @@ function ReadyStep({ labId, readiness, reload, t }) {
                 </div>
             )}
             <p role="status" className={`border rounded-lg p-4 font-semibold ${tone}`}>{resultSentence(t, readiness)}</p>
-            <SwitchOn labId={labId} readiness={readiness} reload={reload} t={t} />
+            <SwitchOn readiness={readiness} t={t} />
             <div className="rounded-lg border border-sf-divider p-4 space-y-2 text-sm print:hidden" data-testid="wizard-practice">
                 <p className="font-semibold">{t('setupWizard.ready.practiceTitle', 'Want to see it work first?')}</p>
                 <p>{t('setupWizard.ready.practiceBody', 'Walk one pretend sample from reception to a certificate, with your own analyses and quality control numbers. It takes about five minutes and nothing is saved.')}</p>

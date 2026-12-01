@@ -203,11 +203,16 @@ async function connectionChecks(db, lab) {
 
 // In a network of labs, a platform administrator switches each new lab on.
 // Until then reception cannot give a sample its code, so the lab is not ready.
-async function switchOnChecks(db, lab) {
-    if (lab.isActive) return [];
-    let status = null;
-    try { status = (await require('./labLifecycleService').getLabOperationalState(lab.id, db))?.operationalStatus || null; } catch { status = null; }
-    return [check('switchOn', 'LAB_SWITCHED_ON', 'block', { status: status === 'ACTIVE' ? null : status }, { path: '/setup/wizard', query: { step: 'ready' } })];
+// A laboratory that is switched off takes no samples. A new one (SETUP) switches itself on when
+// its setup is finished and it is opened, so it only gets a note. One that was paused or closed
+// is a real stop: a platform administrator has to switch it back on.
+async function lifecycleStatus(db, lab) {
+    if (lab.isActive) return 'ACTIVE';
+    try { return (await require('./labLifecycleService').getLabOperationalState(lab.id, db))?.operationalStatus || null; } catch { return null; }
+}
+function switchOnChecks(lab, status) {
+    if (lab.isActive || status === 'SETUP') return [];
+    return [check('switchOn', 'LAB_SWITCHED_ON', 'block', { status }, { path: '/setup/wizard', query: { step: 'ready' } })];
 }
 
 async function tryItChecks(db, lab) {
@@ -248,6 +253,8 @@ async function saveSetup(user, labId, input, options = {}) {
         for (const key of keys) if (key !== 'opened') answers[key] = body[key];
         settings.setupAnswers = answers;
         if (body.opened && !settings.setupOpenedAt) settings.setupOpenedAt = now.toISOString();
+        // Opening a new laboratory is what switches it on; reception refuses samples before that.
+        if (body.opened) await require('./labLifecycleService').activateAfterSetup(user, lab.id, tx);
         await tx.lab.update({ where: { id: lab.id }, data: { settings: JSON.stringify(settings) } });
         await tx.auditLog.create({ data: {
             id: randomUUID(), entity: 'LAB', entityId: lab.id, action: body.opened ? 'SETUP_OPENED' : 'SETUP_ANSWER',
@@ -321,6 +328,7 @@ async function evaluate(labReference, options = {}) {
     const lab = await policyService.resolveLab(labReference, db);
     if (!lab) throw Object.assign(new Error('Laboratory not found.'), { statusCode: 404, code: 'LAB_NOT_FOUND' });
     const opened = await isOpened(db, lab);
+    const status = await lifecycleStatus(db, lab);
     const tests = await testChecks(db, lab, opened);
     const withMethods = await testsWithMethods(db, lab, tests.codes);
     const checks = [
@@ -332,9 +340,9 @@ async function evaluate(labReference, options = {}) {
         ...await teamChecks(db, lab, now),
         ...await connectionChecks(db, lab),
         ...await tryItChecks(db, lab),
-        ...await switchOnChecks(db, lab)
+        ...switchOnChecks(lab, status)
     ];
-    return { ...summarize(lab, checks, now), opened, active: Boolean(lab.isActive), sampleCode: await sampleCodePreview(db, lab, now) };
+    return { ...summarize(lab, checks, now), opened, active: Boolean(lab.isActive), switchesOnWhenOpened: !lab.isActive && status === 'SETUP', sampleCode: await sampleCodePreview(db, lab, now) };
 }
 
 // Same access as the lab staff roster: platform admins, national users for

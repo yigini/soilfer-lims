@@ -81,7 +81,7 @@ export default function KoboSetup({ labId, active, reload, t, onDirty }) {
         return (
             <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 p-4" role="status" data-testid="kobo-needs-switch-on">
                 <p className="font-semibold">{t('setupWizard.kobo.needsSwitchOnTitle', 'First switch on this laboratory')}</p>
-                <p>{t('setupWizard.kobo.needsSwitchOn', 'KoboToolbox can only send samples to a laboratory that is switched on. Finish the other steps and switch the laboratory on at the last step. Then come back here to connect your form. This step stays on your list until then.')}</p>
+                <p>{t('setupWizard.kobo.needsSwitchOn', 'KoboToolbox can only send samples to a laboratory that is switched on. Finish the other steps and open the lab at the last step, which switches it on. Then come back here to connect your form. This step stays on your list until then.')}</p>
                 <p><Link className="font-semibold underline" to={`/setup/wizard?${new URLSearchParams({ labId, step: 'ready' })}`}>{t('setupWizard.kobo.goSwitchOn', 'Go to the last step')}</Link></p>
             </div>
         );

@@ -239,11 +239,14 @@ describe('setup wizard screens', () => {
     });
 
     test('a laboratory that is not switched on is never called open', () => {
-        expect(steps).toContain("const row = readiness.steps.find(step => step.key === 'switchOn')?.checks.find(check => check.code === 'LAB_SWITCHED_ON');");
-        // Only a platform administrator switches a lab on, only a lab that was never on, and with a recorded reason.
-        expect(steps).toContain('{admin && isNew && (');
-        expect(steps).toMatch(/lifecycle-preview`, \{ targetState: 'ACTIVE' \}\);\s+await axios\.post\(`\$\{base\}\/lifecycle`, \{ targetState: 'ACTIVE', reason: SWITCH_ON_REASON, reviewToken: preview\.data\.reviewToken \}\)/);
-        expect(steps).toContain('<SwitchOn labId={labId} readiness={readiness} reload={reload} t={t} />');
+        // A new laboratory switches on when it is opened, so the page only explains; a paused one is a stop for an administrator.
+        expect(steps).toContain('if (!paused && !readiness.switchesOnWhenOpened) return null;');
+        expect(steps).not.toMatch(/lifecycle-preview|targetState: 'ACTIVE'/);
+        expect(steps).toContain('<SwitchOn readiness={readiness} t={t} />');
+        for (const locale of LOCALES) {
+            const switchOn = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8')).setupWizard.switchOn;
+            expect(Object.keys(switchOn).sort()).toEqual(['auto', 'paused', 'title']);
+        }
         const text = read('components/setup/readinessText.js');
         for (const code of ['LAB_SWITCHED_ON', 'KOBO_NOT_VERIFIED', 'KOBO_CONNECTED']) {
             for (const locale of LOCALES) {
