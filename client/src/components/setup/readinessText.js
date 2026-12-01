@@ -48,6 +48,18 @@ const CHECK_TEXT = {
     LABEL_PRINTED: ['You printed a label, so your printer works.', 'Print one label and scan it back, to test your printer and scanner.']
 };
 
+// #508: a person who was invited but has not opened their link yet. The check is
+// waiting on them, not missing, so it gets its own sentence instead of "add people".
+const WAITING_TEXT = {
+    PERSON_SIGNS: '{invited, plural, one {1 person was invited} other {# people were invited}} to check and sign results. They still need to open their link.',
+    PERSON_RECEIVES: '{invited, plural, one {1 person was invited} other {# people were invited}} to receive samples. They still need to open their link.',
+    PERSON_TESTS: '{invited, plural, one {1 person was invited} other {# people were invited}} to do the analyses. They still need to open their link.'
+};
+
+export function isWaitingOnInvite(row) {
+    return row?.status !== 'ok' && Boolean(WAITING_TEXT[row?.code]) && Number(row?.params?.invited) > 0;
+}
+
 const LIST_LIMIT = 4;
 
 export function stepTitle(t, key) {
@@ -57,10 +69,6 @@ export function stepTitle(t, key) {
 export function checkText(t, row) {
     const [done, todo] = CHECK_TEXT[row.code] || [row.code, row.code];
     const state = row.status === 'ok' ? 'done' : 'todo';
-    // A manager who is invited but has not signed in yet is not "nobody": say what the lab is waiting for.
-    if (row.code === 'PERSON_SIGNS' && state === 'todo' && row.params?.invited > 0) {
-        return t('setupReadiness.checks.PERSON_SIGNS.invited', 'You invited a lab manager. Results can be checked and signed once they open their link and sign in.');
-    }
     const params = { ...row.params };
     if (Array.isArray(params.tests)) {
         const names = params.tests.slice(0, LIST_LIMIT).map(test => test.name);
@@ -70,6 +78,7 @@ export function checkText(t, row) {
             : names.join(', ');
         delete params.tests;
     }
+    if (isWaitingOnInvite(row)) return t(`setupReadiness.checks.${row.code}.waiting`, params, WAITING_TEXT[row.code]);
     return t(`setupReadiness.checks.${row.code}.${state}`, params, state === 'done' ? done : todo);
 }
 
@@ -80,4 +89,5 @@ export function fixHref(fix) {
 }
 
 export const READINESS_CHECK_TEXT = CHECK_TEXT;
+export const READINESS_WAITING_TEXT = WAITING_TEXT;
 export const READINESS_STEP_TITLES = STEP_TITLES;

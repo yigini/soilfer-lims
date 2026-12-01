@@ -808,7 +808,9 @@
     "partialTitle": "Importação parcialmente concluída",
     "receiptTitle": "Comprovante de importação",
     "receiptCounts": "{count} espectros registrados; {failed} falharam.",
-    "retryFailed": "Revisar e tentar novamente as entradas restantes"
+    "retryFailed": "Revisar e tentar novamente as entradas restantes",
+    "physicalQuantityYAxis": "Grandeza física (eixo Y)",
+    "physicalQuantityHelp": "A grandeza física é o que os valores espectrais medem no eixo Y. Escolha a grandeza indicada na exportação do seu instrumento. Esta escolha aplica-se a todos os espectros do ficheiro."
   },
   "numbers": {
     "ambiguous": "Esclareça o separador decimal ou de milhares.",
@@ -1463,7 +1465,13 @@
       "attention": "Atenção",
       "progress": "Progresso",
       "updated": "Atualizado"
-    }
+    },
+    "deleteBlockedAccepted": "Esta amostra não pode ser eliminada porque o laboratório já a aceitou. Só podem ser eliminadas as amostras que ainda estão na receção, para que o histórico das amostras aceites continue rastreável. Para a devolver, abra a amostra e use Anular receção (gestor do laboratório).",
+    "deleteBlockedResults": "Esta amostra não pode ser eliminada porque já tem resultados. Os resultados são guardados como evidência. Se não deve ser analisada, cancele a amostra.",
+    "deleteBlockedWork": "Esta amostra não pode ser eliminada porque já foi concluído ou submetido trabalho analítico sobre ela. Se não deve continuar, cancele a amostra.",
+    "deleteBlockedCustody": "Esta amostra não pode ser eliminada porque o seu manuseio físico (custódia) já foi registado. Esse registo tem de ser guardado. Cancele a amostra em vez disso.",
+    "deleteSomeBlocked": "{count, plural, one {1 amostra selecionada já foi aceite} other {# amostras selecionadas já foram aceites}} pelo laboratório e não podem ser eliminadas.",
+    "deleteOnlyIntakeHint": "Só podem ser eliminadas as amostras que ainda estão na receção. Assim o histórico das amostras aceites continua rastreável. Para devolver uma, abra-a e use Anular receção (gestor do laboratório)."
   },
   "reception": {
     "notDeclared": "Não declarado",
@@ -1762,7 +1770,9 @@
     "executeInWorkbench": "Executar na bancada de trabalho →",
     "constantWeight": "Peso constante",
     "homogenizedFraction": "Fração homogeneizada",
-    "evidenceNeedsVerification": "A evidência necessita de verificação"
+    "evidenceNeedsVerification": "A evidência necessita de verificação",
+    "openWorksheet": "Abrir folha de trabalho",
+    "viewWorkAndResults": "Ver trabalho e resultados"
   },
   "queue": {
     "title": "Lista de tarefas",
@@ -2079,7 +2089,17 @@
       "manageCatalogue": "Gerenciar definições do catálogo",
       "selectPackage": "Selecionar pacote de análises",
       "changePackage": "Alterar pacote",
-      "configurePlan": "Configurar plano do projeto"
+      "configurePlan": "Configurar plano do projeto",
+      "createPackage": "Criar pacote de análises",
+      "createPackageHint": "Um pacote é um conjunto de análises que a receção pode pedir com um clique. Dê-lhe um nome e marque as suas análises.",
+      "packageName": "Nome do pacote",
+      "packageAnalyses": "Análises deste pacote",
+      "savePackage": "Guardar pacote ({count, plural, one {1 análise} other {# análises}})",
+      "createPackageFailed": "O pacote não foi guardado. Tente de novo.",
+      "cannotCreatePackage": "Só os gestores de laboratório podem criar novos pacotes de análises. Ainda assim pode escolher um dos pacotes existentes.",
+      "createPackageWhere": "Precisa de um novo pacote? Use \"Criar pacote de análises\" no separador Plano de análise.",
+      "noAnalysesInScope": "O seu laboratório ainda não tem análises prontas para pedir. Primeiro marque na configuração do laboratório as análises que realiza.",
+      "openLabSetup": "Abrir configuração do laboratório"
     },
     "team": {
       "scopedNotice": "You are viewing your laboratory’s participation. Other laboratories’ staff and internal sample details are isolated.",
@@ -5801,15 +5821,17 @@
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 pessoa verifica e assina} other {# pessoas verificam e assinam}} os resultados.",
         "todo": "Adicione um gestor de laboratório que verifique e assine os resultados.",
-        "invited": "Convidou um responsável de laboratório. Os resultados poderão ser verificados e assinados assim que essa pessoa abrir a ligação e entrar."
+        "waiting": "{invited, plural, one {1 pessoa foi convidada} other {# pessoas foram convidadas}} para verificar e assinar resultados. Ainda têm de abrir o seu link."
       },
       "PERSON_RECEIVES": {
         "done": "{count, plural, one {1 pessoa recebe} other {# pessoas recebem}} as amostras.",
-        "todo": "Adicione as pessoas que recebem as amostras. Por agora, só o gestor o pode fazer."
+        "todo": "Adicione as pessoas que recebem as amostras. Por agora, só o gestor o pode fazer.",
+        "waiting": "{invited, plural, one {1 pessoa foi convidada} other {# pessoas foram convidadas}} para receber amostras. Ainda têm de abrir o seu link."
       },
       "PERSON_TESTS": {
         "done": "{count, plural, one {1 pessoa faz} other {# pessoas fazem}} as análises.",
-        "todo": "Adicione as pessoas que fazem as análises. Por agora, só o gestor o pode fazer."
+        "todo": "Adicione as pessoas que fazem as análises. Por agora, só o gestor o pode fazer.",
+        "waiting": "{invited, plural, one {1 pessoa foi convidada} other {# pessoas foram convidadas}} para fazer as análises. Ainda têm de abrir o seu link."
       },
       "EVERYONE_SIGNED_IN": {
         "done": "Todos já entraram e definiram a sua palavra-passe.",
@@ -6007,7 +6029,12 @@
       "email": "Email",
       "job": "O que faz esta pessoa?",
       "addButton": "Adicionar e obter a ligação",
-      "managerInvited": "Quando um responsável de laboratório entra pela primeira vez, esta preparação abre-se para essa pessoa, e tudo o que já foi respondido fica guardado."
+      "managerInvited": "Quando um responsável de laboratório entra pela primeira vez, esta preparação abre-se para essa pessoa, e tudo o que já foi respondido fica guardado.",
+      "pending": "Convidada. À espera de que abra o seu link.",
+      "newLink": "Criar um novo link",
+      "cancelInvite": "Cancelar convite",
+      "newLinkHint": "Um novo link substitui o anterior, que deixa de funcionar.",
+      "refresh": "Verificar de novo"
     },
     "connections": {
       "explain": "O KoboToolbox é uma aplicação de telemóvel que alguns projetos usam para registar amostras no campo. Se a usa, as amostras podem chegar sozinhas à receção.",

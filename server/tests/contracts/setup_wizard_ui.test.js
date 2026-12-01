@@ -249,7 +249,7 @@ describe('setup wizard screens', () => {
             for (const locale of LOCALES) {
                 const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
                 for (const state of ['done', 'todo']) expect(typeof lookup(tree, `setupReadiness.checks.${code}.${state}`)).toBe('string');
-                expect(typeof lookup(tree, 'setupReadiness.checks.PERSON_SIGNS.invited')).toBe('string');
+                expect(typeof lookup(tree, 'setupReadiness.checks.PERSON_SIGNS.waiting')).toBe('string');
                 expect(typeof lookup(tree, 'setupReadiness.steps.switchOn')).toBe('string');
             }
             expect(text).toContain(`${code}: [`);
