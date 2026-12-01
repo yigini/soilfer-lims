@@ -1,12 +1,25 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { X, Plus, Monitor, Tag, Hash, MapPin, ShieldAlert, Info, RefreshCw } from 'lucide-react';
 
 const ASSET_TYPES = ['SPECTROMETER', 'BALANCE', 'PH_METER', 'EC_METER', 'OVEN', 'SHAKER', 'AUTO_ANALYZER', 'OTHER'];
 
 const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
     const { t } = useLanguage();
+    const { user } = useAuth();
+    // A platform administrator has no laboratory of their own, so a new instrument needs one named.
+    const needsLab = !asset && !user?.labId;
+    const [labs, setLabs] = useState([]), [labId, setLabId] = useState('');
+    React.useEffect(() => {
+        if (!show || !needsLab) return;
+        axios.get('/api/labs').then(res => {
+            const list = Array.isArray(res.data) ? res.data : (res.data?.data || []);
+            setLabs(list);
+            setLabId(current => current || (list.length === 1 ? list[0].id : ''));
+        }).catch(() => setLabs([]));
+    }, [show, needsLab]);
     const [form, setForm] = useState({
         name: '',
         assetType: 'SPECTROMETER',
@@ -58,12 +71,16 @@ const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
             if (asset) {
                 await axios.put(`/api/equipment/${asset.id}`, form);
             } else {
-                await axios.post('/api/equipment', form);
+                await axios.post('/api/equipment', needsLab ? { ...form, labId } : form);
             }
             onSuccess();
             onClose();
         } catch (err) {
-            setError(err.response?.data?.error || `Failed to ${asset ? 'update' : 'register'} equipment`);
+            const data = err.response?.data || {};
+            // The server names what is wrong; show that, in the reader's language where we have it.
+            setError(data.code ? t(`equipment.errors.${data.code}`, data.error)
+                : data.error && !/^Failed to /.test(data.error) ? data.error
+                : t('equipment.errors.saveFailed', 'The instrument was not saved. Check your connection and try again. If it keeps failing, tell your administrator.'));
         } finally {
             setSaving(false);
         }
@@ -85,6 +102,19 @@ const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
 
                 <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                     {error && <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm flex items-center gap-2"><ShieldAlert size={14} /> {error}</div>}
+
+                    {needsLab && (
+                        <div data-testid="register-asset-lab">
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{t('equipment.labLabel', 'Laboratory')} *</label>
+                            {labs.length ? (
+                                <select required value={labId} onChange={e => setLabId(e.target.value)}
+                                    className="w-full px-3 py-2.5 rounded-xl border dark:border-gray-600 bg-white dark:bg-gray-700 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">{t('equipment.labChoose', 'Choose the laboratory this instrument belongs to')}</option>
+                                    {labs.map(lab => <option key={lab.id} value={lab.id}>{lab.name} ({lab.code})</option>)}
+                                </select>
+                            ) : <p className="text-sm text-amber-800">{t('equipment.labNone', 'There is no laboratory yet. Add a laboratory first, in the "Lab setup" menu. An instrument always belongs to one laboratory.')}</p>}
+                        </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="col-span-2">
@@ -177,7 +207,7 @@ const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
                     {!asset && (
                         <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs flex items-start gap-2 border border-blue-100 dark:border-blue-900/40">
                             <Info size={14} className="mt-0.5 shrink-0" />
-                            <p>Newly registered instruments will start in <b>NOT_CONFIGURED</b> readiness state until their first calibration is logged.</p>
+                            <p>{t('equipment.newNote', 'A new instrument shows as "not set up yet" until you log its first calibration.')}</p>
                         </div>
                     )}
 
@@ -185,7 +215,7 @@ const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
                         <button type="button" onClick={onClose} className="px-4 py-2 font-bold text-gray-500">{t('common.cancel', 'Cancel')}</button>
                         <button
                             type="submit"
-                            disabled={saving || !form.name || !form.internalAssetTag}
+                            disabled={saving || !form.name || !form.internalAssetTag || (needsLab && !labId)}
                             className="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2 transition-all active:scale-95"
                         >
                             {saving ? <RefreshCw size={16} className="animate-spin" /> : (asset ? <Monitor size={16} /> : <Plus size={16} />)}

@@ -9,7 +9,8 @@ const STEP_TITLES = {
     referenceSoils: 'Control samples',
     team: 'Your team',
     connections: 'Field samples',
-    tryIt: 'Labels'
+    tryIt: 'Labels',
+    switchOn: 'Switched on'
 };
 
 const CHECK_TEXT = {
@@ -40,7 +41,9 @@ const CHECK_TEXT = {
         'Add the people who do the analyses. For now only the manager can.'],
     EVERYONE_SIGNED_IN: ['Everyone has signed in and set their own password.',
         "{count, plural, one {1 person hasn't} other {# people haven't}} signed in yet. Send them their link again."],
-    KOBO_CONNECTED: ['KoboToolbox is connected.', 'Connect your KoboToolbox form: open Projects, choose your project and press "Connect KoboToolbox".'],
+    KOBO_CONNECTED: ['KoboToolbox is connected.', 'Connect your KoboToolbox form. The "Field samples" step of setup makes the project and the connection.'],
+    KOBO_NOT_VERIFIED: ['KoboToolbox is connected.', 'KoboToolbox did not accept your connection details, so no field samples arrive yet. Correct them in the "Field samples" step of setup.'],
+    LAB_SWITCHED_ON: ['The laboratory is switched on.', 'The laboratory is not switched on yet. A network administrator switches it on; until then reception cannot give a sample its code.'],
     NO_LABEL_PRINTER: ["Your lab doesn't print labels.", "Your lab doesn't print labels."],
     LABEL_PRINTED: ['You printed a label, so your printer works.', 'Print one label and scan it back, to test your printer and scanner.']
 };
@@ -54,6 +57,10 @@ export function stepTitle(t, key) {
 export function checkText(t, row) {
     const [done, todo] = CHECK_TEXT[row.code] || [row.code, row.code];
     const state = row.status === 'ok' ? 'done' : 'todo';
+    // A manager who is invited but has not signed in yet is not "nobody": say what the lab is waiting for.
+    if (row.code === 'PERSON_SIGNS' && state === 'todo' && row.params?.invited > 0) {
+        return t('setupReadiness.checks.PERSON_SIGNS.invited', 'You invited a lab manager. Results can be checked and signed once they open their link and sign in.');
+    }
     const params = { ...row.params };
     if (Array.isArray(params.tests)) {
         const names = params.tests.slice(0, LIST_LIMIT).map(test => test.name);

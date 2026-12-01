@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, ArrowRight, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -7,7 +7,8 @@ import { useLanguage } from '../context/LanguageContext';
 import HelpButton from '../components/help/HelpButton';
 import { useLabReadiness } from '../components/setup/useLabReadiness';
 import { WIZARD_STEPS, stepState } from '../components/setup/wizardSteps';
-import { markSetupLater } from '../components/setup/setupLater';
+import { markSetupLater, NO_LAB } from '../components/setup/setupLater';
+import FirstLab from '../components/setup/FirstLab';
 
 // Minutes each step usually takes, for the "about N minutes left" line.
 const MINUTES = { welcome: 1, lab: 3, rules: 3, tests: 5, packages: 2, qc: 3, instruments: 5, referenceSoils: 5, team: 5, connections: 1, tryIt: 3, ready: 1 };
@@ -21,15 +22,23 @@ export default function SetupWizard() {
     const { t } = useLanguage();
     const navigate = useNavigate();
     const [params, setParams] = useSearchParams();
-    const [labs, setLabs] = useState([]);
-    const needsPicker = !user?.labId;
-    useEffect(() => {
-        if (!needsPicker) return undefined;
-        let current = true;
-        axios.get('/api/labs').then(res => { if (current) setLabs(Array.isArray(res.data) ? res.data : []); }).catch(() => {});
-        return () => { current = false; };
-    }, [needsPicker]);
-    const labId = params.get('labId') || user?.labId || labs[0]?.id || null;
+    // Setup changes how a lab works, so it is for the lab's own manager and for a
+    // platform administrator. Anyone else who can look gets the read-only check page.
+    const ownLabId = user?.labId || null;
+    const canRun = user?.role === 'SUPER_ADMIN' || (user?.role === 'LAB_MANAGER' && Boolean(ownLabId));
+    const needsPicker = !ownLabId;
+    const [labs, setLabs] = useState(null);
+    const loadLabs = useCallback(() => axios.get('/api/labs')
+        .then(res => setLabs(Array.isArray(res.data) ? res.data : [])).catch(() => setLabs([])), []);
+    useEffect(() => { if (needsPicker && canRun) loadLabs(); }, [needsPicker, canRun, loadLabs]);
+    // A person who belongs to a lab sets up that lab, whatever the address says.
+    // A platform administrator names the lab. With several labs nothing is picked for them.
+    const requestedLabId = params.get('labId');
+    const chosenLab = needsPicker && labs && params.get('pick') !== '1'
+        ? labs.find(lab => lab.id === requestedLabId) || (labs.length === 1 ? labs[0] : null) : null;
+    const labId = ownLabId || chosenLab?.id || null;
+    // Set for a platform administrator working on a lab they do not belong to, so every save names that lab.
+    const actingLabId = ownLabId ? null : labId;
     const readiness = useLabReadiness(labId);
 
     const keys = WIZARD_STEPS.map(step => step.key);
@@ -52,11 +61,11 @@ export default function SetupWizard() {
 
     const move = next => {
         const nextParams = { step: keys[Math.max(0, Math.min(keys.length - 1, next))] };
-        if (params.get('labId')) nextParams.labId = params.get('labId');
+        if (actingLabId) nextParams.labId = actingLabId;
         setParams(nextParams);
         if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
     };
-    const leave = () => { markSetupLater(user?.labId || labId); navigate('/'); };
+    const leave = () => { markSetupLater(user?.labId || labId || NO_LAB); navigate('/'); };
     const run = action => (action.to === 'leave' ? leave() : move(action.to));
     const guarded = (action, force = false) => {
         if (dirty && !force) { setPending(action); return; }
@@ -74,6 +83,8 @@ export default function SetupWizard() {
         return counts ? sum + (MINUTES[item.key] || 1) : sum;
     }, 0);
     const StepBody = step.Component;
+    const blockers = (readiness.data?.steps || []).flatMap(item => item.checks).filter(row => row.status === 'block');
+    const onlySwitchOnLeft = blockers.length > 0 && blockers.every(row => row.code === 'LAB_SWITCHED_ON');
     const last = index === keys.length - 1;
     const stepName = item => t(`setupWizard.steps.${item.key}.short`, item.short);
 
@@ -97,7 +108,14 @@ export default function SetupWizard() {
                 <div className="flex items-center gap-3 min-w-0">
                     <img src="/assets/img/logo-light.png" alt="SoilFER LIMS" className="h-8 w-auto dark:hidden" />
                     <img src="/assets/img/logo-dark.png" alt="SoilFER LIMS" className="h-8 w-auto hidden dark:block" />
-                    <span className="text-sm text-sf-muted truncate">{t('setupWizard.settingUp', 'Setting up your lab')}</span>
+                    <span className="text-sm text-sf-muted truncate">{actingLabId && chosenLab
+                        ? t('setupWizard.settingUpLab', { name: chosenLab.name }, 'Setting up {name}')
+                        : t('setupWizard.settingUp', 'Setting up your lab')}</span>
+                    {actingLabId && labs?.length > 1 && (
+                        <button type="button" onClick={() => setParams({ pick: '1' })} className="text-sm text-blue-700 font-semibold hover:underline shrink-0">
+                            {t('setupWizard.changeLab', 'Change laboratory')}
+                        </button>
+                    )}
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <HelpButton />
@@ -109,8 +127,22 @@ export default function SetupWizard() {
         </header>
     );
 
+    if (!canRun) return <Navigate to={requestedLabId ? `/setup?labId=${encodeURIComponent(requestedLabId)}` : '/setup'} replace />;
+
+    // No laboratory to work on yet: a new network has none, and an administrator of several must choose.
     if (!labId) {
-        return <div className="min-h-screen bg-sf-canvas">{topBar}<p className="max-w-3xl mx-auto px-4 py-8">{t('setupReadiness.noLab', 'There is no laboratory to check yet.')}</p></div>;
+        return (
+            <div className="min-h-screen bg-sf-canvas">
+                {topBar}
+                <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+                    {labs === null
+                        ? <p role="status" className="flex items-center gap-2 text-sf-muted"><Loader2 size={18} className="animate-spin" />{t('setupReadiness.loading', 'Checking your setup…')}</p>
+                        : <FirstLab labs={labs} t={t} onLater={leave}
+                            onChosen={id => setParams({ labId: id })}
+                            onCreated={async (id, stepKey) => { await loadLabs(); setParams({ labId: id, step: stepKey }); }} />}
+                </div>
+            </div>
+        );
     }
 
     // A step that is done offers Next. A step that is not done only offers to skip it,
@@ -170,7 +202,7 @@ export default function SetupWizard() {
                 )}
                 {readiness.error && <p role="alert" className="text-red-700">{t('setupReadiness.error', "We couldn't check your setup. Please try again.")}</p>}
                 {readiness.data && (
-                    <StepBody key={step.key} labId={labId} readiness={readiness.data} reload={readiness.reload} t={t}
+                    <StepBody key={step.key} labId={labId} actingLabId={actingLabId} readiness={readiness.data} reload={readiness.reload} t={t}
                         onNext={options => go(index + 1, options)} onDirty={onDirty} goToStep={goToStep} />
                 )}
             </section>
@@ -222,7 +254,9 @@ export default function SetupWizard() {
             )}
             {openFailed && <p role="alert" className="text-sm text-red-700 text-right">{openFailed}</p>}
             {last && readiness.data && !readiness.data.ready && (
-                <p className="text-sm text-sf-muted text-right">{t('setupWizard.openLabWhen', 'This button works once nothing is left in the first list above.')}</p>
+                <p className="text-sm text-sf-muted text-right">{onlySwitchOnLeft
+                    ? t('setupWizard.openLabWhenOn', 'This button works once the laboratory is switched on.')
+                    : t('setupWizard.openLabWhen', 'This button works once nothing is left in the first list above.')}</p>
             )}
             {index > 0 && (
                 <p className="text-center">

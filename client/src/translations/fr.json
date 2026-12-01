@@ -890,7 +890,15 @@
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
     "signin": "Se connecter",
-    "error": "Identifiants invalides"
+    "error": "Identifiants invalides",
+    "firstRun": {
+      "title": "Bienvenue. Ceci est une nouvelle installation.",
+      "signIn": "Connectez-vous avec le nom d'utilisateur « {username} » et le mot de passe à usage unique créé pendant l'installation.",
+      "choose": "Vous choisissez ensuite votre propre mot de passe.",
+      "nextNetwork": "Ensuite, nous vous aidons à ajouter votre premier laboratoire et son responsable.",
+      "nextLab": "Ensuite, nous vous guidons dans la configuration de votre laboratoire, une question à la fois.",
+      "where": "La personne qui a installé SoilFER LIMS détient le mot de passe à usage unique. C'est celui qu'elle a choisi, ou bien il a été enregistré dans un fichier privé sur le serveur (le journal de démarrage indique où)."
+    }
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -2423,7 +2431,18 @@
     "unscheduled": "Non planifié",
     "logCalibration": "Enregistrer un étalonnage",
     "performanceVerification": "Vérification des performances",
-    "logVerification": "Enregistrer une vérification"
+    "logVerification": "Enregistrer une vérification",
+    "labLabel": "Laboratoire",
+    "labChoose": "Choisissez le laboratoire auquel appartient cet instrument",
+    "labNone": "Il n'y a pas encore de laboratoire. Ajoutez d'abord un laboratoire, dans le menu « Configuration du labo ». Un instrument appartient toujours à un laboratoire.",
+    "newNote": "Un nouvel instrument s'affiche comme « pas encore configuré » jusqu'à ce que vous enregistriez son premier étalonnage.",
+    "errors": {
+      "EQUIPMENT_LAB_REQUIRED": "Choisissez le laboratoire auquel appartient cet instrument.",
+      "LAB_NOT_FOUND": "Ce laboratoire n'existe pas. Rechargez la page et choisissez à nouveau.",
+      "EQUIPMENT_NAME_REQUIRED": "Donnez un nom à l'instrument.",
+      "EQUIPMENT_TYPE_REQUIRED": "Choisissez le type d'instrument.",
+      "saveFailed": "L'instrument n'a pas été enregistré. Vérifiez votre connexion et réessayez. Si le problème continue, prévenez votre administrateur."
+    }
   },
   "inventory": {
     "title": "Réactifs et Inventaire",
@@ -5717,7 +5736,8 @@
       "referenceSoils": "Échantillons de contrôle",
       "team": "Votre équipe",
       "tryIt": "Étiquettes",
-      "connections": "Échantillons de terrain"
+      "connections": "Échantillons de terrain",
+      "switchOn": "Activation"
     },
     "checks": {
       "LAB_NAME": {
@@ -5770,7 +5790,8 @@
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 personne vérifie et signe} other {# personnes vérifient et signent}} les résultats.",
-        "todo": "Ajoutez un responsable de laboratoire qui vérifie et signe les résultats."
+        "todo": "Ajoutez un responsable de laboratoire qui vérifie et signe les résultats.",
+        "invited": "Vous avez invité un responsable de laboratoire. Les résultats pourront être vérifiés et signés dès qu'il aura ouvert son lien et se sera connecté."
       },
       "PERSON_RECEIVES": {
         "done": "{count, plural, one {1 personne reçoit} other {# personnes reçoivent}} les échantillons.",
@@ -5790,7 +5811,7 @@
       },
       "KOBO_CONNECTED": {
         "done": "KoboToolbox est connecté.",
-        "todo": "Connectez votre formulaire KoboToolbox : ouvrez Projets, choisissez votre projet et appuyez sur « Connecter KoboToolbox »."
+        "todo": "Connectez votre formulaire KoboToolbox. L'étape « Échantillons de terrain » de la configuration crée le projet et la connexion."
       },
       "NO_LABEL_PRINTER": {
         "done": "Votre laboratoire n'imprime pas d'étiquettes.",
@@ -5799,6 +5820,14 @@
       "ANALYSES_CHOSEN": {
         "done": "Votre laboratoire fait {count, plural, one {1 analyse} other {# analyses}}.",
         "todo": "Cochez les analyses que fait votre laboratoire, pour que le système ne vous interroge que sur celles-ci."
+      },
+      "KOBO_NOT_VERIFIED": {
+        "done": "KoboToolbox est connecté.",
+        "todo": "KoboToolbox n'a pas accepté vos informations de connexion ; aucun échantillon de terrain n'arrive donc pour le moment. Corrigez-les à l'étape « Échantillons de terrain » de la configuration."
+      },
+      "LAB_SWITCHED_ON": {
+        "done": "Le laboratoire est activé.",
+        "todo": "Le laboratoire n'est pas encore activé. Un administrateur du réseau l'active ; d'ici là, la réception ne peut pas attribuer de code à un échantillon."
       }
     },
     "openWizard": "Configurer pas à pas"
@@ -5967,13 +5996,13 @@
       "name": "Nom complet",
       "email": "E-mail",
       "job": "Que fait cette personne ?",
-      "addButton": "Ajouter et obtenir son lien"
+      "addButton": "Ajouter et obtenir son lien",
+      "managerInvited": "Quand un responsable de laboratoire se connecte pour la première fois, cette configuration s'ouvre pour lui, et tout ce qui a déjà été répondu est conservé."
     },
     "connections": {
       "explain": "KoboToolbox est une application mobile que certains projets utilisent pour enregistrer les échantillons sur le terrain. Si vous l'utilisez, les échantillons peuvent arriver d'eux-mêmes à la réception.",
       "yes": "Oui, nous l'utilisons",
-      "no": "Non",
-      "yesNext": "Très bien. Pour connecter un formulaire, il faut votre projet et votre clé KoboToolbox ; cela se fait donc après la configuration : ouvrez Projets, choisissez votre projet et appuyez sur « Connecter KoboToolbox ». Cela reste sur votre liste d'ici là."
+      "no": "Non"
     },
     "tryIt": {
       "step1": "Choisissez la taille d'étiquette que vous utilisez et imprimez l'étiquette de test ci-dessous.",
@@ -6119,7 +6148,8 @@
       "hint": "Cochez seulement ce que votre laboratoire fait vraiment aujourd'hui. Les étapes suivantes ne demandent les instruments et les échantillons de contrôle que pour ces analyses. Vous pourrez en ajouter à tout moment.",
       "save": "Enregistrer {count, plural, one {1 analyse} other {# analyses}} et continuer",
       "needMethod": "Choisissez d'abord une méthode pour {name}.",
-      "yourList": "Votre liste ({count}) :"
+      "yourList": "Votre liste ({count}) :",
+      "noCatalogue": "Cette installation n'a pas encore de liste d'analyses ; il n'y a donc rien à choisir. Le catalogue standard n'a pas été chargé lors de l'installation de SoilFER LIMS. Demandez à la personne qui l'a installé de charger le catalogue, puis revenez à cette étape."
     },
     "packages": {
       "chooseFirst": "Cochez d'abord les analyses que fait votre laboratoire. Les forfaits sont créés à partir de cette liste.",
@@ -6133,7 +6163,69 @@
       "save": "Enregistrer le forfait ({count, plural, one {1 analyse} other {# analyses}})"
     },
     "close": "Fermer",
-    "toDashboard": "Aller au tableau de bord"
+    "toDashboard": "Aller au tableau de bord",
+    "settingUpLab": "Configuration de {name}",
+    "changeLab": "Changer de laboratoire",
+    "openLabWhenOn": "Ce bouton fonctionne une fois le laboratoire activé.",
+    "firstLab": {
+      "noneTitle": "Ajoutez votre premier laboratoire",
+      "noneWhy": "Cette installation sert un réseau de laboratoires, et elle n'en a encore aucun. Rien d'autre ne peut être configuré tant que le premier laboratoire n'existe pas ; vous le créez donc ici.",
+      "pickTitle": "Quel laboratoire voulez-vous configurer ?",
+      "pickWhy": "Vous vous occupez de plusieurs laboratoires. La configuration porte toujours sur un seul ; choisissez lequel.",
+      "off": "Pas encore activé",
+      "another": "Ajouter un autre laboratoire",
+      "name": "Le nom du laboratoire, tel qu'il doit apparaître sur les certificats",
+      "code": "Code court",
+      "codeHelp": "2 à 10 lettres ou chiffres. Il commence chaque code d'échantillon de ce laboratoire et ne peut plus être modifié ensuite.",
+      "codeInvalid": "Le code court doit compter 2 à 10 lettres majuscules ou chiffres, sans espace.",
+      "country": "Pays",
+      "countryHelp": "Les utilisateurs nationaux voient les laboratoires de leur pays. Écrivez-le de la même façon pour tous les laboratoires d'un même pays.",
+      "create": "Créer le laboratoire",
+      "createdTitle": "{name} est créé.",
+      "createdBody": "Il reste à le configurer : ses analyses, son contrôle qualité, ses instruments et son équipe. Qui s'en charge ?",
+      "selfTitle": "Je le configure moi-même, maintenant",
+      "selfBody": "Vous répondez aux questions pour ce laboratoire. Vous pouvez tout de même inviter son responsable en chemin.",
+      "inviteTitle": "Son responsable le configure",
+      "inviteBody": "Vous invitez le responsable du laboratoire maintenant. À sa première connexion, cette configuration s'ouvre pour lui.",
+      "switchNote": "Un nouveau laboratoire démarre désactivé. Vous l'activez à la dernière étape de la configuration, quand il est prêt pour de vrais échantillons."
+    },
+    "kobo": {
+      "title": "Connectez votre formulaire KoboToolbox",
+      "needs": "Les échantillons de terrain appartiennent toujours à un projet. Cette page a donc besoin d'un projet, puis des informations de votre formulaire KoboToolbox. Si vous n'avez pas encore de projet, vous le créez ici même.",
+      "loadFailed": "Vos projets ne se sont pas chargés. Rechargez la page.",
+      "project": "À quel projet appartiennent les échantillons de terrain ?",
+      "newProject": "Un nouveau projet",
+      "firstProject": "Un nouveau projet (vous n'en avez pas encore)",
+      "connected": "Ce projet est connecté au formulaire KoboToolbox {form}. Les nouveaux échantillons de terrain arrivent tout seuls à la réception.",
+      "notAccepted": "Les informations du formulaire {form} sont enregistrées, mais KoboToolbox ne les a pas acceptées ; aucun échantillon n'arrive donc pour le moment. Vérifiez ci-dessous l'adresse du serveur, l'identifiant du formulaire et le jeton. Le jeton doit venir du même serveur que le formulaire.",
+      "projectName": "Nom du projet",
+      "projectCode": "Code court du projet",
+      "projectCodeHelp": "Lettres majuscules, chiffres et tirets. Il ne peut plus être modifié ensuite.",
+      "codeInvalid": "Le code du projet doit compter 2 à 40 lettres majuscules, chiffres ou tirets.",
+      "serverInvalid": "L'adresse du serveur doit commencer par https://",
+      "kind": "De quel type de projet s'agit-il ?",
+      "kindSoilfer": "Un projet national SoilFER",
+      "kindSoilferBody": "Les échantillons sont enregistrés dans KoboToolbox sur le terrain. La réception n'accepte un échantillon absent de KoboToolbox que comme une exception consignée.",
+      "kindOther": "Un autre projet qui utilise KoboToolbox",
+      "kindOtherBody": "Les échantillons viennent de votre formulaire KoboToolbox, sans les règles supplémentaires de SoilFER.",
+      "where": "Il vous faut trois éléments de KoboToolbox. L'adresse du serveur est celle que vous voyez dans votre navigateur quand vous ouvrez KoboToolbox. L'identifiant du formulaire est le long code dans l'adresse de votre formulaire. Le jeton API se trouve dans Paramètres du compte, puis Sécurité.",
+      "server": "Adresse de votre serveur KoboToolbox",
+      "formId": "Identifiant du formulaire",
+      "token": "Jeton API",
+      "createAndConnect": "Créer le projet et connecter",
+      "connect": "Connecter et tester",
+      "later": "Pas de jeton sous la main ? Passez cette étape. Elle reste dans votre liste, et cette page vous attend à votre retour.",
+      "needsSwitchOnTitle": "Mettez d'abord ce laboratoire en service",
+      "needsSwitchOn": "KoboToolbox ne peut envoyer des échantillons qu'à un laboratoire en service. Terminez les autres étapes et mettez le laboratoire en service à la dernière étape. Revenez ensuite ici pour connecter votre formulaire. Cette étape reste sur votre liste jusque-là.",
+      "goSwitchOn": "Aller à la dernière étape"
+    },
+    "switchOn": {
+      "title": "{name} n'est pas encore activé.",
+      "paused": "Ce laboratoire a été mis en pause ou fermé. Un administrateur du réseau le réactive depuis Gestion de laboratoire.",
+      "admin": "Un nouveau laboratoire démarre désactivé, afin qu'aucun vrai échantillon ne soit reçu par erreur. Activez-le quand il est prêt. D'ici là, la réception ne peut pas attribuer de code à un échantillon.",
+      "manager": "Dans votre réseau, un administrateur du réseau active chaque nouveau laboratoire. Terminez les étapes ici, puis demandez-lui d'activer votre laboratoire. D'ici là, la réception ne peut pas attribuer de code à un échantillon.",
+      "button": "Activer ce laboratoire"
+    }
   },
   "qrScanner": {
     "title": "Scanner l’identifiant de l’échantillon",
@@ -6263,5 +6355,24 @@
         "question": "Le certificat est produit"
       }
     }
+  },
+  "passwordChange": {
+    "title": "Mise à jour de sécurité requise",
+    "why": "Le mot de passe que vous venez d'utiliser ne servait qu'à démarrer. Choisissez votre propre mot de passe pour continuer. Vous seul devez le connaître.",
+    "current": "Mot de passe temporaire actuel",
+    "currentHint": "Saisissez le mot de passe temporaire",
+    "new": "Nouveau mot de passe personnel",
+    "newHint": "Au moins {count} caractères",
+    "confirm": "Confirmez le nouveau mot de passe",
+    "confirmHint": "Répétez le nouveau mot de passe",
+    "saving": "Enregistrement…",
+    "save": "Mettre à jour et accéder au système",
+    "signOut": "Annuler et se déconnecter",
+    "tooShort": "Votre nouveau mot de passe doit compter au moins {count} caractères.",
+    "mismatch": "Les deux nouveaux mots de passe ne sont pas identiques.",
+    "failed": "Votre mot de passe n'a pas été modifié. Vérifiez et réessayez.",
+    "doneTitle": "Mot de passe modifié",
+    "doneBody": "Votre nouveau mot de passe est enregistré. Reconnectez-vous avec celui-ci.",
+    "signInAgain": "Se reconnecter"
   }
 }

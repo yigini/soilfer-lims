@@ -10,6 +10,8 @@ describe('setup wizard screens', () => {
     const steps = read('components/setup/wizardSteps.jsx');
     const shell = read('pages/SetupWizard.jsx');
     const labelTest = read('components/setup/LabelTest.jsx');
+    const firstLab = read('components/setup/FirstLab.jsx');
+    const koboSetup = read('components/setup/KoboSetup.jsx');
 
     test('the wizard has its own route, open to people who manage the lab', () => {
         expect(read('App.jsx')).toMatch(/path="\/setup\/wizard" element={<RequireAuth permission="MANAGE_BRANDING" bare><SetupWizard \/>/);
@@ -21,7 +23,7 @@ describe('setup wizard screens', () => {
         // A lab that is already open (it pressed "Open the lab" or holds a sample) is never pulled back in.
         expect(card).toMatch(/if \(almost && !data\.opened && !setupLaterChosen\(user\.labId\)\) return <Navigate to="\/setup\/wizard" replace \/>;/);
         expect(card).toContain("hasPermission('MANAGE_BRANDING')");
-        expect(shell).toMatch(/const leave = \(\) => \{ markSetupLater\(user\?\.labId \|\| labId\); navigate\('\/'\); \};/);
+        expect(shell).toMatch(/const leave = \(\) => \{ markSetupLater\(user\?\.labId \|\| labId \|\| NO_LAB\); navigate\('\/'\); \};/);
         const auth = read('context/AuthContext.jsx');
         expect(auth).toMatch(/const login = [\s\S]*?clearSetupLater\(\)/);
         expect(auth).toMatch(/const logout = [\s\S]*?clearSetupLater\(\)/);
@@ -29,7 +31,7 @@ describe('setup wizard screens', () => {
 
     test('deferral still lets the user leave setup when session storage is blocked', () => {
         const vm = require('node:vm');
-        const moduleSource = read('components/setup/setupLater.js').replaceAll('export function', 'function');
+        const moduleSource = read('components/setup/setupLater.js').replaceAll('export function', 'function').replaceAll('export const', 'const');
         const blockedStorage = () => { throw new Error('Storage unavailable'); };
         const scope = { sessionStorage: { setItem: blockedStorage, getItem: blockedStorage, removeItem: blockedStorage } };
         vm.runInNewContext(moduleSource, scope);
@@ -42,7 +44,7 @@ describe('setup wizard screens', () => {
 
     test('every sentence the wizard shows is translated in every language', () => {
         const keys = new Set();
-        for (const source of [steps, shell, labelTest]) {
+        for (const source of [steps, shell, labelTest, firstLab, koboSetup]) {
             for (const match of source.matchAll(/t\('(setupWizard\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
         }
         const stepKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*Component:/g)].map(match => match[1]);
@@ -55,7 +57,7 @@ describe('setup wizard screens', () => {
         for (const kind of ['BALANCE', 'PH_METER', 'EC_METER', 'SPECTROMETER', 'OVEN', 'SHAKER', 'AUTO_ANALYZER', 'OTHER']) keys.add(`setupWizard.instruments.kinds.${kind}`);
         for (const code of ['BASIC', 'ISO17025_STRICT', 'ADVISORY']) for (const part of ['title', 'body']) keys.add(`setupWizard.rules.${code}.${part}`);
         for (const role of ['LAB_MANAGER', 'SAMPLE_RECEPTION', 'LAB_TECHNICIAN', 'AUDIT_USER']) keys.add(`setupWizard.team.jobs.${role}`);
-        expect(keys.size).toBeGreaterThan(90);
+        expect(keys.size).toBeGreaterThan(150);
         for (const locale of LOCALES) {
             const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
             const missing = [...keys].filter(key => typeof lookup(tree, key) !== 'string');
@@ -110,7 +112,7 @@ describe('setup wizard screens', () => {
         expect(steps).toContain("const changes = [{ key: 'numbers.decimalSeparator', value: decimal }];");
         expect(steps).toMatch(/policies`, \{ changes, reason: WIZARD_REASON, expectedVersion: policy\.version \}/);
         // The logo is saved together with the branding that is already there, never instead of it.
-        expect(steps).toMatch(/const next = \{ \.\.\.branding, logoUrl \};\s+await axios\.put\('\/api\/admin\/settings\/branding', next\)/);
+        expect(steps).toMatch(/const next = \{ \.\.\.branding, logoUrl \};\s+await axios\.put\('\/api\/admin\/settings\/branding', actingLabId \? \{ \.\.\.next, labId: actingLabId \} : next\)/);
     });
 
     test('the lab page shows the sample code the server worked out, and never builds one itself', () => {
@@ -171,5 +173,94 @@ describe('setup wizard screens', () => {
         expect(labelTest).toMatch(/axios\.post\(`\/api\/labs\/\$\{encodeURIComponent\(labId\)\}\/setup\/label-test`, \{ code, scanned: value \}\)/);
         expect(labelTest).toContain('if (value !== code)');
         expect(labelTest).not.toMatch(/\/api\/samples/);
+    });
+
+    test('a brand-new installation explains the first sign-in, and the first password screen speaks every language', () => {
+        const login = read('pages/Login.jsx');
+        expect(login).toContain("axios.get('/api/public/first-run')");
+        expect(login).toContain('data-testid="first-run-notice"');
+        const modal = read('components/ForcePasswordChangeModal.jsx');
+        // The old sentence was wrong for a first sign-in: nobody "reset" a new administrator's password.
+        expect(modal).not.toContain('reset by an administrator');
+        const keys = new Set();
+        for (const source of [login, modal]) for (const match of source.matchAll(/t\('((?:login\.firstRun|passwordChange)\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
+        expect(keys.size).toBe(23);
+        for (const locale of LOCALES) {
+            const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
+            const missing = [...keys].filter(key => typeof lookup(tree, key) !== 'string');
+            expect({ locale, missing }).toEqual({ locale, missing: [] });
+        }
+    });
+
+    test('setup never picks a laboratory for someone, and a new network makes its first one inside setup', () => {
+        // A person who belongs to a lab sets up that lab; the address cannot point them at another.
+        expect(shell).toContain('const labId = ownLabId || chosenLab?.id || null;');
+        // With several labs nothing is chosen for a platform administrator; with none, the first is made here.
+        expect(shell).toContain("? labs.find(lab => lab.id === requestedLabId) || (labs.length === 1 ? labs[0] : null) : null;");
+        expect(shell).not.toContain('labs[0]?.id');
+        expect(shell).toMatch(/if \(!labId\) \{[\s\S]{0,700}<FirstLab labs=\{labs\}/);
+        expect(firstLab).toContain("await axios.post('/api/labs', { id, code, name: form.name.trim(), country: form.country.trim() });");
+        // People who may only look (national users) get the read-only check page, not a wizard that fails on save.
+        expect(shell).toContain("const canRun = user?.role === 'SUPER_ADMIN' || (user?.role === 'LAB_MANAGER' && Boolean(ownLabId));");
+        expect(shell).toMatch(/if \(!canRun\) return <Navigate to=\{requestedLabId \? `\/setup\?labId=/);
+        expect(read('pages/SetupReadiness.jsx')).toContain('{canRunWizard && (');
+        // A platform administrator with no laboratory at all is taken to setup, and can say "later".
+        const card = read('components/setup/SetupProgressCard.jsx');
+        expect(card).toContain('if (platformAdmin && labCount === 0 && !setupLaterChosen(NO_LAB)) return <Navigate to="/setup/wizard" replace />;');
+        expect(read('navigationConfig.js')).toMatch(/user\?\.role === 'SUPER_ADMIN' && !user\?\.labId\) \{\s+navItems\.push\(\{ icon: ClipboardList, label: t\('nav\.labSetup', 'Lab setup'\), path: '\/setup' \}\)/);
+    });
+
+    test('what a platform administrator saves in setup belongs to the chosen laboratory, never to every lab', () => {
+        expect(shell).toContain('const actingLabId = ownLabId ? null : labId;');
+        expect(shell).toContain('actingLabId={actingLabId}');
+        expect(steps).toContain("axios.get('/api/admin/settings', scope)");
+        expect(steps).toContain('...(actingLabId && { labId: actingLabId }) });');
+        expect(steps.match(/\.\.\.\(actingLabId && \{ labId: actingLabId \}\)/g)).toHaveLength(2);
+        expect(steps).toContain("axios.get('/api/equipment', actingLabId ? { params: { labId: actingLabId } } : undefined)");
+    });
+
+    test('the KoboToolbox step makes the project and the connection itself instead of sending the manager away', () => {
+        expect(steps).toContain("{answer === 'YES' && <KoboSetup labId={labId} active={readiness.active} reload={reload} t={t} onDirty={onDirty} />}");
+        // KoboToolbox refuses a laboratory that is not switched on, so the page says that first instead of failing after the form is filled in.
+        expect(koboSetup).toMatch(/if \(!active\) \{[\s\S]*kobo-needs-switch-on[\s\S]*step: 'ready'/);
+        for (const locale of ['en', 'fr', 'pt', 'es', 'es-419']) {
+            const kobo = require(`../../../client/src/translations/${locale}.json`).setupWizard.kobo;
+            for (const key of ['needsSwitchOnTitle', 'needsSwitchOn', 'goSwitchOn']) expect(kobo[key]).toBeTruthy();
+        }
+        expect(steps).not.toContain('it is done after setup');
+        // A new project and its connection are made in one request; an existing project only gets the connection.
+        expect(koboSetup).toMatch(/axios\.post\('\/api\/projects', \{ \.\.\.kobo, name: form\.name\.trim\(\), code, projectType: form\.kind, labId,\s+koboFormId: form\.formId\.trim\(\), koboApiToken: form\.token\.trim\(\) \}\)/);
+        expect(koboSetup).toContain("axios.post(`/api/projects/${encodeURIComponent(target)}/kobo-connections`, { ...kobo, formId: form.formId.trim(), apiToken: form.token.trim() })");
+        // The kind of project is the lab's choice; none is ticked for them.
+        expect(koboSetup).toContain("const KINDS = ['SOILFER_V1', 'KOBO_LINKED'];");
+        expect(koboSetup).toContain("kind: '', server: DEFAULT_SERVER");
+        expect(koboSetup).toContain('const canSave = koboFilled && (!isNew || (form.name.trim() && code && form.kind));');
+        expect(koboSetup).not.toMatch(/to="\/(admin|projects|policies|equipment)/);
+    });
+
+    test('a laboratory that is not switched on is never called open', () => {
+        expect(steps).toContain("const row = readiness.steps.find(step => step.key === 'switchOn')?.checks.find(check => check.code === 'LAB_SWITCHED_ON');");
+        // Only a platform administrator switches a lab on, only a lab that was never on, and with a recorded reason.
+        expect(steps).toContain('{admin && isNew && (');
+        expect(steps).toMatch(/lifecycle-preview`, \{ targetState: 'ACTIVE' \}\);\s+await axios\.post\(`\$\{base\}\/lifecycle`, \{ targetState: 'ACTIVE', reason: SWITCH_ON_REASON, reviewToken: preview\.data\.reviewToken \}\)/);
+        expect(steps).toContain('<SwitchOn labId={labId} readiness={readiness} reload={reload} t={t} />');
+        const text = read('components/setup/readinessText.js');
+        for (const code of ['LAB_SWITCHED_ON', 'KOBO_NOT_VERIFIED', 'KOBO_CONNECTED']) {
+            for (const locale of LOCALES) {
+                const tree = JSON.parse(fs.readFileSync(path.join(clientRoot, 'translations', `${locale}.json`), 'utf8'));
+                for (const state of ['done', 'todo']) expect(typeof lookup(tree, `setupReadiness.checks.${code}.${state}`)).toBe('string');
+                expect(typeof lookup(tree, 'setupReadiness.checks.PERSON_SIGNS.invited')).toBe('string');
+                expect(typeof lookup(tree, 'setupReadiness.steps.switchOn')).toBe('string');
+            }
+            expect(text).toContain(`${code}: [`);
+        }
+    });
+
+    test('an installation without the analysis catalogue says so instead of showing an empty list', () => {
+        expect(steps).toMatch(/if \(!data\.analyses\.length\) \{\s+return <p role="alert" data-testid="analysis-catalogue-empty"/);
+    });
+
+    test('the first person added to a lab with nobody to sign results is its manager', () => {
+        expect(steps).toContain("const first = needsManager && list.includes('LAB_MANAGER') ? 'LAB_MANAGER' : list.includes('LAB_TECHNICIAN') ? 'LAB_TECHNICIAN' : list[0] || '';");
     });
 });

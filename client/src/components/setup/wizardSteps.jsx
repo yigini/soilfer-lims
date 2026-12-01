@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { CheckCircle2, Circle, Clock, Plus, Search } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { useAnalysisNames, notifyCatalogueChanged } from '../../context/AnalysisCatalogueContext';
 import { checkText, fixHref } from './readinessText';
 import { resultSentence } from './useLabReadiness';
 import LabelTest from './LabelTest';
+import KoboSetup from './KoboSetup';
 
 // Audit reason for every change the wizard saves. Kept in English, like other audit reasons.
 export const WIZARD_REASON = 'Initial lab setup (setup wizard)';
@@ -99,16 +101,18 @@ function timeZones() {
 
 // The logo is kept with the lab's other branding, so it is read, changed and saved as one record.
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
-function LogoField({ reload, t }) {
+function LogoField({ actingLabId, reload, t }) {
     const [branding, setBranding] = useState(null), [saving, setSaving] = useState(false), [saved, setSaved] = useState(''), [failed, setFailed] = useState('');
+    // A platform administrator names the lab, so its logo never lands in the branding all labs share.
+    const scope = actingLabId ? { params: { labId: actingLabId } } : undefined;
     useEffect(() => {
-        axios.get('/api/admin/settings').then(res => setBranding((res.data?.data || res.data)?.branding || {})).catch(() => setBranding({}));
-    }, []);
+        axios.get('/api/admin/settings', scope).then(res => setBranding((res.data?.data || res.data)?.branding || {})).catch(() => setBranding({}));
+    }, [actingLabId]);
     const store = async logoUrl => {
         setSaving(true); setSaved(''); setFailed('');
         try {
             const next = { ...branding, logoUrl };
-            await axios.put('/api/admin/settings/branding', next);
+            await axios.put('/api/admin/settings/branding', actingLabId ? { ...next, labId: actingLabId } : next);
             setBranding(next);
             setSaved(logoUrl ? t('setupWizard.lab.logoSaved', 'Logo saved.') : t('setupWizard.lab.logoRemoved', 'Logo removed.'));
             await reload();
@@ -209,7 +213,7 @@ function SampleCodePreview({ readiness, t }) {
     );
 }
 
-function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
+function LabStep({ labId, actingLabId, readiness, reload, t, onNext, onDirty }) {
     const profile = readiness.profile || {};
     const guessZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
     const [form, setForm] = useState(() => ({
@@ -261,7 +265,7 @@ function LabStep({ labId, readiness, reload, t, onNext, onDirty }) {
             {field('email', t('setupWizard.lab.email', 'Email your staff can write to for help'), { type: 'email', required: true, maxLength: 200 })}
             <DecimalField labId={labId} t={t} />
             <SampleCodePreview readiness={readiness} t={t} />
-            <LogoField reload={reload} t={t} />
+            <LogoField actingLabId={actingLabId} reload={reload} t={t} />
             <div className="flex items-center gap-3">
                 <button type="submit" className={primaryButton} disabled={saving}>
                     {saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.saveContinue', 'Save and continue')}
@@ -341,6 +345,12 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
     useEffect(() => { if (data) setPicked(new Set(data.chosen || [])); }, [data]);
     if (loadFailed) return <Failed message={t('setupWizard.analyses.loadFailed', 'The list of analyses did not load. Please reload the page.')} />;
     if (!data) return <p role="status" className="text-sm text-sf-muted">{t('setupReadiness.loading', 'Checking your setup…')}</p>;
+    // Without the standard catalogue there is nothing to tick, and no later step can work. Say so plainly.
+    if (!data.analyses.length) {
+        return <p role="alert" data-testid="analysis-catalogue-empty" className="rounded-lg border border-amber-300 bg-amber-50 text-amber-900 p-4 text-sm">
+            {t('setupWizard.analyses.noCatalogue', 'This installation has no list of analyses yet, so there is nothing to choose from. The standard catalogue was not loaded when SoilFER LIMS was installed. Ask the person who installed it to load the catalogue, then come back to this step.')}
+        </p>;
+    }
 
     const change = next => { setPicked(next); onDirty?.(true); };
     const toggle = code => { const next = new Set(picked); if (next.has(code)) next.delete(code); else next.add(code); change(next); };
@@ -456,7 +466,7 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
 }
 
 // ── 5. Packages ─────────────────────────────────────────────────────────────
-function PackagesStep({ labId, readiness, reload, t, goToStep, onDirty }) {
+function PackagesStep({ labId, actingLabId, readiness, reload, t, goToStep, onDirty }) {
     const getName = useAnalysisNames();
     const { data, failed: loadFailed } = useAnalysisOptions(labId, readiness.evaluatedAt);
     const [name, setName] = useState(''), [picked, setPicked] = useState(null);
@@ -484,7 +494,9 @@ function PackagesStep({ labId, readiness, reload, t, goToStep, onDirty }) {
         setSaving(true); setFailed('');
         try {
             const id = `grp-${(globalThis.crypto?.randomUUID?.() || Date.now().toString(36))}`;
-            await axios.post('/api/config/groups', { id, name: name.trim(), analyses: mine.filter(row => chosen.has(row.code)).map(row => row.code) });
+            // Made by a platform administrator, the package still belongs to this lab only, never to every lab.
+            await axios.post('/api/config/groups', { id, name: name.trim(), analyses: mine.filter(row => chosen.has(row.code)).map(row => row.code),
+                ...(actingLabId && { labId: actingLabId }) });
             setName(''); setPicked(null);
             onDirty?.(false);
             await reload();
@@ -710,12 +722,14 @@ function saveCalibration(equipmentId, dates, t) {
         performedDate: dates.calibrated, details: '', outcome: dates.outcome, nextDueDate: dates.nextDue || '' });
 }
 
-function InstrumentsStep({ readiness, reload, t, onDirty }) {
+function InstrumentsStep({ actingLabId, readiness, reload, t, onDirty }) {
     const blank = { assetType: 'BALANCE', name: '', serialNumber: '', calibrated: '', nextDue: '', outcome: '' };
     const [assets, setAssets] = useState([]), [form, setForm] = useState(blank), [calibrating, setCalibrating] = useState(null);
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
-    const load = () => axios.get('/api/equipment').then(res => setAssets(Array.isArray(res.data) ? res.data : [])).catch(() => {});
-    useEffect(() => { load(); }, []);
+    // A platform administrator sees and adds instruments for the lab being set up, not for every lab.
+    const load = () => axios.get('/api/equipment', actingLabId ? { params: { labId: actingLabId } } : undefined)
+        .then(res => setAssets(Array.isArray(res.data) ? res.data : [])).catch(() => {});
+    useEffect(() => { load(); }, [actingLabId]);
     const kindWord = type => t(`setupWizard.instruments.kinds.${type}`, (INSTRUMENT_KINDS.find(([code]) => code === type) || [type, type])[1]);
     const change = next => { setForm(next); onDirty?.(Boolean(next.name.trim() || next.serialNumber.trim() || next.calibrated)); };
     const done = async () => { onDirty?.(false); await load(); await reload(); };
@@ -724,7 +738,8 @@ function InstrumentsStep({ readiness, reload, t, onDirty }) {
         setSaving(true); setFailed('');
         try {
             const created = await axios.post('/api/equipment', { name: form.name.trim() || kindWord(form.assetType), assetType: form.assetType,
-                manufacturer: '', model: '', serialNumber: form.serialNumber.trim(), internalAssetTag: '', locationId: '' });
+                manufacturer: '', model: '', serialNumber: form.serialNumber.trim(), internalAssetTag: '', locationId: '',
+                ...(actingLabId && { labId: actingLabId }) });
             const id = created.data?.id || created.data?.asset?.id || created.data?.data?.id;
             if (attested(form) && id) await saveCalibration(id, form, t);
             setForm(blank);
@@ -917,6 +932,7 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
     const [staff, setStaff] = useState([]), [roles, setRoles] = useState([]), [invited, setInvited] = useState([]);
     const [form, setForm] = useState({ name: '', email: '', role: '' }), [copied, setCopied] = useState('');
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
+    const needsManager = readiness.steps.find(step => step.key === 'team')?.checks.some(row => row.code === 'PERSON_SIGNS' && row.status !== 'ok');
     const load = () => axios.get(`/api/labs/${encodeURIComponent(labId)}/staff`).then(res => setStaff(Array.isArray(res.data) ? res.data : [])).catch(() => {});
     useEffect(() => {
         load();
@@ -924,7 +940,9 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
             // Setup offers the jobs inside the lab. Other kinds of access are given from the Admin Panel.
             const list = (res.data?.assignableRoles || []).map(row => row.key || row.role).filter(role => JOB_WORDS[role]);
             setRoles(list);
-            setForm(current => ({ ...current, role: current.role || (list.includes('LAB_TECHNICIAN') ? 'LAB_TECHNICIAN' : list[0] || '') }));
+            // A lab with nobody to sign results needs its manager first; after that, technicians are the usual next people.
+            const first = needsManager && list.includes('LAB_MANAGER') ? 'LAB_MANAGER' : list.includes('LAB_TECHNICIAN') ? 'LAB_TECHNICIAN' : list[0] || '';
+            setForm(current => ({ ...current, role: current.role || first }));
         }).catch(() => {});
     }, [labId]);
     const jobWord = role => t(`setupWizard.team.jobs.${role}`, JOB_WORDS[role] || role);
@@ -967,6 +985,7 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
                         <button type="button" className={secondaryButton} onClick={() => copy(person.link)}>{copied === person.link ? t('setupWizard.team.copied', 'Copied') : t('setupWizard.team.copy', 'Copy the link')}</button>
                     </div>
                     <p className="text-xs">{t('setupWizard.team.linkOnce', 'Copy it now. For safety the link is shown only here.')}</p>
+                    {person.role === 'LAB_MANAGER' && <p className="text-xs">{t('setupWizard.team.managerInvited', 'When a lab manager signs in for the first time, this setup opens for them, with everything already answered kept.')}</p>}
                 </div>
             ))}
             <form className="space-y-3 rounded-lg border border-sf-divider p-4" onSubmit={invite}>
@@ -1003,7 +1022,7 @@ function saveAnswer(labId, answer) {
     return axios.post(`/api/labs/${encodeURIComponent(labId)}/setup/answers`, answer);
 }
 
-function ConnectionsStep({ labId, readiness, reload, t, onNext }) {
+function ConnectionsStep({ labId, readiness, reload, t, onNext, onDirty }) {
     const answer = readiness.answers?.kobo || null;
     const [saving, setSaving] = useState(''), [failed, setFailed] = useState('');
     const choose = async value => {
@@ -1028,11 +1047,7 @@ function ConnectionsStep({ labId, readiness, reload, t, onNext }) {
                 {choice('YES', t('setupWizard.connections.yes', 'Yes, we use it'))}
                 {choice('NO', t('setupWizard.connections.no', "No, we don't"))}
             </div>
-            {answer === 'YES' && (
-                <p role="status" className="rounded-lg border border-sf-divider p-3">
-                    {t('setupWizard.connections.yesNext', 'Good. Connecting a form needs your project and your KoboToolbox key, so it is done after setup: open Projects, choose your project and press "Connect KoboToolbox". It stays on your list until then.')}
-                </p>
-            )}
+            {answer === 'YES' && <KoboSetup labId={labId} active={readiness.active} reload={reload} t={t} onDirty={onDirty} />}
             <Failed message={failed} />
             <StepChecks readiness={readiness} stepKey="connections" t={t} />
         </div>
@@ -1075,9 +1090,48 @@ function TryItStep({ labId, readiness, reload, t }) {
 }
 
 // ── 12. Ready ───────────────────────────────────────────────────────────────
-function ReadyStep({ labId, readiness, t }) {
+// In a network of labs every new laboratory starts switched off, and only a
+// platform administrator switches it on. Until then reception cannot give a
+// sample its code, so the wizard says so instead of calling the lab open.
+const SWITCH_ON_REASON = 'Laboratory set up and switched on (setup wizard)';
+function SwitchOn({ labId, readiness, reload, t }) {
+    const { user } = useAuth();
+    const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
+    const row = readiness.steps.find(step => step.key === 'switchOn')?.checks.find(check => check.code === 'LAB_SWITCHED_ON');
+    if (!row) return null;
+    const admin = user?.role === 'SUPER_ADMIN';
+    // Only a lab that was never on is switched on here. A lab someone paused or closed is not reopened from setup.
+    const isNew = row.params?.status === 'SETUP';
+    const switchOn = async () => {
+        setSaving(true); setFailed('');
+        try {
+            const base = `/api/labs/${encodeURIComponent(labId)}`;
+            const preview = await axios.post(`${base}/lifecycle-preview`, { targetState: 'ACTIVE' });
+            await axios.post(`${base}/lifecycle`, { targetState: 'ACTIVE', reason: SWITCH_ON_REASON, reviewToken: preview.data.reviewToken });
+            await reload();
+        } catch (err) { setFailed(apiError(t, err)); }
+        finally { setSaving(false); }
+    };
+    return (
+        <div role="status" data-testid="wizard-switch-on" className="rounded-lg border border-amber-300 bg-amber-50 text-amber-900 p-4 space-y-2 text-sm print:hidden">
+            <p className="font-semibold">{t('setupWizard.switchOn.title', { name: readiness.labName }, '{name} is not switched on yet.')}</p>
+            <p>{!isNew ? t('setupWizard.switchOn.paused', 'This laboratory was paused or closed. A network administrator switches it back on from Lab Management.')
+                : admin ? t('setupWizard.switchOn.admin', 'A new laboratory starts switched off, so no real sample is received by accident. Switch it on when it is ready. Until then reception cannot give a sample its code.')
+                    : t('setupWizard.switchOn.manager', 'In your network, a network administrator switches each new laboratory on. Finish the steps here, then ask them to switch your laboratory on. Until then reception cannot give a sample its code.')}</p>
+            {admin && isNew && (
+                <button type="button" className={primaryButton} onClick={switchOn} disabled={saving}>
+                    {saving ? t('setupWizard.saving', 'Saving…') : t('setupWizard.switchOn.button', 'Switch on this laboratory')}
+                </button>
+            )}
+            <Failed message={failed} />
+        </div>
+    );
+}
+
+function ReadyStep({ labId, readiness, reload, t }) {
     const rows = readiness.steps.flatMap(step => step.checks.map(row => ({ ...row, step: step.key })));
-    const blocks = rows.filter(row => row.status === 'block'), later = rows.filter(row => row.status === 'later');
+    // Switching the lab on has its own card below; the list keeps the jobs the manager does in a step.
+    const blocks = rows.filter(row => row.status === 'block' && row.code !== 'LAB_SWITCHED_ON'), later = rows.filter(row => row.status === 'later');
     const tone = readiness.ready ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900';
     const stepIndex = row => WIZARD_STEPS.findIndex(step => step.readinessKey === row.step && (!step.codes || step.codes.includes(row.code)));
     const link = row => {
@@ -1099,6 +1153,7 @@ function ReadyStep({ labId, readiness, t }) {
                 </div>
             )}
             <p role="status" className={`border rounded-lg p-4 font-semibold ${tone}`}>{resultSentence(t, readiness)}</p>
+            <SwitchOn labId={labId} readiness={readiness} reload={reload} t={t} />
             <div className="rounded-lg border border-sf-divider p-4 space-y-2 text-sm print:hidden" data-testid="wizard-practice">
                 <p className="font-semibold">{t('setupWizard.ready.practiceTitle', 'Want to see it work first?')}</p>
                 <p>{t('setupWizard.ready.practiceBody', 'Walk one pretend sample from reception to a certificate, with your own analyses and quality control numbers. It takes about five minutes and nothing is saved.')}</p>

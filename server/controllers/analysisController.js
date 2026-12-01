@@ -253,7 +253,15 @@ exports.createGroup = async (req, res) => {
         const existing = await prisma.analysisGroup.findUnique({ where: { id } });
         if (existing) return res.status(400).json({ error: 'Group ID already exists' });
 
-        const selected = await catalogue.validateSelection(analyses || [], { labId: user.role === 'SUPER_ADMIN' ? null : user.labId });
+        // A platform administrator may make a package for one named laboratory (the setup
+        // wizard does). Without a laboratory the package is shared by every lab, as before.
+        let ownerLabId = user.role !== 'SUPER_ADMIN' ? user.labId : null;
+        if (user.role === 'SUPER_ADMIN' && req.body.labId != null && req.body.labId !== '') {
+            const lab = typeof req.body.labId === 'string' ? await prisma.lab.findUnique({ where: { id: req.body.labId }, select: { id: true } }) : null;
+            if (!lab) return res.status(400).json({ error: 'Laboratory not found', code: 'LAB_NOT_FOUND' });
+            ownerLabId = lab.id;
+        }
+        const selected = await catalogue.validateSelection(analyses || [], { labId: ownerLabId });
         if (!selected.valid) return res.status(400).json({ error: selected.error, issues: selected.issues });
         if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ error: 'A package name is required.' });
         const newGroup = await prisma.analysisGroup.create({
@@ -261,7 +269,7 @@ exports.createGroup = async (req, res) => {
                 id,
                 name,
                 analyses: JSON.stringify(analyses || []),
-                labId: user.role !== 'SUPER_ADMIN' ? user.labId : null
+                labId: ownerLabId
             }
         });
 

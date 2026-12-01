@@ -890,7 +890,15 @@
     "username": "Nome de usuário",
     "password": "Senha",
     "signin": "Entrar",
-    "error": "Credenciais inválidas"
+    "error": "Credenciais inválidas",
+    "firstRun": {
+      "title": "Bem-vindo. Esta é uma instalação nova.",
+      "signIn": "Entre com o nome de utilizador \"{username}\" e a palavra-passe de utilização única criada durante a instalação.",
+      "choose": "Depois escolhe a sua própria palavra-passe.",
+      "nextNetwork": "A seguir ajudamos a adicionar o seu primeiro laboratório e o respetivo responsável.",
+      "nextLab": "A seguir guiamos a preparação do seu laboratório, uma pergunta de cada vez.",
+      "where": "A pessoa que instalou o SoilFER LIMS tem a palavra-passe de utilização única. É a que essa pessoa escolheu, ou foi guardada num ficheiro privado no servidor (o registo de arranque indica onde)."
+    }
   },
   "nav": {
     "dashboard": "Painel",
@@ -2423,7 +2431,18 @@
     "unscheduled": "Não agendado",
     "logCalibration": "Registar calibração",
     "performanceVerification": "Verificação de desempenho",
-    "logVerification": "Registar verificação"
+    "logVerification": "Registar verificação",
+    "labLabel": "Laboratório",
+    "labChoose": "Escolha o laboratório a que este instrumento pertence",
+    "labNone": "Ainda não existe nenhum laboratório. Adicione primeiro um laboratório, no menu \"Configuração do lab\". Um instrumento pertence sempre a um laboratório.",
+    "newNote": "Um instrumento novo aparece como \"ainda não configurado\" até registar a sua primeira calibração.",
+    "errors": {
+      "EQUIPMENT_LAB_REQUIRED": "Escolha o laboratório a que este instrumento pertence.",
+      "LAB_NOT_FOUND": "Esse laboratório não existe. Recarregue a página e escolha de novo.",
+      "EQUIPMENT_NAME_REQUIRED": "Dê um nome ao instrumento.",
+      "EQUIPMENT_TYPE_REQUIRED": "Escolha o tipo de instrumento.",
+      "saveFailed": "O instrumento não foi guardado. Verifique a sua ligação e tente de novo. Se continuar a falhar, avise o seu administrador."
+    }
   },
   "inventory": {
     "title": "Reagentes e Inventário",
@@ -5717,7 +5736,8 @@
       "referenceSoils": "Amostras de controlo",
       "team": "A sua equipa",
       "tryIt": "Etiquetas",
-      "connections": "Amostras de campo"
+      "connections": "Amostras de campo",
+      "switchOn": "Ativação"
     },
     "checks": {
       "LAB_NAME": {
@@ -5770,7 +5790,8 @@
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 pessoa verifica e assina} other {# pessoas verificam e assinam}} os resultados.",
-        "todo": "Adicione um gestor de laboratório que verifique e assine os resultados."
+        "todo": "Adicione um gestor de laboratório que verifique e assine os resultados.",
+        "invited": "Convidou um responsável de laboratório. Os resultados poderão ser verificados e assinados assim que essa pessoa abrir a ligação e entrar."
       },
       "PERSON_RECEIVES": {
         "done": "{count, plural, one {1 pessoa recebe} other {# pessoas recebem}} as amostras.",
@@ -5790,7 +5811,7 @@
       },
       "KOBO_CONNECTED": {
         "done": "O KoboToolbox está ligado.",
-        "todo": "Ligue o seu formulário KoboToolbox: abra Projetos, escolha o seu projeto e carregue em \"Ligar KoboToolbox\"."
+        "todo": "Ligue o seu formulário KoboToolbox. O passo \"Amostras de campo\" da preparação cria o projeto e a ligação."
       },
       "NO_LABEL_PRINTER": {
         "done": "O seu laboratório não imprime etiquetas.",
@@ -5799,6 +5820,14 @@
       "ANALYSES_CHOSEN": {
         "done": "O seu laboratório faz {count, plural, one {1 análise} other {# análises}}.",
         "todo": "Marque as análises que o seu laboratório faz, para que o sistema só pergunte por essas."
+      },
+      "KOBO_NOT_VERIFIED": {
+        "done": "O KoboToolbox está ligado.",
+        "todo": "O KoboToolbox não aceitou os dados da ligação, por isso ainda não chegam amostras de campo. Corrija-os no passo \"Amostras de campo\" da preparação."
+      },
+      "LAB_SWITCHED_ON": {
+        "done": "O laboratório está ativado.",
+        "todo": "O laboratório ainda não está ativado. É um administrador da rede que o ativa; até lá, a receção não consegue dar um código a uma amostra."
       }
     },
     "openWizard": "Configurar passo a passo"
@@ -5967,13 +5996,13 @@
       "name": "Nome completo",
       "email": "Email",
       "job": "O que faz esta pessoa?",
-      "addButton": "Adicionar e obter a ligação"
+      "addButton": "Adicionar e obter a ligação",
+      "managerInvited": "Quando um responsável de laboratório entra pela primeira vez, esta preparação abre-se para essa pessoa, e tudo o que já foi respondido fica guardado."
     },
     "connections": {
       "explain": "O KoboToolbox é uma aplicação de telemóvel que alguns projetos usam para registar amostras no campo. Se a usa, as amostras podem chegar sozinhas à receção.",
       "yes": "Sim, usamos",
-      "no": "Não, não usamos",
-      "yesNext": "Muito bem. Para ligar um formulário é preciso o seu projeto e a sua chave do KoboToolbox, por isso faz-se depois da configuração: abra Projetos, escolha o seu projeto e carregue em \"Ligar KoboToolbox\". Fica na sua lista até lá."
+      "no": "Não, não usamos"
     },
     "tryIt": {
       "step1": "Escolha o tamanho de etiqueta que usa e imprima a etiqueta de teste abaixo.",
@@ -6119,7 +6148,8 @@
       "hint": "Marque apenas o que o seu laboratório faz realmente hoje. Os passos seguintes só perguntam por instrumentos e amostras de controlo para estas análises. Pode adicionar mais a qualquer momento.",
       "save": "Guardar {count, plural, one {1 análise} other {# análises}} e continuar",
       "needMethod": "Escolha primeiro um método para {name}.",
-      "yourList": "A sua lista ({count}):"
+      "yourList": "A sua lista ({count}):",
+      "noCatalogue": "Esta instalação ainda não tem lista de análises, por isso não há nada para escolher. O catálogo padrão não foi carregado quando o SoilFER LIMS foi instalado. Peça a quem o instalou que carregue o catálogo e depois volte a este passo."
     },
     "packages": {
       "chooseFirst": "Marque primeiro as análises que o seu laboratório faz. Os pacotes são feitos a partir dessa lista.",
@@ -6133,7 +6163,69 @@
       "save": "Guardar o pacote ({count, plural, one {1 análise} other {# análises}})"
     },
     "close": "Fechar",
-    "toDashboard": "Ir para o painel"
+    "toDashboard": "Ir para o painel",
+    "settingUpLab": "A preparar {name}",
+    "changeLab": "Mudar de laboratório",
+    "openLabWhenOn": "Este botão funciona assim que o laboratório estiver ativado.",
+    "firstLab": {
+      "noneTitle": "Adicione o seu primeiro laboratório",
+      "noneWhy": "Esta instalação serve uma rede de laboratórios e ainda não tem nenhum. Nada mais pode ser preparado enquanto o primeiro laboratório não existir, por isso cria-o aqui.",
+      "pickTitle": "Que laboratório quer preparar?",
+      "pickWhy": "Tem vários laboratórios a seu cargo. A preparação trabalha sempre num só, por isso escolha qual.",
+      "off": "Ainda não ativado",
+      "another": "Adicionar outro laboratório",
+      "name": "O nome do laboratório, como deve aparecer nos certificados",
+      "code": "Código curto",
+      "codeHelp": "2 a 10 letras ou números. Começa todos os códigos de amostra deste laboratório e não pode ser alterado depois.",
+      "codeInvalid": "O código curto precisa de 2 a 10 letras maiúsculas ou números, sem espaços.",
+      "country": "País",
+      "countryHelp": "Os utilizadores nacionais veem os laboratórios do seu país. Escreva-o da mesma forma para todos os laboratórios de um mesmo país.",
+      "create": "Criar o laboratório",
+      "createdTitle": "{name} está criado.",
+      "createdBody": "Falta prepará-lo: as análises, o controlo de qualidade, os instrumentos e a equipa. Quem trata disso?",
+      "selfTitle": "Preparo-o eu, agora",
+      "selfBody": "Responde às perguntas por este laboratório. Pode, ainda assim, convidar o responsável pelo caminho.",
+      "inviteTitle": "O responsável prepara-o",
+      "inviteBody": "Convida agora o responsável do laboratório. Quando entrar pela primeira vez, esta preparação abre-se para essa pessoa.",
+      "switchNote": "Um laboratório novo começa desativado. Ativa-o no último passo da preparação, quando estiver pronto para amostras reais."
+    },
+    "kobo": {
+      "title": "Ligue o seu formulário KoboToolbox",
+      "needs": "As amostras de campo pertencem sempre a um projeto. Por isso esta página precisa de um projeto e, depois, dos dados do seu formulário KoboToolbox. Se ainda não tem projeto, cria-o aqui mesmo.",
+      "loadFailed": "Os seus projetos não foram carregados. Recarregue a página.",
+      "project": "A que projeto pertencem as amostras de campo?",
+      "newProject": "Um projeto novo",
+      "firstProject": "Um projeto novo (ainda não tem nenhum)",
+      "connected": "Este projeto está ligado ao formulário KoboToolbox {form}. As novas amostras de campo chegam sozinhas à receção.",
+      "notAccepted": "Os dados do formulário {form} estão guardados, mas o KoboToolbox não os aceitou, por isso ainda não chegam amostras. Verifique abaixo o endereço do servidor, o ID do formulário e o token. O token tem de vir do mesmo servidor que o formulário.",
+      "projectName": "Nome do projeto",
+      "projectCode": "Código curto do projeto",
+      "projectCodeHelp": "Letras maiúsculas, números e hífenes. Não pode ser alterado depois.",
+      "codeInvalid": "O código do projeto precisa de 2 a 40 letras maiúsculas, números ou hífenes.",
+      "serverInvalid": "O endereço do servidor tem de começar por https://",
+      "kind": "Que tipo de projeto é?",
+      "kindSoilfer": "Um projeto nacional SoilFER",
+      "kindSoilferBody": "As amostras são registadas no KoboToolbox, no campo. A receção só aceita uma amostra que não esteja no KoboToolbox como exceção registada.",
+      "kindOther": "Outro projeto que usa o KoboToolbox",
+      "kindOtherBody": "As amostras vêm do seu formulário KoboToolbox, sem as regras adicionais do SoilFER.",
+      "where": "Precisa de três coisas do KoboToolbox. O endereço do servidor é o que vê no navegador quando abre o KoboToolbox. O ID do formulário é o código longo no endereço do seu formulário. O token da API está em Definições da conta e, depois, Segurança.",
+      "server": "Endereço do seu servidor KoboToolbox",
+      "formId": "ID do formulário",
+      "token": "Token da API",
+      "createAndConnect": "Criar o projeto e ligar",
+      "connect": "Ligar e testar",
+      "later": "Não tem o token à mão? Salte este passo. Fica na sua lista, e esta página está aqui quando voltar.",
+      "needsSwitchOnTitle": "Primeiro ative este laboratório",
+      "needsSwitchOn": "O KoboToolbox só pode enviar amostras para um laboratório ativado. Termine os outros passos e ative o laboratório no último passo. Depois volte aqui para ligar o seu formulário. Este passo fica na sua lista até lá.",
+      "goSwitchOn": "Ir para o último passo"
+    },
+    "switchOn": {
+      "title": "{name} ainda não está ativado.",
+      "paused": "Este laboratório foi posto em pausa ou encerrado. Um administrador da rede volta a ativá-lo em Gestão de laboratório.",
+      "admin": "Um laboratório novo começa desativado, para que nenhuma amostra real seja recebida por engano. Ative-o quando estiver pronto. Até lá, a receção não consegue dar um código a uma amostra.",
+      "manager": "Na sua rede, é um administrador da rede que ativa cada laboratório novo. Termine os passos aqui e depois peça-lhe para ativar o seu laboratório. Até lá, a receção não consegue dar um código a uma amostra.",
+      "button": "Ativar este laboratório"
+    }
   },
   "qrScanner": {
     "title": "Ler ID da amostra",
@@ -6263,5 +6355,24 @@
         "question": "O certificado é criado"
       }
     }
+  },
+  "passwordChange": {
+    "title": "Atualização de segurança obrigatória",
+    "why": "A palavra-passe com que acabou de entrar servia apenas para começar. Escolha a sua própria palavra-passe para continuar. Só você a deve conhecer.",
+    "current": "Palavra-passe temporária atual",
+    "currentHint": "Introduza a palavra-passe temporária",
+    "new": "Nova palavra-passe pessoal",
+    "newHint": "Pelo menos {count} caracteres",
+    "confirm": "Confirme a nova palavra-passe",
+    "confirmHint": "Repita a nova palavra-passe",
+    "saving": "A guardar…",
+    "save": "Atualizar e aceder ao sistema",
+    "signOut": "Cancelar e terminar sessão",
+    "tooShort": "A nova palavra-passe precisa de pelo menos {count} caracteres.",
+    "mismatch": "As duas novas palavras-passe não são iguais.",
+    "failed": "A palavra-passe não foi alterada. Verifique e tente de novo.",
+    "doneTitle": "Palavra-passe alterada",
+    "doneBody": "A nova palavra-passe está guardada. Inicie sessão novamente com ela.",
+    "signInAgain": "Iniciar sessão novamente"
   }
 }

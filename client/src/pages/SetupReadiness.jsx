@@ -55,7 +55,10 @@ export default function SetupReadiness() {
         axios.get('/api/labs').then(res => { if (current) setLabs(Array.isArray(res.data) ? res.data : []); }).catch(() => {});
         return () => { current = false; };
     }, [needsPicker]);
-    const labId = params.get('labId') || user?.labId || labs[0]?.id || null;
+    // A person who belongs to a lab always sees their own lab here.
+    const labId = user?.labId || params.get('labId') || labs[0]?.id || null;
+    // The step-by-step setup is for the lab's own manager and a platform administrator.
+    const canRunWizard = user?.role === 'SUPER_ADMIN' || (user?.role === 'LAB_MANAGER' && Boolean(user?.labId));
     const { data, loading, error, reload } = useLabReadiness(labId);
 
     return (
@@ -65,10 +68,12 @@ export default function SetupReadiness() {
                 <p className="text-sm text-sf-muted">
                     {t('setupReadiness.subtitle', 'We check your setup against what a real sample needs, from reception to a signed certificate.')}
                 </p>
-                <Link to={labId && needsPicker ? `/setup/wizard?labId=${encodeURIComponent(labId)}` : '/setup/wizard'}
-                    className="inline-flex mt-2 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-sm font-semibold">
-                    {t('setupReadiness.openWizard', 'Set up step by step')}
-                </Link>
+                {canRunWizard && (
+                    <Link to={labId && needsPicker ? `/setup/wizard?labId=${encodeURIComponent(labId)}` : '/setup/wizard'}
+                        className="inline-flex mt-2 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-sm font-semibold">
+                        {t('setupReadiness.openWizard', 'Set up step by step')}
+                    </Link>
+                )}
             </header>
 
             {needsPicker && labs.length > 1 && (

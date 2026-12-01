@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { User, Lock, Eye, EyeOff, ArrowRight, ExternalLink } from 'lucide-react';
 import clsx from 'clsx';
+import axios from 'axios';
 import useBrandingContact from '../hooks/useBrandingContact';
 
 const Login = () => {
@@ -39,6 +40,18 @@ const Login = () => {
         { code: 'fr', name: 'Français' },
         { code: 'pt', name: 'Português' }
     ];
+
+    // A brand-new installation says so, and tells the first person how to get in.
+    const [firstRun, setFirstRun] = useState(null);
+    useEffect(() => {
+        let current = true;
+        axios.get('/api/public/first-run').then(res => {
+            if (!current || !res.data?.firstRun) return;
+            setFirstRun(res.data);
+            setUsername(value => value || res.data.username || '');
+        }).catch(() => {});
+        return () => { current = false; };
+    }, []);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -203,6 +216,21 @@ const Login = () => {
                         <h2 className="text-3xl font-bold text-sf-text mb-2">{t('login.title') || 'Welcome Back'}</h2>
                         <p className="text-sf-muted font-medium">{t('login.subtitle') || 'Enter your credentials to access the laboratory workspace.'}</p>
                     </div>
+
+                    {firstRun && (
+                        <section data-testid="first-run-notice" aria-labelledby="first-run-title"
+                            className="mb-6 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 dark:bg-emerald-900/20 dark:text-emerald-100 text-sm space-y-2">
+                            <h3 id="first-run-title" className="font-bold text-base">{t('login.firstRun.title', 'Welcome. This is a new installation.')}</h3>
+                            <ol className="list-decimal pl-5 space-y-1">
+                                <li>{t('login.firstRun.signIn', { username: firstRun.username }, 'Sign in with the username "{username}" and the one-time password made during installation.')}</li>
+                                <li>{t('login.firstRun.choose', 'You then choose your own password.')}</li>
+                                <li>{firstRun.network
+                                    ? t('login.firstRun.nextNetwork', 'After that we help you add your first laboratory and its manager.')
+                                    : t('login.firstRun.nextLab', 'After that we guide you through setting up your lab, one question at a time.')}</li>
+                            </ol>
+                            <p className="text-xs">{t('login.firstRun.where', 'The person who installed SoilFER LIMS has the one-time password. It is the one they chose, or it was saved in a private file on the server (the start-up log says where).')}</p>
+                        </section>
+                    )}
 
                     {error && (
                         <div className="mb-6 p-4 bg-rose-500/10 border-l-4 border-rose-500 text-rose-600 dark:text-rose-400 text-sm rounded-r-lg flex items-center shadow-sm animate-in fade-in slide-in-from-top-2">

@@ -110,6 +110,10 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}) {
     if (user?.role === 'LAB_MANAGER' && user?.labId) {
         navItems.push({ icon: ClipboardList, label: t('nav.labSetup', 'Lab setup'), path: '/setup' });
     }
+    // A platform administrator makes and sets up the network's laboratories from the same place.
+    if (user?.role === 'SUPER_ADMIN' && !user?.labId) {
+        navItems.push({ icon: ClipboardList, label: t('nav.labSetup', 'Lab setup'), path: '/setup' });
+    }
 
     // General Information
     if (user) navItems.push({ icon: Settings, label: t('policies.title', 'Policies'), path: '/lab-policies' });

@@ -16,7 +16,7 @@ const analysisScope = require('./labAnalysisScope');
 const PLACEHOLDER_LAB_NAMES = new Set(['My Laboratory']);
 
 // Step order is the order the wizard walks.
-const STEPS = ['lab', 'rules', 'tests', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt'];
+const STEPS = ['lab', 'rules', 'tests', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'switchOn'];
 
 // ok: done. block: a real sample would get stuck. later: fine to finish after go-live.
 const STATUS_RANK = { ok: 0, later: 1, block: 2 };
@@ -174,7 +174,7 @@ async function teamChecks(db, lab, now) {
     const checks = [
         // A manager can receive samples and enter results too, so a missing
         // receptionist or technician slows the lab down but stops nothing.
-        check('team', 'PERSON_SIGNS', managers ? 'ok' : 'block', { count: managers }, fix),
+        check('team', 'PERSON_SIGNS', managers ? 'ok' : 'block', { count: managers, invited: invited('LAB_MANAGER') }, fix),
         check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix),
         check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix)
     ];
@@ -193,8 +193,21 @@ function setupAnswers(lab) {
 
 async function connectionChecks(db, lab) {
     if (setupAnswers(lab).kobo !== 'YES') return [];
-    const linked = await db.koboConfig.findFirst({ where: { labId: { in: [lab.id, lab.code].filter(Boolean) } }, select: { id: true } });
-    return [check('connections', 'KOBO_CONNECTED', linked ? 'ok' : 'later', {}, { path: '/projects' })];
+    // The wizard's own page makes the project and the connection, so the fix leads back there.
+    const fix = { path: '/setup/wizard', query: { step: 'connections' } };
+    const links = await db.koboConfig.findMany({ where: { labId: { in: [lab.id, lab.code].filter(Boolean) } }, select: { isActive: true } });
+    if (!links.length) return [check('connections', 'KOBO_CONNECTED', 'later', {}, fix)];
+    // A connection KoboToolbox did not accept is saved but switched off; it brings no samples until it is corrected.
+    return [links.some(link => link.isActive) ? check('connections', 'KOBO_CONNECTED', 'ok', {}, fix) : check('connections', 'KOBO_NOT_VERIFIED', 'later', {}, fix)];
+}
+
+// In a network of labs, a platform administrator switches each new lab on.
+// Until then reception cannot give a sample its code, so the lab is not ready.
+async function switchOnChecks(db, lab) {
+    if (lab.isActive) return [];
+    let status = null;
+    try { status = (await require('./labLifecycleService').getLabOperationalState(lab.id, db))?.operationalStatus || null; } catch { status = null; }
+    return [check('switchOn', 'LAB_SWITCHED_ON', 'block', { status: status === 'ACTIVE' ? null : status }, { path: '/setup/wizard', query: { step: 'ready' } })];
 }
 
 async function tryItChecks(db, lab) {
@@ -218,7 +231,7 @@ async function isOpened(db, lab) {
 async function saveSetup(user, labId, input, options = {}) {
     const db = options.db || prisma;
     const now = options.now || new Date();
-    if (!await canView(user, labId, db)) throw Object.assign(new Error('You cannot set up this laboratory.'), { statusCode: 403, code: 'READINESS_FORBIDDEN' });
+    if (!canManage(user, labId)) throw Object.assign(new Error('You cannot set up this laboratory.'), { statusCode: 403, code: 'READINESS_FORBIDDEN' });
     const body = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
     const keys = Object.keys(body);
     const invalid = !keys.length || keys.some(key => key === 'opened' ? body.opened !== true : !SETUP_ANSWERS[key]?.includes(body[key]));
@@ -250,7 +263,7 @@ const LABEL_TEST_CODE = /^TEST-[A-Z0-9]{6}$/;
 async function recordLabelTest(user, labId, input, options = {}) {
     const db = options.db || prisma;
     const now = options.now || new Date();
-    if (!await canView(user, labId, db)) throw Object.assign(new Error('You cannot set up this laboratory.'), { statusCode: 403, code: 'READINESS_FORBIDDEN' });
+    if (!canManage(user, labId)) throw Object.assign(new Error('You cannot set up this laboratory.'), { statusCode: 403, code: 'READINESS_FORBIDDEN' });
     const code = typeof input?.code === 'string' ? input.code.trim() : '';
     const scanned = typeof input?.scanned === 'string' ? input.scanned.trim() : '';
     if (!LABEL_TEST_CODE.test(code)) throw Object.assign(new Error('That is not a test label code.'), { statusCode: 400, code: 'LABEL_TEST_CODE_INVALID' });
@@ -318,9 +331,10 @@ async function evaluate(labReference, options = {}) {
         ...await referenceChecks(db, lab, withMethods, now),
         ...await teamChecks(db, lab, now),
         ...await connectionChecks(db, lab),
-        ...await tryItChecks(db, lab)
+        ...await tryItChecks(db, lab),
+        ...await switchOnChecks(db, lab)
     ];
-    return { ...summarize(lab, checks, now), opened, sampleCode: await sampleCodePreview(db, lab, now) };
+    return { ...summarize(lab, checks, now), opened, active: Boolean(lab.isActive), sampleCode: await sampleCodePreview(db, lab, now) };
 }
 
 // Same access as the lab staff roster: platform admins, national users for
@@ -337,4 +351,12 @@ async function canView(user, labId, db = prisma) {
     return false;
 }
 
-module.exports = { evaluate, canView, recordLabelTest, saveSetup, sampleCodePreview, STEPS, PLACEHOLDER_LAB_NAMES };
+// Changing a lab's setup is for the lab's own manager and for a platform
+// administrator. A national user may look (canView) but answers nothing for the lab.
+function canManage(user, labId) {
+    if (!user) return false;
+    if (user.role === 'SUPER_ADMIN') return true;
+    return user.role === 'LAB_MANAGER' && Boolean(user.labId) && user.labId === labId;
+}
+
+module.exports = { evaluate, canView, canManage, recordLabelTest, saveSetup, sampleCodePreview, STEPS, PLACEHOLDER_LAB_NAMES };
