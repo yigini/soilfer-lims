@@ -2089,7 +2089,9 @@
       "savePackage": "Enregistrer le paquet ({count, plural, one {1 analyse} other {# analyses}})",
       "createPackageFailed": "Le paquet n'a pas été enregistré. Veuillez réessayer.",
       "cannotCreatePackage": "Seuls les responsables de laboratoire peuvent créer de nouveaux paquets d'analyses. Vous pouvez quand même choisir un paquet existant.",
-      "createPackageWhere": "Besoin d'un nouveau paquet ? Utilisez « Créer un paquet d'analyses » dans l'onglet Plan d'analyse."
+      "createPackageWhere": "Besoin d'un nouveau paquet ? Utilisez « Créer un paquet d'analyses » dans l'onglet Plan d'analyse.",
+      "noAnalysesInScope": "Votre laboratoire n'a encore aucune analyse prête à commander. Cochez d'abord dans la configuration du laboratoire les analyses que vous réalisez.",
+      "openLabSetup": "Ouvrir la configuration du laboratoire"
     },
     "team": {
       "scopedNotice": "You are viewing your laboratory’s participation. Other laboratories’ staff and internal sample details are isolated.",

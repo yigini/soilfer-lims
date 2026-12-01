@@ -78,6 +78,21 @@ describe('#493 analysis plan', () => {
     });
 });
 
+test('#493 the new package offers only analyses this lab runs and reception can order', () => {
+    const source = read('components/projects/CreatePackageModal.jsx')
+        .replace(/^import .*$/gm, '').replace(/export default function[\s\S]*$/, '');
+    const { code } = transformSync(source, { loader: 'jsx', format: 'cjs' });
+    const module = { exports: {} };
+    new Function('module', 'exports', 'require', code)(module, module.exports, require);
+    const { offeredHere } = module.exports;
+    expect(offeredHere({ code: 'PH', isActive: true, inScope: true, orderable: true })).toBe(true);
+    expect(offeredHere({ code: 'PH' })).toBe(true);
+    expect(offeredHere({ code: 'CEC', inScope: false, orderable: true })).toBe(false);
+    expect(offeredHere({ code: 'OC', inScope: true, orderable: false })).toBe(false);
+    expect(offeredHere({ code: 'OLD', isActive: false })).toBe(false);
+    expect(read('components/projects/CreatePackageModal.jsx')).toContain('.filter(offeredHere)');
+});
+
 describe('#489 spectral upload', () => {
     test('the quantity menu says what physical quantity means', () => {
         const upload = read('components/SpectraBatchUpload.jsx');
@@ -94,7 +109,7 @@ test('new words exist in all five languages', () => {
         'setupReadiness.checks.PERSON_SIGNS.waiting', 'setupReadiness.checks.PERSON_RECEIVES.waiting', 'setupReadiness.checks.PERSON_TESTS.waiting',
         'setupWizard.team.pending', 'setupWizard.team.newLink', 'setupWizard.team.cancelInvite', 'setupWizard.team.newLinkHint', 'setupWizard.team.refresh',
         'projects.plan.createPackage', 'projects.plan.createPackageHint', 'projects.plan.packageName', 'projects.plan.packageAnalyses',
-        'projects.plan.savePackage', 'projects.plan.createPackageFailed', 'projects.plan.cannotCreatePackage', 'projects.plan.createPackageWhere',
+        'projects.plan.savePackage', 'projects.plan.createPackageFailed', 'projects.plan.noAnalysesInScope', 'projects.plan.openLabSetup', 'projects.plan.cannotCreatePackage', 'projects.plan.createPackageWhere',
         'spectralWorkflow.physicalQuantityYAxis', 'spectralWorkflow.physicalQuantityHelp'
     ];
     for (const locale of LOCALES) {

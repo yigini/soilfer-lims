@@ -2089,7 +2089,9 @@
       "savePackage": "Save package ({count, plural, one {1 analysis} other {# analyses}})",
       "createPackageFailed": "The package was not saved. Please try again.",
       "cannotCreatePackage": "Only lab managers can make new analysis packages. You can still choose one of the existing packages.",
-      "createPackageWhere": "Need a new package? Use \"Create analysis package\" on the Analysis Plan tab."
+      "createPackageWhere": "Need a new package? Use \"Create analysis package\" on the Analysis Plan tab.",
+      "noAnalysesInScope": "Your lab has no analyses ready to order yet. Tick the analyses your lab runs in Lab setup first.",
+      "openLabSetup": "Open Lab setup"
     },
     "team": {
       "scopedNotice": "You are viewing your laboratory’s participation. Other laboratories’ staff and internal sample details are isolated.",

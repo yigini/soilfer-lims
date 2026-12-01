@@ -2089,7 +2089,9 @@
       "savePackage": "Guardar pacote ({count, plural, one {1 análise} other {# análises}})",
       "createPackageFailed": "O pacote não foi guardado. Tente de novo.",
       "cannotCreatePackage": "Só os gestores de laboratório podem criar novos pacotes de análises. Ainda assim pode escolher um dos pacotes existentes.",
-      "createPackageWhere": "Precisa de um novo pacote? Use \"Criar pacote de análises\" no separador Plano de análise."
+      "createPackageWhere": "Precisa de um novo pacote? Use \"Criar pacote de análises\" no separador Plano de análise.",
+      "noAnalysesInScope": "O seu laboratório ainda não tem análises prontas para pedir. Primeiro marque na configuração do laboratório as análises que realiza.",
+      "openLabSetup": "Abrir configuração do laboratório"
     },
     "team": {
       "scopedNotice": "You are viewing your laboratory’s participation. Other laboratories’ staff and internal sample details are isolated.",
