@@ -5221,7 +5221,17 @@
       "add": "Ajouter {count} à la boîte"
     },
     "depth": "Profondeur",
-    "projectDefault": "valeur du projet"
+    "projectDefault": "valeur du projet",
+    "samplingDate": "Date de prélèvement",
+    "landUse": "Occupation du sol",
+    "bagSamplingDate": "Date de prélèvement de {id}",
+    "bagLandUse": "Occupation du sol de {id}",
+    "boxValue": "carton",
+    "useBoxValue": "reprendre la valeur du carton",
+    "sameAsBox": "Comme le carton ({value})",
+    "bagDetailsMissing": "Certains sachets n'ont pas de date de prélèvement ou d'occupation du sol. Complétez-les dans les détails du carton ou dans la liste : {ids}",
+    "dateUnreadable": "Cette date n'a pas pu être lue. Utilisez AAAA-MM-JJ ou JJ/MM/AAAA, ou saisissez-la dans la liste.",
+    "perBagHint": "Ces valeurs s'appliquent à tout le carton. Si certains sachets ont été prélevés un autre jour ou dans une autre parcelle, changez leur date ou leur occupation du sol dans la liste ci-dessous."
   },
   "labDirectory": {
     "governance": "Gouvernance du réseau de laboratoires",

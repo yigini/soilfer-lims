@@ -28,9 +28,11 @@ Check in a shipping box, crate, or cooler containing many pre-registered soil ba
 5. Type any notes that apply to the whole box in **Intake Notes / Visual Observations**.
 6. If all bags share the same weight and moisture, enter **Mass to apply (g)** and **Moisture to apply**. Then click **Apply entered mass and moisture to all rows**.
    *You can still edit the weight or condition on any individual row that differs from the rest.*
-7. If one bag is underweight but still acceptable, review its **Mass deficit** warning. Then tick **Acknowledge this sample’s mass warning** (confirm that you saw the low-weight warning) on that row.
-8. If one bag arrived torn or leaking, remove it from the batch and record a problem record. See [Sample Arrived Damaged, Leaking, or Too Small](damaged-or-small-sample.md).
-9. Click **Complete Intake** (or **Accept & Print Label**) to accept the box of samples.
+7. Enter the **sampling date** and **land use** for the box in **Shared batch observations**. Every bag starts with these values. If some bags were sampled on another day or in another field, change **Sampling date** or **Land use** on those rows in the batch table. A row that still follows the box shows **box** next to its date, and **use box value** puts a changed row back on the box value.
+   *If your manifest file has a sampling date or land use column, those values are filled in for each bag when you import it. Dates can be written as YYYY-MM-DD or DD/MM/YYYY.*
+8. If one bag is underweight but still acceptable, review its **Mass deficit** warning. Then tick **Acknowledge this sample’s mass warning** (confirm that you saw the low-weight warning) on that row.
+9. If one bag arrived torn or leaking, remove it from the batch and record a problem record. See [Sample Arrived Damaged, Leaking, or Too Small](damaged-or-small-sample.md).
+10. Click **Complete Intake** (or **Accept & Print Label**) to accept the box of samples.
    *You should see every accepted sample receive its **Permanent Lab ID**, move to **Accepted**, and open **Print labels**.*
 
 ---
@@ -64,6 +66,7 @@ If you click **Complete Intake** and see **Kobo has more than one record for the
 - *If one bag in the box is not registered in the project manifest →* Set that bag aside and complete intake for the matched bags first. Then follow [Unknown or Duplicate Sample ID & Missing Location](unknown-or-duplicate-id.md) for the unmatched bag.
 - *If the* **Complete Intake** *button stays disabled →* Check whether any row has an unacknowledged **Mass deficit** warning or a missing required field.
 - *If* **Complete Intake** *says some sample IDs are on hold →* See [Receiving a Box of KoboToolbox Samples](#receiving-a-box-of-kobotoolbox-samples) above.
+- *If* **Complete Intake** *lists bags with no sampling date or land use →* Your lab requires these details. Fill them in for the whole box, or on the rows that are named.
 - *If the box contains more or fewer bags than the paper manifest lists →* Record the bags physically present on your desk. Note the missing or extra bag codes in **Intake Notes / Visual Observations** so the project coordinator can follow up.
 
 ---
