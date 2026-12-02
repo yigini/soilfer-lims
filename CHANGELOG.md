@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.19.0] - 2026-12-02
+
+### Added
+- Setup wizard follow-up: sample code preview, QC numbers, and a guided practice sample (#514).
+- Receive a box: per-bag sampling date and land use (#515, closes #498).
+
+### Fixed
+- Wizard team refresh, sample delete message, Open worksheet, analysis packages, and spectral quantity help (#516).
+- Fresh-install setup, automatic switch-on of new labs, and equipment register fix (#518).
+- Update `ws` to 8.23.1 to address GHSA-37g9-w4hg-h9qr.
+
 ## [1.18.0] - 2026-11-30
 
 ### Added
