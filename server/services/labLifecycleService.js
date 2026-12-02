@@ -675,6 +675,26 @@ function verifyLabReviewToken(token, actorId, labId, targetState, currentRevisio
  * Commits a laboratory operational lifecycle state transition.
  * Executes atomically inside a real database transaction.
  */
+// A new laboratory that has finished its setup switches itself on when its manager opens it.
+// This is the only change of state that needs no platform administrator, and it only ever
+// applies to a laboratory that was never on (SETUP). A paused or retired laboratory is untouched.
+async function activateAfterSetup(actor, labId, tx) {
+    await ensureTables(tx);
+    const rows = await tx.$queryRawUnsafe('SELECT "operationalStatus", "revision" FROM "LabLifecycleState" WHERE "labId" = ? LIMIT 1', labId);
+    const current = rows && rows[0];
+    if (!current || current.operationalStatus !== 'SETUP') return null;
+    const revision = Number(current.revision || 1) + 1;
+    await tx.lab.update({ where: { id: labId }, data: { isActive: true } });
+    await tx.$executeRawUnsafe(`UPDATE "LabLifecycleState" SET "operationalStatus" = 'ACTIVE', "revision" = ?, "pauseReason" = NULL,
+        "pausedAt" = NULL, "pausedBy" = NULL, "updatedAt" = CURRENT_TIMESTAMP WHERE "labId" = ? AND "operationalStatus" = 'SETUP'`, revision, labId);
+    await tx.auditLog.create({ data: {
+        id: crypto.randomUUID(), entity: 'LAB', entityId: labId, action: 'LIFECYCLE_TRANSITION',
+        details: 'Transitioned from SETUP to ACTIVE. Reason: Setup finished and the laboratory was opened (setup wizard)',
+        performedBy: actor.username, labId, timestamp: new Date()
+    } });
+    return { previousState: 'SETUP', operationalStatus: 'ACTIVE', isActive: true, revision };
+}
+
 async function transitionLifecycle(actor, labId, { targetState, reason, reviewToken }, tx = null) {
     if (!tx || tx === prisma) {
         return prisma.$transaction(async (innerTx) => {
@@ -802,6 +822,7 @@ async function _executeTransitionLifecycle(actor, labId, { targetState, reason, 
 }
 
 module.exports = {
+    activateAfterSetup,
     VALID_STATES,
     getLabOperationalState,
     getLabWorkspace,

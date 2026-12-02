@@ -9,7 +9,8 @@ const STEP_TITLES = {
     referenceSoils: 'Control samples',
     team: 'Your team',
     connections: 'Field samples',
-    tryIt: 'Labels'
+    tryIt: 'Labels',
+    switchOn: 'Switched on'
 };
 
 const CHECK_TEXT = {
@@ -40,7 +41,9 @@ const CHECK_TEXT = {
         'Add the people who do the analyses. For now only the manager can.'],
     EVERYONE_SIGNED_IN: ['Everyone has signed in and set their own password.',
         "{count, plural, one {1 person hasn't} other {# people haven't}} signed in yet. Send them their link again."],
-    KOBO_CONNECTED: ['KoboToolbox is connected.', 'Connect your KoboToolbox form: open Projects, choose your project and press "Connect KoboToolbox".'],
+    KOBO_CONNECTED: ['KoboToolbox is connected.', 'Connect your KoboToolbox form. The "Field samples" step of setup makes the project and the connection.'],
+    KOBO_NOT_VERIFIED: ['KoboToolbox is connected.', 'KoboToolbox did not accept your connection details, so no field samples arrive yet. Correct them in the "Field samples" step of setup.'],
+    LAB_SWITCHED_ON: ['The laboratory is switched on.', 'The laboratory is paused or closed. A network administrator switches it back on; until then reception cannot give a sample its code.'],
     NO_LABEL_PRINTER: ["Your lab doesn't print labels.", "Your lab doesn't print labels."],
     LABEL_PRINTED: ['You printed a label, so your printer works.', 'Print one label and scan it back, to test your printer and scanner.']
 };

@@ -23,6 +23,7 @@ for (const key of ['GET /', 'GET /api/health', 'GET /api/version', 'GET /api/pub
     'GET /api/appearance/public', 'GET /api/appearance/catalog', 'GET /api/appearance/context']) {
     add(key, key.slice(4), null, null, 'Public application metadata or current-principal appearance context; no caller-selected private laboratory data.');
 }
+add('GET /api/public/first-run', '/api/public/first-run', null, null, 'Public first-run hint: only says whether the installation is untouched and its one starting sign-in name; no laboratory data.');
 add('GET /api/admin/ping', '/api/admin/ping', null, null, 'Authenticated platform liveness response.');
 add('GET /api/admin/system-logs', '/api/admin/system-logs', null, { labId: '{labA}' });
 add('GET /api/admin/settings', '/api/admin/settings', null, null, 'Current laboratory branding with global fallback, selected from the authenticated principal.');

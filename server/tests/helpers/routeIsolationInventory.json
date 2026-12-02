@@ -476,6 +476,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/public/first-run",
+    "registration": 1
+  },
+  {
     "key": "GET /api/public/i18n/bootstrap",
     "registration": 1
   },
