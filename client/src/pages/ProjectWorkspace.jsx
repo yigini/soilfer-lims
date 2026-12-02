@@ -94,8 +94,10 @@ export default function ProjectWorkspace() {
         });
     };
 
-    const handleOpenActionsModal = (action = 'menu') => {
+    const [actionsModalBundle, setActionsModalBundle] = useState(null);
+    const handleOpenActionsModal = (action = 'menu', options = {}) => {
         setActionsModalInitialAction(action);
+        setActionsModalBundle(options?.bundle || null);
         setActionsModalOpen(true);
     };
 
@@ -356,7 +358,7 @@ export default function ProjectWorkspace() {
                         project={project}
                         capabilities={capabilities}
                         userRole={user?.role}
-                        onOpenConfigurePlan={() => handleOpenActionsModal('edit')}
+                        onOpenConfigurePlan={(options) => handleOpenActionsModal('edit', options)}
                     />
                 )}
 
@@ -398,6 +400,7 @@ export default function ProjectWorkspace() {
                 counts={counts}
                 capabilities={capabilities}
                 initialActionType={actionsModalInitialAction}
+                initialBundle={actionsModalBundle}
                 onSuccess={() => fetchWorkspaceData()}
             />
 

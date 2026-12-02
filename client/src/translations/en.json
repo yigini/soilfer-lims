@@ -808,7 +808,9 @@
     "partialTitle": "Import partially completed",
     "receiptTitle": "Import receipt",
     "receiptCounts": "Recorded {count} scans; {failed} failed.",
-    "retryFailed": "Review and retry remaining entries"
+    "retryFailed": "Review and retry remaining entries",
+    "physicalQuantityYAxis": "Physical quantity (Y-axis)",
+    "physicalQuantityHelp": "Physical quantity is what the spectral values measure on the Y-axis. Choose the quantity stated in your instrument export. This choice applies to every scan in the file."
   },
   "numbers": {
     "ambiguous": "Clarify the decimal or thousands separator.",
@@ -1455,7 +1457,13 @@
       "attention": "Attention",
       "progress": "Progress",
       "updated": "Updated"
-    }
+    },
+    "deleteBlockedAccepted": "This sample can't be deleted because the lab has already accepted it. Only samples still at intake can be deleted, so the history of accepted samples stays traceable. To send it back, open the sample and use Undo intake (lab manager).",
+    "deleteBlockedResults": "This sample can't be deleted because it already has results. Results are kept as evidence. Cancel the sample instead if it should not be analysed.",
+    "deleteBlockedWork": "This sample can't be deleted because analysis work on it was already finished or submitted. Cancel the sample instead if it should not continue.",
+    "deleteBlockedCustody": "This sample can't be deleted because its physical handling (custody) was already recorded. That record must be kept. Cancel the sample instead.",
+    "deleteSomeBlocked": "{count, plural, one {1 selected sample was} other {# selected samples were}} already accepted by the lab and can't be deleted.",
+    "deleteOnlyIntakeHint": "Only samples still at intake can be deleted. This keeps the history of accepted samples traceable. To send one back, open it and use Undo intake (lab manager)."
   },
   "reception": {
     "notDeclared": "Not declared",
@@ -1754,7 +1762,9 @@
     "executeInWorkbench": "Execute in Workbench →",
     "constantWeight": "Constant weight",
     "homogenizedFraction": "Homogenized fraction",
-    "evidenceNeedsVerification": "Evidence needs verification"
+    "evidenceNeedsVerification": "Evidence needs verification",
+    "openWorksheet": "Open worksheet",
+    "viewWorkAndResults": "View work & results"
   },
   "queue": {
     "title": "Manager Task List",
@@ -2071,7 +2081,17 @@
       "manageCatalogue": "Manage catalogue definitions",
       "selectPackage": "Select analysis package",
       "changePackage": "Change package",
-      "configurePlan": "Configure project plan"
+      "configurePlan": "Configure project plan",
+      "createPackage": "Create analysis package",
+      "createPackageHint": "A package is a set of analyses that reception can order in one click. Give it a name and tick its analyses.",
+      "packageName": "Package name",
+      "packageAnalyses": "Analyses in this package",
+      "savePackage": "Save package ({count, plural, one {1 analysis} other {# analyses}})",
+      "createPackageFailed": "The package was not saved. Please try again.",
+      "cannotCreatePackage": "Only lab managers can make new analysis packages. You can still choose one of the existing packages.",
+      "createPackageWhere": "Need a new package? Use \"Create analysis package\" on the Analysis Plan tab.",
+      "noAnalysesInScope": "Your lab has no analyses ready to order yet. Tick the analyses your lab runs in Lab setup first.",
+      "openLabSetup": "Open Lab setup"
     },
     "team": {
       "scopedNotice": "You are viewing your laboratory’s participation. Other laboratories’ staff and internal sample details are isolated.",
@@ -5780,15 +5800,18 @@
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 person checks and signs} other {# people check and sign}} results.",
-        "todo": "Add a lab manager who checks and signs results."
+        "todo": "Add a lab manager who checks and signs results.",
+        "waiting": "{invited, plural, one {1 person was invited} other {# people were invited}} to check and sign results. They still need to open their link."
       },
       "PERSON_RECEIVES": {
         "done": "{count, plural, one {1 person receives} other {# people receive}} samples.",
-        "todo": "Add the people who receive samples. For now only the manager can."
+        "todo": "Add the people who receive samples. For now only the manager can.",
+        "waiting": "{invited, plural, one {1 person was invited} other {# people were invited}} to receive samples. They still need to open their link."
       },
       "PERSON_TESTS": {
         "done": "{count, plural, one {1 person does} other {# people do}} the analyses.",
-        "todo": "Add the people who do the analyses. For now only the manager can."
+        "todo": "Add the people who do the analyses. For now only the manager can.",
+        "waiting": "{invited, plural, one {1 person was invited} other {# people were invited}} to do the analyses. They still need to open their link."
       },
       "EVERYONE_SIGNED_IN": {
         "done": "Everyone has signed in and set their own password.",
@@ -5977,7 +6000,12 @@
       "name": "Full name",
       "email": "Email",
       "job": "What do they do?",
-      "addButton": "Add and get their link"
+      "addButton": "Add and get their link",
+      "pending": "Invited. Waiting for them to open their link.",
+      "newLink": "Make a new link",
+      "cancelInvite": "Cancel invitation",
+      "newLinkHint": "A new link replaces the old one, which stops working.",
+      "refresh": "Check again"
     },
     "connections": {
       "explain": "KoboToolbox is a phone app some projects use to record samples in the field. If you use it, the samples can arrive at reception by themselves.",

@@ -174,7 +174,7 @@ async function teamChecks(db, lab, now) {
     const checks = [
         // A manager can receive samples and enter results too, so a missing
         // receptionist or technician slows the lab down but stops nothing.
-        check('team', 'PERSON_SIGNS', managers ? 'ok' : 'block', { count: managers }, fix),
+        check('team', 'PERSON_SIGNS', managers ? 'ok' : 'block', { count: managers, invited: invited('LAB_MANAGER') }, fix),
         check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix),
         check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix)
     ];

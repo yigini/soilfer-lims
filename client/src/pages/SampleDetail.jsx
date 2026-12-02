@@ -145,6 +145,18 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
     }
     const activeMethodContext = directAnalysis || returnAnalysis || null;
 
+    // #490: the next-action button must have a visible effect even when Work & results is already open.
+    const sectionTabsRef = useRef(null);
+    const focusWorkSection = () => {
+        setActiveTab('work');
+        requestAnimationFrame(() => {
+            const el = sectionTabsRef.current;
+            if (!el) return;
+            el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            el.focus?.({ preventScroll: true });
+        });
+    };
+
     // Focus & open scoped sample assignment controls without leaving sample page (#119)
     const handleFocusAssignment = () => {
         setActiveTab('work');
@@ -938,7 +950,9 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                     </div>
                     {(() => {
                         const isWorksheetFallback = !integrity.hasHistoricalGap && !(counters.submitted > 0) && identity.status !== 'EXPECTED' && identity.status !== 'RECEIVED' && !currentReleasedReport && !(counters.accepted >= counters.ordered && counters.ordered > 0) && !(nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager));
-                        const worksheetDisabled = isWorksheetFallback && !hasAssignedWork;
+                        const canOpenWorksheet = isWorksheetFallback && hasAssignedWork && Boolean(hasPermission?.('ENTER_RESULTS'));
+                        // Without results permission the fallback only shows the work section, which is always available.
+                        const worksheetDisabled = isWorksheetFallback && !hasAssignedWork && Boolean(hasPermission?.('ENTER_RESULTS'));
                         return (
                     <button
                         onClick={() => {
@@ -948,7 +962,8 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                             else if (currentReleasedReport) handleViewReport();
                             else if (counters.accepted >= counters.ordered && counters.ordered > 0) setActiveTab('reports');
                             else if (nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager)) handleFocusAssignment();
-                            else setActiveTab('work');
+                            else if (canOpenWorksheet) navigate(`/workbench?sampleId=${encodeURIComponent(sample?.id || id)}`);
+                            else focusWorkSection();
                         }}
                         disabled={worksheetDisabled}
                         title={worksheetDisabled ? noAssignedWorkReason : undefined}
@@ -964,14 +979,14 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                          currentReleasedReport ? 'View report' :
                          counters.accepted >= counters.ordered && counters.ordered > 0 ? 'Preview report' :
                          (nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager)) ? 'Assign to technician' :
-                         'Open worksheet'}
+                         canOpenWorksheet ? t('sampleDetail.openWorksheet', 'Open worksheet') : t('sampleDetail.viewWorkAndResults', 'View work & results')}
                     </button>
                         );
                     })()}
                 </div>
 
                 {/* ─── 5. FIVE TABS NAVIGATION ─── */}
-                <nav className="flex items-center gap-1 border-b border-sf-divider overflow-x-auto" aria-label="Sample sections">
+                <nav ref={sectionTabsRef} tabIndex={-1} className="flex items-center gap-1 border-b border-sf-divider overflow-x-auto" aria-label="Sample sections">
                     <button
                         onClick={() => setActiveTab('work')}
                         className={`px-4 py-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${

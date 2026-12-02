@@ -808,7 +808,9 @@
     "partialTitle": "Importación parcialmente completada",
     "receiptTitle": "Comprobante de importación",
     "receiptCounts": "Se registraron {count} espectros; {failed} fallaron.",
-    "retryFailed": "Revisar y reintentar las entradas restantes"
+    "retryFailed": "Revisar y reintentar las entradas restantes",
+    "physicalQuantityYAxis": "Magnitud física (eje Y)",
+    "physicalQuantityHelp": "La magnitud física es lo que miden los valores espectrales en el eje Y. Elija la magnitud indicada en la exportación de su instrumento. Esta elección se aplica a todos los espectros del archivo."
   },
   "numbers": {
     "ambiguous": "Aclare el separador decimal o de miles.",
@@ -1455,7 +1457,13 @@
       "attention": "Atención",
       "progress": "Progreso",
       "updated": "Actualizado"
-    }
+    },
+    "deleteBlockedAccepted": "Esta muestra no se puede eliminar porque el laboratorio ya la aceptó. Solo se pueden eliminar las muestras que siguen en recepción, para que el historial de las muestras aceptadas siga siendo trazable. Para devolverla, abra la muestra y use Deshacer recepción (jefe de laboratorio).",
+    "deleteBlockedResults": "Esta muestra no se puede eliminar porque ya tiene resultados. Los resultados se conservan como evidencia. Si no debe analizarse, cancele la muestra.",
+    "deleteBlockedWork": "Esta muestra no se puede eliminar porque ya se terminó o envió trabajo analítico sobre ella. Si no debe continuar, cancele la muestra.",
+    "deleteBlockedCustody": "Esta muestra no se puede eliminar porque ya se registró su manejo físico (custodia). Ese registro debe conservarse. Cancele la muestra en su lugar.",
+    "deleteSomeBlocked": "{count, plural, one {1 muestra seleccionada ya fue aceptada} other {# muestras seleccionadas ya fueron aceptadas}} por el laboratorio y no se puede eliminar.",
+    "deleteOnlyIntakeHint": "Solo se pueden eliminar las muestras que siguen en recepción. Así el historial de las muestras aceptadas sigue siendo trazable. Para devolver una, ábrala y use Deshacer recepción (jefe de laboratorio)."
   },
   "reception": {
     "notDeclared": "No declarado",
@@ -1754,7 +1762,9 @@
     "executeInWorkbench": "Ejecutar en Banco de trabajo →",
     "constantWeight": "Peso constante",
     "homogenizedFraction": "Fracción homogeneizada",
-    "evidenceNeedsVerification": "La evidencia requiere verificación"
+    "evidenceNeedsVerification": "La evidencia requiere verificación",
+    "openWorksheet": "Abrir hoja de trabajo",
+    "viewWorkAndResults": "Ver trabajo y resultados"
   },
   "queue": {
     "title": "Lista de tareas",
@@ -2071,7 +2081,17 @@
       "manageCatalogue": "Gestionar definiciones del catálogo",
       "selectPackage": "Seleccionar paquete de análisis",
       "changePackage": "Cambiar paquete",
-      "configurePlan": "Configurar plan de proyecto"
+      "configurePlan": "Configurar plan de proyecto",
+      "createPackage": "Crear paquete de análisis",
+      "createPackageHint": "Un paquete es un conjunto de análisis que recepción puede pedir con un clic. Póngale un nombre y marque sus análisis.",
+      "packageName": "Nombre del paquete",
+      "packageAnalyses": "Análisis de este paquete",
+      "savePackage": "Guardar paquete ({count, plural, one {1 análisis} other {# análisis}})",
+      "createPackageFailed": "El paquete no se guardó. Inténtelo de nuevo.",
+      "cannotCreatePackage": "Solo los jefes de laboratorio pueden crear paquetes de análisis nuevos. Aun así puede elegir uno de los paquetes existentes.",
+      "createPackageWhere": "¿Necesita un paquete nuevo? Use \"Crear paquete de análisis\" en la pestaña Plan de análisis.",
+      "noAnalysesInScope": "Su laboratorio aún no tiene análisis listos para pedir. Primero marque en la configuración del laboratorio los análisis que realiza.",
+      "openLabSetup": "Abrir configuración del laboratorio"
     },
     "team": {
       "scopedNotice": "Visualiza la participación de su laboratorio. El personal e información de otros laboratorios permanecen aislados.",
@@ -5780,15 +5800,18 @@
       },
       "PERSON_SIGNS": {
         "done": "{count, plural, one {1 persona revisa y firma} other {# personas revisan y firman}} los resultados.",
-        "todo": "Añada un responsable de laboratorio que revise y firme los resultados."
+        "todo": "Añada un responsable de laboratorio que revise y firme los resultados.",
+        "waiting": "{invited, plural, one {Se invitó a 1 persona} other {Se invitó a # personas}} a revisar y firmar resultados. Todavía deben abrir su enlace."
       },
       "PERSON_RECEIVES": {
         "done": "{count, plural, one {1 persona recibe} other {# personas reciben}} las muestras.",
-        "todo": "Añada a las personas que reciben las muestras. Por ahora solo el responsable puede hacerlo."
+        "todo": "Añada a las personas que reciben las muestras. Por ahora solo el responsable puede hacerlo.",
+        "waiting": "{invited, plural, one {Se invitó a 1 persona} other {Se invitó a # personas}} a recibir muestras. Todavía deben abrir su enlace."
       },
       "PERSON_TESTS": {
         "done": "{count, plural, one {1 persona hace} other {# personas hacen}} los análisis.",
-        "todo": "Añada a las personas que hacen los análisis. Por ahora solo el responsable puede hacerlo."
+        "todo": "Añada a las personas que hacen los análisis. Por ahora solo el responsable puede hacerlo.",
+        "waiting": "{invited, plural, one {Se invitó a 1 persona} other {Se invitó a # personas}} a hacer los análisis. Todavía deben abrir su enlace."
       },
       "EVERYONE_SIGNED_IN": {
         "done": "Todos han entrado y han elegido su contraseña.",
@@ -5977,7 +6000,12 @@
       "name": "Nombre completo",
       "email": "Correo electrónico",
       "job": "¿Qué hace esta persona?",
-      "addButton": "Añadir y obtener su enlace"
+      "addButton": "Añadir y obtener su enlace",
+      "pending": "Invitada. Esperando a que abra su enlace.",
+      "newLink": "Crear un enlace nuevo",
+      "cancelInvite": "Cancelar invitación",
+      "newLinkHint": "Un enlace nuevo reemplaza al anterior, que deja de funcionar.",
+      "refresh": "Comprobar de nuevo"
     },
     "connections": {
       "explain": "KoboToolbox es una aplicación de teléfono que algunos proyectos usan para registrar muestras en el campo. Si la usa, las muestras pueden llegar solas a recepción.",
