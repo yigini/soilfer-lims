@@ -132,6 +132,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/auditor/release",
+    "registration": 1
+  },
+  {
     "key": "GET /api/auth/bench",
     "registration": 1
   },
@@ -1005,6 +1009,10 @@
   },
   {
     "key": "POST /api/attempts/:id/corrections",
+    "registration": 1
+  },
+  {
+    "key": "POST /api/auditor/release",
     "registration": 1
   },
   {
