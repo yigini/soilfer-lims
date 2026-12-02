@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.19.0',
+        date: 'December 2, 2026',
+        tag: 'Setup wizard, box reception and lab fixes',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Setup wizard adds a sample code preview, QC numbers, a guided practice sample, and smoother fresh-install setup with automatic switch-on for new labs.',
+            'Receive a box now supports per-bag sampling date and land use.',
+            'Fixes wizard team refresh, sample delete messages, Open worksheet, analysis packages, spectral quantity help, and equipment registration, plus a ws security update.'
+        ]
+    },
+    {
         version: 'v1.18.0',
         date: 'November 30, 2026',
         tag: 'Project reception and lab setup',
