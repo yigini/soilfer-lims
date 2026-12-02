@@ -6,6 +6,7 @@ import IntakeContextFields from './IntakeContextFields';
 import useIntakeRules, { intakeRulesErrorText } from './useIntakeRules';
 import { useLanguage } from '../../context/LanguageContext';
 import useUploadMediaUrls from '../../hooks/useUploadMediaUrls';
+import { bagOverrides } from '../../utils/bagSampling';
 
 const PRESET_REASONS = [
     'Bag torn / sample leaked in transit',
@@ -81,7 +82,8 @@ const BatchExceptionModal = ({ isOpen, sample, index, onClose, onSave, defaults 
 
         onSave({
             ...sample,
-            checklist, samplingDetails: sampling,
+            // Only what differs from the box is kept on the bag, so later box changes still reach it (#498).
+            checklist, samplingDetails: bagOverrides(sampling, defaults.samplingDetails),
             status,
             rejectionReason: status === 'REJECTED' ? rejectionReason.trim() : null,
             receivedMass: receivedMass !== '' ? parseFloat(receivedMass) : null,

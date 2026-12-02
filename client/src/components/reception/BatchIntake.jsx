@@ -12,6 +12,7 @@ import useIntakeRules, { intakeRulesErrorText } from './useIntakeRules';
 import ManifestImportModal from './ManifestImportModal';
 import AwaitingArrivalPicker from './AwaitingArrivalPicker';
 import { receptionDepth, formatDepthLabel } from '../../utils/sampleDepth';
+import { LAND_USE_VALUES, landUseLabelKey, bagSampling, setBagSamplingField } from '../../utils/bagSampling';
 import LabelPrintDialog from '../common/LabelPrintDialog';
 import { playSuccessChime, playErrorBuzz } from '../../utils/audioCues';
 import { useLanguage } from '../../context/LanguageContext';
@@ -114,8 +115,8 @@ const BatchIntake = ({
     const scanInputRef = useRef(null);
 
     useEffect(() => {
-        // Auto-focus the scan bar on mount
-        scanInputRef.current?.focus();
+        // Auto-focus the scan bar on mount, without scrolling past the box details at the top (#498).
+        scanInputRef.current?.focus({ preventScroll: true });
     }, []);
 
     // Sync bundle selection to analyses
@@ -170,6 +171,13 @@ const BatchIntake = ({
         if (hits.length) playSuccessChime();
     };
     const heldRows = samples.filter(row => row.held);
+    // Per-bag sampling date and land use (#498). Columns follow the lab's intake rules.
+    const contextRule = name => intakeRules?.context?.[name];
+    const showBagDate = contextRule('samplingDate')?.enabled === true;
+    const showBagLandUse = contextRule('landUse')?.enabled === true;
+    const boxSampling = defaults.samplingDetails || {};
+    const handleBagSampling = (originalId, key, value) => setSamples(previous => previous.map(row =>
+        row.originalId === originalId ? setBagSamplingField(row, key, value) : row));
     // Display-only row fields that the server does not need.
     const submittedRow = ({ held: _held, depthLayer: _depthLayer, depthSource: _depthSource, depthShown: _depthShown, ...row }) => row;
 
@@ -251,6 +259,15 @@ const BatchIntake = ({
 
         if (consignment.declaredExpectedCount.trim() && (!Number.isSafeInteger(Number(consignment.declaredExpectedCount)) || Number(consignment.declaredExpectedCount) < 1)) {
             alert(t('reception.expectedCountInvalid'));
+            return;
+        }
+        const missingContext = ['samplingDate', 'landUse'].filter(name => contextRule(name)?.enabled && contextRule(name)?.required)
+            .flatMap(name => samples.filter(row => row.status !== 'REJECTED' && !(name === 'samplingDate'
+                ? bagSampling(row, boxSampling).date : String(bagSampling(row, boxSampling).landUse || '').trim()))
+                .map(row => ({ name, id: row.originalId })));
+        if (missingContext.length) {
+            playErrorBuzz();
+            alert(t('batchReception.bagDetailsMissing', { ids: [...new Set(missingContext.map(item => item.id))].join(', ') }));
             return;
         }
         setSubmitting(true);
@@ -631,6 +648,7 @@ const BatchIntake = ({
                 <ComplianceChecklist rules={intakeRules} value={defaults.checklist} onChange={checklist => setDefaults(previous => ({ ...previous, checklist }))} />
                 <IntakeContextFields rules={intakeRules} sampling={defaults.samplingDetails} setSampling={update => setDefaults(previous => ({ ...previous,
                     samplingDetails: typeof update === 'function' ? update(previous.samplingDetails) : update }))} />
+                {(showBagDate || showBagLandUse) && <p className="text-xs text-sf-muted" data-testid="per-bag-hint">{t('batchReception.perBagHint')}</p>}
             </section>
 
             {/* Fast Rapid-Scan Intake Bar & Running Counter */}
@@ -751,6 +769,8 @@ const BatchIntake = ({
                                     <th className="p-3">{t('batchReception.moisture')}</th>
                                     <th className="p-3">{t('batchReception.coordinates')}</th>
                                     <th className="p-3">{t('batchReception.depth', 'Depth')}</th>
+                                    {showBagDate && <th className="p-3">{t('batchReception.samplingDate')}</th>}
+                                    {showBagLandUse && <th className="p-3">{t('batchReception.landUse')}</th>}
                                     <th className="p-3">{t('batchReception.exceptions')}</th>
                                     <th className="p-3 text-right">{t('common.actions')}</th>
                                 </tr>
@@ -760,6 +780,32 @@ const BatchIntake = ({
                                     <tr key={idx} className={`hover:bg-sf-canvas transition-colors ${s.status === 'REJECTED' ? 'bg-red-50/40 dark:bg-red-950/20' : ''}`}>
                                         <td className="p-3 text-sf-muted font-mono">{idx + 1}</td>
                                         <td className="p-3 font-mono font-bold text-sf-text">{s.originalId}</td>
+                                        {showBagDate && (() => {
+                                            const own = s.samplingDetails?.date, value = bagSampling(s, boxSampling).date || '';
+                                            const missing = !value && contextRule('samplingDate')?.required && s.status !== 'REJECTED';
+                                            return <td className="p-3" data-testid="box-row-date">
+                                                <input type="date" value={value} aria-label={t('batchReception.bagSamplingDate', { id: s.originalId })}
+                                                    onChange={event => handleBagSampling(s.originalId, 'date', event.target.value === boxSampling.date ? '' : event.target.value)}
+                                                    className={`p-1 rounded border bg-sf-surface text-sf-text text-xs ${missing ? 'border-red-500' : 'border-sf-divider'}`} />
+                                                {!own && value && <span className="ml-1 text-[10px] text-sf-muted">{t('batchReception.boxValue')}</span>}
+                                                {own && boxSampling.date && <button type="button" className="ml-1 text-[10px] underline text-sf-muted"
+                                                    onClick={() => handleBagSampling(s.originalId, 'date', '')}>{t('batchReception.useBoxValue')}</button>}
+                                            </td>;
+                                        })()}
+                                        {showBagLandUse && (() => {
+                                            const own = s.samplingDetails?.landUse, value = bagSampling(s, boxSampling).landUse || '';
+                                            const missing = !value && contextRule('landUse')?.required && s.status !== 'REJECTED';
+                                            const label = option => LAND_USE_VALUES.includes(option) ? t(landUseLabelKey(option)) : option;
+                                            return <td className="p-3" data-testid="box-row-land-use">
+                                                <select value={own || ''} aria-label={t('batchReception.bagLandUse', { id: s.originalId })}
+                                                    onChange={event => handleBagSampling(s.originalId, 'landUse', event.target.value)}
+                                                    className={`p-1 rounded border bg-sf-surface text-sf-text text-xs max-w-[160px] ${missing ? 'border-red-500' : 'border-sf-divider'}`}>
+                                                    <option value="">{boxSampling.landUse ? t('batchReception.sameAsBox', { value: label(boxSampling.landUse) }) : t('reception.selectLandUse')}</option>
+                                                    {own && !LAND_USE_VALUES.includes(own) && <option value={own}>{own}</option>}
+                                                    {LAND_USE_VALUES.map(option => <option key={option} value={option}>{label(option)}</option>)}
+                                                </select>
+                                            </td>;
+                                        })()}
                                         <td className="p-3">
                                             {s.status === 'REJECTED' ? (
                                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 flex items-center gap-1 w-max">

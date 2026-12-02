@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { X, Upload, FileSpreadsheet, Check, AlertCircle, ArrowRight, Save, FolderOpen, RefreshCw } from 'lucide-react';
 import { parseCoordinates } from '../../utils/coordParser';
 import { MAX_FILE_SIZE } from '../../utils/spreadsheetImport';
+import { normalizeSamplingDate, normalizeLandUse, landUseLabelKey, LAND_USE_VALUES } from '../../utils/bagSampling';
 
 const PROFILE_STORAGE_KEY = 'soilfer_manifest_mapping_profiles';
 
@@ -19,7 +20,7 @@ export const LIMS_FIELDS = [
     { key: 'profileCode', label: 'Soil profile / sampling point code', required: false, aliases: ['pit_id', 'pitid', 'profile_id', 'profileid', 'profile_code', 'profilecode'] },
     { key: 'profileNamespace', label: 'Configured survey reference', required: false, aliases: ['profile_namespace', 'profilenamespace', 'survey_reference', 'surveyreference'] },
     { key: 'profileRelation', label: 'Recorded profile meaning', required: false, aliases: ['profile_relation', 'profilerelation', 'profile_meaning', 'profilemeaning'] },
-    { key: 'collectionDate', label: 'Field collection date', required: false, aliases: ['collection_date', 'collectiondate', 'collected_at', 'collectedat'] },
+    { key: 'collectionDate', label: 'Field collection date', required: false, aliases: ['collection_date', 'collectiondate', 'collected_at', 'collectedat', 'sampling_date', 'samplingdate', 'date_sampled', 'sample_date', 'fecha_muestreo', 'fecha_de_muestreo', 'date_prelevement', 'date_de_prelevement', 'data_colheita', 'data_de_colheita', 'data_amostragem'] },
     { key: 'latitude', label: 'Latitude (DD)', required: false, aliases: ['lat', 'latitude', 'lat_dd', 'latitude_dd', 'latitud'] },
     { key: 'longitude', label: 'Longitude (DD)', required: false, aliases: ['lon', 'long', 'lng', 'longitude', 'lon_dd', 'lng_dd', 'longitude_dd', 'longitud'] },
     { key: 'coordinates', label: 'Combined Coords (DD / DMS / UTM)', required: false, aliases: ['coord', 'coords', 'coordinates', 'gps', 'gps_coords', 'gps_coordinates', 'location'] },
@@ -31,7 +32,7 @@ export const LIMS_FIELDS = [
     { key: 'village', label: 'Village / Community', required: false, aliases: ['village', 'community', 'comunidad'] },
     { key: 'admin1', label: 'Department / Province', required: false, aliases: ['dept', 'department', 'departamento', 'province', 'provincia', 'district', 'distrito', 'admin', 'admin1', 'admin_1'] },
     { key: 'crop', label: 'Target Crop', required: false, aliases: ['crop', 'target_crop', 'cultivo'] },
-    { key: 'landUse', label: 'Land Use System', required: false, aliases: ['land_use', 'landuse', 'land_use_system', 'uso', 'uso_suelo', 'uso_del_suelo'] }
+    { key: 'landUse', label: 'Land Use System', required: false, aliases: ['land_use', 'landuse', 'land_use_system', 'uso', 'uso_suelo', 'uso_del_suelo', 'uso_do_solo', 'uso_da_terra', 'occupation_du_sol', 'utilisation_des_terres', 'utilisation_du_sol'] }
 ];
 
 export const autoMapManifestHeaders = (detectedHeaders, fields = LIMS_FIELDS) => {
@@ -243,14 +244,20 @@ const ManifestImportModal = ({ isOpen, onClose, onImport }) => {
                 uncertaintyM = Number(row[mapping.positionalUncertaintyM]);
             }
 
+            // Per-bag sampling date and land use (#498): saved on the bag, overriding the box value.
+            const samplingDate = mapping.collectionDate ? normalizeSamplingDate(row[mapping.collectionDate]) : null;
+            const landUse = mapping.landUse ? normalizeLandUse(row[mapping.landUse], t) : null;
+            const samplingDetails = { ...(samplingDate ? { date: samplingDate } : {}), ...(landUse ? { landUse } : {}) };
+
             samples.push({
+                ...(Object.keys(samplingDetails).length ? { samplingDetails } : {}),
                 ...(mapping.profileCode ? {
                     profileReference: {code: row[mapping.profileCode] == null || String(row[mapping.profileCode]).trim() === '' ? null : String(row[mapping.profileCode]).trim(),
                         relation: row[mapping.profileCode] == null || String(row[mapping.profileCode]).trim() === '' ? 'UNSPECIFIED' : (mapping.profileRelation ? String(row[mapping.profileRelation] || 'SITE_POINT').trim() : 'SITE_POINT'),
                         ...(mapping.profileNamespace && row[mapping.profileNamespace] != null && String(row[mapping.profileNamespace]).trim() ? {namespace:String(row[mapping.profileNamespace]).trim()} : {})},
                     profileSourceEvidence: {column: mapping.profileCode, record:`${fileName}:row:${idx + 1}`}
                 } : {}),
-                collectionDate: mapping.collectionDate && row[mapping.collectionDate] ? String(row[mapping.collectionDate]) : null,
+                collectionDate: samplingDate || (mapping.collectionDate && row[mapping.collectionDate] ? String(row[mapping.collectionDate]) : null),
                 originalId,
                 status: 'ACCEPTED',
                 latitude: lat,
@@ -451,6 +458,8 @@ const ManifestImportModal = ({ isOpen, onClose, onImport }) => {
                                             <th className="p-2.5">Coordinates</th>
                                             <th className="p-2.5">Depths (cm)</th>
                                             <th className="p-2.5">Mass (g)</th>
+                                            <th className="p-2.5">{t('batchReception.samplingDate')}</th>
+                                            <th className="p-2.5">{t('batchReception.landUse')}</th>
                                             <th className="p-2.5">Site / Village</th>
                                         </tr>
                                     </thead>
@@ -473,6 +482,10 @@ const ManifestImportModal = ({ isOpen, onClose, onImport }) => {
                                                     }
                                                 </td>
                                                 <td className="p-2 text-sf-text">{s.receivedMass || '-'}</td>
+                                                <td className="p-2 text-sf-text">{s.samplingDetails?.date || (s.collectionDate
+                                                    ? <span className="text-amber-600 font-sans text-[10px]" title={t('batchReception.dateUnreadable')}>{s.collectionDate} ?</span> : '-')}</td>
+                                                <td className="p-2 font-sans text-sf-text">{s.samplingDetails?.landUse
+                                                    ? (LAND_USE_VALUES.includes(s.samplingDetails.landUse) ? t(landUseLabelKey(s.samplingDetails.landUse)) : s.samplingDetails.landUse) : '-'}</td>
                                                 <td className="p-2 font-sans text-sf-muted">{s.siteName || s.village || '-'}</td>
                                             </tr>
                                         ))}
