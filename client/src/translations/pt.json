@@ -933,7 +933,8 @@
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Recolher barra lateral",
     "labSetup": "Configuração do lab",
-    "sharedWorkbench": "Bancada partilhada"
+    "sharedWorkbench": "Bancada partilhada",
+    "auditorOk": "OK do auditor"
   },
   "header": {
     "notifications": "Notificações",
@@ -6495,6 +6496,54 @@
       "titleManager": "Quem pegou o quê",
       "hint": "Reservado para a pessoa indicada. Mais ninguém pode reportar resultados sobre ele.",
       "empty": "Ninguém tem trabalho neste momento."
+    }
+  },
+  "auditorOk": {
+    "title": "OK do auditor",
+    "loading": "A carregar…",
+    "refresh": "Atualizar",
+    "failed": "Não funcionou. Tente de novo.",
+    "onlySimple": "O OK do auditor pertence à versão simples. O seu laboratório usa a versão completa.",
+    "notForYou": "Esta página é para o auditor e o responsável.",
+    "leadAuditor": "Veja cada amostra aprovada e diga sim ou não. O relatório só pode ser feito depois do seu sim.",
+    "leadManager": "O auditor diz sim ou não a cada amostra que você aprovou. Pode fazer o relatório depois de um sim.",
+    "someRefused": "{done} guardadas. {refused} não puderam ser guardadas: {why}",
+    "saidYes": "Guardado. O responsável já pode fazer o relatório.",
+    "saidNo": "Guardado. O responsável vê o seu motivo e dá seguimento.",
+    "approvedBy": "Aprovada por {name} em {date}",
+    "yesNow": "Sim agora",
+    "reasonBy": "Motivo de {name}:",
+    "chooseNone": "Não escolher nenhuma",
+    "chooseAll": "Escolher todas",
+    "yesChosen": "Dizer sim às {count} escolhidas",
+    "choose": "Escolher {sample}",
+    "yes": "Sim",
+    "no": "Não",
+    "whyNo": "Porque não? O responsável lê isto.",
+    "sayNo": "Dizer não",
+    "cancel": "Cancelar",
+    "yesBy": "Sim de {name} em {date}",
+    "refused": {
+      "notApproved": "O responsável ainda não aprovou esta amostra, ou ela já tem relatório.",
+      "reason": "Diga porquê, para o responsável poder dar seguimento."
+    },
+    "refusedList": {
+      "title": "O auditor disse não",
+      "hintAuditor": "À espera do seguimento do responsável. Pode dizer sim mais tarde.",
+      "hintManager": "Leia o motivo, dê seguimento com o analista e depois peça de novo ao auditor.",
+      "empty": "Nenhuma amostra foi recusada."
+    },
+    "waiting": {
+      "title": "À espera do auditor",
+      "hintAuditor": "Abra uma amostra para ver os resultados antes de responder.",
+      "hintManager": "Aprovadas por si, ainda sem resposta do auditor.",
+      "empty": "Nada à espera."
+    },
+    "ready": {
+      "title": "Prontas para o relatório",
+      "hintAuditor": "Você disse sim. O responsável faz o relatório.",
+      "hintManager": "O auditor disse sim. Abra a amostra para fazer o relatório.",
+      "empty": "Nenhuma amostra espera o relatório."
     }
   }
 }

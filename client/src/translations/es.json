@@ -933,7 +933,8 @@
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Plegar barra lateral",
     "labSetup": "Configuración del lab",
-    "sharedWorkbench": "Mesa de trabajo compartida"
+    "sharedWorkbench": "Mesa de trabajo compartida",
+    "auditorOk": "Visto bueno del auditor"
   },
   "header": {
     "notifications": "Notificaciones",
@@ -6495,6 +6496,54 @@
       "titleManager": "Quién tomó qué",
       "hint": "Reservado para la persona indicada. Nadie más puede informar resultados sobre él.",
       "empty": "Nadie tiene trabajo en este momento."
+    }
+  },
+  "auditorOk": {
+    "title": "Visto bueno del auditor",
+    "loading": "Cargando…",
+    "refresh": "Actualizar",
+    "failed": "No funcionó. Inténtelo de nuevo.",
+    "onlySimple": "El visto bueno del auditor pertenece a la versión simple. Su laboratorio usa la versión completa.",
+    "notForYou": "Esta página es para el auditor y el responsable.",
+    "leadAuditor": "Revise cada muestra aprobada y diga sí o no. El informe solo se puede hacer después de su sí.",
+    "leadManager": "El auditor dice sí o no a cada muestra que usted aprobó. Puede hacer el informe después de un sí.",
+    "someRefused": "{done} guardadas. {refused} no se pudieron guardar: {why}",
+    "saidYes": "Guardado. El responsable ya puede hacer el informe.",
+    "saidNo": "Guardado. El responsable ve su motivo y le da seguimiento.",
+    "approvedBy": "Aprobada por {name} el {date}",
+    "yesNow": "Sí ahora",
+    "reasonBy": "Motivo de {name}:",
+    "chooseNone": "No elegir ninguna",
+    "chooseAll": "Elegir todas",
+    "yesChosen": "Decir sí a las {count} elegidas",
+    "choose": "Elegir {sample}",
+    "yes": "Sí",
+    "no": "No",
+    "whyNo": "¿Por qué no? El responsable lee esto.",
+    "sayNo": "Decir no",
+    "cancel": "Cancelar",
+    "yesBy": "Sí de {name} el {date}",
+    "refused": {
+      "notApproved": "El responsable todavía no aprobó esta muestra, o ya tiene informe.",
+      "reason": "Indique por qué, para que el responsable pueda dar seguimiento."
+    },
+    "refusedList": {
+      "title": "El auditor dijo no",
+      "hintAuditor": "Esperando el seguimiento del responsable. Puede decir sí más tarde.",
+      "hintManager": "Lea el motivo, déle seguimiento con el analista y luego pregunte de nuevo al auditor.",
+      "empty": "Ninguna muestra fue rechazada."
+    },
+    "waiting": {
+      "title": "Esperando al auditor",
+      "hintAuditor": "Abra una muestra para ver sus resultados antes de responder.",
+      "hintManager": "Aprobadas por usted, todavía sin respuesta del auditor.",
+      "empty": "No hay nada esperando."
+    },
+    "ready": {
+      "title": "Listas para el informe",
+      "hintAuditor": "Usted dijo sí. El responsable hace el informe.",
+      "hintManager": "El auditor dijo sí. Abra la muestra para hacer su informe.",
+      "empty": "Ninguna muestra espera su informe."
     }
   }
 }

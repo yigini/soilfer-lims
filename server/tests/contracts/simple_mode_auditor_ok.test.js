@@ -145,3 +145,33 @@ describe('simple mode: the auditor\'s OK', () => {
         expect((await generate(FULL, sampleId)).status).toBe(200);
     });
 });
+
+describe('simple mode: the auditor\'s OK screen', () => {
+    const fs = require('fs'), path = require('path');
+    const client = file => fs.readFileSync(path.join(__dirname, '../../../client/src', file), 'utf8');
+    const page = client('pages/AuditorOk.jsx');
+
+    test('the screen uses the auditor routes and keeps nothing in the browser', () => {
+        expect(page).toContain("axios.get('/api/auditor/release')");
+        expect(page).toContain("axios.post('/api/auditor/release'");
+        expect(page).not.toMatch(/localStorage|sessionStorage/);
+        expect(client('App.jsx')).toContain('<Route path="/auditor-ok" element={<RequireAuth><AuditorOk /></RequireAuth>} />');
+    });
+
+    test('every sentence on the screen exists in all five languages, with the same placeholders', () => {
+        const keys = new Set(['nav.auditorOk']);
+        for (const match of page.matchAll(/'(auditorOk\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
+        expect(keys.size).toBeGreaterThan(35);
+        const at = (tree, key) => key.split('.').reduce((node, part) => node?.[part], tree);
+        const holes = text => (text.match(/\{[a-z]+\}/g) || []).sort();
+        const english = JSON.parse(client('translations/en.json'));
+        for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
+            const tree = JSON.parse(client(`translations/${locale}.json`));
+            for (const key of keys) {
+                expect([locale, key, typeof at(tree, key)]).toEqual([locale, key, 'string']);
+                expect([locale, key, holes(at(tree, key))]).toEqual([locale, key, holes(at(english, key))]);
+            }
+            if (locale !== 'en') expect(at(tree, 'auditorOk.leadAuditor')).not.toBe(at(english, 'auditorOk.leadAuditor'));
+        }
+    });
+});

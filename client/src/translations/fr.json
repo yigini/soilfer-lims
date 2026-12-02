@@ -933,7 +933,8 @@
     "expandSidebar": "Développer la barre latérale",
     "collapseSidebar": "Réduire la barre latérale",
     "labSetup": "Configuration du labo",
-    "sharedWorkbench": "Poste de travail partagé"
+    "sharedWorkbench": "Poste de travail partagé",
+    "auditorOk": "Accord de l'auditeur"
   },
   "header": {
     "notifications": "Notifications",
@@ -6495,6 +6496,54 @@
       "titleManager": "Qui a pris quoi",
       "hint": "Réservé à la personne indiquée. Personne d'autre ne peut saisir de résultats dessus.",
       "empty": "Personne ne détient de travail pour le moment."
+    }
+  },
+  "auditorOk": {
+    "title": "Accord de l'auditeur",
+    "loading": "Chargement…",
+    "refresh": "Actualiser",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "onlySimple": "L'accord de l'auditeur fait partie de la version simple. Votre laboratoire utilise la version complète.",
+    "notForYou": "Cette page est pour l'auditeur et le responsable.",
+    "leadAuditor": "Regardez chaque échantillon approuvé et dites oui ou non. Le rapport ne peut être fait qu'après votre oui.",
+    "leadManager": "L'auditeur dit oui ou non pour chaque échantillon que vous avez approuvé. Vous pouvez faire le rapport après un oui.",
+    "someRefused": "{done} enregistrés. {refused} n'ont pas pu être enregistrés : {why}",
+    "saidYes": "Enregistré. Le responsable peut maintenant faire le rapport.",
+    "saidNo": "Enregistré. Le responsable voit votre motif et assure le suivi.",
+    "approvedBy": "Approuvé par {name} le {date}",
+    "yesNow": "Oui maintenant",
+    "reasonBy": "Motif de {name} :",
+    "chooseNone": "Ne rien choisir",
+    "chooseAll": "Tout choisir",
+    "yesChosen": "Dire oui aux {count} choisis",
+    "choose": "Choisir {sample}",
+    "yes": "Oui",
+    "no": "Non",
+    "whyNo": "Pourquoi non ? Le responsable lira ceci.",
+    "sayNo": "Dire non",
+    "cancel": "Annuler",
+    "yesBy": "Oui de {name} le {date}",
+    "refused": {
+      "notApproved": "Le responsable n'a pas encore approuvé cet échantillon, ou il a déjà son rapport.",
+      "reason": "Dites pourquoi, pour que le responsable puisse assurer le suivi."
+    },
+    "refusedList": {
+      "title": "L'auditeur a dit non",
+      "hintAuditor": "En attente du suivi du responsable. Vous pourrez dire oui plus tard.",
+      "hintManager": "Lisez le motif, faites le suivi avec l'analyste, puis redemandez à l'auditeur.",
+      "empty": "Aucun échantillon n'a été refusé."
+    },
+    "waiting": {
+      "title": "En attente de l'auditeur",
+      "hintAuditor": "Ouvrez un échantillon pour voir ses résultats avant de répondre.",
+      "hintManager": "Approuvés par vous, sans réponse de l'auditeur pour l'instant.",
+      "empty": "Rien n'attend."
+    },
+    "ready": {
+      "title": "Prêts pour le rapport",
+      "hintAuditor": "Vous avez dit oui. Le responsable fait le rapport.",
+      "hintManager": "L'auditeur a dit oui. Ouvrez l'échantillon pour faire son rapport.",
+      "empty": "Aucun échantillon n'attend son rapport."
     }
   }
 }

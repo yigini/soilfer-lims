@@ -72,6 +72,11 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
         navItems.push({ icon: ShieldAlert, label: t('nav.qa', 'Quality Assurance'), path: '/qa' });
     }
 
+    // Simple version only: the auditor says yes or no before a report; the manager follows it up.
+    if (options.simple && user?.labId && ['AUDIT_USER', 'LAB_MANAGER'].includes(user?.role)) {
+        navItems.push({ icon: ShieldAlert, label: t('nav.auditorOk', "Auditor's OK"), path: '/auditor-ok' });
+    }
+
     // 7. Data Results (between QA and Result Reports for authorized roles — #115)
     if (['SUPER_ADMIN', 'PROJECT_MANAGER', 'LAB_MANAGER'].includes(user?.role)) {
         navItems.push({ icon: Table, label: t('nav.dataResults', 'Data Results'), path: '/data-results' });
