@@ -194,6 +194,72 @@ describe('simple mode: shared workbench', () => {
     });
 });
 
+describe('simple mode: drying and grinding are not recorded', () => {
+    const gates = require('../../services/gateEvidenceService');
+    const sampleOf = id => prisma.sample.findUnique({ where: { id } });
+    async function withPreparation(labId) {
+        const w = await work(labId), prep = {};
+        for (const step of ['DRYING', 'PREPARATION']) {
+            prep[step] = `swp-${randomUUID()}`;
+            await createWorkItemFixture(prisma, { data: { id: prep[step], sampleId: w.sampleId, assignedLab: labId, analysis: step, status: 'NOT_ASSIGNED' } });
+        }
+        return { ...w, prep };
+    }
+
+    test('passing work closes the preparation steps, so the analyst can start at once', async () => {
+        const f = await lab(), w = await withPreparation(f.labId);
+        const before = (await call(f.manager, 'get', '/api/work/shared')).body;
+        expect(ids(before.waiting)).toEqual(expect.arrayContaining([w.id]));
+        expect(ids(before.waiting)).not.toContain(w.prep.DRYING);
+        expect(ids(before.waiting)).not.toContain(w.prep.PREPARATION);
+        expect((await gates.loadGateEvidence(prisma, await sampleOf(w.sampleId))).satisfied).toBe(false);
+
+        expect((await call(f.manager, 'post', '/api/work/shared/pass', { workItemIds: [w.id] })).body).toEqual({ passed: [w.id], errors: [] });
+        const sample = await sampleOf(w.sampleId);
+        expect(sample).toMatchObject({ dryingStatus: 'DONE', preparationStatus: 'DONE', status: 'PROCESSING' });
+        expect((await gates.loadGateEvidence(prisma, sample)).satisfied).toBe(true);
+        for (const step of ['DRYING', 'PREPARATION']) {
+            expect(await item(w.prep[step])).toMatchObject({ status: 'WAIVED', reviewedBy: f.manager.username });
+            const audit = await prisma.auditLog.findMany({ where: { entity: 'WORKITEM', entityId: w.prep[step], action: 'PREPARATION_SKIPPED_SIMPLE_VERSION' } });
+            expect(audit).toHaveLength(1);
+            expect(audit[0].performedBy).toBe(f.manager.username);
+        }
+        expect((await call(f.anna, 'post', `/api/work/${w.id}/take`, {})).status).toBe(200);
+        const started = await call(f.anna, 'put', `/api/work/${w.id}/status`, { status: 'IN_PROGRESS' });
+        expect([started.status, started.body.code]).toEqual([200, undefined]);
+        // Passing again changes nothing more.
+        const version = (await item(w.prep.DRYING)).version;
+        await call(f.manager, 'post', '/api/work/shared/pass', { workItemIds: [w.id] });
+        expect((await item(w.prep.DRYING)).version).toBe(version);
+    });
+
+    test('work the manager gives to a named analyst also starts without preparation steps', async () => {
+        const f = await lab(), w = await withPreparation(f.labId);
+        expect((await call(f.manager, 'post', '/api/work/assign', { workItemIds: [w.id], assignee: f.ben.username })).status).toBe(200);
+        expect(await sampleOf(w.sampleId)).toMatchObject({ dryingStatus: 'DONE', preparationStatus: 'DONE' });
+        expect((await call(f.ben, 'put', `/api/work/${w.id}/status`, { status: 'IN_PROGRESS' })).status).toBe(200);
+    });
+
+    test('preparation that somebody already recorded is left as it is', async () => {
+        const f = await lab(), w = await work(f.labId);
+        const drying = `swp-${randomUUID()}`;
+        await createWorkItemFixture(prisma, { data: { id: drying, sampleId: w.sampleId, assignedLab: f.labId, analysis: 'DRYING', status: 'AWAITING_VERIFICATION' } });
+        expect((await call(f.manager, 'post', '/api/work/shared/pass', { workItemIds: [w.id] })).body.passed).toEqual([w.id]);
+        expect((await item(drying)).status).toBe('AWAITING_VERIFICATION');
+        expect((await sampleOf(w.sampleId)).dryingStatus).not.toBe('DONE');
+        expect((await sampleOf(w.sampleId)).preparationStatus).not.toBe('DONE');
+    });
+
+    test('a laboratory on the full version keeps its preparation steps', async () => {
+        const f = await lab({ simple: false }), w = await withPreparation(f.labId);
+        await call(f.manager, 'post', '/api/work/assign', { workItemIds: [w.id], assignee: f.anna.username });
+        expect(await item(w.prep.DRYING)).toMatchObject({ status: 'NOT_ASSIGNED' });
+        expect((await sampleOf(w.sampleId)).dryingStatus).not.toBe('DONE');
+        const started = await call(f.anna, 'put', `/api/work/${w.id}/status`, { status: 'IN_PROGRESS' });
+        expect([started.status, started.body.code]).toEqual([412, 'PREPARATION_PREREQUISITE_BLOCKED']);
+    });
+});
+
 describe('simple mode: the shared workbench screen', () => {
     const fs = require('fs'), path = require('path');
     const client = file => fs.readFileSync(path.join(__dirname, '../../../client/src', file), 'utf8');

@@ -316,6 +316,15 @@ exports.assignWork = async (req, res) => {
             });
         }
 
+        // Simple version: drying and grinding are not recorded, whichever way the manager hands the work over.
+        if (assignedCount > 0 && user.labId && await require('../services/labModeService').isSimple(user.labId)) {
+            const shared = require('../services/sharedWorkbenchService');
+            for (const sampleId of new Set(dbItems.map(item => item.sampleId).filter(Boolean))) {
+                try { await shared.skipPreparation(user, sampleId); }
+                catch (skipError) { console.error('[assignWork] Preparation steps were not closed:', skipError.message); }
+            }
+        }
+
         if (summarizeNotifications && assignedCount > 0) {
             try {
                 const { resolveLocale } = require('../utils/localeResolver');

@@ -22,6 +22,41 @@ const HELD_STATES = [STATES.ASSIGNED, STATES.IN_PROGRESS, STATES.COMPLETED, STAT
 const OPEN_SAMPLE_STATES = [workflow.SAMPLE_STATES.ACCEPTED, workflow.SAMPLE_STATES.PROCESSING];
 const LIST_LIMIT = 500;
 
+// Drying and grinding are not recorded on the simple version (YY, 2 Dec 2026).
+// The same gates stay in place; the system closes them for the sample when the
+// manager passes its work, and says so in the history. A step that somebody
+// already recorded, or that waits for verification, is left exactly as it is.
+const PREPARATION_STEPS = Object.freeze(['DRYING', 'PREPARATION']);
+const PREPARATION_FLAGS = Object.freeze({ DRYING: 'dryingStatus', PREPARATION: 'preparationStatus' });
+const SKIPPABLE_STATES = [STATES.NOT_ASSIGNED, STATES.ASSIGNED, STATES.IN_PROGRESS];
+const SKIP_REASON = 'Not recorded on the simple version';
+
+async function skipPreparation(user, sampleId) {
+    const { transitionSample } = require('./sampleStateService');
+    return stateRules.inTransaction(prisma, async tx => {
+        const skipped = [];
+        for (const step of PREPARATION_STEPS) {
+            const sample = await tx.sample.findUnique({ where: { id: sampleId } });
+            if (sample[PREPARATION_FLAGS[step]] === 'DONE') continue;
+            const items = await tx.workItem.findMany({ where: { sampleId, analysis: step } });
+            const open = items.filter(item => SKIPPABLE_STATES.includes(workflow.normalizeWorkItemState(item.status)));
+            // Recorded or half-recorded preparation is real work: it is not overwritten.
+            if (open.length !== items.length) break;
+            for (const item of open) {
+                await transitionWorkItem(item.id, STATES.WAIVED, user, SKIP_REASON, {}, tx,
+                    { expected: { status: item.status, version: item.version }, audit: { action: 'PREPARATION_SKIPPED_SIMPLE_VERSION',
+                        details: JSON.stringify({ kind: 'SIMPLE_VERSION', step, skippedBy: user.username }) } });
+            }
+            const flags = { [PREPARATION_FLAGS[step]]: 'DONE' };
+            const current = workflow.normalizeSampleState(sample.status);
+            const bothDone = { ...sample, ...flags }.dryingStatus === 'DONE' && { ...sample, ...flags }.preparationStatus === 'DONE';
+            await transitionSample(sample.id, current === 'ACCEPTED' && bothDone ? 'PROCESSING' : current, user, `${step}: ${SKIP_REASON}`, flags, tx);
+            skipped.push(step);
+        }
+        return skipped;
+    });
+}
+
 function refuse(statusCode, code, message, extra = {}) {
     return Object.assign(new stateRules.TransitionError(message, statusCode, code), extra);
 }
@@ -69,7 +104,8 @@ async function view(user, db = prisma) {
     const canPass = hasPermission(user, 'ASSIGN_WORK');
     if (!canPass && !hasPermission(user, 'ENTER_RESULTS')) throw refuse(403, 'SHARED_WORKBENCH_FORBIDDEN', 'The shared workbench is for the manager and the analysts.');
     const include = { sample: { select: { id: true, labId: true, originalId: true, projectCode: true, status: true } } };
-    const base = { AND: [labWhere(labId)], sample: { status: { in: OPEN_SAMPLE_STATES } } };
+    // Preparation steps are closed by the system on the simple version, so nobody is offered them.
+    const base = { AND: [labWhere(labId)], analysis: { notIn: [...PREPARATION_STEPS] }, sample: { status: { in: OPEN_SAMPLE_STATES } } };
     const order = [{ dueDate: 'asc' }, { createdAt: 'asc' }];
     const [open, held, waiting] = await Promise.all([
         db.workItem.findMany({ where: { ...base, status: STATES.NOT_ASSIGNED, assignedTo: null, assignedBy: { not: null } }, include, orderBy: order, take: LIST_LIMIT }),
@@ -101,6 +137,7 @@ async function pass(user, workItemIds) {
     for (const id of [...new Set(workItemIds)]) {
         try {
             const { item, sample } = await loadOwned(labId, id);
+            if (PREPARATION_STEPS.includes(item.analysis) && workflow.normalizeWorkItemState(item.status) === STATES.WAIVED) { passed.push(item.id); continue; }
             if (workflow.normalizeWorkItemState(item.status) !== STATES.NOT_ASSIGNED || item.assignedTo) {
                 throw refuse(409, 'WORK_NOT_WAITING', 'This work is no longer waiting to be passed.');
             }
@@ -108,6 +145,8 @@ async function pass(user, workItemIds) {
                 throw refuse(409, 'SAMPLE_NOT_ASSIGNABLE', 'Accept the sample before passing its work.');
             }
             await require('./sampleHoldService').assertNotHeld(prisma, sample);
+            await skipPreparation(user, sample.id);
+            if (PREPARATION_STEPS.includes(item.analysis)) { passed.push(item.id); continue; }
             if (item.assignedBy) { passed.push(item.id); continue; }
             const now = new Date();
             const rows = [...history(item), { status: item.status, assignedBy: user.username, timestamp: now, action: 'PASSED_TO_WORKBENCH' }];
@@ -180,4 +219,4 @@ async function putBack(user, id, reason) {
             details: JSON.stringify({ kind: 'SHARED_WORKBENCH', previousAssignee: item.assignedTo, by: user.username, reason: note }) } });
 }
 
-module.exports = { view, pass, take, putBack, HELD_STATES, LIST_LIMIT };
+module.exports = { view, pass, take, putBack, skipPreparation, HELD_STATES, LIST_LIMIT };
