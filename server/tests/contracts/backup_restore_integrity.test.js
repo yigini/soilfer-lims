@@ -98,9 +98,13 @@ describe('Database Backup, Verification & Restore Contract', () => {
         expect(fs.existsSync(disposableRestoreTarget)).toBe(true);
         const badBackup = path.join(testTempDir, 'fk_broken_backup.db');
         fs.copyFileSync(disposableRestoreTarget, badBackup);
+        // A backup whose check on the staged copy fails: its epoch rotation is refused.
+        const { initTables, ensureTriggers } = require('../../services/exchangeStateService');
         const bad = new Database(badBackup);
-        bad.pragma('foreign_keys = OFF');
-        bad.exec('CREATE TABLE zz_parent (id INTEGER PRIMARY KEY); CREATE TABLE zz_child (pid INTEGER REFERENCES zz_parent(id)); INSERT INTO zz_child VALUES (42);');
+        initTables(bad);
+        ensureTriggers(bad);
+        bad.exec(`CREATE TRIGGER wave1_fail_epoch BEFORE UPDATE OF value ON _exchange_meta WHEN NEW.key = 'epoch'
+            BEGIN SELECT RAISE(ABORT, 'wave1 staged check failure'); END;`);
         bad.close();
 
         const liveBefore = fs.readFileSync(disposableRestoreTarget);
@@ -109,7 +113,7 @@ describe('Database Backup, Verification & Restore Contract', () => {
         const targetFiles = () => fs.readdirSync(testTempDir).filter(f => f.startsWith('restored_disposable')).sort();
         const before = targetFiles();
 
-        await expect(restoreBackup(badBackup, disposableRestoreTarget)).rejects.toThrow(/Foreign key check failed/);
+        await expect(restoreBackup(badBackup, disposableRestoreTarget)).rejects.toThrow(/wave1 staged check failure/);
         expect(fs.readFileSync(disposableRestoreTarget).equals(liveBefore)).toBe(true);
         expect(fs.readFileSync(wal, 'utf8')).toBe('live wal marker');
         // No staging leftovers and no snapshot: nothing was touched.
