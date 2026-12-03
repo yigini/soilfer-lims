@@ -39,6 +39,8 @@ const CHECK_TEXT = {
         'Add the people who receive samples. For now only the manager can.'],
     PERSON_TESTS: ['{count, plural, one {1 person does} other {# people do}} the analyses.',
         'Add the people who do the analyses. For now only the manager can.'],
+    PERSON_AUDITS: ['{count, plural, one {1 auditor gives} other {# auditors give}} the final OK before a report.',
+        'Add an auditor. No report can be made until an auditor gives the OK. Or switch the auditor step off in Policies.'],
     EVERYONE_SIGNED_IN: ['Everyone has signed in and set their own password.',
         "{count, plural, one {1 person hasn't} other {# people haven't}} signed in yet. Send them their link again."],
     KOBO_CONNECTED: ['KoboToolbox is connected.', 'Connect your KoboToolbox form. The "Field samples" step of setup makes the project and the connection.'],
@@ -53,7 +55,8 @@ const CHECK_TEXT = {
 const WAITING_TEXT = {
     PERSON_SIGNS: '{invited, plural, one {1 person was invited} other {# people were invited}} to check and sign results. They still need to open their link.',
     PERSON_RECEIVES: '{invited, plural, one {1 person was invited} other {# people were invited}} to receive samples. They still need to open their link.',
-    PERSON_TESTS: '{invited, plural, one {1 person was invited} other {# people were invited}} to do the analyses. They still need to open their link.'
+    PERSON_TESTS: '{invited, plural, one {1 person was invited} other {# people were invited}} to do the analyses. They still need to open their link.',
+    PERSON_AUDITS: '{invited, plural, one {1 auditor was invited} other {# auditors were invited}}. They still need to open their link.'
 };
 
 export function isWaitingOnInvite(row) {

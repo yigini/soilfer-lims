@@ -166,7 +166,8 @@ async function teamChecks(db, lab, now, mode) {
     const fix = { path: '/admin/labs', query: { labId: lab.id, tab: 'people' } };
     const users = await db.user.findMany({ where: { labId: lab.id, isActive: true }, select: { role: true, mustChangePassword: true } });
     const count = role => users.filter(user => user.role === role).length;
-    const managers = count('LAB_MANAGER'), technicians = count('LAB_TECHNICIAN'), reception = count('SAMPLE_RECEPTION');
+    const managers = count('LAB_MANAGER'), technicians = count('LAB_TECHNICIAN'), reception = count('SAMPLE_RECEPTION'), auditors = count('AUDIT_USER');
+    const auditorAsked = mode === 'SIMPLE' && await require('./auditorReleaseService').stepOn(db, lab.id);
     const pending = users.filter(user => user.mustChangePassword).length;
     const invites = await db.staffInvitation.findMany({ where: { labId: lab.id, isConsumed: false, isRevoked: false, expiresAt: { gt: now } },
         select: { role: true } });
@@ -178,7 +179,10 @@ async function teamChecks(db, lab, now, mode) {
         // The simple version has three jobs and the manager receives the samples,
         // so a simple laboratory is not asked for a reception person.
         ...(mode === 'SIMPLE' ? [] : [check('team', 'PERSON_RECEIVES', reception ? 'ok' : managers ? 'later' : 'block', { count: reception, invited: invited('SAMPLE_RECEPTION') }, fix)]),
-        check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix)
+        check('team', 'PERSON_TESTS', technicians ? 'ok' : managers ? 'later' : 'block', { count: technicians, invited: invited('LAB_TECHNICIAN') }, fix),
+        // On the simple version no report leaves without the auditor's OK, and nobody else can
+        // give it. So while that step is on, a laboratory without an auditor is not ready.
+        ...(auditorAsked ? [check('team', 'PERSON_AUDITS', auditors ? 'ok' : 'block', { count: auditors, invited: invited('AUDIT_USER') }, fix)] : [])
     ];
     // review.secondPersonRequired is not enforced anywhere yet, so the check
     // does not ask a lab for a second signer on its behalf.

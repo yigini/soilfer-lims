@@ -170,7 +170,7 @@ async function generateReport(req, res) {
             }
             require('../services/reportContentEvidence').assertApprovalEvidence(currentSample);
             // Simple version: no report before the auditor's yes for this approval. The full version is not asked.
-            await require('../services/auditorReleaseService').assertReleased(tx, currentSample);
+            const auditorRelease = await require('../services/auditorReleaseService').assertReleased(tx, currentSample);
             const revisionService = require('../services/reportRevisionService');
             const revisionEvidence = await revisionService.resolveRevisionAmendment(tx, { sample: currentSample, amendmentId: req.body?.amendmentId });
             const maxReport = await tx.report.findFirst({ where: { sampleId }, orderBy: { version: 'desc' } });
@@ -193,7 +193,7 @@ async function generateReport(req, res) {
             if (revisionEvidence) revisionService.applyRevision(content, { ...revisionEvidence, locale: content.meta?.locale,
                 statementPolicy: await policyService.get(lab.id, 'report.amendedStatement', { db: tx }) });
             // Freeze client-facing wording only for this newly issued version.
-            require('../services/certificatePresentation').freezeCertificatePresentation(content, { approvalPassEvidence });
+            require('../services/certificatePresentation').freezeCertificatePresentation(content, { approvalPassEvidence, auditorRelease });
             await tx.reportShareLink.updateMany({
                 where: { isRevoked: false, report: { sampleId, status: 'PUBLISHED' } },
                 data: { isRevoked: true, revokedAt: publishedAt, revokedBy: req.user.username }

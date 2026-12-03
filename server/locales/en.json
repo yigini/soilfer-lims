@@ -645,7 +645,9 @@
     "amendmentChangedLegend": "changed in this amendment",
     "amendmentAddedMark": "‡",
     "amendmentAddedLegend": "added in this amendment",
-    "amendmentRemoved": "Removed in this amendment"
+    "amendmentRemoved": "Removed in this amendment",
+    "auditorNotAudited": "Not audited: these results were approved by the laboratory manager without an independent auditor's check.",
+    "auditorChecked": "Checked by the laboratory's auditor ({{name}}, {{date}})."
   },
   "common": {
     "save": "Save",
@@ -1628,7 +1630,9 @@
       "inventory_technicianLotsStartQuarantined": "New technician-prepared lots start in quarantine",
       "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off",
       "workflow_mode": "Laboratory version (simple or full)",
-      "qc_simpleReferenceSample": "Reference sample on the simple version"
+      "qc_simpleReferenceSample": "Reference sample on the simple version",
+      "qc_simpleReferencePhMaxDifference": "Reference sample for pH: how far from the known value",
+      "workflow_simpleAuditorOk": "Auditor's OK before a report (simple version)"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -1766,7 +1770,9 @@
       "inventory_technicianLotsStartQuarantined": "Hold newly prepared technician lots until a manager releases them. Manager stock receipts are unchanged.",
       "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset.",
       "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time.",
-      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional."
+      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional.",
+      "qc_simpleReferencePhMaxDifference": "On the simple version, a pH reference reading passes when it is no further than this many pH units from the known value. pH is not judged by a percentage.",
+      "workflow_simpleAuditorOk": "On: no report is made until the auditor says yes, and setup asks for an auditor. Off: the manager's approval is final and every certificate says it was not audited."
     },
     "criticality": {
       "CRITICAL": "Critical",

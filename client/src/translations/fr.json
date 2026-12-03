@@ -3356,7 +3356,9 @@
     "qcAcknowledgedBy": "Accepté par",
     "qcCalibrationBracketRepeatInfo": "Un intervalle d’étalonnage est répété ; ce résultat est hors du périmètre concerné",
     "filterWithdrawn": "Retiré",
-    "withdrawnPendingAmendment": "Retiré dans l’attente de la modification {{amendmentId}}"
+    "withdrawnPendingAmendment": "Retiré dans l’attente de la modification {{amendmentId}}",
+    "auditorNotAudited": "Non audité : ces résultats ont été approuvés par le responsable du laboratoire sans vérification indépendante d'un auditeur.",
+    "auditorChecked": "Vérifié par l'auditeur du laboratoire ({{name}}, {{date}})."
   },
   "qaSection": {
     "kicker": "Assurance qualité et conformité réglementaire",
@@ -3726,7 +3728,9 @@
       "inventory_technicianLotsStartQuarantined": "Les nouveaux lots préparés par les techniciens commencent en quarantaine",
       "equipment_technicianEventsRequireSignoff": "Validation du responsable requise pour les événements d'équipement des techniciens",
       "workflow_mode": "Version du laboratoire (simple ou complète)",
-      "qc_simpleReferenceSample": "Échantillon de référence dans la version simple"
+      "qc_simpleReferenceSample": "Échantillon de référence dans la version simple",
+      "qc_simpleReferencePhMaxDifference": "Échantillon de référence pour le pH : écart autorisé par rapport à la valeur connue",
+      "workflow_simpleAuditorOk": "Accord de l'auditeur avant le rapport (version simple)"
     },
     "title": "Politiques",
     "yes": "Oui",
@@ -3864,7 +3868,9 @@
       "inventory_technicianLotsStartQuarantined": "Bloque les nouveaux lots préparés par les techniciens jusqu'à leur libération par un responsable. Les réceptions de stock des responsables sont inchangées.",
       "equipment_technicianEventsRequireSignoff": "Enregistre les événements des techniciens dans l'attente d'une décision du responsable. Les échecs nécessitent toujours cette décision, quel que soit le profil.",
       "workflow_mode": "La version simple affiche un menu court et trois fonctions : responsable, analyste et auditeur. La version complète affiche tous les modules. Les deux utilisent les mêmes données, vous pouvez donc changer à tout moment.",
-      "qc_simpleReferenceSample": "La version simple n'a pas de lots : chaque jour, l'analyste note ce qu'a donné l'échantillon de référence du laboratoire. « Obligatoire » demande au responsable un motif écrit pour accepter des résultats sans lecture ou avec une lecture hors plage. « Facultatif » ne demande le motif que lorsqu'une lecture notée échoue. Le blanc est toujours facultatif."
+      "qc_simpleReferenceSample": "La version simple n'a pas de lots : chaque jour, l'analyste note ce qu'a donné l'échantillon de référence du laboratoire. « Obligatoire » demande au responsable un motif écrit pour accepter des résultats sans lecture ou avec une lecture hors plage. « Facultatif » ne demande le motif que lorsqu'une lecture notée échoue. Le blanc est toujours facultatif.",
+      "qc_simpleReferencePhMaxDifference": "Dans la version simple, une lecture de référence du pH est acceptée lorsqu'elle ne s'écarte pas de plus de ce nombre d'unités pH de la valeur connue. Le pH n'est pas jugé en pourcentage.",
+      "workflow_simpleAuditorOk": "Activé : aucun rapport n'est fait tant que l'auditeur n'a pas dit oui, et la configuration demande un auditeur. Désactivé : l'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité."
     },
     "criticality": {
       "CRITICAL": "Critique",
@@ -5869,6 +5875,11 @@
       "LAB_SWITCHED_ON": {
         "done": "Le laboratoire est activé.",
         "todo": "Le laboratoire est en pause ou fermé. Un administrateur du réseau le remet en service ; jusque-là, la réception ne peut pas donner de code à un échantillon."
+      },
+      "PERSON_AUDITS": {
+        "done": "{count, plural, one {1 auditeur donne} other {# auditeurs donnent}} l'accord final avant le rapport.",
+        "todo": "Ajoutez un auditeur. Aucun rapport ne peut être fait tant qu'un auditeur n'a pas donné son accord. Ou désactivez l'étape de l'auditeur dans Politiques.",
+        "waiting": "{invited, plural, one {1 auditeur a été invité} other {# auditeurs ont été invités}}. Ils doivent encore ouvrir leur lien."
       }
     },
     "openWizard": "Configurer pas à pas"
@@ -6547,7 +6558,9 @@
       "hintAuditor": "Vous avez dit oui. Le responsable fait le rapport.",
       "hintManager": "L'auditeur a dit oui. Ouvrez l'échantillon pour faire son rapport.",
       "empty": "Aucun échantillon n'attend son rapport."
-    }
+    },
+    "stepOff": "Votre laboratoire travaille sans l'accord de l'auditeur. L'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité.",
+    "stepOffManager": "Vous pouvez réactiver l'accord de l'auditeur dans Politiques."
   },
   "referenceSample": {
     "title": "Échantillon de référence",
@@ -6581,7 +6594,10 @@
       "analysis": "Choisissez d'abord l'analyse.",
       "day": "Choisissez aujourd'hui ou un jour du dernier mois.",
       "note": "Merci de raccourcir la note."
-    }
+    },
+    "passDiff": "Dans la plage (écart de {difference})",
+    "failDiff": "Hors plage (écart de {difference})",
+    "savedFailDiff": "Enregistré. La lecture est hors plage (écart de {difference} par rapport à la valeur connue ; votre laboratoire autorise {allowed}). Vérifiez l'instrument et mesurez à nouveau, ou prévenez le responsable."
   },
   "simpleAdvice": {
     "title": "Ce que le système a remarqué",
@@ -6605,6 +6621,7 @@
       "BELOW_LOD": "La valeur est en dessous de ce que la méthode peut détecter.",
       "ABOVE_RANGE": "La valeur est au-dessus de la plage étalonnée.",
       "OVERRIDE_APPROVED": "La valeur était en dehors de la plage possible et le responsable l'a autorisée."
-    }
+    },
+    "referenceDiff": "Échantillon de référence : valeur connue {expected}, lu {measured} (écart de {difference}). Noté par {name}."
   }
 }
