@@ -166,6 +166,18 @@
     "exampleEquipment": "Practice pH meter",
     "eligibleAnalysesHint": "Active analysis codes for this lab, separated by | or ;. Leave empty if none. If no assignment exists yet, equipment is required for that analysis."
   },
+  "selfReview": {
+    "title": "Reviewing your own result",
+    "message": "You recorded or submitted this result yourself. Your lab works in simple mode, so you may review it, but write why (for example: \"I am the only analyst today\"). The result is marked as self-reviewed so someone can check it later.",
+    "placeholder": "Why you are reviewing your own result",
+    "confirm": "Save with reason",
+    "forbidden": "A different reviewer must review this result. You recorded or submitted it yourself.",
+    "flag": "Self-reviewed",
+    "errors": {
+      "SELF_REVIEW_FORBIDDEN": "Needs another reviewer: you recorded or submitted it yourself.",
+      "SELF_REVIEW_REASON_REQUIRED": "Your own result: write why you are reviewing it."
+    }
+  },
   "exchangeAdmin": {
     "systemCategory": "V2 System",
     "coreCategory": "V2 Core Data",
@@ -6559,18 +6571,6 @@
       "hintAuditor": "You said yes. The manager makes the report.",
       "hintManager": "The auditor said yes. Open the sample to make its report.",
       "empty": "No sample is waiting for its report."
-    }
-  },
-  "selfReview": {
-    "title": "Reviewing your own result",
-    "message": "You recorded or submitted this result yourself. Your lab works in simple mode, so you may review it, but write why (for example: \"I am the only analyst today\"). The result is marked as self-reviewed so someone can check it later.",
-    "placeholder": "Why you are reviewing your own result",
-    "confirm": "Save with reason",
-    "forbidden": "A different reviewer must review this result. You recorded or submitted it yourself.",
-    "flag": "Self-reviewed",
-    "errors": {
-      "SELF_REVIEW_FORBIDDEN": "Needs another reviewer: you recorded or submitted it yourself.",
-      "SELF_REVIEW_REASON_REQUIRED": "Your own result: write why you are reviewing it."
     }
   }
 }
