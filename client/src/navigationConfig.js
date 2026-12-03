@@ -11,7 +11,12 @@
  * 7. Supporting Modules (Spectral, Inventory, Equipment, Projects, Admin, About)
  */
 
-export function buildNavItems(user, t = (k, d) => d, icons = {}) {
+// Simple mode (a laboratory's own `workflow.mode` setting) shows a shorter menu.
+// The pages below are only left out of the menu: nothing is removed, the same
+// data is behind both versions, and the full version brings them back at once.
+export const SIMPLE_MODE_HIDDEN_PATHS = Object.freeze(['/data-results', '/spectral-library', '/inventory', '/admin/labs', '/admin']);
+
+export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
     const {
         LayoutDashboard,
         Package,
@@ -119,6 +124,10 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}) {
     if (user) navItems.push({ icon: Settings, label: t('policies.title', 'Policies'), path: '/lab-policies' });
     navItems.push({ icon: Info, label: t('nav.about', 'About SoilFER'), path: '/about' });
 
+    // The short menu is for people who belong to a laboratory that chose the simple version.
+    if (options.simple && user?.labId) {
+        return navItems.filter(item => !SIMPLE_MODE_HIDDEN_PATHS.includes(item.path.split('?')[0]));
+    }
     return navItems;
 }
 

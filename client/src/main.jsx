@@ -8,6 +8,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { NotificationContext } from './context/NotificationContext'
 import { AuthProvider } from './context/AuthContext'
+import { LabModeProvider } from './context/LabModeContext'
 import { DialogProvider } from './context/DialogContext'
 import { AnalysisCatalogueProvider } from './context/AnalysisCatalogueContext'
 
@@ -273,11 +274,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                     <LanguageProvider>
                         <AuthProvider>
                             <AuthenticatedAppearanceBridge />
+                            <LabModeProvider>
                             <AnalysisCatalogueProvider>
                             <DialogProvider>
                                 <App />
                             </DialogProvider>
                             </AnalysisCatalogueProvider>
+                            </LabModeProvider>
                         </AuthProvider>
                     </LanguageProvider>
                 </ThemeProvider>

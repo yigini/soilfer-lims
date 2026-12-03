@@ -33,6 +33,7 @@ import Dashboard from './pages/Dashboard';
 import Samples from './pages/Samples';
 import SampleDetail from './pages/SampleDetail';
 import { buildNavItems, isNavItemActive } from './navigationConfig';
+import { useLabMode } from './context/LabModeContext';
 
 // Lazy-loaded secondary pages
 const Projects = React.lazy(() => import('./pages/Projects'));
@@ -120,11 +121,13 @@ const Layout = ({ children }) => {
         });
     };
 
+    // A laboratory on the simple version gets the short menu.
+    const labMode = useLabMode();
     // CANONICAL LABORATORY JOURNEY ORDER (#115)
     const navItems = buildNavItems(user, t, {
         LayoutDashboard, Package, TestTube2, ClipboardList, Beaker, ShieldAlert,
         FileText, Activity, Monitor, FileSpreadsheet, Table, User, Settings, Info
-    });
+    }, { simple: Boolean(labMode?.simple) });
 
     const sidebarWidth = sidebarCollapsed ? 'w-16' : 'w-64';
     const marginClass = sidebarCollapsed ? 'md:ml-16' : 'md:ml-64';

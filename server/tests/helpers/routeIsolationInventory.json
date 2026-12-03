@@ -364,6 +364,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/labs/:id/mode",
+    "registration": 1
+  },
+  {
     "key": "GET /api/labs/:id/policies",
     "registration": 1
   },

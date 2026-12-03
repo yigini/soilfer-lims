@@ -3722,7 +3722,8 @@
       "reception_intakeRules": "Règles de réception et contexte du prélèvement",
       "qc_controlChartMinPoints": "Nombre minimal de points pour les cartes de contrôle",
       "inventory_technicianLotsStartQuarantined": "Les nouveaux lots préparés par les techniciens commencent en quarantaine",
-      "equipment_technicianEventsRequireSignoff": "Validation du responsable requise pour les événements d'équipement des techniciens"
+      "equipment_technicianEventsRequireSignoff": "Validation du responsable requise pour les événements d'équipement des techniciens",
+      "workflow_mode": "Version du laboratoire (simple ou complète)"
     },
     "title": "Politiques",
     "yes": "Oui",
@@ -3826,7 +3827,9 @@
       "REQUIRED": "Obligatoire",
       "NOT_REQUIRED": "Non obligatoire",
       "BLOCK": "Bloquer",
-      "ALLOW": "Autoriser"
+      "ALLOW": "Autoriser",
+      "SIMPLE": "Version simple",
+      "ADVANCED": "Version complète"
     },
     "units": {
       "samples": "échantillons",
@@ -3855,7 +3858,8 @@
       "qc_requireBatchQc": "AUTO exige le CQ du lot pour les méthodes de mesure dont les critères de CQ résolus sont actifs. Une dérogation de méthode peut exiger ou dispenser l’appartenance au lot et son évaluation.",
       "qc_calibrationFailAction": "Choisir l’action après un échec de vérification initiale ou continue de l’étalonnage ou d’un blanc d’étalonnage.",
       "inventory_technicianLotsStartQuarantined": "Bloque les nouveaux lots préparés par les techniciens jusqu'à leur libération par un responsable. Les réceptions de stock des responsables sont inchangées.",
-      "equipment_technicianEventsRequireSignoff": "Enregistre les événements des techniciens dans l'attente d'une décision du responsable. Les échecs nécessitent toujours cette décision, quel que soit le profil."
+      "equipment_technicianEventsRequireSignoff": "Enregistre les événements des techniciens dans l'attente d'une décision du responsable. Les échecs nécessitent toujours cette décision, quel que soit le profil.",
+      "workflow_mode": "La version simple affiche un menu court et trois fonctions : responsable, analyste et auditeur. La version complète affiche tous les modules. Les deux utilisent les mêmes données, vous pouvez donc changer à tout moment."
     },
     "criticality": {
       "CRITICAL": "Critique",
@@ -6089,6 +6093,11 @@
         "question": "Préparons votre laboratoire",
         "why": "À la fin, un vrai échantillon peut aller de la réception jusqu'au certificat signé. Le temps restant est indiqué en haut."
       },
+      "version": {
+        "short": "Version",
+        "question": "Quelle version convient à votre laboratoire ?",
+        "why": "La version simple montre seulement ce qu'il faut pour le travail de base d'un laboratoire des sols. La version complète montre tout."
+      },
       "lab": {
         "short": "Votre labo",
         "question": "Parlez-nous de votre laboratoire",
@@ -6409,5 +6418,22 @@
     "doneTitle": "Mot de passe modifié",
     "doneBody": "Votre nouveau mot de passe est enregistré. Reconnectez-vous avec celui-ci.",
     "signInAgain": "Se reconnecter"
+  },
+  "labVersion": {
+    "title": "Quelle version votre laboratoire utilise-t-il ?",
+    "nowSimple": "Votre laboratoire utilise la version simple. Passez à la version complète quand vous avez besoin de plus.",
+    "nowAdvanced": "Votre laboratoire utilise la version complète. La version simple affiche un menu plus court.",
+    "saveFailed": "L'enregistrement a échoué. Veuillez réessayer.",
+    "saving": "Enregistrement…",
+    "sameData": "Les deux versions utilisent les mêmes échantillons, les mêmes résultats et le même historique. Vous pouvez changer à tout moment sans rien perdre.",
+    "SIMPLE": {
+      "title": "Version simple",
+      "tag": "Adaptée à un petit laboratoire",
+      "body": "Trois fonctions : un responsable, des analystes et un auditeur. Un menu court avec seulement ce qu'il faut pour le travail de base."
+    },
+    "ADVANCED": {
+      "title": "Version complète",
+      "body": "Tous les modules et toutes les fonctions, pour les laboratoires qui ont besoin du système complet."
+    }
   }
 }

@@ -342,7 +342,8 @@ async function evaluate(labReference, options = {}) {
         ...await tryItChecks(db, lab),
         ...switchOnChecks(lab, status)
     ];
-    return { ...summarize(lab, checks, now), opened, active: Boolean(lab.isActive), switchesOnWhenOpened: !lab.isActive && status === 'SETUP', sampleCode: await sampleCodePreview(db, lab, now) };
+    const mode = await require('./labModeService').modeOf(lab.id, { db });
+    return { ...summarize(lab, checks, now), mode, opened, active: Boolean(lab.isActive), switchesOnWhenOpened: !lab.isActive && status === 'SETUP', sampleCode: await sampleCodePreview(db, lab, now) };
 }
 
 // Same access as the lab staff roster: platform admins, national users for

@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { checkText, fixHref, stepTitle } from '../components/setup/readinessText';
 import { useLabReadiness, resultSentence } from '../components/setup/useLabReadiness';
+import LabVersionChoice, { VERSION_REASON_SWITCH } from '../components/setup/LabVersion';
 
 const STATUS_STYLE = {
     ok: { Icon: CheckCircle2, tone: 'text-emerald-600' },
@@ -103,6 +104,17 @@ export default function SetupReadiness() {
                             {t('setupReadiness.checkAgain', 'Check again')}
                         </button>
                     </div>
+                    {canRunWizard && data.mode && (
+                        <section className="border border-sf-divider rounded-lg p-4 bg-white dark:bg-transparent space-y-3" aria-labelledby="lab-version-title" data-testid="lab-version-card">
+                            <header className="space-y-1">
+                                <h2 id="lab-version-title" className="font-semibold text-sf-text">{t('labVersion.title', 'Which version does your lab use?')}</h2>
+                                <p className="text-sm text-sf-muted">{data.mode === 'SIMPLE'
+                                    ? t('labVersion.nowSimple', 'Your lab uses the simple version. Switch to the full version when you need more.')
+                                    : t('labVersion.nowAdvanced', 'Your lab uses the full version. The simple version shows a shorter menu.')}</p>
+                            </header>
+                            <LabVersionChoice labId={labId} mode={data.mode} t={t} reason={VERSION_REASON_SWITCH} onChanged={reload} />
+                        </section>
+                    )}
                     <ol className="space-y-4">
                         {data.steps.filter(step => step.checks.length).map((step, index) => {
                             const { Icon, tone } = STATUS_STYLE[step.status] || STATUS_STYLE.block;

@@ -48,7 +48,7 @@ describe('setup wizard screens', () => {
             for (const match of source.matchAll(/t\('(setupWizard\.[A-Za-z0-9_.]+)'/g)) keys.add(match[1]);
         }
         const stepKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*Component:/g)].map(match => match[1]);
-        expect(stepKeys).toEqual(['welcome', 'lab', 'rules', 'tests', 'packages', 'qc', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'ready']);
+        expect(stepKeys).toEqual(['welcome', 'version', 'lab', 'rules', 'tests', 'packages', 'qc', 'instruments', 'referenceSoils', 'team', 'connections', 'tryIt', 'ready']);
         for (const key of stepKeys) for (const part of ['short', 'question', 'why']) keys.add(`setupWizard.steps.${key}.${part}`);
         const skipNoteKeys = [...steps.matchAll(/\{ key: '([a-zA-Z]+)',[^\n]*\n\s+skipNote:/g)].map(match => match[1]);
         expect(skipNoteKeys).toEqual(['lab', 'rules', 'tests', 'packages', 'qc', 'instruments', 'referenceSoils', 'team']);

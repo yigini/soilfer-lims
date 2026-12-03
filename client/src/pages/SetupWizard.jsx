@@ -11,7 +11,7 @@ import { markSetupLater, NO_LAB } from '../components/setup/setupLater';
 import FirstLab from '../components/setup/FirstLab';
 
 // Minutes each step usually takes, for the "about N minutes left" line.
-const MINUTES = { welcome: 1, lab: 3, rules: 3, tests: 5, packages: 2, qc: 3, instruments: 5, referenceSoils: 5, team: 5, connections: 1, tryIt: 3, ready: 1 };
+const MINUTES = { welcome: 1, version: 1, lab: 3, rules: 3, tests: 5, packages: 2, qc: 3, instruments: 5, referenceSoils: 5, team: 5, connections: 1, tryIt: 3, ready: 1 };
 
 // The word shown next to each step in the list of all steps.
 const STATE_WORDS = { ok: 'Done', block: 'To do', later: 'Can wait', open: 'Not answered yet' };
