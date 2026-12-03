@@ -5,7 +5,7 @@ import { CheckCircle2, Circle, Clock, Plus, RefreshCw, Search } from 'lucide-rea
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useAnalysisNames, notifyCatalogueChanged } from '../../context/AnalysisCatalogueContext';
-import { checkText, fixHref, isWaitingOnInvite } from './readinessText';
+import { checkText, fixHref, isWaitingOnInvite, isWaitingOnSomeoneElse } from './readinessText';
 import { resultSentence } from './useLabReadiness';
 import LabelTest from './LabelTest';
 import KoboSetup from './KoboSetup';
@@ -1289,6 +1289,16 @@ export const WIZARD_STEPS = [
 const RANK = { ok: 0, later: 1, block: 2 };
 
 // The readiness answer for one wizard step: ok, later, block, or null when the step has no check.
+// True when every line of this page that is not done waits on someone else,
+// such as invited people who have not opened their link yet. The manager has
+// finished the page, so the wizard offers Next instead of "Skip for now".
+export function waitsOnOthers(step, readiness) {
+    if (!step.readinessKey || !readiness) return false;
+    const found = readiness.steps.find(row => row.key === step.readinessKey);
+    const open = (found?.checks || []).filter(row => (!step.codes || step.codes.includes(row.code)) && row.status !== 'ok');
+    return open.length > 0 && open.every(isWaitingOnSomeoneElse);
+}
+
 export function stepState(step, readiness) {
     if (step.key === 'ready') return readiness.ready ? 'ok' : 'block';
     if (!step.readinessKey) return null;

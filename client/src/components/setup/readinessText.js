@@ -60,6 +60,12 @@ export function isWaitingOnInvite(row) {
     return row?.status !== 'ok' && Boolean(WAITING_TEXT[row?.code]) && Number(row?.params?.invited) > 0;
 }
 
+// A line the manager has done their part for: the people they invited, or
+// added, still have to open their link and set their own password.
+export function isWaitingOnSomeoneElse(row) {
+    return isWaitingOnInvite(row) || (row?.code === 'EVERYONE_SIGNED_IN' && row?.status !== 'ok');
+}
+
 const LIST_LIMIT = 4;
 
 export function stepTitle(t, key) {

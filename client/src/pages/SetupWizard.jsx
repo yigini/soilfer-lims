@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import HelpButton from '../components/help/HelpButton';
 import { useLabReadiness } from '../components/setup/useLabReadiness';
-import { WIZARD_STEPS, stepState } from '../components/setup/wizardSteps';
+import { WIZARD_STEPS, stepState, waitsOnOthers } from '../components/setup/wizardSteps';
 import { markSetupLater, NO_LAB } from '../components/setup/setupLater';
 import FirstLab from '../components/setup/FirstLab';
 
@@ -147,7 +147,10 @@ export default function SetupWizard() {
 
     // A step that is done offers Next. A step that is not done only offers to skip it,
     // and says what skipping means. Steps with their own main button show no Next here.
-    const notDone = status !== 'ok' && Boolean(step.readinessKey) && !(step.answerIsEnough && status);
+    // A step that only waits on other people (invited, not signed in yet) is done
+    // as far as the manager is concerned, so it offers Next too.
+    const waiting = Boolean(readiness.data) && waitsOnOthers(step, readiness.data);
+    const notDone = status !== 'ok' && Boolean(step.readinessKey) && !(step.answerIsEnough && status) && !waiting;
     const showSkip = !last && notDone;
     const showNext = !last && !notDone && !step.ownsNext;
 

@@ -182,7 +182,10 @@ async function teamChecks(db, lab, now, mode) {
     ];
     // review.secondPersonRequired is not enforced anywhere yet, so the check
     // does not ask a lab for a second signer on its behalf.
-    checks.push(check('team', 'EVERYONE_SIGNED_IN', pending ? 'later' : 'ok', { count: pending }, fix));
+    // Someone invited who has not opened their link has not signed in either, so
+    // "everyone has signed in" waits for them too.
+    const notSignedIn = pending + invites.length;
+    checks.push(check('team', 'EVERYONE_SIGNED_IN', notSignedIn ? 'later' : 'ok', { count: notSignedIn, invited: invites.length }, fix));
     return checks;
 }
 

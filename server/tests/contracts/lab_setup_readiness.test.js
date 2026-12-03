@@ -113,6 +113,17 @@ describe('lab setup readiness', () => {
         expect(find(result, 'PERSON_TESTS').status).toBe('ok');
         expect(find(result, 'PERSON_RECEIVES').status).toBe('ok');
         expect(find(result, 'EVERYONE_SIGNED_IN')).toMatchObject({ status: 'later', params: { count: 1 } });
+        await prisma.user.updateMany({ where: { labId: f.labId, mustChangePassword: true }, data: { mustChangePassword: false } });
+        expect(find(await readiness.evaluate(f.labId), 'EVERYONE_SIGNED_IN')).toMatchObject({ status: 'ok', params: { count: 0 } });
+        // Someone invited who has not opened their link has not signed in yet either.
+        const invite = (extra = {}) => prisma.staffInvitation.create({ data: { id: randomUUID(), email: `${randomUUID()}@example.test`,
+            name: 'Invited', role: 'LAB_TECHNICIAN', labId: f.labId, tokenHash: randomUUID(), createdBy: f.manager.id,
+            expiresAt: new Date(Date.now() + 86400000), ...extra } });
+        await invite();
+        await invite({ isRevoked: true });
+        await invite({ isConsumed: true });
+        await invite({ expiresAt: new Date(Date.now() - 1000) });
+        expect(find(await readiness.evaluate(f.labId), 'EVERYONE_SIGNED_IN')).toMatchObject({ status: 'later', params: { count: 1, invited: 1 } });
         await prisma.user.update({ where: { id: f.manager.id }, data: { isActive: false } });
         expect(find(await readiness.evaluate(f.labId), 'PERSON_SIGNS').status).toBe('block');
     });
