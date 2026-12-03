@@ -688,6 +688,14 @@
     "registration": 1
   },
   {
+    "key": "GET /api/simple-qc/advice/:sampleId",
+    "registration": 1
+  },
+  {
+    "key": "GET /api/simple-qc/reference",
+    "registration": 1
+  },
+  {
     "key": "GET /api/spectral",
     "registration": 1
   },
@@ -1525,6 +1533,10 @@
   },
   {
     "key": "POST /api/samples/walkin",
+    "registration": 1
+  },
+  {
+    "key": "POST /api/simple-qc/reference",
     "registration": 1
   },
   {

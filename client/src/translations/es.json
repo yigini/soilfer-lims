@@ -3725,7 +3725,8 @@
       "qc_controlChartMinPoints": "Mínimo de puntos de referencia para gráficos de control",
       "inventory_technicianLotsStartQuarantined": "Los nuevos lotes preparados por técnicos empiezan en cuarentena",
       "equipment_technicianEventsRequireSignoff": "Los eventos de equipos de técnicos requieren validación del responsable",
-      "workflow_mode": "Versión del laboratorio (sencilla o completa)"
+      "workflow_mode": "Versión del laboratorio (sencilla o completa)",
+      "qc_simpleReferenceSample": "Muestra de referencia en la versión sencilla"
     },
     "title": "Políticas",
     "yes": "Sí",
@@ -3831,7 +3832,8 @@
       "BLOCK": "Bloquear",
       "ALLOW": "Permitir",
       "SIMPLE": "Versión sencilla",
-      "ADVANCED": "Versión completa"
+      "ADVANCED": "Versión completa",
+      "OPTIONAL": "Opcional"
     },
     "units": {
       "samples": "muestras",
@@ -3861,7 +3863,8 @@
       "qc_calibrationFailAction": "Elija la acción ante fallos de verificación inicial o continua de calibración y blancos de calibración.",
       "inventory_technicianLotsStartQuarantined": "Retiene los lotes nuevos preparados por técnicos hasta que un responsable los libere. Las recepciones de existencias de los responsables se mantienen iguales.",
       "equipment_technicianEventsRequireSignoff": "Registra los eventos de técnicos como pendientes de decisión del responsable. Los eventos fallidos siempre exigen esa decisión, en todos los perfiles.",
-      "workflow_mode": "La versión sencilla muestra un menú corto y tres funciones: responsable, analista y auditor. La versión completa muestra todos los módulos. Las dos usan los mismos datos, así que puede cambiar en cualquier momento."
+      "workflow_mode": "La versión sencilla muestra un menú corto y tres funciones: responsable, analista y auditor. La versión completa muestra todos los módulos. Las dos usan los mismos datos, así que puede cambiar en cualquier momento.",
+      "qc_simpleReferenceSample": "En la versión sencilla no hay lotes: el analista anota cada día lo que marcó la muestra de referencia del laboratorio. \"Obligatoria\" pide un motivo escrito del responsable para aceptar resultados sin lectura o con una lectura fuera del rango. \"Opcional\" solo pide el motivo cuando una lectura anotada falla. El blanco siempre es opcional."
     },
     "criticality": {
       "CRITICAL": "Crítico",
@@ -6544,6 +6547,64 @@
       "hintAuditor": "Usted dijo sí. El responsable hace el informe.",
       "hintManager": "El auditor dijo sí. Abra la muestra para hacer su informe.",
       "empty": "Ninguna muestra espera su informe."
+    }
+  },
+  "referenceSample": {
+    "title": "Muestra de referencia",
+    "lead": "Mida su suelo de referencia junto con las muestras de hoy y anote lo que marcó.",
+    "setting": {
+      "REQUIRED": "Su laboratorio pide una lectura por análisis cada día. Sin ella, el responsable debe escribir un motivo para aceptar los resultados.",
+      "OPTIONAL": "Su laboratorio no la pide, pero una lectura ayuda al responsable y al auditor a confiar en los resultados.",
+      "OFF": "Su laboratorio desactivó la comprobación con la muestra de referencia. Aun así puede anotar lecturas."
+    },
+    "none": "Sin lectura hoy",
+    "pass": "Dentro del rango ({percent}%)",
+    "fail": "Fuera del rango ({percent}%)",
+    "empty": "Ahora mismo no hay ningún análisis en la mesa.",
+    "yours": "usted tiene trabajo aquí",
+    "todayLine": "Valor conocido {expected}, marcó {measured}. Anotado por {name}.",
+    "again": "Medir otra vez",
+    "write": "Anotar lectura",
+    "formTitle": "Muestra de referencia para {analysis}, hoy",
+    "expected": "Valor conocido",
+    "measured": "Lo que marcó hoy",
+    "blank": "Blanco (si hizo uno)",
+    "note": "Nota (opcional)",
+    "save": "Guardar lectura",
+    "cancel": "Cancelar",
+    "savedPass": "Guardado. La lectura está dentro del rango, así que los resultados de hoy para este análisis se pueden aceptar.",
+    "savedFail": "Guardado. La lectura está fuera del rango ({percent}% del valor conocido). Revise el instrumento y mida otra vez, o avise al responsable.",
+    "failed": "No funcionó. Inténtelo de nuevo.",
+    "refused": {
+      "number": "Escriba un número en cada casilla que rellene.",
+      "zero": "El valor conocido no puede ser cero.",
+      "analysis": "Elija primero el análisis.",
+      "day": "Elija hoy o un día del último mes.",
+      "note": "Por favor, acorte la nota."
+    }
+  },
+  "simpleAdvice": {
+    "title": "Lo que notó el sistema",
+    "adviceOnly": "Es solo un consejo. Usted decide.",
+    "reference": "Muestra de referencia: valor conocido {expected}, marcó {measured} ({percent}%). Anotado por {name}.",
+    "managerReason": "El responsable lo aceptó y escribió:",
+    "needsReasonHelp": "Para aceptar estos resultados, pida al analista la lectura de la muestra de referencia o escriba su motivo en la casilla de abajo.",
+    "suggestion": {
+      "ACCEPT": "Se ve bien",
+      "LOOK_AGAIN": "Mírelo otra vez",
+      "NEEDS_REASON": "Necesita un motivo escrito"
+    },
+    "notes": {
+      "REFERENCE_FAILED": "La muestra de referencia marcó fuera del rango ese día.",
+      "REFERENCE_MISSING": "Nadie anotó la lectura de la muestra de referencia de ese día.",
+      "REFERENCE_NOT_RECORDED": "Sin lectura de la muestra de referencia ese día (su laboratorio no la pide).",
+      "BLANK_HIGH": "El blanco marcó más de lo que permite su laboratorio.",
+      "BATCH_QC": "Este resultado pertenece a un lote cuyo control de calidad no está aprobado.",
+      "OUTSIDE_TYPICAL_RANGE": "El valor está fuera del rango que su laboratorio suele ver.",
+      "BELOW_LOQ": "El valor está por debajo de lo que el método puede medir con confianza.",
+      "BELOW_LOD": "El valor está por debajo de lo que el método puede detectar.",
+      "ABOVE_RANGE": "El valor está por encima del rango calibrado.",
+      "OVERRIDE_APPROVED": "El valor estaba fuera del rango posible y el responsable lo permitió."
     }
   }
 }

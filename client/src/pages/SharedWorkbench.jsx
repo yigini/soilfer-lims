@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Hand, Lock, RefreshCw, Send, Undo2, Users } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
+import ReferenceSampleCard from '../components/simple/ReferenceSampleCard';
 
 // The shared workbench of the simple version. The manager passes work here, any
 // analyst takes it, and work that somebody took is locked to that person.
@@ -227,6 +228,8 @@ export default function SharedWorkbench() {
                     </ul>
                 )}
             </Section>
+
+            <ReferenceSampleCard refreshKey={board.mine.length + board.taken.length} />
 
             {release && (
                 <div className="rounded-lg border-2 border-amber-400 bg-sf-card p-4 space-y-3" role="dialog" aria-labelledby="release-title" data-testid="shared-release">

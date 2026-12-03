@@ -27,6 +27,8 @@ import StorageMovementModal from '../components/sample/StorageMovementModal';
 import EvidenceInspectionModal from '../components/sample/EvidenceInspectionModal';
 import SampleContainersPanel from '../components/sample/SampleContainersPanel';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
+import SimpleAdvice from '../components/simple/SimpleAdvice';
+import { useLabMode } from '../context/LabModeContext';
 
 import {
     ArrowLeft,
@@ -76,6 +78,7 @@ const resolveClientSubmitter = (workspace, sample) => {
 const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
     const getAnalysisDisplayName = useAnalysisNames();
     const { id } = useParams();
+    const simpleLab = Boolean((useLabMode() || {}).simple);
     const navigate = useNavigate();
     const location = useLocation();
     const { token, user, hasPermission } = useAuth();
@@ -1294,6 +1297,8 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                         </div>
                                     ))}
                                 </div>
+
+                                {simpleLab && isManager && <SimpleAdvice sampleId={sample?.id || id} refreshKey={workItems.filter(item => item.status === 'SUBMITTED').length} />}
 
                                 {/* Confirmation & Bulk Accept */}
                                 {isManager && (

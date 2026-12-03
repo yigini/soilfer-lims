@@ -3725,7 +3725,8 @@
       "qc_controlChartMinPoints": "Minimum control-chart baseline points",
       "inventory_technicianLotsStartQuarantined": "New technician-prepared lots start in quarantine",
       "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off",
-      "workflow_mode": "Laboratory version (simple or full)"
+      "workflow_mode": "Laboratory version (simple or full)",
+      "qc_simpleReferenceSample": "Reference sample on the simple version"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -3831,7 +3832,8 @@
       "BLOCK": "Block",
       "ALLOW": "Allow",
       "SIMPLE": "Simple version",
-      "ADVANCED": "Full version"
+      "ADVANCED": "Full version",
+      "OPTIONAL": "Optional"
     },
     "units": {
       "samples": "samples",
@@ -3861,7 +3863,8 @@
       "qc_calibrationFailAction": "Choose the action for failed initial or continuing calibration verification and calibration blanks.",
       "inventory_technicianLotsStartQuarantined": "Hold newly prepared technician lots until a manager releases them. Manager stock receipts are unchanged.",
       "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset.",
-      "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time."
+      "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time.",
+      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional."
     },
     "criticality": {
       "CRITICAL": "Critical",
@@ -6544,6 +6547,64 @@
       "hintAuditor": "You said yes. The manager makes the report.",
       "hintManager": "The auditor said yes. Open the sample to make its report.",
       "empty": "No sample is waiting for its report."
+    }
+  },
+  "referenceSample": {
+    "title": "Reference sample",
+    "lead": "Measure your reference soil with today's samples and write down what it read.",
+    "setting": {
+      "REQUIRED": "Your lab asks for one reading per analysis each day. Without it, the manager must write a reason to accept the results.",
+      "OPTIONAL": "Your lab does not ask for it, but a reading helps the manager and the auditor trust the results.",
+      "OFF": "Your lab switched the reference sample check off. You can still write readings down."
+    },
+    "none": "No reading today",
+    "pass": "In range ({percent}%)",
+    "fail": "Out of range ({percent}%)",
+    "empty": "No analysis is on the bench right now.",
+    "yours": "you have work here",
+    "todayLine": "Known value {expected}, read {measured}. Written by {name}.",
+    "again": "Measure again",
+    "write": "Write reading",
+    "formTitle": "Reference sample for {analysis}, today",
+    "expected": "Known value",
+    "measured": "What it read today",
+    "blank": "Blank (if you ran one)",
+    "note": "Note (optional)",
+    "save": "Save reading",
+    "cancel": "Cancel",
+    "savedPass": "Saved. The reading is in range, so today's results for this analysis can be accepted.",
+    "savedFail": "Saved. The reading is out of range ({percent}% of the known value). Check the instrument and measure it again, or tell the manager.",
+    "failed": "That did not work. Please try again.",
+    "refused": {
+      "number": "Write a number in each box you fill in.",
+      "zero": "The known value cannot be zero.",
+      "analysis": "Choose the analysis first.",
+      "day": "Choose today or a day in the last month.",
+      "note": "Please keep the note shorter."
+    }
+  },
+  "simpleAdvice": {
+    "title": "What the system noticed",
+    "adviceOnly": "Advice only. You decide.",
+    "reference": "Reference sample: known value {expected}, read {measured} ({percent}%). Written by {name}.",
+    "managerReason": "The manager accepted it and wrote:",
+    "needsReasonHelp": "To accept these results, ask the analyst for the reference sample reading, or write your reason in the box below.",
+    "suggestion": {
+      "ACCEPT": "Looks fine",
+      "LOOK_AGAIN": "Look again",
+      "NEEDS_REASON": "Needs a written reason"
+    },
+    "notes": {
+      "REFERENCE_FAILED": "The reference sample read out of range that day.",
+      "REFERENCE_MISSING": "No reference sample reading was written down for that day.",
+      "REFERENCE_NOT_RECORDED": "No reference sample reading that day (your lab does not ask for one).",
+      "BLANK_HIGH": "The blank read higher than your lab allows.",
+      "BATCH_QC": "This result belongs to a batch whose QC is not passed.",
+      "OUTSIDE_TYPICAL_RANGE": "The value is outside the range your lab usually sees.",
+      "BELOW_LOQ": "The value is below what the method can measure reliably.",
+      "BELOW_LOD": "The value is below what the method can detect.",
+      "ABOVE_RANGE": "The value is above the calibrated range.",
+      "OVERRIDE_APPROVED": "The value was outside the possible range and the manager allowed it."
     }
   }
 }
