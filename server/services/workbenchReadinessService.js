@@ -173,8 +173,12 @@ async function resolveEquipmentRequirement(db, item, labId) {
 
 async function eligibleEquipmentForItem(db, item, labId, options = {}) {
     const requirement = await resolveEquipmentRequirement(db, item, labId);
-    const assets = requirement.eligibleIds.length ? await db.equipmentAsset.findMany({
-        where: { id: { in: requirement.eligibleIds }, labId, status: 'IN_SERVICE' }, include: { qualification: true }
+    // #522: when no instrument is linked to this analysis yet, offer every in-service
+    // instrument of the lab instead of an empty list. Readiness already accepts any
+    // instrument while the eligibility list is empty; a linked list still narrows it.
+    const assets = labId ? await db.equipmentAsset.findMany({
+        where: { ...(requirement.eligibleIds.length ? { id: { in: requirement.eligibleIds } } : {}), labId, status: 'IN_SERVICE' },
+        include: { qualification: true }, orderBy: { name: 'asc' }
     }) : [];
     const views = await Promise.all(assets.map(asset => require('./equipmentQualificationService').equipmentView(asset, { db, ...options })));
     return { requirement, eligibleEquipment: views.map(asset => ({ id: asset.id, labId: asset.labId, name: asset.name,
