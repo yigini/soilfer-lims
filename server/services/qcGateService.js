@@ -95,6 +95,10 @@ async function forResult(result, options = {}) {
         const { governingItems, linkedBatchIds } = require('./reportResultGovernance');
         const governing = governingItems(result, items);
         const ids = linkedBatchIds(result, items);
+        // Simple mode: a result in no batch is checked against the day's reference sample
+        // reading instead, because a simple laboratory has no batches to evaluate.
+        const simpleReference = require('./simpleReferenceService');
+        if (!ids.length && await simpleReference.appliesTo(db, sample)) return await simpleReference.gateFor(db, sample, result, governing);
         const batches = options.qcBatches || (ids.length ? await db.batch.findMany({ where: { id: { in: ids } }, include: QC_RUN_INCLUDE }) : []);
         const contributions = [];
         for (const id of ids.length ? ids : [null]) {

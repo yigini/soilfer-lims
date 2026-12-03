@@ -16,6 +16,13 @@ add('POST /api/reports/generate/:sampleId', '/api/reports/generate/{sampleA}', {
 cases.push({ key: 'GET /api/auditor/release', path: '/api/auditor/release', protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
 cases.push({ key: 'POST /api/auditor/release', path: '/api/auditor/release', body: { sampleIds: ['{sampleA}'], decision: 'OK' },
     protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
+// Simple mode: the reference sample and the advice. Same documented refusal as the auditor's OK;
+// a simple-mode laboratory being refused another laboratory's sample is covered in
+// simple_mode_reference_sample.test.js.
+cases.push({ key: 'GET /api/simple-qc/reference', path: '/api/simple-qc/reference', protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
+cases.push({ key: 'POST /api/simple-qc/reference', path: '/api/simple-qc/reference', body: { analysis: 'PH_H2O', expected: 6.5, measured: 6.5 },
+    protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
+cases.push({ key: 'GET /api/simple-qc/advice/:sampleId', path: '/api/simple-qc/advice/{sampleA}', protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
 add('POST /api/reports/:reportId/share', `${published}/share`, { expiresInDays: 1 });
 add('POST /api/reports/links/:linkId/revoke', '/api/reports/links/{shareA}/revoke', {});
 for (const suffix of ['', '/pdf']) cases.push({ key: `GET /api/reports/public/:token${suffix}`,

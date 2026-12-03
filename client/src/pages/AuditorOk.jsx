@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
+import SimpleAdvice from '../components/simple/SimpleAdvice';
 
 // The auditor's OK of the simple version. The auditor says yes or no to each sample
 // the manager approved; a report can only be made after a yes. The manager sees the
@@ -186,6 +187,7 @@ export default function AuditorOk() {
                                             </div>
                                         )}
                                     </div>
+                                    <SimpleAdvice sampleId={row.sampleId} compact />
                                     {refusing?.sampleId === row.sampleId && (
                                         <div className="space-y-2" data-testid="auditor-no-reason">
                                             <label className="block text-sm font-semibold" htmlFor={`no-${row.sampleId}`}>{t('auditorOk.whyNo', 'Why not? The manager reads this.')}</label>

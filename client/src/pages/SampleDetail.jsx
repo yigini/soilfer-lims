@@ -27,6 +27,7 @@ import StorageMovementModal from '../components/sample/StorageMovementModal';
 import EvidenceInspectionModal from '../components/sample/EvidenceInspectionModal';
 import SampleContainersPanel from '../components/sample/SampleContainersPanel';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
+import SimpleAdvice from '../components/simple/SimpleAdvice';
 
 import {
     ArrowLeft,
@@ -1323,6 +1324,8 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                         </div>
                                     ))}
                                 </div>
+
+                                {isManager && <SimpleAdvice whenSimple sampleId={sample?.id || id} refreshKey={workItems.filter(item => item.status === 'SUBMITTED').length} />}
 
                                 {/* Confirmation & Bulk Accept */}
                                 {isManager && (

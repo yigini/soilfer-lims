@@ -3737,7 +3737,8 @@
       "qc_controlChartMinPoints": "Nombre minimal de points pour les cartes de contrôle",
       "inventory_technicianLotsStartQuarantined": "Les nouveaux lots préparés par les techniciens commencent en quarantaine",
       "equipment_technicianEventsRequireSignoff": "Validation du responsable requise pour les événements d'équipement des techniciens",
-      "workflow_mode": "Version du laboratoire (simple ou complète)"
+      "workflow_mode": "Version du laboratoire (simple ou complète)",
+      "qc_simpleReferenceSample": "Échantillon de référence dans la version simple"
     },
     "title": "Politiques",
     "yes": "Oui",
@@ -3843,7 +3844,8 @@
       "BLOCK": "Bloquer",
       "ALLOW": "Autoriser",
       "SIMPLE": "Version simple",
-      "ADVANCED": "Version complète"
+      "ADVANCED": "Version complète",
+      "OPTIONAL": "Facultatif"
     },
     "units": {
       "samples": "échantillons",
@@ -3873,7 +3875,8 @@
       "qc_calibrationFailAction": "Choisir l’action après un échec de vérification initiale ou continue de l’étalonnage ou d’un blanc d’étalonnage.",
       "inventory_technicianLotsStartQuarantined": "Bloque les nouveaux lots préparés par les techniciens jusqu'à leur libération par un responsable. Les réceptions de stock des responsables sont inchangées.",
       "equipment_technicianEventsRequireSignoff": "Enregistre les événements des techniciens dans l'attente d'une décision du responsable. Les échecs nécessitent toujours cette décision, quel que soit le profil.",
-      "workflow_mode": "La version simple affiche un menu court et trois fonctions : responsable, analyste et auditeur. La version complète affiche tous les modules. Les deux utilisent les mêmes données, vous pouvez donc changer à tout moment."
+      "workflow_mode": "La version simple affiche un menu court et trois fonctions : responsable, analyste et auditeur. La version complète affiche tous les modules. Les deux utilisent les mêmes données, vous pouvez donc changer à tout moment.",
+      "qc_simpleReferenceSample": "La version simple n'a pas de lots : chaque jour, l'analyste note ce qu'a donné l'échantillon de référence du laboratoire. « Obligatoire » demande au responsable un motif écrit pour accepter des résultats sans lecture ou avec une lecture hors plage. « Facultatif » ne demande le motif que lorsqu'une lecture notée échoue. Le blanc est toujours facultatif."
     },
     "criticality": {
       "CRITICAL": "Critique",
@@ -6569,6 +6572,64 @@
       "hintAuditor": "Vous avez dit oui. Le responsable fait le rapport.",
       "hintManager": "L'auditeur a dit oui. Ouvrez l'échantillon pour faire son rapport.",
       "empty": "Aucun échantillon n'attend son rapport."
+    }
+  },
+  "referenceSample": {
+    "title": "Échantillon de référence",
+    "lead": "Mesurez votre sol de référence avec les échantillons du jour et notez ce qu'il a donné.",
+    "setting": {
+      "REQUIRED": "Votre laboratoire demande une lecture par analyse chaque jour. Sans elle, le responsable doit écrire un motif pour accepter les résultats.",
+      "OPTIONAL": "Votre laboratoire ne la demande pas, mais une lecture aide le responsable et l'auditeur à faire confiance aux résultats.",
+      "OFF": "Votre laboratoire a désactivé le contrôle par l'échantillon de référence. Vous pouvez quand même noter des lectures."
+    },
+    "none": "Pas de lecture aujourd'hui",
+    "pass": "Dans la plage ({percent} %)",
+    "fail": "Hors plage ({percent} %)",
+    "empty": "Aucune analyse n'est sur la paillasse pour le moment.",
+    "yours": "vous avez du travail ici",
+    "todayLine": "Valeur connue {expected}, lu {measured}. Noté par {name}.",
+    "again": "Mesurer à nouveau",
+    "write": "Noter la lecture",
+    "formTitle": "Échantillon de référence pour {analysis}, aujourd'hui",
+    "expected": "Valeur connue",
+    "measured": "Ce qu'il a donné aujourd'hui",
+    "blank": "Blanc (si vous en avez fait un)",
+    "note": "Note (facultatif)",
+    "save": "Enregistrer la lecture",
+    "cancel": "Annuler",
+    "savedPass": "Enregistré. La lecture est dans la plage, donc les résultats du jour pour cette analyse peuvent être acceptés.",
+    "savedFail": "Enregistré. La lecture est hors plage ({percent} % de la valeur connue). Vérifiez l'instrument et mesurez à nouveau, ou prévenez le responsable.",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "refused": {
+      "number": "Écrivez un nombre dans chaque case que vous remplissez.",
+      "zero": "La valeur connue ne peut pas être zéro.",
+      "analysis": "Choisissez d'abord l'analyse.",
+      "day": "Choisissez aujourd'hui ou un jour du dernier mois.",
+      "note": "Merci de raccourcir la note."
+    }
+  },
+  "simpleAdvice": {
+    "title": "Ce que le système a remarqué",
+    "adviceOnly": "Ce n'est qu'un conseil. Vous décidez.",
+    "reference": "Échantillon de référence : valeur connue {expected}, lu {measured} ({percent} %). Noté par {name}.",
+    "managerReason": "Le responsable l'a accepté et a écrit :",
+    "needsReasonHelp": "Pour accepter ces résultats, demandez à l'analyste la lecture de l'échantillon de référence, ou écrivez votre motif dans la case ci-dessous.",
+    "suggestion": {
+      "ACCEPT": "Semble correct",
+      "LOOK_AGAIN": "À revoir",
+      "NEEDS_REASON": "Demande un motif écrit"
+    },
+    "notes": {
+      "REFERENCE_FAILED": "L'échantillon de référence était hors plage ce jour-là.",
+      "REFERENCE_MISSING": "Aucune lecture de l'échantillon de référence n'a été notée pour ce jour-là.",
+      "REFERENCE_NOT_RECORDED": "Pas de lecture de l'échantillon de référence ce jour-là (votre laboratoire n'en demande pas).",
+      "BLANK_HIGH": "Le blanc a donné plus que ce que votre laboratoire autorise.",
+      "BATCH_QC": "Ce résultat appartient à un lot dont le contrôle qualité n'est pas validé.",
+      "OUTSIDE_TYPICAL_RANGE": "La valeur est en dehors de la plage que votre laboratoire voit habituellement.",
+      "BELOW_LOQ": "La valeur est en dessous de ce que la méthode peut mesurer de façon fiable.",
+      "BELOW_LOD": "La valeur est en dessous de ce que la méthode peut détecter.",
+      "ABOVE_RANGE": "La valeur est au-dessus de la plage étalonnée.",
+      "OVERRIDE_APPROVED": "La valeur était en dehors de la plage possible et le responsable l'a autorisée."
     }
   }
 }
