@@ -1627,7 +1627,8 @@
       "qc_controlChartMinPoints": "Minimum control-chart baseline points",
       "inventory_technicianLotsStartQuarantined": "New technician-prepared lots start in quarantine",
       "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off",
-      "workflow_mode": "Laboratory version (simple or full)"
+      "workflow_mode": "Laboratory version (simple or full)",
+      "qc_simpleReferenceSample": "Reference sample on the simple version"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -1733,7 +1734,8 @@
       "BLOCK": "Block",
       "ALLOW": "Allow",
       "SIMPLE": "Simple version",
-      "ADVANCED": "Full version"
+      "ADVANCED": "Full version",
+      "OPTIONAL": "Optional"
     },
     "units": {
       "samples": "samples",
@@ -1763,7 +1765,8 @@
       "qc_calibrationFailAction": "Choose the action for failed initial or continuing calibration verification and calibration blanks.",
       "inventory_technicianLotsStartQuarantined": "Hold newly prepared technician lots until a manager releases them. Manager stock receipts are unchanged.",
       "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset.",
-      "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time."
+      "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time.",
+      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional."
     },
     "criticality": {
       "CRITICAL": "Critical",
