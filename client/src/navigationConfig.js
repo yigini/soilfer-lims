@@ -16,6 +16,10 @@
 // data is behind both versions, and the full version brings them back at once.
 export const SIMPLE_MODE_HIDDEN_PATHS = Object.freeze(['/data-results', '/spectral-library', '/inventory', '/admin/labs', '/admin']);
 
+// Wave 1 #15: the desktop menu and the phone menu use the same two rules.
+export const showsSharedWorkbench = (user, simple) => Boolean(simple && user?.labId && ['LAB_MANAGER', 'LAB_TECHNICIAN'].includes(user?.role));
+export const showsAuditorOk = (user, simple) => Boolean(simple && user?.labId && ['AUDIT_USER', 'LAB_MANAGER'].includes(user?.role));
+
 export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
     const {
         LayoutDashboard,
@@ -52,7 +56,7 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
     navItems.push({ icon: TestTube2, label: t('nav.samples', 'Samples'), path: '/samples' });
 
     // Simple version only: the manager passes work to one shared workbench and any analyst takes it.
-    if (options.simple && user?.labId && ['LAB_MANAGER', 'LAB_TECHNICIAN'].includes(user?.role)) {
+    if (showsSharedWorkbench(user, options.simple)) {
         navItems.push({ icon: ClipboardList, label: t('nav.sharedWorkbench', 'Shared workbench'), path: '/shared-workbench' });
     }
 
@@ -73,7 +77,7 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
     }
 
     // Simple version only: the auditor says yes or no before a report; the manager follows it up.
-    if (options.simple && user?.labId && ['AUDIT_USER', 'LAB_MANAGER'].includes(user?.role)) {
+    if (showsAuditorOk(user, options.simple)) {
         navItems.push({ icon: ShieldAlert, label: t('nav.auditorOk', "Auditor's OK"), path: '/auditor-ok' });
     }
 

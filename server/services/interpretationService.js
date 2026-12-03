@@ -277,8 +277,9 @@ function interpretParameter(param, value, unit = '', options = {}) {
             param: pCode,
             normalizedValue: null,
             unit: norm.standardUnit || unit,
-            rating: 'NORMAL',
-            label: 'Normal',
+            // Wave 1 #3: nothing was assessed, so never call it normal.
+            rating: 'NOT_ASSESSED',
+            label: null,
             advisory: norm.unrecognizedUnit ? `Unrecognized unit '${norm.unrecognizedUnit}'; raw result presented without interpretation.` : 'No numerical result recorded.'
         };
     }
@@ -301,9 +302,9 @@ function interpretParameter(param, value, unit = '', options = {}) {
         param: pCode,
         normalizedValue: norm.normalizedValue,
         unit: norm.standardUnit,
-        rating: 'NORMAL',
-        label: 'Normal',
-        advisory: 'Measured within standard physiological expectations.'
+        rating: 'NOT_ASSESSED',
+        label: null,
+        advisory: null
     };
 }
 

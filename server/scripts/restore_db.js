@@ -8,17 +8,58 @@ const { verifyBackup } = require('./verify_backup');
 /**
  * Restores a SoilFER-LIMS SQLite database from a backup file (.db or .db.gz).
  *
- * Procedure:
- * 1. Verifies the backup archive integrity before touching the target.
- * 2. If the target database exists, creates a pre-restore safety snapshot.
- * 3. Removes stale WAL (-wal) and shared-memory (-shm) files to prevent stale state.
- * 4. Safely unpacks and copies the verified database to the target location.
- * 5. Re-verifies integrity of the restored database in place.
+ * Procedure (wave 1 #5: the live database is never touched until the new one
+ * has passed every check, and it is put back if the swap fails):
+ * 1. Verifies the backup archive integrity.
+ * 2. Unpacks it to a staging file next to the target.
+ * 3. Checks the staged copy (integrity, foreign keys) and rotates its data
+ *    exchange epoch, all before the live database changes.
+ * 4. Snapshots the live database and its WAL/SHM files.
+ * 5. Swaps the staged copy into place. If anything fails, the snapshot is put back.
  *
  * @param {string} backupPath Path to the source .db or .db.gz backup file
  * @param {string} [customTargetPath] Optional destination DB path
  * @returns {Promise<{ success: boolean, preRestoreBackup?: string, targetPath: string, error?: string }>}
  */
+const SIDECARS = ['-wal', '-shm'];
+
+function checkStagedDatabase(stagingPath, targetDbPath) {
+    const db = new Database(stagingPath, { fileMustExist: true });
+    try {
+        const integrity = db.pragma('integrity_check');
+        const isOk = Array.isArray(integrity) && integrity.length > 0 && integrity[0].integrity_check === 'ok';
+        if (!isOk) throw new Error(`Integrity check failed on the staged copy of ${targetDbPath}`);
+        const fkCheck = db.pragma('foreign_key_check');
+        if (Array.isArray(fkCheck) && fkCheck.length > 0) {
+            throw new Error(`Foreign key check failed on the staged copy of ${targetDbPath}: ${JSON.stringify(fkCheck)}`);
+        }
+        // Invalidate the data exchange epoch if exchange tables are present (Issue #140 / NSIS runbook R5/R10)
+        let epochRotated = false;
+        const hasExchangeMeta = db.prepare("SELECT count(*) as count FROM sqlite_master WHERE type='table' AND name='_exchange_meta'").get();
+        if (hasExchangeMeta && hasExchangeMeta.count > 0) {
+            process.env.DATABASE_PATH = targetDbPath;
+            const { rotateEpoch, ensureTriggers } = require('../services/exchangeStateService');
+            try {
+                const result = rotateEpoch(db, 'STOPPED_WRITER_RESTORE');
+                ensureTriggers(db);
+                epochRotated = true;
+                console.log(`[RESTORE] Rotated data exchange epoch to invalidate prior cursors: ${result.currentEpoch}`);
+            } catch (epochErr) {
+                throw new Error(`Data exchange epoch rotation failed: ${epochErr.message}`);
+            }
+        }
+        // Fold any WAL writes into the staged file so it is complete on its own.
+        if (String(db.pragma('journal_mode', { simple: true })).toLowerCase() === 'wal') db.pragma('wal_checkpoint(TRUNCATE)');
+        return { epochRotated };
+    } finally {
+        db.close();
+    }
+}
+
+function removeFile(file) {
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+}
+
 async function restoreBackup(backupPath, customTargetPath) {
     if (!backupPath) {
         throw new Error('No backup archive path provided.');
@@ -40,118 +81,85 @@ async function restoreBackup(backupPath, customTargetPath) {
     }
     console.log(`[RESTORE] Source backup is valid. Users: ${preCheck.tables.userCount}, Samples: ${preCheck.tables.sampleCount}`);
 
-    // Ensure target directory exists
     const targetDir = path.dirname(targetDbPath);
     if (!fs.existsSync(targetDir)) {
         fs.mkdirSync(targetDir, { recursive: true });
     }
 
-    // 2. Create pre-restore safety backup if target exists
+    // 2-3. Unpack and check a staging copy. The live database is untouched so far.
+    const stagingPath = `${targetDbPath}.staging_${Date.now()}`;
+    let epochRotated = false;
+    try {
+        if (resolvedBackup.endsWith('.gz')) {
+            await pipeline(fs.createReadStream(resolvedBackup), zlib.createGunzip(), fs.createWriteStream(stagingPath));
+        } else {
+            fs.copyFileSync(resolvedBackup, stagingPath);
+        }
+        const stagingCheck = await verifyBackup(stagingPath);
+        if (!stagingCheck.valid) {
+            throw new Error(`Staged restoration file corrupted: ${stagingCheck.error}`);
+        }
+        ({ epochRotated } = checkStagedDatabase(stagingPath, targetDbPath));
+    } catch (err) {
+        for (const file of [stagingPath, ...SIDECARS.map(suffix => stagingPath + suffix)]) {
+            try { removeFile(file); } catch (_) {}
+        }
+        console.error(`[RESTORE] ERROR: Restoration failed before the live database was touched: ${err.message}`);
+        throw err;
+    }
+
+    // 4. Snapshot the live database and its sidecars.
     let preRestoreBackup = null;
+    const snapshots = [];
     if (fs.existsSync(targetDbPath)) {
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
         preRestoreBackup = `${targetDbPath}.pre_restore_${timestamp}.bak`;
         console.log(`[RESTORE] Creating safety snapshot of current database: ${preRestoreBackup}`);
         fs.copyFileSync(targetDbPath, preRestoreBackup);
-
-        // Also preserve existing WAL and SHM sidecars as recovery artifacts
-        const walFile = `${targetDbPath}-wal`;
-        const shmFile = `${targetDbPath}-shm`;
-        if (fs.existsSync(walFile)) {
-            const walBak = `${targetDbPath}.pre_restore_${timestamp}.wal.bak`;
-            console.log(`[RESTORE] Preserving safety snapshot of WAL file: ${walBak}`);
-            fs.copyFileSync(walFile, walBak);
-        }
-        if (fs.existsSync(shmFile)) {
-            const shmBak = `${targetDbPath}.pre_restore_${timestamp}.shm.bak`;
-            console.log(`[RESTORE] Preserving safety snapshot of SHM file: ${shmBak}`);
-            fs.copyFileSync(shmFile, shmBak);
+        snapshots.push([targetDbPath, preRestoreBackup]);
+        for (const suffix of SIDECARS) {
+            const live = targetDbPath + suffix;
+            if (!fs.existsSync(live)) continue;
+            const copy = `${targetDbPath}.pre_restore_${timestamp}${suffix.replace('-', '.')}.bak`;
+            console.log(`[RESTORE] Preserving safety snapshot of ${suffix.slice(1).toUpperCase()} file: ${copy}`);
+            fs.copyFileSync(live, copy);
+            snapshots.push([live, copy]);
         }
     }
 
-    // 3. Clean up existing WAL and SHM files (already preserved in safety snapshots)
-    const walFile = `${targetDbPath}-wal`;
-    const shmFile = `${targetDbPath}-shm`;
-    if (fs.existsSync(walFile)) {
-        try { fs.unlinkSync(walFile); console.log(`[RESTORE] Removed stale WAL file: ${walFile}`); } catch (e) {
-            console.warn(`[RESTORE] Warning: Could not remove WAL file: ${e.message}`);
-        }
-    }
-    if (fs.existsSync(shmFile)) {
-        try { fs.unlinkSync(shmFile); console.log(`[RESTORE] Removed stale SHM file: ${shmFile}`); } catch (e) {
-            console.warn(`[RESTORE] Warning: Could not remove SHM file: ${e.message}`);
-        }
-    }
-
-    // 4. Extract/copy to a temporary staging file first
-    const stagingPath = `${targetDbPath}.staging_${Date.now()}`;
+    // 5. Swap the checked copy into place; put the original back if anything fails.
     try {
-        if (resolvedBackup.endsWith('.gz')) {
-            const sourceStream = fs.createReadStream(resolvedBackup);
-            const gunzipStream = zlib.createGunzip();
-            const destinationStream = fs.createWriteStream(stagingPath);
-            await pipeline(sourceStream, gunzipStream, destinationStream);
-        } else {
-            fs.copyFileSync(resolvedBackup, stagingPath);
-        }
-
-        // Verify staging file before overwriting target
-        const stagingCheck = await verifyBackup(stagingPath);
-        if (!stagingCheck.valid) {
-            throw new Error(`Staged restoration file corrupted: ${stagingCheck.error}`);
-        }
-
-        // Replace target DB with staged copy
-        fs.copyFileSync(stagingPath, targetDbPath);
-        fs.unlinkSync(stagingPath);
-
-        // 5. Final integrity verification on restored DB
+        for (const suffix of SIDECARS) removeFile(targetDbPath + suffix);
+        fs.renameSync(stagingPath, targetDbPath);
         const db = new Database(targetDbPath, { fileMustExist: true });
-        const integrity = db.pragma('integrity_check');
-        const isOk = Array.isArray(integrity) && integrity.length > 0 && integrity[0].integrity_check === 'ok';
-        if (!isOk) {
-            db.close();
-            throw new Error(`Post-restore integrity check failed on ${targetDbPath}`);
-        }
-
-        const fkCheck = db.pragma('foreign_key_check');
-        if (Array.isArray(fkCheck) && fkCheck.length > 0) {
-            db.close();
-            throw new Error(`Post-restore foreign key check failed on ${targetDbPath}: ${JSON.stringify(fkCheck)}`);
-        }
-
-        // 6. Invalidate data exchange epoch if exchange tables are present (Issue #140 / NSIS runbook R5/R10)
-        let epochRotated = false;
-        const hasExchangeMeta = db.prepare("SELECT count(*) as count FROM sqlite_master WHERE type='table' AND name='_exchange_meta'").get();
-        if (hasExchangeMeta && hasExchangeMeta.count > 0) {
-            process.env.DATABASE_PATH = targetDbPath;
-            const { rotateEpoch, ensureTriggers } = require('../services/exchangeStateService');
-            try {
-                const result = rotateEpoch(db, 'STOPPED_WRITER_RESTORE');
-                ensureTriggers(db);
-                epochRotated = true;
-                console.log(`[RESTORE] Successfully rotated data exchange epoch to invalidate prior cursors: ${result.currentEpoch}`);
-            } catch (epochErr) {
-                db.close();
-                throw new Error(`Data exchange epoch rotation failed: ${epochErr.message}`);
+        try {
+            const integrity = db.pragma('integrity_check');
+            if (!(Array.isArray(integrity) && integrity[0]?.integrity_check === 'ok')) {
+                throw new Error(`Post-restore integrity check failed on ${targetDbPath}`);
             }
+        } finally {
+            db.close();
         }
-        db.close();
-
-        console.log(`[RESTORE] SUCCESS: Database successfully restored to ${targetDbPath}`);
-        return {
-            success: true,
-            preRestoreBackup,
-            targetPath: targetDbPath,
-            epochRotated
-        };
     } catch (err) {
-        if (fs.existsSync(stagingPath)) {
-            try { fs.unlinkSync(stagingPath); } catch (_) {}
+        console.error(`[RESTORE] ERROR: Swap failed, putting the original database back: ${err.message}`);
+        try {
+            removeFile(stagingPath);
+            for (const suffix of SIDECARS) removeFile(targetDbPath + suffix);
+            if (snapshots.length) for (const [live, copy] of snapshots) fs.copyFileSync(copy, live);
+            else removeFile(targetDbPath);
+        } catch (rollbackErr) {
+            console.error(`[RESTORE] CRITICAL: Could not put the original back. Snapshot: ${preRestoreBackup}. ${rollbackErr.message}`);
         }
-        console.error(`[RESTORE] ERROR: Restoration failed: ${err.message}`);
         throw err;
     }
+
+    console.log(`[RESTORE] SUCCESS: Database successfully restored to ${targetDbPath}`);
+    return {
+        success: true,
+        preRestoreBackup,
+        targetPath: targetDbPath,
+        epochRotated
+    };
 }
 
 if (require.main === module) {

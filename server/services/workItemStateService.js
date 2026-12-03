@@ -168,7 +168,8 @@ async function transitionWorkItem(workItemId, requestedStatus, actor, reason = n
             // Re-acceptance clears the former assignee under its private intake
             // capability. Draft reverts and same-state edits are not assignments.
             if (assignment && current !== 'CANCELLED') {
-                if (!['ACCEPTED', 'PROCESSING'].includes(workflow.normalizeSampleState(sample.status))) {
+                // Wave 1 #11: analyses still waiting on a partly submitted sample can be assigned.
+                if (!['ACCEPTED', 'PROCESSING', 'SUBMITTED_PARTIAL'].includes(workflow.normalizeSampleState(sample.status))) {
                     throw new TransitionError('Accept the sample before assignment.', 409, 'SAMPLE_NOT_ASSIGNABLE');
                 }
                 await require('./sampleHoldService').assertNotHeld(client, sample);

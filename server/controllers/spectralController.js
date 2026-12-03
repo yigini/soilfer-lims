@@ -16,6 +16,22 @@ if (!fs.existsSync(UPLOADS_SPECTRA_DIR)) {
 }
 
 const UPLOADS_STAGING_DIR = path.join(require('../utils/uploadFiles').uploadsRoot(), 'staging');
+
+// Wave 1 #6: a staged manifest folder is a plain folder directly inside the staging area.
+function stagedManifestDir(manifestId) {
+    if (typeof manifestId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(manifestId)) return null;
+    const root = path.resolve(UPLOADS_STAGING_DIR);
+    const dir = path.resolve(root, manifestId);
+    if (path.dirname(dir) !== root) return null;
+    try {
+        const stat = fs.lstatSync(dir);
+        if (!stat.isDirectory() || stat.isSymbolicLink()) return null;
+        if (path.dirname(fs.realpathSync(dir)) !== fs.realpathSync(root)) return null;
+    } catch {
+        return dir; // Missing folders are reported as MANIFEST_NOT_FOUND below.
+    }
+    return dir;
+}
 if (!fs.existsSync(UPLOADS_STAGING_DIR)) {
     try { fs.mkdirSync(UPLOADS_STAGING_DIR, { recursive: true }); } catch (e) {}
 }
@@ -730,6 +746,12 @@ exports.commitBatch = async (req, res) => {
             return res.status(400).json({ error: 'MANIFEST_ID_REQUIRED', message: 'manifestId is required for batch commit.' });
         }
 
+        // Wave 1 #6: the manifest id names one folder directly inside the staging
+        // area. Anything else (a path, '..', a link) could point the clean-up
+        // delete at a folder outside the upload area.
+        if (!stagedManifestDir(manifestId)) {
+            return res.status(400).json({ error: 'MANIFEST_ID_INVALID', message: 'manifestId is not a staged upload.' });
+        }
         const manifestPath = path.join(UPLOADS_STAGING_DIR, manifestId, 'manifest.json');
         if (!fs.existsSync(manifestPath)) {
             return res.status(404).json({ error: 'MANIFEST_NOT_FOUND', message: 'Staged manifest not found or expired.' });
@@ -779,7 +801,7 @@ exports.commitBatch = async (req, res) => {
             errors: []
         };
 
-        const manifestDir = path.join(UPLOADS_STAGING_DIR, manifestId);
+        const manifestDir = stagedManifestDir(manifestId);
         const committedEntries = { ...manifest.committedEntries };
         const settledEntries = { ...manifest.settledEntries };
         const entryKey = item => String(item.id || item.filename);

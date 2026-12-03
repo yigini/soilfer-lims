@@ -19,7 +19,9 @@ const { getAnalysisName } = require('./analysisService');
 const STATES = workflow.WORK_ITEM_STATES;
 // Work a person holds: these rows are shown as taken, with the holder's name.
 const HELD_STATES = [STATES.ASSIGNED, STATES.IN_PROGRESS, STATES.COMPLETED, STATES.REPEAT_REQUIRED];
-const OPEN_SAMPLE_STATES = [workflow.SAMPLE_STATES.ACCEPTED, workflow.SAMPLE_STATES.PROCESSING];
+// Wave 1 #11: a sample stays open while some of its analyses are submitted and
+// others are still waiting, as recording already allows (workbenchReadinessService).
+const OPEN_SAMPLE_STATES = [workflow.SAMPLE_STATES.ACCEPTED, workflow.SAMPLE_STATES.PROCESSING, workflow.SAMPLE_STATES.SUBMITTED_PARTIAL];
 const LIST_LIMIT = 500;
 
 // Drying and grinding are not recorded on the simple version (YY, 2 Dec 2026).

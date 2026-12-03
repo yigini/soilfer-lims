@@ -22,6 +22,8 @@ import {
     CheckCircle2
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLabMode } from '../../context/LabModeContext';
+import { showsSharedWorkbench, showsAuditorOk } from '../../navigationConfig';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSync } from '../../context/SyncContext';
 import { LanguageSwitcher } from '../LanguageSwitcher';
@@ -33,6 +35,7 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
     const { t } = useLanguage();
     const { openSyncCentre, pendingCount, conflictCount, isOnline } = useSync();
     const navigate = useNavigate();
+    const { simple } = useLabMode() || {};
 
     if (!isOpen) return null;
 
@@ -126,6 +129,28 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
                         <div className="px-2 text-[10px] font-black uppercase tracking-wider text-sf-muted">
                             Operations
                         </div>
+                        {showsSharedWorkbench(user, simple) && (
+                            <Link
+                                to="/shared-workbench"
+                                onClick={onClose}
+                                data-testid="mobile-link-shared-workbench"
+                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
+                            >
+                                <ClipboardList size={18} className="text-sf-muted" />
+                                <span>{t('nav.sharedWorkbench', 'Shared workbench')}</span>
+                            </Link>
+                        )}
+                        {showsAuditorOk(user, simple) && (
+                            <Link
+                                to="/auditor-ok"
+                                onClick={onClose}
+                                data-testid="mobile-link-auditor-ok"
+                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
+                            >
+                                <CheckCircle2 size={18} className="text-sf-muted" />
+                                <span>{t('nav.auditorOk', "Auditor's OK")}</span>
+                            </Link>
+                        )}
                         {user?.role === 'LAB_TECHNICIAN' && (
                             <>
                                 <Link

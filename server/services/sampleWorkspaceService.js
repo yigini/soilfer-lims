@@ -16,6 +16,7 @@ const TEXTURE_ALIASES = new Set([
 const DERIVED_TEXTURE_FRACTIONS = ['SAND', 'SILT', 'CLAY'];
 // #520: work items that no longer count as active laboratory tasks.
 const CLOSED_TASK_STATUSES = new Set(['WAIVED', 'CANCELLED']);
+const ASSIGNABLE_SAMPLE_STATES = ['ACCEPTED', 'PROCESSING', 'SUBMITTED_PARTIAL'];
 
 /**
  * Sample Workspace Projection Service
@@ -609,9 +610,10 @@ class SampleWorkspaceService {
                 allowed: isManagerOrAdmin && !isDisposed,
                 reason: isDisposed ? 'Material is disposed and immutable' : (isManagerOrAdmin ? null : 'Requires lab manager authority')
             },
+            // Wave 1 #11: work still waiting on a partly submitted sample can be assigned.
             canAssign: {
-                allowed: hasPermission(user, 'ASSIGN_WORK') && ['ACCEPTED', 'PROCESSING'].includes(sample.status) && !held,
-                reason: held ? holdReason : (!['ACCEPTED', 'PROCESSING'].includes(sample.status) ? 'Sample must be accepted or processing' : (hasPermission(user, 'ASSIGN_WORK') ? null : 'Requires assignment authority'))
+                allowed: hasPermission(user, 'ASSIGN_WORK') && ASSIGNABLE_SAMPLE_STATES.includes(sample.status) && !held,
+                reason: held ? holdReason : (!ASSIGNABLE_SAMPLE_STATES.includes(sample.status) ? 'Sample must be accepted or processing' : (hasPermission(user, 'ASSIGN_WORK') ? null : 'Requires assignment authority'))
             },
             canResolveHold: { allowed: held && hasPermission(user, 'APPROVE_RESULTS'), reason: held ? null : 'No open hold' },
             canSubmit: {

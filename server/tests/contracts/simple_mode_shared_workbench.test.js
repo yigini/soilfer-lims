@@ -156,6 +156,19 @@ describe('simple mode: shared workbench', () => {
         expect((await item(early.id)).assignedBy).toBeNull();
     });
 
+    test('Wave 1 #11: other analyses stay on the workbench after the first one of the sample is submitted', async () => {
+        const f = await lab(), w = await work(f.labId, { status: 'SUBMITTED_PARTIAL' });
+        // A partly submitted sample has its preparation behind it.
+        await prisma.sample.update({ where: { id: w.sampleId }, data: { dryingStatus: 'DONE', preparationStatus: 'DONE' } });
+        // Before: the manager saw nothing of a partly submitted sample and could not pass its work.
+        expect(ids((await call(f.manager, 'get', '/api/work/shared')).body.waiting)).toContain(w.id);
+        expect((await call(f.manager, 'post', '/api/work/shared/pass', { workItemIds: [w.id] })).body).toEqual({ passed: [w.id], errors: [] });
+        expect(ids((await call(f.anna, 'get', '/api/work/shared')).body.open)).toContain(w.id);
+        const taken = await call(f.anna, 'post', `/api/work/${w.id}/take`, {});
+        expect([taken.status, taken.body.status]).toEqual([200, 'ASSIGNED']);
+        expect(ids((await call(f.anna, 'get', '/api/work/shared')).body.mine)).toContain(w.id);
+    });
+
     test('another laboratory\'s work is answered like work that does not exist', async () => {
         const a = await lab(), b = await lab(), w = await work(a.labId);
         await call(a.manager, 'post', '/api/work/shared/pass', { workItemIds: [w.id] });

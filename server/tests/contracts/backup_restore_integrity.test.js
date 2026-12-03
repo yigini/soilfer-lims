@@ -93,4 +93,28 @@ describe('Database Backup, Verification & Restore Contract', () => {
         // Clean up safety backup
         fs.unlinkSync(secondRestore.preRestoreBackup);
     });
+
+    test('Wave 1 #5: a backup that fails its checks leaves the live database and its WAL untouched', async () => {
+        expect(fs.existsSync(disposableRestoreTarget)).toBe(true);
+        const badBackup = path.join(testTempDir, 'fk_broken_backup.db');
+        fs.copyFileSync(disposableRestoreTarget, badBackup);
+        const bad = new Database(badBackup);
+        bad.pragma('foreign_keys = OFF');
+        bad.exec('CREATE TABLE zz_parent (id INTEGER PRIMARY KEY); CREATE TABLE zz_child (pid INTEGER REFERENCES zz_parent(id)); INSERT INTO zz_child VALUES (42);');
+        bad.close();
+
+        const liveBefore = fs.readFileSync(disposableRestoreTarget);
+        const wal = `${disposableRestoreTarget}-wal`;
+        fs.writeFileSync(wal, Buffer.from('live wal marker'));
+        const targetFiles = () => fs.readdirSync(testTempDir).filter(f => f.startsWith('restored_disposable')).sort();
+        const before = targetFiles();
+
+        await expect(restoreBackup(badBackup, disposableRestoreTarget)).rejects.toThrow(/Foreign key check failed/);
+        expect(fs.readFileSync(disposableRestoreTarget).equals(liveBefore)).toBe(true);
+        expect(fs.readFileSync(wal, 'utf8')).toBe('live wal marker');
+        // No staging leftovers and no snapshot: nothing was touched.
+        expect(targetFiles()).toEqual(before);
+        fs.unlinkSync(wal);
+        for (const f of [badBackup, `${badBackup}-wal`, `${badBackup}-shm`]) if (fs.existsSync(f)) fs.unlinkSync(f);
+    });
 });

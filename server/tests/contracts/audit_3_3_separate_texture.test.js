@@ -156,7 +156,7 @@ test('a replacement fraction selection makes retained TEXTURE stale without chan
         f.db.result.findMany({where:{sampleId:f.sample.id,param:'TEXTURE'},orderBy:{id:'asc'}}),
         f.db.reviewDecision.findMany({where:{workItemId:f.textureItems.TEXTURE.id},orderBy:{id:'asc'}})])).toEqual(frozen);
 });
-test('a stale TEXTURE sample cannot hide a good neighboring sample in the grid; its draft PDF still refuses 409',async()=>{
+test('a stale TEXTURE sample cannot hide a good neighboring sample in the grid; its unpublished PDF is refused',async()=>{
     const f=await fixture();await f.acceptFractions();expect(await f.review('TEXTURE')).toMatchObject({status:200});
     const sand=await rules.inTransaction(f.db,tx=>selections.readReportedSelection(tx,f.textureItems.SAND));
     await selections.replaceReportedSelection(f.db,f.textureItems.SAND.id,f.actor,{expectedGroupId:sand.rows[0].selectionGroupId,
@@ -182,7 +182,8 @@ test('a stale TEXTURE sample cannot hide a good neighboring sample in the grid; 
     expect(response.body.data.filter(row=>row.sampleId===f.sample.id).map(row=>row.reportedValueSelectionId)).toHaveLength(3);
     await withQcRunHttp(f.db,f.actor,async(app,token)=>{
         expect(await request(app).get('/api/reports/sample/'+f.sample.id+'/pdf').set('Authorization','Bearer '+token))
-            .toMatchObject({status:409,body:{code:'REPORTED_VALUE_STALE',workItemId:f.textureItems.TEXTURE.id}});
+            // Wave 1 #2: no draft certificate is built any more; an unpublished sample has no PDF.
+            .toMatchObject({status:404,body:{code:'NO_PUBLISHED_REPORT'}});
     },{reports:true});
     expect(await f.all()).toBe(before);
 });

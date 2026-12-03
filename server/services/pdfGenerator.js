@@ -17,6 +17,10 @@ const { describeReportEvidence } = require('./reportTruthfulnessService');
  */
 function getInterpretation(paramCode, value, unit = '') {
     const res = interpretParameter(paramCode, value, unit);
+    // Only reports issued before interpretations were frozen in their payload come
+    // here. They must reprint exactly as issued, which said "Normal" when nothing
+    // was assessed. New reports carry their own (wave 1 #3: never "Normal" unassessed).
+    if (res?.rating === 'NOT_ASSESSED') return 'Normal';
     return res ? res.label : 'Normal';
 }
 

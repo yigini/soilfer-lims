@@ -115,7 +115,7 @@ describe('BLK-3: Report & Certificate PDF Generation Contract', () => {
         expect(res.body.slice(0, 5).toString('ascii')).toBe('%PDF-');
     });
 
-    test('3. Authenticated sample PDF endpoint generates certificate on-the-fly', async () => {
+    test('3. Authenticated sample PDF endpoint returns the published certificate', async () => {
         const res = await request(app)
             .get(`/api/reports/sample/${sampleId}/pdf`)
             .set('Authorization', `Bearer ${mgrToken}`)
@@ -153,5 +153,28 @@ describe('BLK-3: Report & Certificate PDF Generation Contract', () => {
         const pdfRes = await request(app).get(`/api/reports/public/${shareToken}/pdf`);
         expect(pdfRes.status).toBe(410);
         expect(pdfRes.body.error).toMatch(/revoked/);
+    });
+
+    test('Wave 1 #2: sharing and revoking a link each leave an audit record', async () => {
+        const rows = await prisma.auditLog.findMany({ where: { entity: 'REPORT', entityId: reportId }, orderBy: { timestamp: 'asc' } });
+        const actions = rows.map(row => row.action);
+        expect(actions).toContain('REPORT_SHARED');
+        expect(actions).toContain('REPORT_LINK_REVOKED');
+        const username = require('jsonwebtoken').decode(mgrToken).username;
+        for (const row of rows.filter(r => ['REPORT_SHARED', 'REPORT_LINK_REVOKED'].includes(r.action))) {
+            expect(row.performedBy).toBe(username);
+            expect(row.sampleId).toBe(sampleId);
+        }
+    });
+
+    test('Wave 1 #2: no certificate PDF for a sample without a published report', async () => {
+        for (const status of ['SUBMITTED_FULL', 'RECEIVED_REJECTED', 'CANCELLED']) {
+            const other = await createSampleFixture(prisma, { data: { id: `SMP-PDF-NOPUB-${status}-${Date.now()}`,
+                labId: `LAB-PDF-NOPUB-${status}`, originalId: `FLD-PDF-NOPUB-${status}-${Date.now()}`, assignedLab: 'LAB-PDF',
+                status, country: 'GTM', countryName: 'GTM', projectCode: 'SOILFER-US', metadata: '{}', history: '[]' } });
+            const res = await request(app).get(`/api/reports/sample/${other.id}/pdf`).set('Authorization', `Bearer ${mgrToken}`);
+            expect(res.status).toBe(404);
+            expect(res.body.code).toBe('NO_PUBLISHED_REPORT');
+        }
     });
 });
