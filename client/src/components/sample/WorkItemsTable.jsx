@@ -696,7 +696,14 @@ const WorkItemsTable = ({
                                                                 {workItemEvidenceText(item)}
                                                                 {item.unit && <span className="text-[10px] text-gray-400 font-normal ml-1">{item.unit}</span>}
                                                             </span>
-                                                        ) : (
+                                                        ) : null}
+                                                        {item.selfReview && (
+                                                            <span data-testid={`self-review-${item.id}`} title={item.selfReview.reason}
+                                                                className="mt-0.5 inline-flex w-fit px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                                                {t('selfReview.flag')}
+                                                            </span>
+                                                        )}
+                                                        {item.result ? null : (
                                                             <span className="text-xs text-gray-400 italic">
                                                                 {item.status === 'IN_PROGRESS' ? 'In progress in Workbench' : 'Pending result entry'}
                                                             </span>

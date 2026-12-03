@@ -53,6 +53,9 @@ async function commitReview(prisma, item, status, user, data, operations, submis
             const sample = await tx.sample.findUnique({ where: { id: current.sampleId } });
             require('./workflowStateRules').assertScope(user, sample);
             assertReviewable(current, status, sample);
+            // #525: nobody reviews a result they recorded or submitted themselves,
+            // except in a simple-mode lab with a written reason (flagged below).
+            const selfReview = await require('./selfReviewService').assertIndependentReview(tx, current, sample, status, user, audit.selfReviewReason);
             const returned = status === 'REPEAT_REQUIRED' && !workflow.CLOSURE_TASK_ANALYSES.includes(current.analysis);
             if (returned) require('./resultEvidenceService').assertAmendable(sample);
             const measured=!require('./workItemKinds').isNonMeasurement(current);
@@ -77,6 +80,10 @@ async function commitReview(prisma, item, status, user, data, operations, submis
                     action: 'QC_GATE_ACKNOWLEDGED', resultId: row.resultId || null, reason: audit.qcAcknowledgement.reason.trim(),
                     gate: row.gate, changedBy: user.username, timestamp: new Date().toISOString() }));
                 data = { ...data, history: JSON.stringify([...require('./workflowStateRules').requireHistory(history), ...acknowledgements]) };
+            }
+            if (selfReview) {
+                const base = data.history !== undefined ? data.history : current.history;
+                data = { ...data, history: JSON.stringify([...require('./workflowStateRules').requireHistory(base), selfReview]) };
             }
             if(returned && measured) {
                 // Pin6069548259: the canonical child and immutable event must

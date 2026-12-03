@@ -6560,5 +6560,17 @@
       "hintManager": "O auditor disse sim. Abra a amostra para fazer o relatório.",
       "empty": "Nenhuma amostra espera o relatório."
     }
+  },
+  "selfReview": {
+    "title": "Rever o seu próprio resultado",
+    "message": "Registou ou enviou este resultado. O seu laboratório trabalha em modo simples, por isso pode revê-lo, mas escreva porquê (por exemplo: «Hoje sou o único analista»). O resultado fica marcado como autorrevisto para ser verificado mais tarde.",
+    "placeholder": "Porque revê o seu próprio resultado",
+    "confirm": "Guardar com motivo",
+    "forbidden": "Outra pessoa tem de rever este resultado. Foi registado ou enviado por si.",
+    "flag": "Autorrevisto",
+    "errors": {
+      "SELF_REVIEW_FORBIDDEN": "Precisa de outro revisor: foi registado ou enviado por si.",
+      "SELF_REVIEW_REASON_REQUIRED": "O seu próprio resultado: escreva porque o revê."
+    }
   }
 }

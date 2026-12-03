@@ -366,16 +366,25 @@ exports.reviewSubmission = async (req, res) => {
                     return rows;
                 }, id, { reason, reasonCode:decision.reasonCode, attemptId:decision.attemptId, qcAcknowledgement: req.body.qcAcknowledgement,
                     reportedValueSelection:decision.reportedValueSelection,
+                    selfReviewReason: decision.selfReviewReason ?? req.body.selfReviewReason,
                     action: verdict === 'REJECT_REANALYSIS' ? 'REANALYSIS_REQUESTED' : 'REVIEW_DECISION_MADE',
                     details: `${user.username} ${verdict.toLowerCase()}ed ${analysisName}` });
                 results.push({ workItemId, status: newStatus, decision: verdict });
             } catch (error) {
-                if (!['ITEM_NOT_SUBMITTED', 'ITEM_NOT_IN_SUBMISSION'].includes(error.code) && !error.code?.startsWith('REPORTED_VALUE_') && error.code !== 'RESULT_POLICY_UNRESOLVED') throw error;
+                if (!['ITEM_NOT_SUBMITTED', 'ITEM_NOT_IN_SUBMISSION'].includes(error.code) && !error.code?.startsWith('REPORTED_VALUE_') && error.code !== 'RESULT_POLICY_UNRESOLVED' &&
+                    !error.code?.startsWith('SELF_REVIEW_')) throw error;
                 errors.push({ workItemId, code: error.code, ...(error.details || {}) });
             }
         }
         });
-        if (!results.length) return res.status(409).json({ error: 'No work items were eligible for review.', code: 'ITEM_NOT_SUBMITTED', results, errors });
+        if (!results.length) {
+            // #525: when every result was the reviewer's own, say so plainly.
+            const self = errors.length > 0 && errors.every(row => row.code?.startsWith('SELF_REVIEW_'));
+            if (self) return res.status(errors[0].code === 'SELF_REVIEW_REASON_REQUIRED' ? 400 : 403).json({
+                error: errors[0].code === 'SELF_REVIEW_REASON_REQUIRED' ? 'Write why you are reviewing results you recorded yourself.'
+                    : 'A different reviewer must review these results. You recorded or submitted them yourself.', code: errors[0].code, results, errors });
+            return res.status(409).json({ error: 'No work items were eligible for review.', code: 'ITEM_NOT_SUBMITTED', results, errors });
+        }
         await reconcileSubmission(prisma, id, user, results, errors);
         res.json({ success: true, results, errors });
 

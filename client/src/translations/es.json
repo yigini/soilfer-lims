@@ -6560,5 +6560,17 @@
       "hintManager": "El auditor dijo sí. Abra la muestra para hacer su informe.",
       "empty": "Ninguna muestra espera su informe."
     }
+  },
+  "selfReview": {
+    "title": "Revisar su propio resultado",
+    "message": "Usted registró o envió este resultado. Su laboratorio trabaja en modo simple, así que puede revisarlo, pero escriba por qué (por ejemplo: «Hoy soy el único analista»). El resultado queda marcado como autorrevisado para que alguien lo compruebe más tarde.",
+    "placeholder": "Por qué revisa su propio resultado",
+    "confirm": "Guardar con motivo",
+    "forbidden": "Otra persona debe revisar este resultado. Usted lo registró o envió.",
+    "flag": "Autorrevisado",
+    "errors": {
+      "SELF_REVIEW_FORBIDDEN": "Necesita otro revisor: usted lo registró o envió.",
+      "SELF_REVIEW_REASON_REQUIRED": "Su propio resultado: escriba por qué lo revisa."
+    }
   }
 }

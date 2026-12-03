@@ -6560,5 +6560,17 @@
       "hintManager": "L'auditeur a dit oui. Ouvrez l'échantillon pour faire son rapport.",
       "empty": "Aucun échantillon n'attend son rapport."
     }
+  },
+  "selfReview": {
+    "title": "Revoir votre propre résultat",
+    "message": "Vous avez saisi ou envoyé ce résultat vous-même. Votre laboratoire est en mode simple, vous pouvez donc le revoir, mais écrivez pourquoi (par exemple : « Je suis le seul analyste aujourd’hui »). Le résultat est marqué comme auto-revu pour être vérifié plus tard.",
+    "placeholder": "Pourquoi vous revoyez votre propre résultat",
+    "confirm": "Enregistrer avec le motif",
+    "forbidden": "Une autre personne doit revoir ce résultat. Vous l’avez saisi ou envoyé vous-même.",
+    "flag": "Auto-revu",
+    "errors": {
+      "SELF_REVIEW_FORBIDDEN": "Une autre personne doit le revoir : vous l’avez saisi ou envoyé vous-même.",
+      "SELF_REVIEW_REASON_REQUIRED": "Votre propre résultat : écrivez pourquoi vous le revoyez."
+    }
   }
 }

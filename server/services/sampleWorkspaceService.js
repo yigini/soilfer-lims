@@ -266,6 +266,9 @@ class SampleWorkspaceService {
                 isGate,
                 isDerived,
                 derivedFrom: isDerived ? 'TEXTURE' : null,
+                // #525: the latest self-review flag (simple-mode labs only), shown next to the status.
+                selfReview: (() => { try { const h = typeof item.history === 'string' ? JSON.parse(item.history) : item.history;
+                    return Array.isArray(h) ? [...h].reverse().find(e => e?.action === 'SELF_REVIEW') || null : null; } catch { return null; } })(),
                 status: item.status,
                 priority: item.priority || sample.priority || 'NORMAL',
                 assignedTo: item.assignedTo,

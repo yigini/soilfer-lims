@@ -1069,7 +1069,7 @@ exports.reviewWorkItem = async (req, res) => {
             }
             return rows;
         }, undefined, { qcAcknowledgement: req.body.qcAcknowledgement, reasonCode:req.body.reasonCode, note:effectiveReason, attemptId:req.body.attemptId,
-            reportedValueSelection:req.body.reportedValueSelection });
+            reportedValueSelection:req.body.reportedValueSelection, selfReviewReason: req.body.selfReviewReason });
         const result = { workItemId: id, status, decision: decisionVerdict };
         if (item.submissionId) await reconcileSubmission(prisma, item.submissionId, user, [result]);
         for (const notify of notifications) await notify();
@@ -1357,16 +1357,26 @@ exports.reviewWorkItemsBulk = async (req, res) => {
                     return rows;
                 }, undefined, { qcAcknowledgement: req.body.qcAcknowledgement,
                     reasonCode:req.body.reasonCodes?.[item.id] || req.body.reasonCode,note:effectiveReason,attemptId:req.body.attemptIds?.[item.id],
-                    reportedValueSelection:req.body.reportedValueSelections?.[item.id] });
+                    reportedValueSelection:req.body.reportedValueSelections?.[item.id],
+                    selfReviewReason: req.body.selfReviewReasons?.[item.id] ?? req.body.selfReviewReason });
                 results.push({ workItemId: item.id, status, decision: decisionVerdict });
                 pendingNotifications.push(...notifications);
             } catch (error) {
-                if (error.code !== 'ITEM_NOT_SUBMITTED' && !error.code?.startsWith('REPORTED_VALUE_') && error.code !== 'RESULT_POLICY_UNRESOLVED') throw error;
+                // #525: a result the reviewer recorded is skipped and reported, the rest of the batch goes on.
+                if (error.code !== 'ITEM_NOT_SUBMITTED' && !error.code?.startsWith('REPORTED_VALUE_') && error.code !== 'RESULT_POLICY_UNRESOLVED' &&
+                    !error.code?.startsWith('SELF_REVIEW_')) throw error;
                 errors.push({ workItemId: item.id, code: error.code, ...(error.details || {}) });
             }
         }
         });
-        if (!results.length) return res.status(409).json({ error: 'No work items were eligible for review.', code: 'ITEM_NOT_SUBMITTED', results, errors });
+        if (!results.length) {
+            // #525: when every result was the reviewer's own, say so plainly.
+            const self = errors.length > 0 && errors.every(row => row.code?.startsWith('SELF_REVIEW_'));
+            if (self) return res.status(errors[0].code === 'SELF_REVIEW_REASON_REQUIRED' ? 400 : 403).json({
+                error: errors[0].code === 'SELF_REVIEW_REASON_REQUIRED' ? 'Write why you are reviewing results you recorded yourself.'
+                    : 'A different reviewer must review these results. You recorded or submitted them yourself.', code: errors[0].code, results, errors });
+            return res.status(409).json({ error: 'No work items were eligible for review.', code: 'ITEM_NOT_SUBMITTED', results, errors });
+        }
         const committedIds = new Set(results.map(row => row.workItemId));
         const committedItems = items.filter(item => committedIds.has(item.id));
         for (const subId of [...new Set(committedItems.map(item => item.submissionId).filter(Boolean))]) {
