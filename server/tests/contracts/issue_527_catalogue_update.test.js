@@ -165,6 +165,19 @@ describe('#527 catalogue update on an existing installation', () => {
             .toEqual({ analysisCode: 'EXT_ZN_M3', name: 'Mehlich-3 Multi-Element Micronutrient Zinc', isDefault: 1 });
     });
 
+    test('a zinc method mapped to equipment (no foreign key) also counts as in use', async () => {
+        const file = ageCatalogue(await copyOfTestDatabase(), db => {
+            const lab = db.prepare('SELECT id FROM Lab LIMIT 1').get();
+            db.prepare("INSERT INTO EquipmentMethodEligibility (id, labId, analysisCode, methodId, equipmentTypeRequired, isRequired) VALUES (?, ?, 'EXT_ZN', 'MEHLICH3_ZN', 'ICP', 1)")
+                .run(crypto.randomUUID(), lab.id);
+        });
+        const applied = installCatalogue527({ dbPath: file, apply: true });
+        expect(applied.actions.some(action => action.kind === 'MOVE_METHOD')).toBe(false);
+        expect(applied.actions.find(action => action.id === 'EXT_ZN_M3_MEHLICH3')).toMatchObject({ kind: 'COPY_METHOD',
+            keptBecause: [expect.objectContaining({ table: 'EquipmentMethodEligibility', column: 'methodId', rows: 1 })] });
+        expect(read(file, "SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'")[0].analysisCode).toBe('EXT_ZN');
+    });
+
     test('a pH name the lab chose itself, and a code it already uses, are left alone', async () => {
         const file = ageCatalogue(await copyOfTestDatabase(), db => {
             db.prepare("UPDATE Analysis SET name = 'pH in water (our SOP)' WHERE code = 'PH_H2O'").run();

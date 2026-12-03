@@ -60,14 +60,15 @@ function requireSchema(db) {
     if (missing.length) throw fail('CATALOGUE_527_SCHEMA_MISMATCH', 'Install the prior application schema first.', missing);
 }
 
-// Every place that can point at a methodology row, found from the live schema.
+// Every place that can point at a methodology row, found from the live schema: foreign keys, and
+// methodologyId / methodId columns (EquipmentMethodEligibility and MethodRequirement have no foreign key).
 function methodologyUses(db, methodologyId) {
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map(row => row.name);
     const uses = [];
     for (const table of tables) {
         if (table === 'Methodology') continue;
         const columns = new Set(db.pragma(`foreign_key_list("${table}")`).filter(fk => fk.table === 'Methodology').map(fk => fk.from));
-        for (const column of db.pragma(`table_info("${table}")`)) if (column.name === 'methodologyId') columns.add(column.name);
+        for (const column of db.pragma(`table_info("${table}")`)) if (column.name === 'methodologyId' || column.name === 'methodId') columns.add(column.name);
         for (const column of columns) {
             const n = db.prepare(`SELECT COUNT(*) n FROM "${table}" WHERE "${column}" = ?`).get(methodologyId).n;
             if (n) uses.push({ table, column, rows: n });
