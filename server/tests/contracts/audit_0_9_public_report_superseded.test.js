@@ -23,7 +23,7 @@ describe('Audit 0.9: superseded public links', () => {
         const sampleId = id('SMP-09');
         await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId,
             assignedLab: labId, status: 'APPROVED', approvedBy: username, approvedAt: new Date() } });
-        const item=await createWorkItemFixture(prisma, { data: { id: id('WI-09'), sampleId, analysis: 'PH_H2O', status: 'ACCEPTED' } });
+        const item=await createWorkItemFixture(prisma, { data: { id: id('WI-09'), sampleId, analysis: 'PH_H2O', methodologyId: 'GLOSOLAN_PH_H2O', status: 'ACCEPTED' } });
         // #209: declare only this NEW owned retained PH execution's legacy order context.
         require('../../services/workflowStateRules').assertFixtureContext();
         await prisma.sampleOrderRevision.create({ data: { id: id('ORDER-09'), sampleId, version: 1,

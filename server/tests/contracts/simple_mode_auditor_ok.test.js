@@ -39,7 +39,7 @@ describe('simple mode: the auditor\'s OK', () => {
         await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: labId, status,
             receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE',
             ...(status === 'APPROVED' && { approvedBy: jwt.decode(token).username, approvedAt: new Date() }) } });
-        const item = await createWorkItemFixture(prisma, { data: { id: workItemId, sampleId, analysis: 'PH_H2O', status: 'ACCEPTED', result: '7.2', assignedLab: labId } });
+        const item = await createWorkItemFixture(prisma, { data: { id: workItemId, sampleId, analysis: 'PH_H2O', methodologyId: 'GLOSOLAN_PH_H2O', status: 'ACCEPTED', result: '7.2', assignedLab: labId } });
         await prisma.$transaction(tx => tx.sampleOrderRevision.create({ data: { id: id('ORDER-AOK'), sampleId, version: 1, status: 'ACTIVE',
             reason: 'Retained publication measurement order context',
             lines: { create: { id: id('LINE-AOK'), analysis: 'PH_H2O', workItemId: null, isRequired: true, status: 'ACTIVE' } } } }));

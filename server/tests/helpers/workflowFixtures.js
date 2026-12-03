@@ -113,4 +113,13 @@ async function cleanupWorkflowFixtures(db, entity, ids, { single = false } = {})
         : db.workItem.deleteMany({ where: { id: { in: removableIds } } });
 }
 
-module.exports = { createSampleFixture, createWorkItemFixture, createSamplesFixture, createWorkItemsFixture, createAuthTokenFixture, cleanupWorkflowFixtures };
+// #478: intake assigns each analysis its default method (intakeWorkItemService); fixtures
+// that issue certificates do the same, so the certificate can name the method used.
+async function defaultMethodologyId(db, analysis) {
+    const row = await db.methodology.findFirst({ where: { analysisCode: analysis, isDefault: true, labId: null }, select: { id: true } });
+    if (!row) throw Error('No default method is seeded for ' + analysis + '.');
+    return row.id;
+}
+
+module.exports = { createSampleFixture, createWorkItemFixture, createSamplesFixture, createWorkItemsFixture, createAuthTokenFixture, cleanupWorkflowFixtures,
+    defaultMethodologyId };

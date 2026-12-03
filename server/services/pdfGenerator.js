@@ -43,7 +43,10 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             const locale = ['en', 'es', 'es-419', 'fr', 'pt'].includes(reportContent.meta?.locale) ? reportContent.meta.locale : 'en';
             const labels = require(`../locales/${locale}.json`).resultReports;
             const evidenceText = describeReportEvidence(reportContent.evidence, locale);
-            const presentation = reportContent.presentation?.version === 1 ? reportContent.presentation : null;
+            const presentation = [1, 2].includes(reportContent.presentation?.version) ? reportContent.presentation : null;
+            // #478: version 2 carries frozen wording in the report's language; older versions keep their English.
+            const v2 = presentation?.version === 2 ? presentation : null;
+            const T = (key, english) => v2?.text?.[key] ?? english;
             const qcStatement = presentation?.qcStatement || reportContent.qcStatement || (reportContent.evidence ? evidenceText.qcStatement
                 : reportContent.qcWarnings?.length ? reportContent.qcWarningStatement : evidenceText.qcStatement);
             const preparationStatement = [reportContent.preparationStatement || evidenceText.preparationStatement,
@@ -84,12 +87,12 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             doc.fillColor('#FFFFFF')
                 .font('Helvetica-Bold')
                 .fontSize(10)
-                .text('FOOD AND AGRICULTURE ORGANIZATION OF THE UNITED NATIONS', startX + 14, currentY + 10, { width: 340 });
+                .text(v2 ? v2.header.title : 'FOOD AND AGRICULTURE ORGANIZATION OF THE UNITED NATIONS', startX + 14, currentY + 10, { width: 340, ...(v2 && { height: 26, ellipsis: true }) });
 
-            doc.font('Helvetica')
+            if (!v2 || v2.header.subtitle) doc.font('Helvetica')
                 .fontSize(8.5)
                 .fillColor('#93C5FD')
-                .text('Global Soil Doctors Programme · SoilFER Laboratory Network', startX + 14, currentY + 38, { width: 340 });
+                .text(v2 ? v2.header.subtitle : 'Global Soil Doctors Programme · SoilFER Laboratory Network', startX + 14, currentY + 38, { width: 340, ...(v2 && { lineBreak: false, ellipsis: true }) });
 
             // Report Meta Badge (Right side of banner)
             doc.fillColor('#FFFFFF')
@@ -100,8 +103,8 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             doc.font('Helvetica')
                 .fontSize(8)
                 .fillColor('#E0E7FF')
-                .text(`Issue Date: ${issuedDate}`, startX + 360, currentY + 25, { width: 150, align: 'right' })
-                .text(`Status: ${status}`, startX + 360, currentY + 36, { width: 150, align: 'right' });
+                .text(`${T('issueDate', 'Issue Date')}: ${issuedDate}`, startX + 360, currentY + 25, { width: 150, align: 'right' })
+                .text(`${T('status', 'Status')}: ${v2?.text.statuses[status] || status}`, startX + 360, currentY + 36, { width: 150, align: 'right' });
 
             currentY += 60;
             if (status === 'SUPERSEDED') {
@@ -137,12 +140,12 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             doc.fillColor(cDark)
                 .font('Helvetica-Bold')
                 .fontSize(15)
-                .text('CERTIFICATE OF SOIL ANALYSIS', startX, currentY);
+                .text(T('certificateTitle', 'CERTIFICATE OF SOIL ANALYSIS'), startX, currentY);
 
             doc.font('Helvetica-Oblique')
                 .fontSize(8)
                 .fillColor(cGray)
-                .text('Analytical report based on laboratory SOPs and harmonized soil testing guidelines.', startX, currentY + 18);
+                .text(T('certificateSubtitle', 'Analytical report based on laboratory SOPs and harmonized soil testing guidelines.'), startX, currentY + 18);
 
             currentY += 34;
 
@@ -158,19 +161,19 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // Header bar
             doc.rect(startX, currentY, colWidth, 18).fill('#E2E8F0');
             doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
-                .text('TESTING LABORATORY', startX + 8, currentY + 5);
+                .text(T('testingLaboratory', 'TESTING LABORATORY'), startX + 8, currentY + 5);
 
             const lab = reportContent.lab || {};
             const sample = reportContent.sample || {};
             const client = reportContent.client || {};
 
             doc.fillColor(cDark).font('Helvetica-Bold').fontSize(9)
-                .text(lab.name || 'National Soil Testing Laboratory', startX + 8, currentY + 24, { width: colWidth - 16, ellipsis: true });
+                .text(lab.name || T('laboratory', 'National Soil Testing Laboratory'), startX + 8, currentY + 24, { width: colWidth - 16, ellipsis: true });
 
             doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
-                .text(`Lab Code: ${lab.code || labels.notRecorded}`, startX + 8, currentY + 40)
-                .text(`Address: ${lab.address || labels.notRecorded}${lab.city ? ', ' + lab.city : ''}`, startX + 8, currentY + 52)
-                .text(`Email: ${lab.email || labels.notRecorded} | Tel: ${lab.phone || labels.notRecorded}`, startX + 8, currentY + 64);
+                .text(`${T('labCode', 'Lab Code')}: ${lab.code || labels.notRecorded}`, startX + 8, currentY + 40)
+                .text(`${T('address', 'Address')}: ${lab.address || labels.notRecorded}${lab.city ? ', ' + lab.city : ''}`, startX + 8, currentY + 52)
+                .text(`${T('email', 'Email')}: ${lab.email || labels.notRecorded} | ${v2 ? v2.text.phone : 'Tel'}: ${lab.phone || labels.notRecorded}`, startX + 8, currentY + 64);
 
             // --- Right Box: Sample Identification & Provenance ---
             const rightX = startX + colWidth + 12;
@@ -179,28 +182,30 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // Header bar
             doc.rect(rightX, currentY, colWidth, 18).fill('#E2E8F0');
             doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
-                .text('SAMPLE PROVENANCE & IDENTIFICATION', rightX + 8, currentY + 5);
+                .text(T('sampleIdentification', 'SAMPLE PROVENANCE & IDENTIFICATION'), rightX + 8, currentY + 5);
 
-            const sampleDepth = sample.depthTop != null && sample.depthBottom != null
+            const sampleDepth = v2 ? v2.sampling.depthText : sample.depthTop != null && sample.depthBottom != null
                 ? `${sample.depthTop} - ${sample.depthBottom} cm` 
                 : labels.notRecorded;
 
             doc.fillColor(cDark).font('Helvetica-Bold').fontSize(8)
-                .text('Laboratory ID:', rightX + 8, currentY + 24)
-                .text('Original / Field ID:', rightX + 8, currentY + 36)
-                .text('Project / Country:', rightX + 8, currentY + 48)
-                .text('Client / Submitter:', rightX + 8, currentY + 60)
-                .text('Sampling Depth / Horiz:', rightX + 8, currentY + 72)
-                .text('Date Received / Accepted:', rightX + 8, currentY + 84)
+                .text(`${T('laboratoryId', 'Laboratory ID')}:`, rightX + 8, currentY + 24)
+                .text(`${T('originalId', 'Original / Field ID')}:`, rightX + 8, currentY + 36)
+                .text(`${T('projectCountry', 'Project / Country')}:`, rightX + 8, currentY + 48)
+                .text(`${T('clientSubmitter', 'Client / Submitter')}:`, rightX + 8, currentY + 60)
+                .text(`${T('depthHorizon', 'Sampling Depth / Horiz')}:`, rightX + 8, currentY + 72)
+                .text(`${T('receiptDate', 'Date Received / Accepted')}:`, rightX + 8, currentY + 84)
                 .text(labels.approvedAt + ':', rightX + 8, currentY + 96);
 
             doc.font('Helvetica').fontSize(8).fillColor(cDark)
                 .text(sample.labId || sample.id || 'N/A', rightX + 110, currentY + 24)
                 .text(sample.originalId || 'N/A', rightX + 110, currentY + 36)
-                .text(`${sample.projectCode || reportContent.project?.code || 'SOILFER'} (${presentation?.location.country || sample.countryName || 'Regional'})`, rightX + 110, currentY + 48)
-                .text(`${client.name || sample.clientName || 'General Intake'}`, rightX + 110, currentY + 60, { width: colWidth - 118, ellipsis: true })
+                .text(v2 ? `${sample.projectCode || reportContent.project?.code || labels.notRecorded} (${presentation.location.country || sample.countryName || labels.notRecorded})`
+                    : `${sample.projectCode || reportContent.project?.code || 'SOILFER'} (${presentation?.location.country || sample.countryName || 'Regional'})`, rightX + 110, currentY + 48, v2 ? { width: colWidth - 118, ellipsis: true } : undefined)
+                .text(v2 ? `${client.fullName || client.organization || reportContent.project?.client || sample.clientName || labels.notRecorded}`
+                    : `${client.name || sample.clientName || 'General Intake'}`, rightX + 110, currentY + 60, { width: colWidth - 118, ellipsis: true })
                 .text(`${sampleDepth} ${sample.horizon ? `[${sample.horizon}]` : ''}`, rightX + 110, currentY + 72)
-                .text(iso(sample.receptionDate)?.split('T')[0] || labels.notRecorded, rightX + 110, currentY + 84)
+                .text(v2?.dates?.receipt || iso(sample.receptionDate)?.split('T')[0] || labels.notRecorded, rightX + 110, currentY + 84)
                 .text(iso(reportContent.signedBy?.date)?.split('T')[0] || labels.notRecorded, rightX + 110, currentY + 96);
 
             currentY += boxHeight + 12;
@@ -221,7 +226,14 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
             const sampleEvidence = sample.reportEvidence || {};
             const condition = sampleEvidence.conditionOnReceipt || {};
-            const sampleText = [
+            const sampleText = v2 ? [
+                `${presentation.locationLabel}: ${presentation.locationText}`,
+                `${v2.text.samplingDate}: ${v2.sampling.dateText}`,
+                v2.sampling.note,
+                `${labels.conditionOnReceipt}: ${[condition.moisture, condition.status, condition.note].filter(Boolean).join(' · ') || labels.notRecorded}`,
+                `${v2.text.analysisDates}: ${v2.dates.analysisText}`,
+                `${v2.text.deviations}: ${v2.deviations.length ? v2.deviations.join('; ') : v2.text.noneRecorded}`
+            ].join('\n') : [
                 ...(presentation ? [`${presentation.locationLabel}: ${presentation.locationText}`] : []),
                 `${labels.conditionOnReceipt}: ${[condition.moisture, condition.status, condition.note].filter(Boolean).join(' · ') || labels.notRecorded}`,
                 `${labels.intakeNonconformities}: ${sampleEvidence.intakeNonconformities?.join('; ') || labels.notRecorded}`,
@@ -237,7 +249,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // 5. TEST RESULTS TABLE (Categorized)
             // =========================================================================
             doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(11)
-                .text('ANALYTICAL DETERMINATIONS & TEST RESULTS', startX, currentY);
+                .text(T('resultsHeading', 'ANALYTICAL DETERMINATIONS & TEST RESULTS'), startX, currentY);
             currentY += 16;
 
             // Table Column Definitions
@@ -250,11 +262,12 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // Table Header Row
             doc.rect(startX, currentY, pageWidth, 18).fill('#1E293B');
             doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(8)
-                .text('PARAMETER / DETERMINATION', col1 + 6, currentY + 5)
-                .text('METHOD / STANDARD', col2 + 4, currentY + 5)
-                .text('RESULT', col3 + 4, currentY + 5, { width: 60, align: 'right' })
-                .text('UNIT', col4 + 4, currentY + 5)
-                .text(labels.expandedUncertainty, col5 + 4, currentY + 5);
+                .text(v2 ? v2.text.parameter.toUpperCase() : 'PARAMETER / DETERMINATION', col1 + 6, currentY + 5)
+                .text(v2 ? v2.text.methodStandard.toUpperCase() : 'METHOD / STANDARD', col2 + 4, currentY + 5)
+                .text(v2 ? v2.text.result.toUpperCase() : 'RESULT', col3 + 4, currentY + 5, { width: 60, align: 'right' })
+                .text(v2 ? v2.text.unit.toUpperCase() : 'UNIT', col4 + 4, currentY + 5);
+            // Version 2 shows the uncertainty column only when a method has a stated value.
+            if (!v2 || v2.showUncertainty) doc.text(labels.expandedUncertainty, col5 + 4, currentY + 5);
 
             currentY += 19;
 
@@ -282,15 +295,17 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     const notReportable=item.reportedMode==='NOT_REPORTABLE';
                     const valueText=notReportable ? require('../locales/'+locale+'.json').reportedValue.notReportable : displayResult(item, labels);
                     const valueHeight=doc.font('Helvetica-Bold').fontSize(8).heightOfString(valueText,{width:60});
-                    const uncertaintyText = displayUncertainty(item, labels);
+                    const uncertaintyText = v2 ? (v2.showUncertainty ? item.certificateUncertaintyText || '—' : '') : displayUncertainty(item, labels);
                     const uncertaintyHeight = doc.font('Helvetica').fontSize(7.5).heightOfString(uncertaintyText, { width: 100 });
                     const rowHeight=Math.max(16,valueHeight+8,uncertaintyHeight+8);
                     // Keep the opinion frozen in the report payload. Historical
                     // payloads without it retain the existing interpretation formatter.
                     const interpretation = notReportable ? null : Object.hasOwn(item, 'interpretation')
                         ? item.interpretation?.label : getInterpretation(item.param, item.value, item.unit);
-                    const noteText = [resultNotes(presentation ? { ...item, qcNotes: [] } : item, presentation ? { ...labels, qcFlags: presentation.resultFlagsLabel } : labels),
-                        notReportable ? null : `${labels.interpretation}: ${interpretation || labels.notStated}`
+                    // Version 2 keeps opinions out of the results and lists them in their own section.
+                    const noteText = [resultNotes(presentation ? { ...item, qcNotes: [], ...(v2 && { flags: item.certificateFlags || item.flags }) } : item,
+                        presentation ? { ...labels, qcFlags: presentation.resultFlagsLabel } : labels),
+                        notReportable || v2 ? null : `${labels.interpretation}: ${interpretation || labels.notStated}`
                     ].filter(Boolean).join('\n');
                     const noteHeight=noteText ? doc.font('Helvetica').fontSize(7.5).heightOfString(noteText,{width:pageWidth-12})+8 : 0;
                     // Keep short explanations with their row. Long explanations
@@ -315,7 +330,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
                     doc.fillColor(cDark).font('Helvetica-Bold').fontSize(7.5)
                         .text(`${item.amendmentChange === 'CHANGED' ? labels.amendmentChangedMark + ' '
-                            : item.amendmentChange === 'ADDED' ? labels.amendmentAddedMark + ' ' : ''}${item.name || item.param}`,
+                            : item.amendmentChange === 'ADDED' ? labels.amendmentAddedMark + ' ' : ''}${item.name || item.param}${v2 && item.accreditationMark ? ' ' + item.accreditationMark : ''}`,
                         col1 + 6, currentY + 4, { width: 145, ellipsis: true });
 
                     doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
@@ -327,7 +342,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
                         .text(item.unit || '', col4 + 4, currentY + 4);
 
-                    doc.font('Helvetica').fontSize(7.5).fillColor(cDark)
+                    if (uncertaintyText) doc.font('Helvetica').fontSize(7.5).fillColor(cDark)
                         .text(uncertaintyText, col5 + 4, currentY + 4, { width: 100 });
 
                     if(noteText) {
@@ -340,7 +355,22 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     } else currentY += rowHeight;
                     rowCount++;
                 });
+                // #478: the texture class sits under the fractions it comes from.
+                if (v2?.texture && (group.items || []).some(item => item.param === 'CLAY')) {
+                    const textureText = [v2.texture.usda, v2.texture.fao, v2.texture.note].filter(Boolean).join('\n');
+                    const height = doc.font('Helvetica-Bold').fontSize(8).heightOfString(textureText, { width: pageWidth - 12 }) + 8;
+                    if (currentY + height > 750) { doc.addPage(); currentY = 40; }
+                    doc.fillColor(cDark).text(textureText, startX + 6, currentY + 4, { width: pageWidth - 12 });
+                    currentY = doc.y + 6;
+                }
             });
+            if (v2?.accreditation?.claim) {
+                const accreditationText = [v2.accreditation.statement, v2.accreditation.legend].filter(Boolean).join(' ');
+                const height = doc.font('Helvetica').fontSize(7.5).heightOfString(accreditationText, { width: pageWidth }) + 8;
+                if (currentY + height > 750) { doc.addPage(); currentY = 40; }
+                doc.fillColor(cPrimary).text(accreditationText, startX, currentY + 4, { width: pageWidth });
+                currentY = doc.y + 4;
+            }
 
             // If no result groups, output placeholder table row
             if (rowCount === 0) {
@@ -374,7 +404,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             let hasTexture = (sandVal !== null && siltVal !== null && clayVal !== null);
             let hasCn = (socVal !== null && tnVal !== null);
 
-            if (hasTexture || hasCn) {
+            if (!v2 && (hasTexture || hasCn)) {
                 if (currentY > 680) {
                     doc.addPage();
                     currentY = 40;
@@ -400,6 +430,18 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     .text(evalText, startX + 8, currentY + 20, { width: pageWidth - 16 });
 
                 currentY += 52;
+            }
+
+            // #478: opinions and interpretation, apart from the results and outside accreditation.
+            if (v2?.opinion?.length) {
+                const opinionText = v2.opinion.map(row => `${row.name}: ${row.label}${row.advice ? ` – ${row.advice}` : ''}`).join('\n');
+                const height = doc.font('Helvetica').fontSize(7.5).heightOfString(opinionText, { width: pageWidth }) + 24;
+                if (currentY + Math.min(height, 710) > 750) { doc.addPage(); currentY = 40; }
+                doc.font('Helvetica-Bold').fontSize(8).fillColor(cPrimary).text(v2.text.opinionHeading, startX, currentY, { width: pageWidth });
+                const bottomMargin = doc.page.margins.bottom;
+                doc.page.margins.bottom = 92;
+                doc.font('Helvetica').fontSize(7.5).fillColor(cGray).text(opinionText, startX, doc.y + 4, { width: pageWidth });
+                currentY = doc.y + 12; doc.page.margins.bottom = bottomMargin;
             }
 
             // =========================================================================
@@ -438,7 +480,10 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 { text: `${labels.issuerRole}: ${presentation ? presentation.issuerRole : issuer.role || labels.notRecorded}`, font: 'Helvetica', size: 7.5 },
                 { text: `${labels.issuedAt}: ${iso(issuedAt) || labels.notRecorded}`, font: 'Helvetica', size: 7.5 }
             ];
-            let signatureEnd = 24;
+            // A translated heading can wrap; start the rows below it.
+            const approvalHeading = T('approvalRecord', 'ELECTRONIC APPROVAL RECORD');
+            const approvalHeadingWidth = pageWidth - 350;
+            let signatureEnd = v2 ? Math.max(24, 12 + doc.font('Helvetica-Bold').fontSize(8.5).heightOfString(approvalHeading, { width: approvalHeadingWidth })) : 24;
             for (const row of signatureRows) {
                 signatureEnd += row.gapBefore || 0;
                 row.offset = signatureEnd;
@@ -450,9 +495,12 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
             // Left side: QA Statement
             doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
-                .text('QUALITY ASSURANCE & DATA INTEGRITY', startX + 10, currentY + 8);
+                .text(T('qualityAssurance', 'QUALITY ASSURANCE & DATA INTEGRITY'), startX + 10, currentY + 8);
 
-            doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+            if (v2) doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+                .text(qcStatement, startX + 10, currentY + 22, { width: 320 })
+                .text(`• ${v2.text.disclaimerShort}`, startX + 10, currentY + qcHeight + 30, { width: 320 });
+            else doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
                 .text(qcStatement, startX + 10, currentY + 22, { width: 320 })
                 .text('• Metrological traceability: Calibrated instruments and analytical grade reagents referenced against recognized calibration standards.', startX + 10, currentY + qcHeight + 30, { width: 320 })
                 .text('• Disclaimer: This certificate relates solely to the sample as received and tested.', startX + 10, currentY + qcHeight + 52, { width: 320 });
@@ -460,7 +508,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // Right side: Authorization / Signature
             const sigX = startX + 340;
             doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
-                .text('ELECTRONIC APPROVAL RECORD', sigX, currentY + 8);
+                .text(approvalHeading, sigX, currentY + 8, v2 ? { width: approvalHeadingWidth } : undefined);
 
             for (const row of signatureRows) {
                 doc.font(row.font).fontSize(row.size).fillColor(row.font === 'Helvetica-Bold' ? cDark : cGray)
@@ -492,9 +540,10 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 doc.fillColor(cGray)
                     .font('Helvetica')
                     .fontSize(7)
-                    .text('FAO SoilFER Programme · Soil Laboratory Quality Information System', 36, 810, { lineBreak: false })
-                    .text(`Certificate No: ${number}`, 240, 810, { width: 235, align: 'center', lineBreak: false })
-                    .text(`Page ${i + 1} of ${totalPages}`, startX, 810, { width: pageWidth, align: 'right', lineBreak: false });
+                    .text(v2 ? v2.header.title : 'FAO SoilFER Programme · Soil Laboratory Quality Information System', 36, 810, { lineBreak: false, ...(v2 && { width: 200, ellipsis: true }) })
+                    .text(`${T('certificateNo', 'Certificate No')}: ${number}`, 240, 810, { width: 235, align: 'center', lineBreak: false })
+                    .text(v2 ? v2.text.page.replace('{{page}}', String(i + 1)).replace('{{total}}', String(totalPages)) : `Page ${i + 1} of ${totalPages}`,
+                        startX, 810, { width: pageWidth, align: 'right', lineBreak: false });
                 doc.page.margins.bottom = bottomMargin;
             }
 

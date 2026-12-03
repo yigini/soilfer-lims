@@ -295,7 +295,7 @@ describe('Audit 1.0: persistent lab policies', () => {
         await edit([], { presetCode: 'ADVISORY' });
         await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: labId, status: 'APPROVED',
             approvedBy: actor.username, approvedAt: new Date() } });
-        await createWorkItemFixture(prisma, { data: { id: id('POL-REPORT-WI'), sampleId, assignedLab: labId, analysis: 'PH_H2O', status: 'ACCEPTED', result: '7.2' } });
+        await createWorkItemFixture(prisma, { data: { id: id('POL-REPORT-WI'), sampleId, assignedLab: labId, analysis: 'PH_H2O', methodologyId: 'GLOSOLAN_PH_H2O', status: 'ACCEPTED', result: '7.2' } });
         // #209: declare the usable retained order during NEW owned fixture assembly.
         await prisma.$transaction(tx => tx.sampleOrderRevision.create({ data: { id: id('POL-REPORT-ORDER'), sampleId: sampleId,
             version: 1, status: 'ACTIVE', reason: 'Owned execution context with a retained usable order', requestedBy: actor.username,

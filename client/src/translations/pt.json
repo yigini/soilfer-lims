@@ -2322,6 +2322,11 @@
       "bottomCm": "{layer} base (cm)",
       "from": "De",
       "to": "Até"
+    },
+    "reportLanguage": {
+      "title": "Idioma dos certificados",
+      "help": "Os certificados deste projeto são escritos neste idioma. Deixe o padrão do laboratório para usar o idioma do laboratório.",
+      "labDefault": "Padrão do laboratório"
     }
   },
   "users": {
@@ -3726,7 +3731,14 @@
       "inventory_technicianLotsStartQuarantined": "Novos lotes preparados por técnicos começam em quarentena",
       "equipment_technicianEventsRequireSignoff": "Eventos de equipamento dos técnicos requerem validação do responsável",
       "workflow_mode": "Versão do laboratório (simples ou completa)",
-      "qc_simpleReferenceSample": "Amostra de referência na versão simples"
+      "qc_simpleReferenceSample": "Amostra de referência na versão simples",
+      "report_labAccredited": "Laboratório acreditado ISO/IEC 17025",
+      "report_accreditationReference": "Referência de acreditação (organismo e número)",
+      "report_methodAccredited": "Método no âmbito da acreditação",
+      "report_accreditationMarkOnMixedReports": "Responsável da qualidade: marca permitida em relatórios com resultados não acreditados",
+      "report_methodUncertainty": "Valor de incerteza expandida para este método",
+      "report_missingMethod": "Resultado sem método registado",
+      "report_samplingByLab": "O laboratório colhe as amostras"
     },
     "title": "Políticas",
     "yes": "Sim",
@@ -3864,7 +3876,14 @@
       "inventory_technicianLotsStartQuarantined": "Retém novos lotes preparados por técnicos até à libertação por um responsável. As receções de stock dos responsáveis mantêm-se iguais.",
       "equipment_technicianEventsRequireSignoff": "Regista os eventos dos técnicos como pendentes de decisão do responsável. Os eventos falhados exigem sempre essa decisão, em todos os perfis.",
       "workflow_mode": "A versão simples mostra um menu curto e três funções: gerente, analista e auditor. A versão completa mostra todos os módulos. As duas usam os mesmos dados, por isso pode mudar em qualquer altura.",
-      "qc_simpleReferenceSample": "A versão simples não tem lotes: em cada dia o analista anota o que marcou a amostra de referência do laboratório. \"Obrigatória\" pede ao gerente um motivo escrito para aceitar resultados sem leitura ou com uma leitura fora do intervalo. \"Opcional\" só pede o motivo quando uma leitura anotada falha. O branco é sempre opcional."
+      "qc_simpleReferenceSample": "A versão simples não tem lotes: em cada dia o analista anota o que marcou a amostra de referência do laboratório. \"Obrigatória\" pede ao gerente um motivo escrito para aceitar resultados sem leitura ou com uma leitura fora do intervalo. \"Opcional\" só pede o motivo quando uma leitura anotada falha. O branco é sempre opcional.",
+      "report_labAccredited": "Ative apenas se o laboratório tiver uma acreditação ISO/IEC 17025 em vigor. Os certificados indicam-na para os métodos abrangidos.",
+      "report_accreditationReference": "Impressa nos certificados, por exemplo \"IPAC, certificado L0123\". Sem ela, nenhum certificado declara acreditação.",
+      "report_methodAccredited": "Escolha um parâmetro e um método acima e defina Sim para cada método no âmbito da acreditação.",
+      "report_accreditationMarkOnMixedReports": "Pergunte ao responsável da qualidade. Sim: um certificado com resultados acreditados e não acreditados mostra a marca e assinala os outros com *. Não: esses certificados não mostram a marca.",
+      "report_methodUncertainty": "Escolha um parâmetro e um método acima. Usado com \"Informar incerteza expandida\" e o fator de abrangência. A coluna de incerteza só aparece quando um método tem valor.",
+      "report_missingMethod": "Bloquear: não é possível emitir um certificado enquanto um resultado não tiver método registado. Avisar: é emitido com um aviso.",
+      "report_samplingByLab": "Não (habitual): os certificados dizem que os dados de amostragem vieram do cliente. Sim: dizem que o laboratório colheu a amostra."
     },
     "criticality": {
       "CRITICAL": "Crítico",

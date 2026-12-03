@@ -75,9 +75,12 @@ export function PolicyValueEditor({ definition, value, onChange, t }) {
         </fieldset>)}<button type="button" onClick={() => onChange({ ...value, [`CUSTOM_${Date.now()}`]: { name: '', capacity: null, qcSlots: [] } })}>{t('policies.addTray')}</button></div>;
     }
     if (['integer', 'number'].includes(definition.type)) return <div>
-        {definition.nullable && <label><input type="checkbox" checked={value === null} onChange={e => onChange(e.target.checked ? null : '')} /> {t('policies.noLimit')}</label>}
+        {definition.nullable && <label><input type="checkbox" checked={value === null} onChange={e => onChange(e.target.checked ? null : '')} /> {t(definition.type === 'integer' ? 'policies.noLimit' : 'policies.none')}</label>}
         {value !== null && <input required type="number" min={definition.min} max={definition.max} step={definition.type === 'integer' ? '1' : 'any'} value={value}
             onChange={e => onChange(e.target.value === '' ? '' : Number(e.target.value))} />}</div>;
+    if (definition.type === 'text') return <div>
+        {definition.nullable && <label><input type="checkbox" checked={value === null} onChange={e => onChange(e.target.checked ? null : '')} /> {t('policies.none')}</label>}
+        {value !== null && <input required maxLength={definition.maxLength} className="w-full" value={value} onChange={e => onChange(e.target.value)} />}</div>;
     return <div><input required value={value} onChange={e => onChange(e.target.value)} />
         {definition.type === 'sampleFormat' && !value.includes('{CHK}') && <p role="alert">{t('policies.sampleCodeNoCheck')}</p>}</div>;
 }

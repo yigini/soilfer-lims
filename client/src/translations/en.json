@@ -2322,6 +2322,11 @@
       "bottomCm": "{layer} bottom (cm)",
       "from": "From",
       "to": "To"
+    },
+    "reportLanguage": {
+      "title": "Certificate language",
+      "help": "Certificates for this project are written in this language. Leave it on the lab default to use the lab’s language.",
+      "labDefault": "Lab default"
     }
   },
   "users": {
@@ -3726,7 +3731,14 @@
       "inventory_technicianLotsStartQuarantined": "New technician-prepared lots start in quarantine",
       "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off",
       "workflow_mode": "Laboratory version (simple or full)",
-      "qc_simpleReferenceSample": "Reference sample on the simple version"
+      "qc_simpleReferenceSample": "Reference sample on the simple version",
+      "report_labAccredited": "Lab is ISO/IEC 17025 accredited",
+      "report_accreditationReference": "Accreditation reference (body and number)",
+      "report_methodAccredited": "Method is in the accreditation scope",
+      "report_accreditationMarkOnMixedReports": "Quality lead: mark allowed on reports with non-accredited results",
+      "report_methodUncertainty": "Expanded uncertainty value for this method",
+      "report_missingMethod": "Result without a recorded method",
+      "report_samplingByLab": "The lab takes the samples itself"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -3864,7 +3876,14 @@
       "inventory_technicianLotsStartQuarantined": "Hold newly prepared technician lots until a manager releases them. Manager stock receipts are unchanged.",
       "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset.",
       "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time.",
-      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional."
+      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional.",
+      "report_labAccredited": "Turn on only when the lab holds a current ISO/IEC 17025 accreditation. Certificates then name it for the methods in scope.",
+      "report_accreditationReference": "Printed on certificates, for example \"TUNAC, certificate 1-0123\". Without it no certificate claims accreditation.",
+      "report_methodAccredited": "Choose a parameter and method above, then set this to Yes for each method in the accreditation scope.",
+      "report_accreditationMarkOnMixedReports": "Ask your quality lead. Yes: a certificate with accredited and non-accredited results shows the mark, and marks the others with *. No: such certificates show no mark.",
+      "report_methodUncertainty": "Choose a parameter and method above. Used with \"Report expanded uncertainty\" and the coverage factor. Certificates show the uncertainty column only when a method has a value.",
+      "report_missingMethod": "Block: a certificate cannot be issued while a result has no recorded method. Warn: it is issued with a warning.",
+      "report_samplingByLab": "No (usual): certificates say the sampling details came from the client. Yes: they say the lab took the sample."
     },
     "criticality": {
       "CRITICAL": "Critical",

@@ -75,7 +75,8 @@ describe('Package P6: Review, Reports & Amendments Verification', () => {
                             labId: 'LAB-P6'
                         }
                     ]) {
-            await createWorkItemFixture(prisma, { data: { ...data, sampleId: sampleForReview.id } });
+            await createWorkItemFixture(prisma, { data: { ...data, sampleId: sampleForReview.id,
+                methodologyId: await require('../helpers/workflowFixtures').defaultMethodologyId(prisma, data.analysis) } });
         }
 
         await prisma.$transaction(tx => require('../../services/orderService').createInitialOrder(tx,

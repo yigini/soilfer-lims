@@ -66,7 +66,8 @@ test('assembly discloses missing frozen method and approval instead of selecting
  await f.db.user.create({data:{id:randomUUID(),username:'unrelated-manager',email:'other@example.invalid',password:'unusable',role:'LAB_MANAGER',labId:f.labId,name:'UNRELATED MANAGER'}});
  const before=await f.snapshot(),{content}=await assembleReport(f.items[0].sampleId,{...f.actor,language:'en'},{db:f.db});
  const item=content.resultGroups[0].items[0];
- expect(item).toMatchObject({method:null,methodVersion:null,uncertainty:{state:'NOT_STATED'},basis:f.row.basis,
+ // #478: the attempt records the version it ran; the name is not recovered once the method row changed.
+ expect(item).toMatchObject({method:null,methodVersion:String(f.method.version),uncertainty:{state:'NOT_STATED'},basis:f.row.basis,
   sourceResultIds:[f.row.id],decimalPlaces:2});
  expect(content.signedBy).toEqual({name:null,username:null,title:null,date:null});
  expect(JSON.stringify(content)).not.toMatch(/CURRENT METHOD MUST NOT PRINT|UNRELATED MANAGER/);

@@ -49,6 +49,9 @@ export default function ProjectActionsModal({
         return Object.fromEntries(['D1', 'D2'].map(layer => [layer, { topCm: saved[layer]?.topCm ?? '', bottomCm: saved[layer]?.bottomCm ?? '' }]));
     };
     const [editLayerDepths, setEditLayerDepths] = useState(() => layerDepthSetting(project));
+    // #478: the language this client's certificates are written in ('' = the lab's language).
+    const reportLanguageSetting = value => { try { return JSON.parse(value?.policyConfig || '{}').report?.language || ''; } catch { return ''; } };
+    const [editReportLanguage, setEditReportLanguage] = useState(() => reportLanguageSetting(project));
     const [editBundle, setEditBundle] = useState(project?.defaultAnalysisBundle || '');
     const [editStatus, setEditStatus] = useState(project?.status || 'ACTIVE');
     const [catalogueGroups, setCatalogueGroups] = useState([]);
@@ -95,6 +98,7 @@ export default function ProjectActionsModal({
             setEditBundle(initialBundle || project?.defaultAnalysisBundle || '');
             setEditRetention(retentionSetting(project));
             setEditLayerDepths(layerDepthSetting(project));
+            setEditReportLanguage(reportLanguageSetting(project));
             setEditStatus(project?.status || 'ACTIVE');
             setErrorMessage('');
             setReason('');
@@ -281,6 +285,7 @@ export default function ProjectActionsModal({
             defaultAnalysisBundle: editBundle || null,
             ...(retentionDays !== (previousRetention === '' ? null : previousRetention) ? { retentionDaysAfterReport: retentionDays } : {}),
             ...(JSON.stringify(editLayerDepths) !== JSON.stringify(layerDepthSetting(project)) ? { layerDepths: editLayerDepths } : {}),
+            ...(editReportLanguage !== reportLanguageSetting(project) ? { reportLanguage: editReportLanguage || null } : {}),
             status: editStatus
         };
 
@@ -851,6 +856,15 @@ export default function ProjectActionsModal({
                             <input type="number" min="0" step="1" value={editRetention} onChange={e => setEditRetention(e.target.value)}
                                 placeholder={t('custody.inheritRetention')} className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2"/>
                             <span className="text-sf-muted font-normal">{t('custody.retentionHelp')}</span>
+                        </label>
+                        <label className="block text-xs font-semibold" data-testid="project-report-language">{t('projects.reportLanguage.title', 'Certificate language')}
+                            <select value={editReportLanguage} onChange={e => setEditReportLanguage(e.target.value)}
+                                className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2">
+                                <option value="">{t('projects.reportLanguage.labDefault', 'Lab default')}</option>
+                                {[['en', 'English'], ['fr', 'Français'], ['pt', 'Português'], ['es', 'Español'], ['es-419', 'Español (Latinoamérica)']].map(([code, name]) =>
+                                    <option key={code} value={code}>{name}</option>)}
+                            </select>
+                            <span className="text-sf-muted font-normal">{t('projects.reportLanguage.help', 'Certificates for this project are written in this language. Leave it on the lab default to use the lab’s language.')}</span>
                         </label>
                         <fieldset className="text-xs" data-testid="project-layer-depths">
                             <legend className="font-semibold">{t('projects.layerDepths.title', 'Sampling depth for Kobo layers (cm)')}</legend>

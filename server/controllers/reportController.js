@@ -193,7 +193,11 @@ async function generateReport(req, res) {
             if (revisionEvidence) revisionService.applyRevision(content, { ...revisionEvidence, locale: content.meta?.locale,
                 statementPolicy: await policyService.get(lab.id, 'report.amendedStatement', { db: tx }) });
             // Freeze client-facing wording only for this newly issued version.
-            require('../services/certificatePresentation').freezeCertificatePresentation(content, { approvalPassEvidence });
+            const presentation = require('../services/certificatePresentation').freezeCertificatePresentation(content, { approvalPassEvidence });
+            // #478: the laboratory's missing-method rule can stop the issue (the default).
+            const [blocking] = presentation.blocking || [];
+            if (blocking) throw Object.assign(new Error(blocking.message), { statusCode: 409, code: blocking.code,
+                details: { parameters: blocking.parameters } });
             await tx.reportShareLink.updateMany({
                 where: { isRevoked: false, report: { sampleId, status: 'PUBLISHED' } },
                 data: { isRevoked: true, revokedAt: publishedAt, revokedBy: req.user.username }
