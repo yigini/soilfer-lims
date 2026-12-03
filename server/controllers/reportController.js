@@ -169,6 +169,8 @@ async function generateReport(req, res) {
                 throw Object.assign(new Error(publishCheck.reason), { statusCode, publishCheck, qcModeEvidence });
             }
             require('../services/reportContentEvidence').assertApprovalEvidence(currentSample);
+            // Simple version: no report before the auditor's yes for this approval. The full version is not asked.
+            await require('../services/auditorReleaseService').assertReleased(tx, currentSample);
             const revisionService = require('../services/reportRevisionService');
             const revisionEvidence = await revisionService.resolveRevisionAmendment(tx, { sample: currentSample, amendmentId: req.body?.amendmentId });
             const maxReport = await tx.report.findFirst({ where: { sampleId }, orderBy: { version: 'desc' } });

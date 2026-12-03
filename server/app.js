@@ -301,6 +301,7 @@ const spectralRoutes = require('./routes/spectralRoutes');
 app.use('/api/spectral', spectralRoutes);
 app.use('/api/reception', verifyToken, require('./routes/receptionRoutes'));
 app.use('/api/work', verifyToken, require('./routes/workRoutes'));
+app.use('/api/auditor', verifyToken, require('./routes/auditorRoutes'));
 app.use('/api/work-items', require('./routes/workRepeatRoutes'));
 app.use('/api/result-overrides', require('./routes/resultOverrideRoutes'));
 app.use('/api/nonconformities', require('./routes/nonconformityRoutes'));

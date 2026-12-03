@@ -10,6 +10,12 @@ add('GET /api/reports/sample/:sampleId/pdf', '/api/reports/sample/{sampleA}/pdf'
 cases[cases.length - 1].mustDeny = true;
 add('GET /api/reports/search', '/api/reports/search', null, { q: '{sampleA}', projectCode: '{projectA}', labId: '{labA}' });
 add('POST /api/reports/generate/:sampleId', '/api/reports/generate/{sampleA}', {});
+// Simple mode: the auditor's OK. The fixture laboratories work with the full version, so the
+// documented refusal is 409 SIMPLE_MODE_REQUIRED before any sample is read. A simple-mode
+// laboratory being refused another laboratory's sample is covered in simple_mode_auditor_ok.test.js.
+cases.push({ key: 'GET /api/auditor/release', path: '/api/auditor/release', protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
+cases.push({ key: 'POST /api/auditor/release', path: '/api/auditor/release', body: { sampleIds: ['{sampleA}'], decision: 'OK' },
+    protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } });
 add('POST /api/reports/:reportId/share', `${published}/share`, { expiresInDays: 1 });
 add('POST /api/reports/links/:linkId/revoke', '/api/reports/links/{shareA}/revoke', {});
 for (const suffix of ['', '/pdf']) cases.push({ key: `GET /api/reports/public/:token${suffix}`,

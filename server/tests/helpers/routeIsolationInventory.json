@@ -132,6 +132,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/auditor/release",
+    "registration": 1
+  },
+  {
     "key": "GET /api/auth/bench",
     "registration": 1
   },
@@ -904,6 +908,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/work/shared",
+    "registration": 1
+  },
+  {
     "key": "GET /api/workbench/drafts",
     "registration": 1
   },
@@ -1001,6 +1009,10 @@
   },
   {
     "key": "POST /api/attempts/:id/corrections",
+    "registration": 1
+  },
+  {
+    "key": "POST /api/auditor/release",
     "registration": 1
   },
   {
@@ -1692,6 +1704,10 @@
     "registration": 1
   },
   {
+    "key": "POST /api/work/:id/put-back",
+    "registration": 1
+  },
+  {
     "key": "POST /api/work/:id/reassign",
     "registration": 1
   },
@@ -1716,11 +1732,19 @@
     "registration": 1
   },
   {
+    "key": "POST /api/work/:id/take",
+    "registration": 1
+  },
+  {
     "key": "POST /api/work/assign",
     "registration": 1
   },
   {
     "key": "POST /api/work/review/bulk",
+    "registration": 1
+  },
+  {
+    "key": "POST /api/work/shared/pass",
     "registration": 1
   },
   {

@@ -6,6 +6,14 @@ add('GET /api/work/eligible-assignees', '/api/work/eligible-assignees', null, { 
 add('POST /api/work/assign', '/api/work/assign', { workItemIds: ['{workItemA}'], assignee: '{technicianBUsername}', reason: 'Synthetic assignment' });
 for (const action of ['assign', 'reassign']) add(`POST /api/work/:id/${action}`, `${work}/${action}`,
     { technicianUserId: '{technicianBUsername}', reason: 'Synthetic assignment' });
+// Simple mode's shared workbench. The fixture laboratories work with the full version, so the
+// documented refusal is 409 SIMPLE_MODE_REQUIRED before any work item is read. A simple-mode
+// laboratory being refused another laboratory's work is covered in simple_mode_shared_workbench.test.js.
+const simpleOnly = { protocolRefusal: { status: 409, code: 'SIMPLE_MODE_REQUIRED' } };
+cases.push({ key: 'GET /api/work/shared', path: '/api/work/shared', ...simpleOnly });
+cases.push({ key: 'POST /api/work/shared/pass', path: '/api/work/shared/pass', body: { workItemIds: ['{workItemA}'] }, ...simpleOnly });
+cases.push({ key: 'POST /api/work/:id/take', path: `${work}/take`, body: {}, ...simpleOnly });
+cases.push({ key: 'POST /api/work/:id/put-back', path: `${work}/put-back`, body: { reason: 'Synthetic put back' }, ...simpleOnly });
 add('PUT /api/work/:id/status', `${work}/status`, { status: 'IN_PROGRESS', version: 0, reason: 'Synthetic status request' });
 add('POST /api/work/:id/start', `${work}/start`, { version: 0 });
 add('POST /api/work/:id/review', `${work}/review`, { decision: 'ACCEPT', reason: 'Synthetic review', attemptId: '{attemptA}' });

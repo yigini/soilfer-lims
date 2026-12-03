@@ -932,7 +932,9 @@
     "collapse": "Réduire",
     "expandSidebar": "Développer la barre latérale",
     "collapseSidebar": "Réduire la barre latérale",
-    "labSetup": "Configuration du labo"
+    "labSetup": "Configuration du labo",
+    "sharedWorkbench": "Poste de travail partagé",
+    "auditorOk": "Accord de l'auditeur"
   },
   "header": {
     "notifications": "Notifications",
@@ -6434,6 +6436,114 @@
     "ADVANCED": {
       "title": "Version complète",
       "body": "Tous les modules et toutes les fonctions, pour les laboratoires qui ont besoin du système complet."
+    }
+  },
+  "sharedWorkbench": {
+    "title": "Poste de travail partagé",
+    "loading": "Chargement du poste de travail partagé…",
+    "refresh": "Actualiser",
+    "urgent": "Urgent",
+    "aColleague": "Un collègue",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "onlySimple": "Le poste de travail partagé fait partie de la version simple. Votre laboratoire utilise la version complète, où le responsable attribue le travail à chaque personne.",
+    "leadManager": "Passez le travail ici et n'importe quel analyste peut le prendre. Vous voyez qui a pris quoi.",
+    "leadAnalyst": "Prenez le travail que vous allez analyser. Une fois pris, il vous est réservé.",
+    "passed": "Passé au poste de travail partagé. N'importe quel analyste peut le prendre maintenant.",
+    "passedSome": "{passed} passés. {refused} n'ont pas pu être passés : {why}",
+    "took": "Il est à vous maintenant. Personne d'autre ne peut saisir de résultats dessus.",
+    "putBackDone": "De retour sur le poste de travail partagé. N'importe quel analyste peut le prendre.",
+    "passAll": "Passer les {count} aux analystes",
+    "pass": "Passer",
+    "take": "Prendre",
+    "putBack": "Remettre",
+    "openWork": "Saisir les résultats",
+    "release": "Libérer",
+    "cancel": "Annuler",
+    "releaseTitle": "Libérer {sample} de {name} ?",
+    "releaseHint": "Il retourne sur le poste de travail partagé pour n'importe quel analyste. Indiquez pourquoi, pour que l'historique le montre.",
+    "releaseReason": "Motif",
+    "status": {
+      "ASSIGNED": "Pris, pas commencé",
+      "IN_PROGRESS": "En cours d'analyse",
+      "COMPLETED": "Résultats saisis",
+      "REPEAT_REQUIRED": "Renvoyé : à analyser de nouveau"
+    },
+    "refused": {
+      "taken": "{name} a déjà pris ce travail. La liste est maintenant à jour.",
+      "notPassed": "Le responsable n'a pas encore passé ce travail au poste de travail partagé.",
+      "notOpen": "Ce travail n'est plus ouvert. La liste est maintenant à jour.",
+      "started": "Ce travail a déjà commencé, il reste donc à la personne qui l'a pris.",
+      "colleague": "Un collègue détient ce travail. Seule cette personne ou le responsable peut le remettre."
+    },
+    "waiting": {
+      "title": "En attente que vous le passiez",
+      "hint": "Échantillons acceptés dont le travail n'est encore visible par aucun analyste.",
+      "empty": "Rien n'attend. Le nouveau travail apparaît ici quand un échantillon est accepté."
+    },
+    "open": {
+      "title": "Ouvert à tout analyste",
+      "hintAnalyst": "La première personne qui prend un travail le garde.",
+      "hintManager": "Passé, et pas encore pris.",
+      "empty": "Rien n'est ouvert pour le moment."
+    },
+    "mine": {
+      "title": "À vous",
+      "hint": "Réservé pour vous. Si le responsable renvoie un résultat, il revient ici.",
+      "empty": "Vous n'avez encore pris aucun travail."
+    },
+    "taken": {
+      "titleAnalyst": "Pris par des collègues",
+      "titleManager": "Qui a pris quoi",
+      "hint": "Réservé à la personne indiquée. Personne d'autre ne peut saisir de résultats dessus.",
+      "empty": "Personne ne détient de travail pour le moment."
+    }
+  },
+  "auditorOk": {
+    "title": "Accord de l'auditeur",
+    "loading": "Chargement…",
+    "refresh": "Actualiser",
+    "failed": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "onlySimple": "L'accord de l'auditeur fait partie de la version simple. Votre laboratoire utilise la version complète.",
+    "notForYou": "Cette page est pour l'auditeur et le responsable.",
+    "leadAuditor": "Regardez chaque échantillon approuvé et dites oui ou non. Le rapport ne peut être fait qu'après votre oui.",
+    "leadManager": "L'auditeur dit oui ou non pour chaque échantillon que vous avez approuvé. Vous pouvez faire le rapport après un oui.",
+    "someRefused": "{done} enregistrés. {refused} n'ont pas pu être enregistrés : {why}",
+    "saidYes": "Enregistré. Le responsable peut maintenant faire le rapport.",
+    "saidNo": "Enregistré. Le responsable voit votre motif et assure le suivi.",
+    "approvedBy": "Approuvé par {name} le {date}",
+    "yesNow": "Oui maintenant",
+    "reasonBy": "Motif de {name} :",
+    "chooseNone": "Ne rien choisir",
+    "chooseAll": "Tout choisir",
+    "yesChosen": "Dire oui aux {count} choisis",
+    "choose": "Choisir {sample}",
+    "yes": "Oui",
+    "no": "Non",
+    "whyNo": "Pourquoi non ? Le responsable lira ceci.",
+    "sayNo": "Dire non",
+    "cancel": "Annuler",
+    "yesBy": "Oui de {name} le {date}",
+    "refused": {
+      "notApproved": "Le responsable n'a pas encore approuvé cet échantillon, ou il a déjà son rapport.",
+      "reason": "Dites pourquoi, pour que le responsable puisse assurer le suivi."
+    },
+    "refusedList": {
+      "title": "L'auditeur a dit non",
+      "hintAuditor": "En attente du suivi du responsable. Vous pourrez dire oui plus tard.",
+      "hintManager": "Lisez le motif, faites le suivi avec l'analyste, puis redemandez à l'auditeur.",
+      "empty": "Aucun échantillon n'a été refusé."
+    },
+    "waiting": {
+      "title": "En attente de l'auditeur",
+      "hintAuditor": "Ouvrez un échantillon pour voir ses résultats avant de répondre.",
+      "hintManager": "Approuvés par vous, sans réponse de l'auditeur pour l'instant.",
+      "empty": "Rien n'attend."
+    },
+    "ready": {
+      "title": "Prêts pour le rapport",
+      "hintAuditor": "Vous avez dit oui. Le responsable fait le rapport.",
+      "hintManager": "L'auditeur a dit oui. Ouvrez l'échantillon pour faire son rapport.",
+      "empty": "Aucun échantillon n'attend son rapport."
     }
   }
 }

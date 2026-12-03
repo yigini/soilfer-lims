@@ -72,10 +72,12 @@ Find the English name used in this Manual in the first column, then look across 
 | Projects | Proyectos | Proyectos | Projets | Projetos |
 | Sample Reception | Recepción de muestras | Recepción de muestras | Réception d'échantillons | Recepção de amostras |
 | Samples | Muestras | Muestras | Échantillons | Amostras |
+| Shared workbench | Mesa de trabajo compartida | Mesa de trabajo compartida | Poste de travail partagé | Bancada partilhada |
 | My Work | Mi trabajo | Mis Asignaciones | Mon travail | Meu trabalho |
 | Workbench | Mesa de trabajo | Mesa de trabajo | Poste de travail | Bancada de trabalho |
 | Manager Task List | Lista de tareas | Lista de tareas | Liste de tâches | Lista de tarefas |
 | QA Dashboard | Panel de QA | Panel de QA | Tableau de bord QA | Painel de QA |
+| Auditor's OK | Visto bueno del auditor | Visto bueno del auditor | Accord de l'auditeur | OK do auditor |
 | Data Results | Resultados de datos | Resultados de datos | Résultats des données | Resultados de dados |
 | Reports | Informes | Informes | Rapports | Relatórios |
 | Spectral Library | Biblioteca espectral | Biblioteca espectral | Bibliothèque spectrale | Biblioteca espectral |
