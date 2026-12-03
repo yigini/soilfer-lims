@@ -8,6 +8,7 @@
 // The laboratory decides how strict this is, with its own settings:
 //   qc.simpleReferenceSample   REQUIRED (default), OPTIONAL or OFF
 //   qc.controlMinRecovery / qc.controlMaxRecovery   how far the reading may be from the known value
+//   qc.simpleReferencePhMaxDifference   for pH, the distance in pH units instead of a percentage
 //   qc.blankMaxAllowed         the most a blank may read (a blank is always optional)
 //
 // A missing or failed reading never changes a result. It stops the manager accepting
@@ -20,6 +21,7 @@ const policy = require('./policyService');
 const stateRules = require('./workflowStateRules');
 const labMode = require('./labModeService');
 const { isNonMeasurement } = require('./resultEntryPolicy');
+const { PH_ANALYSES } = require('./resultValueRulesService');
 
 const ACTION = 'REFERENCE_SAMPLE_RECORDED';
 const KIND = 'SIMPLE_VERSION_REFERENCE';
@@ -66,6 +68,7 @@ function reading(row) {
     if (details.kind !== KIND) return null;
     return { id: row.id, analysis: details.analysis, day: details.day, expected: details.expected, measured: details.measured,
         recoveryPct: details.recoveryPct, minRecoveryPct: details.minRecoveryPct, maxRecoveryPct: details.maxRecoveryPct,
+        rule: details.rule || 'RECOVERY', difference: details.difference ?? null, maxDifference: details.maxDifference ?? null,
         verdict: details.verdict, blank: details.blank ?? null, blankMax: details.blankMax ?? null, blankVerdict: details.blankVerdict || null,
         note: details.note || null, recordedBy: row.performedBy, recordedByName: row.performedByName || row.performedBy, recordedAt: row.timestamp };
 }
@@ -111,8 +114,14 @@ async function record(user, { analysis, expected, measured, blank, day, note } =
         const min = await policy.get(lab.id, 'qc.controlMinRecovery', context), max = await policy.get(lab.id, 'qc.controlMaxRecovery', context);
         const blankMax = await policy.get(lab.id, 'qc.blankMaxAllowed', context);
         const recoveryPct = Math.round(read / knownValue * 1000) / 10;
+        // pH is a logarithmic scale, so "close enough" is a distance in pH units, never a percentage.
+        const byDifference = PH_ANALYSES.includes(known.code);
+        const maxDifference = byDifference ? await policy.get(lab.id, 'qc.simpleReferencePhMaxDifference', context) : null;
+        const difference = Math.round(Math.abs(read - knownValue) * 1000) / 1000;
+        const passed = byDifference ? difference <= maxDifference : recoveryPct >= min && recoveryPct <= max;
         const details = { kind: KIND, analysis: known.code, day: forDay, expected: knownValue, measured: read, recoveryPct,
-            minRecoveryPct: min, maxRecoveryPct: max, verdict: recoveryPct >= min && recoveryPct <= max ? 'PASS' : 'FAIL',
+            minRecoveryPct: min, maxRecoveryPct: max, rule: byDifference ? 'DIFFERENCE' : 'RECOVERY',
+            ...(byDifference && { difference, maxDifference }), verdict: passed ? 'PASS' : 'FAIL',
             ...(blankRead !== null && { blank: blankRead, blankMax, blankVerdict: Math.abs(blankRead) <= blankMax ? 'PASS' : 'HIGH' }),
             ...(text && { note: text }) };
         const previous = await readingFor(tx, lab.id, known.code, forDay);
@@ -223,6 +232,7 @@ async function advice(user, sampleId, db = prisma) {
             value: result.value, unit: result.unit || null, notes,
             suggestion: hard && !written ? 'NEEDS_REASON' : notes.filter(note => note !== 'REFERENCE_NOT_RECORDED').length ? 'LOOK_AGAIN' : 'ACCEPT',
             reference: found && { expected: found.expected, measured: found.measured, recoveryPct: found.recoveryPct, verdict: found.verdict,
+                rule: found.rule, difference: found.difference, maxDifference: found.maxDifference,
                 blank: found.blank, blankVerdict: found.blankVerdict, day: found.day, recordedByName: found.recordedByName },
             managerReason: written ? parse(written.details).reason || null : null, managerReasonBy: written?.performedBy || null });
     }

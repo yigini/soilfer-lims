@@ -3356,7 +3356,9 @@
     "qcAcknowledgedBy": "Acknowledged by",
     "qcCalibrationBracketRepeatInfo": "A calibration bracket is being repeated; this result is outside the affected scope",
     "filterWithdrawn": "Withdrawn",
-    "withdrawnPendingAmendment": "Withdrawn pending amendment {{amendmentId}}"
+    "withdrawnPendingAmendment": "Withdrawn pending amendment {{amendmentId}}",
+    "auditorNotAudited": "Not audited: these results were approved by the laboratory manager without an independent auditor's check.",
+    "auditorChecked": "Checked by the laboratory's auditor ({{name}}, {{date}})."
   },
   "qaSection": {
     "kicker": "Quality & Regulatory Compliance",
@@ -3726,7 +3728,9 @@
       "inventory_technicianLotsStartQuarantined": "New technician-prepared lots start in quarantine",
       "equipment_technicianEventsRequireSignoff": "Technician equipment events require manager sign-off",
       "workflow_mode": "Laboratory version (simple or full)",
-      "qc_simpleReferenceSample": "Reference sample on the simple version"
+      "qc_simpleReferenceSample": "Reference sample on the simple version",
+      "qc_simpleReferencePhMaxDifference": "Reference sample for pH: how far from the known value",
+      "workflow_simpleAuditorOk": "Auditor's OK before a report (simple version)"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -3864,7 +3868,9 @@
       "inventory_technicianLotsStartQuarantined": "Hold newly prepared technician lots until a manager releases them. Manager stock receipts are unchanged.",
       "equipment_technicianEventsRequireSignoff": "Record technician events as awaiting a manager decision. Failed events always require a manager decision under every preset.",
       "workflow_mode": "The simple version shows a short menu and three jobs: manager, analyst and auditor. The full version shows every module. Both use the same data, so you can change this at any time.",
-      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional."
+      "qc_simpleReferenceSample": "The simple version has no batches: each day the analyst writes down what the lab's reference sample read. \"Required\" asks the manager for a written reason to accept results with no reading or with a reading out of range. \"Optional\" asks for the reason only when a written reading fails. A blank is always optional.",
+      "qc_simpleReferencePhMaxDifference": "On the simple version, a pH reference reading passes when it is no further than this many pH units from the known value. pH is not judged by a percentage.",
+      "workflow_simpleAuditorOk": "On: no report is made until the auditor says yes, and setup asks for an auditor. Off: the manager's approval is final and every certificate says it was not audited."
     },
     "criticality": {
       "CRITICAL": "Critical",
@@ -5869,6 +5875,11 @@
       "LAB_SWITCHED_ON": {
         "done": "The laboratory is switched on.",
         "todo": "The laboratory is paused or closed. A network administrator switches it back on; until then reception cannot give a sample its code."
+      },
+      "PERSON_AUDITS": {
+        "done": "{count, plural, one {1 auditor gives} other {# auditors give}} the final OK before a report.",
+        "todo": "Add an auditor. No report can be made until an auditor gives the OK. Or switch the auditor step off in Policies.",
+        "waiting": "{invited, plural, one {1 auditor was invited} other {# auditors were invited}}. They still need to open their link."
       }
     },
     "openWizard": "Set up step by step"
@@ -6547,7 +6558,9 @@
       "hintAuditor": "You said yes. The manager makes the report.",
       "hintManager": "The auditor said yes. Open the sample to make its report.",
       "empty": "No sample is waiting for its report."
-    }
+    },
+    "stepOff": "Your lab works without the auditor's OK. The manager's approval is final, and each certificate says it was not audited.",
+    "stepOffManager": "You can switch the auditor's OK back on in Policies."
   },
   "referenceSample": {
     "title": "Reference sample",
@@ -6581,7 +6594,10 @@
       "analysis": "Choose the analysis first.",
       "day": "Choose today or a day in the last month.",
       "note": "Please keep the note shorter."
-    }
+    },
+    "passDiff": "In range ({difference} away)",
+    "failDiff": "Out of range ({difference} away)",
+    "savedFailDiff": "Saved. The reading is out of range ({difference} away from the known value; your lab allows {allowed}). Check the instrument and measure it again, or tell the manager."
   },
   "simpleAdvice": {
     "title": "What the system noticed",
@@ -6605,6 +6621,7 @@
       "BELOW_LOD": "The value is below what the method can detect.",
       "ABOVE_RANGE": "The value is above the calibrated range.",
       "OVERRIDE_APPROVED": "The value was outside the possible range and the manager allowed it."
-    }
+    },
+    "referenceDiff": "Reference sample: known value {expected}, read {measured} ({difference} away). Written by {name}."
   }
 }

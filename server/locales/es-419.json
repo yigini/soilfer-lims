@@ -645,7 +645,9 @@
     "amendmentChangedLegend": "modificado en esta enmienda",
     "amendmentAddedMark": "‡",
     "amendmentAddedLegend": "agregado en esta enmienda",
-    "amendmentRemoved": "Eliminado en esta enmienda"
+    "amendmentRemoved": "Eliminado en esta enmienda",
+    "auditorNotAudited": "No auditado: estos resultados fueron aprobados por el responsable del laboratorio sin la comprobación independiente de un auditor.",
+    "auditorChecked": "Comprobado por el auditor del laboratorio ({{name}}, {{date}})."
   },
   "common": {
     "save": "Guardar",
@@ -1628,7 +1630,9 @@
       "inventory_technicianLotsStartQuarantined": "Los nuevos lotes preparados por técnicos empiezan en cuarentena",
       "equipment_technicianEventsRequireSignoff": "Los eventos de equipos de técnicos requieren validación del responsable",
       "workflow_mode": "Versión del laboratorio (sencilla o completa)",
-      "qc_simpleReferenceSample": "Muestra de referencia en la versión sencilla"
+      "qc_simpleReferenceSample": "Muestra de referencia en la versión sencilla",
+      "qc_simpleReferencePhMaxDifference": "Muestra de referencia para pH: distancia permitida al valor conocido",
+      "workflow_simpleAuditorOk": "Visto bueno del auditor antes del informe (versión sencilla)"
     },
     "title": "Políticas",
     "yes": "Sí",
@@ -1766,7 +1770,9 @@
       "inventory_technicianLotsStartQuarantined": "Retiene los lotes nuevos preparados por técnicos hasta que un responsable los libere. Las recepciones de existencias de los responsables se mantienen iguales.",
       "equipment_technicianEventsRequireSignoff": "Registra los eventos de técnicos como pendientes de decisión del responsable. Los eventos fallidos siempre exigen esa decisión, en todos los perfiles.",
       "workflow_mode": "La versión sencilla muestra un menú corto y tres funciones: responsable, analista y auditor. La versión completa muestra todos los módulos. Las dos usan los mismos datos, así que puede cambiar en cualquier momento.",
-      "qc_simpleReferenceSample": "En la versión sencilla no hay lotes: el analista anota cada día lo que marcó la muestra de referencia del laboratorio. \"Obligatoria\" pide un motivo escrito del responsable para aceptar resultados sin lectura o con una lectura fuera del rango. \"Opcional\" solo pide el motivo cuando una lectura anotada falla. El blanco siempre es opcional."
+      "qc_simpleReferenceSample": "En la versión sencilla no hay lotes: el analista anota cada día lo que marcó la muestra de referencia del laboratorio. \"Obligatoria\" pide un motivo escrito del responsable para aceptar resultados sin lectura o con una lectura fuera del rango. \"Opcional\" solo pide el motivo cuando una lectura anotada falla. El blanco siempre es opcional.",
+      "qc_simpleReferencePhMaxDifference": "En la versión sencilla, una lectura de referencia de pH pasa cuando no se aleja más de estas unidades de pH del valor conocido. El pH no se juzga con un porcentaje.",
+      "workflow_simpleAuditorOk": "Activado: no se hace ningún informe hasta que el auditor diga que sí, y la configuración pide un auditor. Desactivado: la aprobación del responsable es definitiva y cada certificado dice que no fue auditado."
     },
     "criticality": {
       "CRITICAL": "Crítico",

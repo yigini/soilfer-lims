@@ -61,8 +61,11 @@ export default function SimpleAdvice({ sampleId, refreshKey = 0, compact = false
                         </p>
                         {row.notes.map(note => <p key={note} className="text-sf-muted">{t((NOTES[note] || [note])[0], (NOTES[note] || [note, note])[1])}</p>)}
                         {row.reference && (
-                            <p className="text-xs text-sf-muted">{t('simpleAdvice.reference', 'Reference sample: known value {expected}, read {measured} ({percent}%). Written by {name}.',
-                                { expected: row.reference.expected, measured: row.reference.measured, percent: row.reference.recoveryPct, name: row.reference.recordedByName })}</p>
+                            <p className="text-xs text-sf-muted">{row.reference.rule === 'DIFFERENCE'
+                                ? t('simpleAdvice.referenceDiff', 'Reference sample: known value {expected}, read {measured} ({difference} away). Written by {name}.',
+                                    { expected: row.reference.expected, measured: row.reference.measured, difference: row.reference.difference, name: row.reference.recordedByName })
+                                : t('simpleAdvice.reference', 'Reference sample: known value {expected}, read {measured} ({percent}%). Written by {name}.',
+                                    { expected: row.reference.expected, measured: row.reference.measured, percent: row.reference.recoveryPct, name: row.reference.recordedByName })}</p>
                         )}
                         {row.managerReason && (
                             <p className="text-xs"><span className="font-semibold">{t('simpleAdvice.managerReason', 'The manager accepted it and wrote:')}</span> {row.managerReason}</p>

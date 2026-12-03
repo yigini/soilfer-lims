@@ -160,6 +160,25 @@ describe('simple mode: reference sample and advice', () => {
         expect((await accept(g, await handedIn(g))).body.code).toBe('QC_ACKNOWLEDGEMENT_REQUIRED');
     });
 
+    test('pH is judged by distance from the known value (0.3 pH units unless the laboratory says otherwise), not by a percentage', async () => {
+        expect(registry['qc.simpleReferencePhMaxDifference']).toMatchObject({ type: 'number', scope: 'LAB', unit: 'pH',
+            presets: { ISO17025_STRICT: 0.3, BASIC: 0.3, ADVISORY: 0.3 } });
+        const f = await lab(), work = await handedIn(f);
+        // 6.0 against a known 6.5 is 92.3%: inside 90 to 110%, but half a pH unit away.
+        const far = await readingOf(f.anna, { analysis: 'PH_H2O', expected: 6.5, measured: 6.0 });
+        expect(far.body).toMatchObject({ rule: 'DIFFERENCE', difference: 0.5, maxDifference: 0.3, recoveryPct: 92.3, verdict: 'FAIL' });
+        expect((await accept(f, work)).body.code).toBe('QC_ACKNOWLEDGEMENT_REQUIRED');
+        expect((await readingOf(f.anna, { analysis: 'PH_H2O', expected: 6.5, measured: 6.8 })).body).toMatchObject({ difference: 0.3, verdict: 'PASS' });
+        expect((await readingOf(f.anna, { analysis: 'PH_H2O', expected: 6.5, measured: 6.81 })).body.verdict).toBe('FAIL');
+        expect((await readingOf(f.anna, { analysis: 'PH_H2O', expected: 6.5, measured: 6.25 })).body).toMatchObject({ difference: 0.25, verdict: 'PASS' });
+        expect((await accept(f, work)).status).toBe(200);
+        // Other analyses keep the laboratory's percentage window.
+        expect((await readingOf(f.anna, { analysis: 'EC', expected: 1.41, measured: 1.3 })).body).toMatchObject({ rule: 'RECOVERY', recoveryPct: 92.2, verdict: 'PASS', difference: null });
+        // The laboratory's own distance.
+        const wide = await lab({ changes: [{ key: 'qc.simpleReferencePhMaxDifference', value: 0.6 }] });
+        expect((await readingOf(wide.anna, { analysis: 'PH_H2O', expected: 6.5, measured: 6.0 })).body).toMatchObject({ maxDifference: 0.6, verdict: 'PASS' });
+    });
+
     test('the laboratory can make the reading optional or switch it off, and advisory QC never stops the manager', async () => {
         const optional = await lab({ changes: [{ key: 'qc.simpleReferenceSample', value: 'OPTIONAL' }] }), a = await handedIn(optional);
         expect((await call(optional.manager, 'get', `/api/simple-qc/advice/${a.sampleId}`)).body.results[0]).toMatchObject({ notes: ['REFERENCE_NOT_RECORDED'], suggestion: 'ACCEPT' });
@@ -258,6 +277,7 @@ describe('simple mode: reference sample and advice', () => {
         for (const note of ['REFERENCE_FAILED', 'REFERENCE_MISSING', 'REFERENCE_NOT_RECORDED', 'BLANK_HIGH', 'BATCH_QC', 'OUTSIDE_TYPICAL_RANGE', 'BELOW_LOQ', 'BELOW_LOD',
             'ABOVE_RANGE', 'OVERRIDE_APPROVED']) keys.add(`simpleAdvice.notes.${note}`);
         for (const suggestion of ['ACCEPT', 'LOOK_AGAIN', 'NEEDS_REASON']) keys.add(`simpleAdvice.suggestion.${suggestion}`);
+        for (const key of ['policies.keys.qc_simpleReferencePhMaxDifference', 'policies.help.qc_simpleReferencePhMaxDifference']) keys.add(key);
         expect(keys.size).toBeGreaterThan(35);
         const at = (tree, key) => key.split('.').reduce((node, part) => node?.[part], tree);
         const holes = text => (text.match(/\{[a-z]+\}/gi) || []).sort();
@@ -270,7 +290,8 @@ describe('simple mode: reference sample and advice', () => {
             }
             if (locale !== 'en') expect(at(tree, 'referenceSample.lead')).not.toBe(at(english, 'referenceSample.lead'));
             const server = JSON.parse(fs.readFileSync(path.join(__dirname, '../../locales', `${locale}.json`), 'utf8'));
-            for (const key of ['policies.keys.qc_simpleReferenceSample', 'policies.help.qc_simpleReferenceSample', 'policies.options.OPTIONAL']) {
+            for (const key of ['policies.keys.qc_simpleReferenceSample', 'policies.help.qc_simpleReferenceSample', 'policies.options.OPTIONAL',
+                'policies.keys.qc_simpleReferencePhMaxDifference', 'policies.help.qc_simpleReferencePhMaxDifference']) {
                 expect([locale, key, typeof at(server, key)]).toEqual([locale, key, 'string']);
             }
         }

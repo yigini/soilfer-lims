@@ -82,7 +82,8 @@ describe('simple mode: the laboratory version', () => {
         expect(simpleCheck.mode).toBe('SIMPLE');
         // Reception is not a job on the simple version, so the team step does not ask for one.
         const teamCodes = check => check.steps.find(step => step.key === 'team').checks.map(row => row.code);
-        expect(teamCodes(simpleCheck)).toEqual(['PERSON_SIGNS', 'PERSON_TESTS', 'EVERYONE_SIGNED_IN']);
+        // The auditor gives the final OK on the simple version, so the team step asks for one (YY, 3 Dec 2026).
+        expect(teamCodes(simpleCheck)).toEqual(['PERSON_SIGNS', 'PERSON_TESTS', 'PERSON_AUDITS', 'EVERYONE_SIGNED_IN']);
 
         const back = await setMode(f.labId, f.manager, 'ADVANCED', 'We need every module now');
         expect(back.status).toBe(200);

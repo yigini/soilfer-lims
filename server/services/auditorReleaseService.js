@@ -12,6 +12,7 @@ const prisma = require('../prisma');
 const workflow = require('../workflowContract');
 const stateRules = require('./workflowStateRules');
 const labMode = require('./labModeService');
+const policyService = require('./policyService');
 
 const ACTIONS = Object.freeze({ OK: 'AUDITOR_OK', NO: 'AUDITOR_NO' });
 const DECISIONS = Object.freeze(Object.keys(ACTIONS));
@@ -36,6 +37,10 @@ async function simpleLabOf(user, db = prisma) {
     }
     return lab.id;
 }
+
+// The laboratory's own setting. When it is off, the manager's approval is final.
+const SETTING = 'workflow.simpleAuditorOk';
+async function stepOn(db, labId) { return await policyService.get(labId, SETTING, { db }) !== false; }
 
 // The answer that counts for each sample: the auditor's latest answer given for the
 // sample's current approval. An answer for an earlier approval is history only.
@@ -70,11 +75,14 @@ async function view(user, db = prisma) {
     if (!['AUDIT_USER', 'LAB_MANAGER'].includes(user.role)) {
         throw refuse(403, 'AUDITOR_VIEW_FORBIDDEN', 'This page is for the auditor and the manager.');
     }
+    if (!await stepOn(db, labId)) {
+        return { labId, me: user.username, canDecide: false, stepOff: true, waiting: [], refused: [], ready: [], limit: LIST_LIMIT };
+    }
     const samples = await db.sample.findMany({ where: { AND: [labWhere(labId)], status: workflow.SAMPLE_STATES.APPROVED },
         orderBy: [{ approvedAt: 'asc' }, { id: 'asc' }], take: LIST_LIMIT });
     const answers = await currentAnswers(db, samples);
     const rows = samples.map(sample => row(sample, answers.get(sample.id)));
-    return { labId, me: user.username, canDecide: user.role === 'AUDIT_USER',
+    return { labId, me: user.username, canDecide: user.role === 'AUDIT_USER', stepOff: false,
         waiting: rows.filter(item => !item.decision), refused: rows.filter(item => item.decision === 'NO'),
         ready: rows.filter(item => item.decision === 'OK'), limit: LIST_LIMIT };
 }
@@ -84,6 +92,7 @@ async function view(user, db = prisma) {
 async function decide(user, { sampleIds, decision, reason } = {}) {
     const labId = await simpleLabOf(user);
     if (user.role !== 'AUDIT_USER') throw refuse(403, 'AUDITOR_ONLY', 'Only the auditor gives this answer.');
+    if (!await stepOn(prisma, labId)) throw refuse(409, 'AUDITOR_STEP_OFF', 'This laboratory works without the auditor\'s OK. The manager\'s approval is final.');
     if (!DECISIONS.includes(decision)) throw refuse(400, 'AUDITOR_DECISION_INVALID', 'Answer yes or no.');
     if (!Array.isArray(sampleIds) || !sampleIds.length || sampleIds.length > LIST_LIMIT || sampleIds.some(id => typeof id !== 'string' || !id)) {
         throw refuse(400, 'SAMPLE_IDS_REQUIRED', 'Choose the samples.');
@@ -128,12 +137,14 @@ async function decide(user, { sampleIds, decision, reason } = {}) {
 // Called where a report is made. Only a simple-version laboratory is asked for the auditor's yes.
 async function assertReleased(db, sample) {
     const labRef = owningLab(sample);
-    if (!labRef || !await labMode.isSimple(labRef, { db })) return { required: false };
+    if (!labRef || !await labMode.isSimple(labRef, { db })) return { required: false, simple: false };
+    // Switched off by the laboratory: nothing is asked, and the certificate says it was not audited.
+    if (!await stepOn(db, labRef)) return { required: false, simple: true, stepOff: true };
     const answer = (await currentAnswers(db, [sample])).get(sample.id) || null;
-    if (answer?.decision === 'OK') return { required: true, answer };
+    if (answer?.decision === 'OK') return { required: true, simple: true, answer };
     throw refuse(409, answer ? 'AUDITOR_SAID_NO' : 'AUDITOR_OK_REQUIRED',
         answer ? 'The auditor said no to this sample. Follow it up, then ask the auditor again.'
             : 'The auditor has not given the OK for this sample yet.');
 }
 
-module.exports = { ACTIONS, view, decide, assertReleased, currentAnswers, LIST_LIMIT };
+module.exports = { ACTIONS, SETTING, view, decide, assertReleased, currentAnswers, stepOn, LIST_LIMIT };
