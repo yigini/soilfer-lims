@@ -5599,7 +5599,22 @@
     "valueTitle": "Valor",
     "numericDetermination": "Determinación numérica",
     "acceptItem": "Aceptar elemento",
-    "returnForCorrection": "Devolver para corrección"
+    "returnForCorrection": "Devolver para corrección",
+    "closedStatus": {
+      "SUBMITTED": "Enviado a revisión",
+      "ACCEPTED": "Aceptado",
+      "WAIVED": "Retirado del pedido",
+      "CANCELLED": "Cancelado"
+    },
+    "closedAcceptedBy": "Aceptado por {{name}} el {{date}}",
+    "closedAcceptedByName": "Aceptado por {{name}}",
+    "closedSentOn": "Enviado a revisión el {{date}}",
+    "closedRemoved": "Ya no se pide para esta muestra",
+    "closedNoValue": "Sin valor",
+    "closedReason": "Motivo: {{reason}}",
+    "showFinished": "Mostrar terminados ({{count}})",
+    "hideFinished": "Ocultar terminados",
+    "reviewResultsLink": "Revisar resultados"
   },
   "preparedLots": {
     "addLot": "Agregar lote",

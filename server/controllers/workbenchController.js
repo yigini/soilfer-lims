@@ -18,6 +18,8 @@ const { transitionWorkItem } = require('../services/workItemStateService');
 const { transitionSample } = require('../services/sampleStateService');
 const { deriveSubmissionLifecycle } = require('../services/submissionLifecycleService');
 const { sampleReplicateQueueView } = require('../services/sampleReplicateQueueService');
+// #520/#524: tasks that are finished or removed and can no longer take a value.
+const CLOSED_WORK_STATUSES = ['SUBMITTED', 'ACCEPTED', 'WAIVED', 'CANCELLED'];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/workbench/queue
@@ -529,6 +531,11 @@ exports.getQueue = async (req, res) => {
         const calculationSelections = new Map(), preparationSteps = new Map();
         for (const item of items) {
             const code = item.analysis;
+            // #520/#524: a sample deep link loads every task of the sample. Finished
+            // (submitted, accepted) and removed (waived, cancelled) tasks belong in
+            // Sent & Completed, not in My Work; only an explicitly opened task stays.
+            if (!['ready_to_submit', 'submitted', 'completed'].includes(view) && CLOSED_WORK_STATUSES.includes(item.status) &&
+                targetScopedItem?.id !== item.id) continue;
             const labId = item.sample?.assignedLab || item.assignedLab || item.labId;
             if (!numberFormats.has(labId)) numberFormats.set(labId, await getNumberFormat(labId));
             const equipKey = JSON.stringify([labId, code, item.methodologyId || null]);
@@ -615,6 +622,15 @@ exports.getQueue = async (req, res) => {
                 methodRevision: item.methodRevision || 'rev1',
                 editorKind,
                 status: item.status,
+                // #524: read-only summary for finished or removed tasks.
+                closedRecord: CLOSED_WORK_STATUSES.includes(item.status) ? {
+                    status: item.status,
+                    reviewedBy: item.reviewedBy || null,
+                    reviewedAt: item.reviewedAt || null,
+                    submittedAt: item.submittedAt || null,
+                    reason: item.waiveReason || item.cancellationReason || null,
+                    actor: item.status === 'CANCELLED' ? item.cancelledBy || null : null
+                } : null,
                 priority: item.priority,
                 currentResult: resultMap[resultKey]?.value ?? (operationalChecklists[code] ? item.result : null),
                 currentUnit: resultMap[resultKey]?.unit || null,

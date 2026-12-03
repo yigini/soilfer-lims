@@ -155,11 +155,12 @@ describe('Audit 0.11: workbench component behavior', () => {
         editors.forEach((editor, index) => editor.props.inputRef(inputs[index]));
         const review = elements(tree, node => node.type === 'button' && node.ref)[0];
         const reviewFocus = jest.fn(); review.ref.current = { focus: reviewFocus };
+        // #524: the sealed (ACCEPTED) row is hidden behind "Show finished", so it has no editor at all.
+        expect(editors).toHaveLength(3);
         editors[0].props.onEnterNext();
-        expect(inputs[3].focus).toHaveBeenCalledTimes(1);
+        expect(inputs[2].focus).toHaveBeenCalledTimes(1);
         expect(inputs[1].focus).not.toHaveBeenCalled();
-        expect(inputs[2].focus).not.toHaveBeenCalled();
-        editors[3].props.onEnterNext(); expect(reviewFocus).toHaveBeenCalledTimes(1);
+        editors[2].props.onEnterNext(); expect(reviewFocus).toHaveBeenCalledTimes(1);
         expect(elements(tree, node => node.type === 'input' && String(node.props['aria-label']).startsWith('Select display')).every(node => node.props.tabIndex === -1)).toBe(true);
         expect(elements(tree, node => node.type === 'button' && node.props.children === 'Inspect →').every(node => node.props.tabIndex === -1)).toBe(true);
     });
