@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.20.0',
+        date: 'December 3, 2026',
+        tag: 'Simple mode workbench and auditor approval',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Simple labs get role-specific navigation and can assign work directly or share it on a workbench for analysts to claim.',
+            'Simple labs skip recording drying and grinding for eligible work and do not need a separate reception role in setup.',
+            'An auditor must approve manager-approved samples before reports are generated in simple labs.'
+        ]
+    },
+    {
         version: 'v1.19.0',
         date: 'December 2, 2026',
         tag: 'Setup wizard, box reception and lab fixes',
