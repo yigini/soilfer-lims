@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.20.0] - 2026-12-03
+
+### Added
+- Simple-mode setup and role-specific navigation (#521).
+- Shared workbench: managers can pass work to a pool or assign it directly; analysts can claim and return unstarted work (#529).
+- Auditors can approve or decline manager-approved samples before reports are generated in simple mode (#529).
+
+### Changed
+- Simple-mode labs skip recording drying and grinding for eligible work and no longer require a separate reception role in setup (#529).
+
 ## [1.19.0] - 2026-12-02
 
 ### Added
