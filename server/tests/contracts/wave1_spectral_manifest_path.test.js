@@ -29,13 +29,13 @@ describe('Wave 1 #6: spectral batch commit manifest id stays in the staging area
     });
 
     test.each([
-        ['parent path', `../${path.basename(victim)}`],
-        ['absolute path', victim],
-        ['dot dot', '..'],
-        ['nested path', `x/../../${path.basename(victim)}`],
-        ['link to a folder outside', path.basename(link)],
-        ['not a string', { id: 'x' }]
-    ])('refuses a %s and leaves the folder alone', async (_label, manifestId) => {
+        ['a parent path', `../${path.basename(victim)}`],
+        ['an absolute path', victim],
+        ['the parent folder (..)', '..'],
+        ['a nested path', `x/../../${path.basename(victim)}`],
+        ['a link to a folder outside', path.basename(link)],
+        ['a value that is not text', { id: 'x' }]
+    ])('refuses %s and leaves the folder alone', async (_label, manifestId) => {
         const res = await request(app).post('/api/spectral/batch/commit').set('Authorization', `Bearer ${token}`)
             .send({ manifestId, equipmentId: 'any', idempotencyKey: `w1-${Date.now()}` });
         expect(res.status).toBe(400);
