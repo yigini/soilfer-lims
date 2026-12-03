@@ -28,6 +28,9 @@ describe('#525: separation of duties in result review', () => {
         const manager = jwt.decode(tokens[simpleLab].manager);
         if (await policyService.get(simpleLab, 'workflow.mode') !== 'SIMPLE')
             await policyService.change(manager, simpleLab, { changes: [{ key: 'workflow.mode', value: 'SIMPLE' }], reason: 'Fixture: simple version for #525' });
+        // This contract is about who reviews, not QC: the simple version's daily reference sample (#531) is off here.
+        if (await policyService.get(simpleLab, 'qc.simpleReferenceSample') !== 'OFF')
+            await policyService.change(manager, simpleLab, { changes: [{ key: 'qc.simpleReferenceSample', value: 'OFF' }], reason: 'Fixture: no reference sample for #525' });
     });
 
     // A submitted pH result; `author` is recorded as the person who submitted it.
