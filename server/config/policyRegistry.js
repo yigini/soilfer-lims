@@ -67,6 +67,10 @@ key('qc.westgardRules', 'westgard', { reject: ['1-3s', '2-2s', 'R-4s'], warn: ['
     { allowedValues: ['1-2s', '1-3s', '2-2s', 'R-4s', '4-1s', '10x'] });
 key('qc.runProfiles', 'runProfiles', DEFAULT_RUN_PROFILES, DEFAULT_RUN_PROFILES, DEFAULT_RUN_PROFILES, { scope: 'LAB' });
 key('qc.blankMaxAllowed', 'number', 0.05, 0.05, 0.05, { min: 0, unit: 'method unit' });
+// Simple mode: with no batches, the analyst writes down the day's reference sample reading.
+// YY, 2 Dec 2026: a laboratory setting, required by default. A blank is always optional.
+key('qc.simpleReferenceSample', 'enum', 'REQUIRED', 'REQUIRED', 'REQUIRED',
+    { scope: 'LAB', allowedValues: ['REQUIRED', 'OPTIONAL', 'OFF'], help: 'policies.help.qc_simpleReferenceSample' });
 key('qc.controlMinRecovery', 'number', 90, 90, 90, { min: 0, unit: '%' });
 key('qc.controlMaxRecovery', 'number', 110, 110, 110, { min: 0, unit: '%' });
 key('qc.duplicateNearLoqMultiplier', 'number', 5, 5, 5, { min: 0, unit: 'LOQ multiplier' });

@@ -1627,7 +1627,8 @@
       "qc_controlChartMinPoints": "Mínimo de puntos de referencia para gráficos de control",
       "inventory_technicianLotsStartQuarantined": "Los nuevos lotes preparados por técnicos empiezan en cuarentena",
       "equipment_technicianEventsRequireSignoff": "Los eventos de equipos de técnicos requieren validación del responsable",
-      "workflow_mode": "Versión del laboratorio (sencilla o completa)"
+      "workflow_mode": "Versión del laboratorio (sencilla o completa)",
+      "qc_simpleReferenceSample": "Muestra de referencia en la versión sencilla"
     },
     "title": "Políticas",
     "yes": "Sí",
@@ -1733,7 +1734,8 @@
       "BLOCK": "Bloquear",
       "ALLOW": "Permitir",
       "SIMPLE": "Versión sencilla",
-      "ADVANCED": "Versión completa"
+      "ADVANCED": "Versión completa",
+      "OPTIONAL": "Opcional"
     },
     "units": {
       "samples": "muestras",
@@ -1763,7 +1765,8 @@
       "qc_calibrationFailAction": "Elija la acción ante fallos de verificación inicial o continua de calibración y blancos de calibración.",
       "inventory_technicianLotsStartQuarantined": "Retiene los lotes nuevos preparados por técnicos hasta que un responsable los libere. Las recepciones de existencias de los responsables se mantienen iguales.",
       "equipment_technicianEventsRequireSignoff": "Registra los eventos de técnicos como pendientes de decisión del responsable. Los eventos fallidos siempre exigen esa decisión, en todos los perfiles.",
-      "workflow_mode": "La versión sencilla muestra un menú corto y tres funciones: responsable, analista y auditor. La versión completa muestra todos los módulos. Las dos usan los mismos datos, así que puede cambiar en cualquier momento."
+      "workflow_mode": "La versión sencilla muestra un menú corto y tres funciones: responsable, analista y auditor. La versión completa muestra todos los módulos. Las dos usan los mismos datos, así que puede cambiar en cualquier momento.",
+      "qc_simpleReferenceSample": "En la versión sencilla no hay lotes: el analista anota cada día lo que marcó la muestra de referencia del laboratorio. \"Obligatoria\" pide un motivo escrito del responsable para aceptar resultados sin lectura o con una lectura fuera del rango. \"Opcional\" solo pide el motivo cuando una lectura anotada falla. El blanco siempre es opcional."
     },
     "criticality": {
       "CRITICAL": "Crítico",

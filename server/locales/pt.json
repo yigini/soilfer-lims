@@ -1627,7 +1627,8 @@
       "qc_controlChartMinPoints": "Mínimo de pontos de base para cartas de controlo",
       "inventory_technicianLotsStartQuarantined": "Novos lotes preparados por técnicos começam em quarentena",
       "equipment_technicianEventsRequireSignoff": "Eventos de equipamento dos técnicos requerem validação do responsável",
-      "workflow_mode": "Versão do laboratório (simples ou completa)"
+      "workflow_mode": "Versão do laboratório (simples ou completa)",
+      "qc_simpleReferenceSample": "Amostra de referência na versão simples"
     },
     "title": "Políticas",
     "yes": "Sim",
@@ -1733,7 +1734,8 @@
       "BLOCK": "Bloquear",
       "ALLOW": "Permitir",
       "SIMPLE": "Versão simples",
-      "ADVANCED": "Versão completa"
+      "ADVANCED": "Versão completa",
+      "OPTIONAL": "Opcional"
     },
     "units": {
       "samples": "amostras",
@@ -1763,7 +1765,8 @@
       "qc_calibrationFailAction": "Escolha a ação após falhas na verificação inicial ou contínua da calibração e nos brancos de calibração.",
       "inventory_technicianLotsStartQuarantined": "Retém novos lotes preparados por técnicos até à libertação por um responsável. As receções de stock dos responsáveis mantêm-se iguais.",
       "equipment_technicianEventsRequireSignoff": "Regista os eventos dos técnicos como pendentes de decisão do responsável. Os eventos falhados exigem sempre essa decisão, em todos os perfis.",
-      "workflow_mode": "A versão simples mostra um menu curto e três funções: gerente, analista e auditor. A versão completa mostra todos os módulos. As duas usam os mesmos dados, por isso pode mudar em qualquer altura."
+      "workflow_mode": "A versão simples mostra um menu curto e três funções: gerente, analista e auditor. A versão completa mostra todos os módulos. As duas usam os mesmos dados, por isso pode mudar em qualquer altura.",
+      "qc_simpleReferenceSample": "A versão simples não tem lotes: em cada dia o analista anota o que marcou a amostra de referência do laboratório. \"Obrigatória\" pede ao gerente um motivo escrito para aceitar resultados sem leitura ou com uma leitura fora do intervalo. \"Opcional\" só pede o motivo quando uma leitura anotada falha. O branco é sempre opcional."
     },
     "criticality": {
       "CRITICAL": "Crítico",
