@@ -196,4 +196,14 @@ describe('SD-03: Work Item Reconciliation on Analysis List Change Contract', () 
         expect(activeAnalytical[0].analysis).toBe('CEC');
         expect(sample.requiredAnalyses).toEqual(['CEC']);
     });
+    test('6. #520: a reduced order with a WAIVED task shows no order/task discrepancy warning', async () => {
+        const res = await request(app)
+            .get(`/api/samples/${sampleId}/workspace`)
+            .set('Authorization', `Bearer ${mgrGtmToken}`);
+
+        expect(res.status).toBe(200);
+        const waived = (res.body.workItems || []).filter(w => w.analysis === 'SOC');
+        expect(waived.map(w => w.status)).toEqual(['WAIVED']);
+        expect(res.body.orderIntegrityWarning?.code).not.toBe('ORDER_TASK_MISMATCH');
+    });
 });
