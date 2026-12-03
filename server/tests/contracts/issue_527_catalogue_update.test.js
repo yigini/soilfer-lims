@@ -43,9 +43,10 @@ function ageCatalogue(file, extra = () => {}) {
     return file;
 }
 
-function read(file, sql, ...args) {
+// Every statement below is literal SQL, so the workflow-write scanner can read it.
+function read(file, query) {
     const db = new Database(file, { readonly: true });
-    try { return db.prepare(sql).all(...args); } finally { db.close(); }
+    try { return query(db); } finally { db.close(); }
 }
 
 afterAll(() => {
@@ -129,19 +130,19 @@ describe('#527 catalogue update on an existing installation', () => {
         const applied = installCatalogue527({ dbPath: file, apply: true });
         expect(applied.mode).toBe('APPLIED');
         expect(applied.actions.map(action => action.kind)).toEqual(expect.arrayContaining(['ADD_ANALYSIS', 'ADD_METHOD', 'MOVE_METHOD', 'RENAME_PH', 'UPDATE_REFERENCE', 'HIDE_LEGACY']));
-        const codes = read(file, `SELECT code, status FROM Analysis WHERE code IN (${NEW_ANALYSES.map(() => '?').join(',')})`, ...NEW_ANALYSES);
+        const codes = read(file, db => NEW_ANALYSES.map(code => db.prepare('SELECT code, status FROM Analysis WHERE code = ?').get(code)).filter(Boolean));
         expect(codes.map(row => row.code).sort()).toEqual([...NEW_ANALYSES].sort());
         expect(codes.every(row => row.status === 'active')).toBe(true);
         for (const code of NEW_ANALYSES) {
-            expect(read(file, 'SELECT id FROM Methodology WHERE analysisCode = ? ORDER BY id', code).map(row => row.id).sort())
+            expect(read(file, db => db.prepare('SELECT id FROM Methodology WHERE analysisCode = ? ORDER BY id').all(code)).map(row => row.id).sort())
                 .toEqual(methodsOf(code).map(row => row.id).sort());
         }
-        expect(read(file, "SELECT name, description FROM Analysis WHERE code = 'PH_H2O'")[0]).toEqual({ name: 'Soil pH (Water)', description: 'Soil pH (Water) standard determination' });
-        expect(read(file, "SELECT status FROM Analysis WHERE code = 'totalCarbonateEquivalent'")[0].status).toBe('inactive');
-        expect(read(file, "SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'")[0].analysisCode).toBe('EXT_ZN_M3');
-        expect(read(file, "SELECT standard FROM Methodology WHERE id = 'ISO_10693_CALCIMETER'")[0].standard).toBe('ISO 10693:1995 / GLOSOLAN-SOP-04');
-        expect(read(file, "SELECT COUNT(*) n FROM AuditLog WHERE performedBy = 'system:issue-527'")[0].n).toBe(applied.actions.length);
-        expect(read(file, 'SELECT id FROM "_schema_migrations" WHERE id = ?', MARKER)).toHaveLength(1);
+        expect(read(file, db => db.prepare("SELECT name, description FROM Analysis WHERE code = 'PH_H2O'").all())[0]).toEqual({ name: 'Soil pH (Water)', description: 'Soil pH (Water) standard determination' });
+        expect(read(file, db => db.prepare("SELECT status FROM Analysis WHERE code = 'totalCarbonateEquivalent'").all())[0].status).toBe('inactive');
+        expect(read(file, db => db.prepare("SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'").all())[0].analysisCode).toBe('EXT_ZN_M3');
+        expect(read(file, db => db.prepare("SELECT standard FROM Methodology WHERE id = 'ISO_10693_CALCIMETER'").all())[0].standard).toBe('ISO 10693:1995 / GLOSOLAN-SOP-04');
+        expect(read(file, db => db.prepare("SELECT COUNT(*) n FROM AuditLog WHERE performedBy = 'system:issue-527'").all())[0].n).toBe(applied.actions.length);
+        expect(read(file, db => db.prepare('SELECT id FROM "_schema_migrations" WHERE id = ?').all(MARKER))).toHaveLength(1);
 
         // Runs once: a later choice of the lab is not undone at the next restart.
         const db = new Database(file);
@@ -160,8 +161,8 @@ describe('#527 catalogue update on an existing installation', () => {
         });
         const applied = installCatalogue527({ dbPath: file, apply: true });
         expect(applied.actions.find(action => action.id === 'EXT_ZN_M3_MEHLICH3')).toMatchObject({ kind: 'COPY_METHOD', copyOf: 'MEHLICH3_ZN' });
-        expect(read(file, "SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'")[0].analysisCode).toBe('EXT_ZN');
-        expect(read(file, "SELECT analysisCode, name, isDefault FROM Methodology WHERE id = 'EXT_ZN_M3_MEHLICH3'")[0])
+        expect(read(file, db => db.prepare("SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'").all())[0].analysisCode).toBe('EXT_ZN');
+        expect(read(file, db => db.prepare("SELECT analysisCode, name, isDefault FROM Methodology WHERE id = 'EXT_ZN_M3_MEHLICH3'").all())[0])
             .toEqual({ analysisCode: 'EXT_ZN_M3', name: 'Mehlich-3 Multi-Element Micronutrient Zinc', isDefault: 1 });
     });
 
@@ -175,7 +176,7 @@ describe('#527 catalogue update on an existing installation', () => {
         expect(applied.actions.some(action => action.kind === 'MOVE_METHOD')).toBe(false);
         expect(applied.actions.find(action => action.id === 'EXT_ZN_M3_MEHLICH3')).toMatchObject({ kind: 'COPY_METHOD',
             keptBecause: [expect.objectContaining({ table: 'EquipmentMethodEligibility', column: 'methodId', rows: 1 })] });
-        expect(read(file, "SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'")[0].analysisCode).toBe('EXT_ZN');
+        expect(read(file, db => db.prepare("SELECT analysisCode FROM Methodology WHERE id = 'MEHLICH3_ZN'").all())[0].analysisCode).toBe('EXT_ZN');
     });
 
     test('a pH name the lab chose itself, and a code it already uses, are left alone', async () => {
@@ -186,8 +187,8 @@ describe('#527 catalogue update on an existing installation', () => {
         const applied = installCatalogue527({ dbPath: file, apply: true });
         expect(applied.actions.some(action => action.kind === 'RENAME_PH')).toBe(false);
         expect(applied.skipped).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'ADD_ANALYSIS', code: 'EXT_NI' })]));
-        expect(read(file, "SELECT name FROM Analysis WHERE code = 'PH_H2O'")[0].name).toBe('pH in water (our SOP)');
-        expect(read(file, "SELECT COUNT(*) n FROM Analysis WHERE UPPER(code) = 'EXT_NI'")[0].n).toBe(1);
-        expect(read(file, "SELECT COUNT(*) n FROM Methodology WHERE analysisCode = 'EXT_NI'")[0].n).toBe(0);
+        expect(read(file, db => db.prepare("SELECT name FROM Analysis WHERE code = 'PH_H2O'").all())[0].name).toBe('pH in water (our SOP)');
+        expect(read(file, db => db.prepare("SELECT COUNT(*) n FROM Analysis WHERE UPPER(code) = 'EXT_NI'").all())[0].n).toBe(1);
+        expect(read(file, db => db.prepare("SELECT COUNT(*) n FROM Methodology WHERE analysisCode = 'EXT_NI'").all())[0].n).toBe(0);
     });
 });
