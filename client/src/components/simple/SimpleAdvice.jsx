@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { CheckCircle2, Eye, PenLine } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useLabMode } from '../../context/LabModeContext';
 
 // What the system noticed about a sample's results, with a suggestion, on the simple
 // version. It is advice for the manager and the auditor. They decide.
@@ -30,15 +31,17 @@ function Chip({ suggestion, t }) {
     return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${colour}`}><Icon size={12} aria-hidden="true" />{t(key, text)}</span>;
 }
 
-export default function SimpleAdvice({ sampleId, refreshKey = 0, compact = false }) {
+// `whenSimple`: on a page both versions share, ask the server only when the laboratory is on the simple version.
+export default function SimpleAdvice({ sampleId, refreshKey = 0, compact = false, whenSimple = false }) {
     const { t } = useLanguage();
+    const wanted = Boolean((useLabMode() || {}).simple) || !whenSimple;
     const [advice, setAdvice] = useState(null);
 
     const load = useCallback(async () => {
-        if (!sampleId) return;
+        if (!sampleId || !wanted) { setAdvice(null); return; }
         try { setAdvice((await axios.get(`/api/simple-qc/advice/${encodeURIComponent(sampleId)}`)).data); }
         catch { setAdvice(null); }
-    }, [sampleId]);
+    }, [sampleId, wanted]);
     useEffect(() => { load(); }, [load, refreshKey]);
 
     if (!advice || advice.results.length === 0) return null;
