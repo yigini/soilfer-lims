@@ -16,6 +16,8 @@ const sampleAnalysisStateService = require('../services/sampleAnalysisStateServi
 const profileIdentity = require('../services/profileIdentityService');
 const sampleHolds = require('../services/sampleHoldService');
 const policyService = require('../services/policyService');
+const { summarizeAssignment } = require('../services/sampleAssignmentSummary');
+const ASSIGNMENT_NAMES_ROLES = new Set(['SUPER_ADMIN', 'MASTER_USER', 'LAB_MANAGER', 'SAMPLE_RECEPTION', 'LAB_TECHNICIAN', 'AUDIT_USER']);
 
 // Keep shared intake semantics for expected client errors; redact server failures here
 // without changing the shared responder used by other controllers.
@@ -459,7 +461,7 @@ exports.getSamples = async (req, res) => {
                     fieldMetadata: true, metadata: true, rejectionReason: true,
                     custodyHandoverAt: true, custodyCarrierName: true, custodyTrackingNumber: true, receivingOfficerName: true,
                     holds: true,
-                    workItems: {  select: { analysis: true, status: true, category: true } }
+                    workItems: {  select: { analysis: true, status: true, category: true, assignedTo: true, assignee: { select: { name: true } } } }
                 }
             }) : [];
 
@@ -478,7 +480,7 @@ exports.getSamples = async (req, res) => {
                     fieldMetadata: true, metadata: true, rejectionReason: true,
                     custodyHandoverAt: true, custodyCarrierName: true, custodyTrackingNumber: true, receivingOfficerName: true,
                     holds: true,
-                    workItems: {  select: { analysis: true, status: true, category: true } }
+                    workItems: {  select: { analysis: true, status: true, category: true, assignedTo: true, assignee: { select: { name: true } } } }
                 },
                 orderBy: { [safeSort]: safeOrder },
                 skip,
@@ -514,6 +516,10 @@ exports.getSamples = async (req, res) => {
             const totalWI = progressItems.length;
             const completedWI = progressItems.filter(wi => ['COMPLETED', 'ACCEPTED', 'SUBMITTED'].includes(wi.status)).length;
 
+            // Names of lab staff are shown to people who work in or run the lab; others see only the state.
+            const assignment = summarizeAssignment(workItems.filter(wi => categorizeWI(wi.analysis) !== null));
+            if (!ASSIGNMENT_NAMES_ROLES.has(req.user?.role)) assignment.people = [];
+
             const hasInProgressWork = workItems.some(wi => wi.status === 'IN_PROGRESS');
             const hasAssignedWork = workItems.some(wi => wi.status === 'ASSIGNED');
             const hasReanalysisWork = workItems.some(wi => wi.status === 'REANALYSIS_REQUIRED');
@@ -532,6 +538,7 @@ exports.getSamples = async (req, res) => {
                 metadata,
                 siteId,
                 workItemProgress: { total: totalWI, completed: completedWI, items: progressItems },
+                assignment,
                 hasInProgressWork, hasAssignedWork, hasReanalysisWork, pendingReview, attentionRank,
                 held: sampleHolds.isHeldSnapshot(s),
                 holds: s.holds.map(sampleHolds.presentHold),

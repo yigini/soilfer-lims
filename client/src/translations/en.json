@@ -1466,6 +1466,7 @@
       "state": "State",
       "attention": "Attention",
       "progress": "Progress",
+      "assignedTo": "Assigned to",
       "updated": "Updated"
     },
     "deleteBlockedAccepted": "This sample can't be deleted because the lab has already accepted it. Only samples still at intake can be deleted, so the history of accepted samples stays traceable. To send it back, open the sample and use Undo intake (lab manager).",
@@ -1473,7 +1474,14 @@
     "deleteBlockedWork": "This sample can't be deleted because analysis work on it was already finished or submitted. Cancel the sample instead if it should not continue.",
     "deleteBlockedCustody": "This sample can't be deleted because its physical handling (custody) was already recorded. That record must be kept. Cancel the sample instead.",
     "deleteSomeBlocked": "{count, plural, one {1 selected sample was} other {# selected samples were}} already accepted by the lab and can't be deleted.",
-    "deleteOnlyIntakeHint": "Only samples still at intake can be deleted. This keeps the history of accepted samples traceable. To send one back, open it and use Undo intake (lab manager)."
+    "deleteOnlyIntakeHint": "Only samples still at intake can be deleted. This keeps the history of accepted samples traceable. To send one back, open it and use Undo intake (lab manager).",
+    "assignment": {
+      "notAssigned": "Not assigned",
+      "partial": "Partly assigned",
+      "assigned": "Assigned",
+      "waiting": "{count} of {total} waiting",
+      "more": "+{count} more"
+    }
   },
   "reception": {
     "notDeclared": "Not declared",
@@ -6196,7 +6204,9 @@
       "hint": "Tick only what your lab really runs today. The next steps ask about instruments and control samples for these analyses only. You can add more at any time.",
       "save": "Save {count, plural, one {1 analysis} other {# analyses}} and continue",
       "needMethod": "Choose a method for {name} first.",
-      "yourList": "Your list ({count}):",
+      "boxTitle": "Analyses your lab runs ({count})",
+      "boxEmpty": "No analyses selected yet. Tick them in the list above or start from a ready-made set.",
+      "boxRemoved": "Removed. Tick it again to keep it.",
       "noCatalogue": "This installation has no list of analyses yet, so there is nothing to choose from. The standard catalogue was not loaded when SoilFER LIMS was installed. Ask the person who installed it to load the catalogue, then come back to this step."
     },
     "packages": {

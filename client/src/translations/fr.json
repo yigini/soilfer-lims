@@ -1466,6 +1466,7 @@
       "state": "État",
       "attention": "Attention",
       "progress": "Progression",
+      "assignedTo": "Attribué à",
       "updated": "Mis à jour"
     },
     "deleteBlockedAccepted": "Cet échantillon ne peut pas être supprimé car le laboratoire l'a déjà accepté. Seuls les échantillons encore à la réception peuvent être supprimés, pour que l'historique des échantillons acceptés reste traçable. Pour le renvoyer, ouvrez l'échantillon et utilisez Annuler la réception (responsable du laboratoire).",
@@ -1473,7 +1474,14 @@
     "deleteBlockedWork": "Cet échantillon ne peut pas être supprimé car un travail d'analyse a déjà été terminé ou soumis. S'il ne doit pas continuer, annulez l'échantillon.",
     "deleteBlockedCustody": "Cet échantillon ne peut pas être supprimé car sa manipulation physique (traçabilité) est déjà enregistrée. Cet enregistrement doit être conservé. Annulez plutôt l'échantillon.",
     "deleteSomeBlocked": "{count, plural, one {1 échantillon sélectionné a déjà été accepté} other {# échantillons sélectionnés ont déjà été acceptés}} par le laboratoire et ne peuvent pas être supprimés.",
-    "deleteOnlyIntakeHint": "Seuls les échantillons encore à la réception peuvent être supprimés. Ainsi, l'historique des échantillons acceptés reste traçable. Pour en renvoyer un, ouvrez-le et utilisez Annuler la réception (responsable du laboratoire)."
+    "deleteOnlyIntakeHint": "Seuls les échantillons encore à la réception peuvent être supprimés. Ainsi, l'historique des échantillons acceptés reste traçable. Pour en renvoyer un, ouvrez-le et utilisez Annuler la réception (responsable du laboratoire).",
+    "assignment": {
+      "notAssigned": "Non attribué",
+      "partial": "Partiellement attribué",
+      "assigned": "Attribué",
+      "waiting": "{count} sur {total} en attente",
+      "more": "+{count} autres"
+    }
   },
   "reception": {
     "notDeclared": "Non déclaré",
@@ -6196,7 +6204,9 @@
       "hint": "Cochez seulement ce que votre laboratoire fait vraiment aujourd'hui. Les étapes suivantes ne demandent les instruments et les échantillons de contrôle que pour ces analyses. Vous pourrez en ajouter à tout moment.",
       "save": "Enregistrer {count, plural, one {1 analyse} other {# analyses}} et continuer",
       "needMethod": "Choisissez d'abord une méthode pour {name}.",
-      "yourList": "Votre liste ({count}) :",
+      "boxTitle": "Analyses réalisées par votre laboratoire ({count})",
+      "boxEmpty": "Aucune analyse choisie pour l'instant. Cochez-les dans la liste ci-dessus ou partez d'un ensemble prêt à l'emploi.",
+      "boxRemoved": "Retirée. Cochez-la à nouveau pour la garder.",
       "noCatalogue": "Cette installation n'a pas encore de liste d'analyses ; il n'y a donc rien à choisir. Le catalogue standard n'a pas été chargé lors de l'installation de SoilFER LIMS. Demandez à la personne qui l'a installé de charger le catalogue, puis revenez à cette étape."
     },
     "packages": {

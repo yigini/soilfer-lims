@@ -1466,6 +1466,7 @@
       "state": "Estado",
       "attention": "Atención",
       "progress": "Progreso",
+      "assignedTo": "Asignado a",
       "updated": "Actualizado"
     },
     "deleteBlockedAccepted": "Esta muestra no se puede eliminar porque el laboratorio ya la aceptó. Solo se pueden eliminar las muestras que siguen en recepción, para que el historial de las muestras aceptadas siga siendo trazable. Para devolverla, abra la muestra y use Deshacer recepción (jefe de laboratorio).",
@@ -1473,7 +1474,14 @@
     "deleteBlockedWork": "Esta muestra no se puede eliminar porque ya se terminó o envió trabajo analítico sobre ella. Si no debe continuar, cancele la muestra.",
     "deleteBlockedCustody": "Esta muestra no se puede eliminar porque ya se registró su manejo físico (custodia). Ese registro debe conservarse. Cancele la muestra en su lugar.",
     "deleteSomeBlocked": "{count, plural, one {1 muestra seleccionada ya fue aceptada} other {# muestras seleccionadas ya fueron aceptadas}} por el laboratorio y no se puede eliminar.",
-    "deleteOnlyIntakeHint": "Solo se pueden eliminar las muestras que siguen en recepción. Así el historial de las muestras aceptadas sigue siendo trazable. Para devolver una, ábrala y use Deshacer recepción (jefe de laboratorio)."
+    "deleteOnlyIntakeHint": "Solo se pueden eliminar las muestras que siguen en recepción. Así el historial de las muestras aceptadas sigue siendo trazable. Para devolver una, ábrala y use Deshacer recepción (jefe de laboratorio).",
+    "assignment": {
+      "notAssigned": "Sin asignar",
+      "partial": "Asignado en parte",
+      "assigned": "Asignado",
+      "waiting": "{count} de {total} en espera",
+      "more": "+{count} más"
+    }
   },
   "reception": {
     "notDeclared": "No declarado",
@@ -6196,7 +6204,9 @@
       "hint": "Marque solo lo que su laboratorio hace realmente hoy. Los pasos siguientes preguntan por instrumentos y muestras de control solo para estos análisis. Puede añadir más en cualquier momento.",
       "save": "Guardar {count, plural, one {1 análisis} other {# análisis}} y continuar",
       "needMethod": "Elija primero un método para {name}.",
-      "yourList": "Su lista ({count}):",
+      "boxTitle": "Análisis que realiza su laboratorio ({count})",
+      "boxEmpty": "Todavía no ha elegido ningún análisis. Márquelos en la lista de arriba o empiece con un conjunto preparado.",
+      "boxRemoved": "Quitado. Márquelo de nuevo para conservarlo.",
       "noCatalogue": "Esta instalación todavía no tiene lista de análisis, así que no hay nada que elegir. El catálogo estándar no se cargó al instalar SoilFER LIMS. Pida a quien lo instaló que cargue el catálogo y después vuelva a este paso."
     },
     "packages": {

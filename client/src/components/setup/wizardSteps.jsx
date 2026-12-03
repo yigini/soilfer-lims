@@ -354,7 +354,10 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
     const [picked, setPicked] = useState(() => new Set()), [methods, setMethods] = useState({});
     const [search, setSearch] = useState(''), [showAll, setShowAll] = useState(false);
     const [saving, setSaving] = useState(false), [failed, setFailed] = useState('');
-    useEffect(() => { if (data) setPicked(new Set(data.chosen || [])); }, [data]);
+    // Everything ticked while on this step stays in the "your analyses" box, greyed out once unticked,
+    // so a slip is undone with one click. Leaving or saving the step starts the box afresh.
+    const [inBox, setInBox] = useState(() => new Set());
+    useEffect(() => { if (data) { setPicked(new Set(data.chosen || [])); setInBox(new Set(data.chosen || [])); } }, [data]);
     if (loadFailed) return <Failed message={t('setupWizard.analyses.loadFailed', 'The list of analyses did not load. Please reload the page.')} />;
     if (!data) return <p role="status" className="text-sm text-sf-muted">{t('setupReadiness.loading', 'Checking your setup…')}</p>;
     // Without the standard catalogue there is nothing to tick, and no later step can work. Say so plainly.
@@ -364,10 +367,11 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
         </p>;
     }
 
-    const change = next => { setPicked(next); onDirty?.(true); };
+    const change = next => { setPicked(next); setInBox(box => new Set([...box, ...next])); onDirty?.(true); };
     const toggle = code => { const next = new Set(picked); if (next.has(code)) next.delete(code); else next.add(code); change(next); };
     const addSet = codes => change(new Set([...picked, ...codes.filter(code => data.analyses.some(row => row.code === code))]));
     const methodOf = row => methods[row.code] ?? row.methodId ?? '';
+    const methodName = row => row.methods.length === 1 ? row.methods[0].name : row.methods.find(method => method.id === methodOf(row))?.name || '';
     const words = search.trim().toLowerCase();
     const saved = new Set(data.chosen || []);
     // The short list: the common analyses, plus anything this lab already ticked. Searching looks at everything.
@@ -381,6 +385,20 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
         section.rows.push(row);
     }
     const chosenRows = data.analyses.filter(row => picked.has(row.code));
+    const boxSections = [];
+    for (const row of data.analyses.filter(item => inBox.has(item.code) || picked.has(item.code))) {
+        const title = row.category || t('setupWizard.analyses.other', 'Other');
+        const section = boxSections.find(item => item.title === title) || boxSections[boxSections.push({ title, rows: [] }) - 1];
+        section.rows.push(row);
+    }
+    // "Choose a method" in the box takes the user to that analysis in the main list, with its method list focused.
+    const goToMethod = code => {
+        if (words) setSearch('');
+        setTimeout(() => {
+            document.getElementById(`analysis-row-${code}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            document.getElementById(`analysis-method-${code}`)?.focus({ preventScroll: true });
+        }, 0);
+    };
     const needMethod = chosenRows.filter(row => row.methods.length > 1 && !methodOf(row));
     const sets = data.packages.filter(group => !group.own && group.analyses.length);
     const hidden = data.analyses.length - visible.length;
@@ -427,7 +445,7 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
                             {section.rows.map(row => {
                                 const on = picked.has(row.code);
                                 return (
-                                    <li key={row.code} className="px-3 py-2 text-sm">
+                                    <li key={row.code} id={`analysis-row-${row.code}`} className="px-3 py-2 text-sm">
                                         <label className="flex items-start gap-2 cursor-pointer">
                                             <input type="checkbox" className="mt-1" checked={on} onChange={() => toggle(row.code)} />
                                             <span className="flex-1">
@@ -438,7 +456,7 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
                                         {on && row.methods.length > 1 && (
                                             <label className="mt-1.5 ml-6 flex flex-wrap items-center gap-2 text-xs">
                                                 <span className="text-sf-muted">{t('setupWizard.analyses.method', 'Method your lab uses')}</span>
-                                                <select className="border border-sf-divider rounded-md px-2 py-1 bg-white dark:bg-transparent max-w-full" value={methodOf(row)}
+                                                <select id={`analysis-method-${row.code}`} className="border border-sf-divider rounded-md px-2 py-1 bg-white dark:bg-transparent max-w-full" value={methodOf(row)}
                                                     onChange={e => { setMethods({ ...methods, [row.code]: e.target.value }); onDirty?.(true); }}>
                                                     {!methodOf(row) && <option value="">{t('setupWizard.analyses.chooseMethod', 'Choose a method')}</option>}
                                                     {row.methods.map(method => <option key={method.id} value={method.id}>{method.name}</option>)}
@@ -458,12 +476,46 @@ function AnalysesStep({ labId, readiness, reload, t, onNext, onDirty }) {
                     {t('setupWizard.analyses.showAll', { count: data.analyses.length }, 'Show all {count} analyses')}
                 </button>
             )}
-            {chosenRows.length > 0 && (
-                <p className="text-sm" data-testid="analysis-your-list">
-                    <span className="font-semibold">{t('setupWizard.analyses.yourList', { count: chosenRows.length }, 'Your list ({count}):')}</span>{' '}
-                    {chosenRows.map(row => getName(row.code, row.name)).join(', ')}
-                </p>
-            )}
+            <section aria-labelledby="analysis-chosen-title" data-testid="analysis-chosen-box" className="border border-sf-divider rounded-md">
+                <h3 id="analysis-chosen-title" className="px-3 py-2 text-sm font-semibold border-b border-sf-divider" aria-live="polite">
+                    {t('setupWizard.analyses.boxTitle', { count: chosenRows.length }, 'Analyses your lab runs ({count})')}
+                </h3>
+                {boxSections.length === 0 ? (
+                    <p className="p-3 text-sm text-sf-muted" data-testid="analysis-chosen-empty">
+                        {t('setupWizard.analyses.boxEmpty', 'No analyses selected yet. Tick them in the list above or start from a ready-made set.')}
+                    </p>
+                ) : (
+                    <div className="max-h-[18rem] overflow-y-auto">
+                        {boxSections.map(section => (
+                            <fieldset key={section.title}>
+                                <legend className="w-full bg-gray-50 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-sf-muted sticky top-0">{section.title}</legend>
+                                <ul className="divide-y divide-sf-divider">
+                                    {section.rows.map(row => {
+                                        const on = picked.has(row.code), method = methodName(row), missing = on && row.methods.length > 1 && !methodOf(row);
+                                        return (
+                                            <li key={row.code} className={`px-3 py-2 text-sm ${on ? '' : 'opacity-60'}`} data-testid={`analysis-chosen-${row.code}`}>
+                                                <label className="flex items-start gap-2 cursor-pointer">
+                                                    <input type="checkbox" className="mt-1" checked={on} onChange={() => toggle(row.code)} aria-describedby={on ? undefined : `analysis-removed-${row.code}`} />
+                                                    <span className={`flex-1 ${on ? '' : 'line-through'}`}>
+                                                        {getName(row.code, row.name)}
+                                                        {method && !missing && <span className="text-sf-muted"> — {method}</span>}
+                                                    </span>
+                                                </label>
+                                                {missing && (
+                                                    <button type="button" className="ml-6 mt-1 text-xs font-semibold text-amber-700 hover:underline" onClick={() => goToMethod(row.code)}>
+                                                        {t('setupWizard.analyses.chooseMethod', 'Choose a method')}
+                                                    </button>
+                                                )}
+                                                {!on && <p id={`analysis-removed-${row.code}`} className="ml-6 mt-1 text-xs text-sf-muted">{t('setupWizard.analyses.boxRemoved', 'Removed. Tick it again to keep it.')}</p>}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </fieldset>
+                        ))}
+                    </div>
+                )}
+            </section>
             <p className="text-xs text-sf-muted">{t('setupWizard.analyses.hint', 'Tick only what your lab really runs today. The next steps ask about instruments and control samples for these analyses only. You can add more at any time.')}</p>
             <div className="flex flex-wrap items-center gap-3">
                 <button type="button" className={primaryButton} onClick={save} disabled={saving || !chosenRows.length || needMethod.length > 0}>
