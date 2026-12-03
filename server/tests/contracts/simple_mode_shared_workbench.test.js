@@ -126,8 +126,9 @@ describe('simple mode: shared workbench', () => {
         const started = await work(f.labId);
         await call(f.manager, 'post', '/api/work/shared/pass', { workItemIds: [started.id] });
         await call(f.anna, 'post', `/api/work/${started.id}/take`, {});
-        const current = await item(started.id);
-        await prisma.workItem.update({ where: { id: started.id }, data: { status: 'IN_PROGRESS', version: current.version + 1 } });
+        // The analyst starts the work the ordinary way.
+        expect((await call(f.anna, 'put', `/api/work/${started.id}/status`, { status: 'IN_PROGRESS' })).status).toBe(200);
+        expect((await item(started.id)).status).toBe('IN_PROGRESS');
         const refused = await call(f.anna, 'post', `/api/work/${started.id}/put-back`, {});
         expect([refused.status, refused.body.code]).toEqual([409, 'WORK_ALREADY_STARTED']);
         expect((await item(started.id)).assignedTo).toBe(f.anna.username);
