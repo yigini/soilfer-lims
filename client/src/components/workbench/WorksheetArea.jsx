@@ -586,7 +586,7 @@ export default function WorksheetArea({
                                                 <div className="flex flex-col gap-1">
                                                     {closed ? (
                                                         <span data-testid={`closed-status-${item.workItemId}`} className="inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-sf-inset text-sf-muted">
-                                                            <CheckCircle2 size={10} /> {t(`workbenchUi.closedStatus.${item.status}`)}</span>
+                                                            <CheckCircle2 size={10} /> {t(`workbenchUi.closedStatus${item.status}`)}</span>
                                                     ) : <>
                                                     <div className="flex items-center gap-1.5 flex-wrap">
                                                         {item.readiness?.isReady ? (

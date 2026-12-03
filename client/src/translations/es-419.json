@@ -5612,12 +5612,6 @@
     "numericDetermination": "Determinación numérica",
     "acceptItem": "Aceptar elemento",
     "returnForCorrection": "Devolver para corrección",
-    "closedStatus": {
-      "SUBMITTED": "Enviado a revisión",
-      "ACCEPTED": "Aceptado",
-      "WAIVED": "Retirado del pedido",
-      "CANCELLED": "Cancelado"
-    },
     "closedAcceptedBy": "Aceptado por {{name}} el {{date}}",
     "closedAcceptedByName": "Aceptado por {{name}}",
     "closedSentOn": "Enviado a revisión el {{date}}",
@@ -5626,7 +5620,11 @@
     "closedReason": "Motivo: {{reason}}",
     "showFinished": "Mostrar terminados ({{count}})",
     "hideFinished": "Ocultar terminados",
-    "reviewResultsLink": "Revisar resultados"
+    "reviewResultsLink": "Revisar resultados",
+    "closedStatusSUBMITTED": "Enviado a revisión",
+    "closedStatusACCEPTED": "Aceptado",
+    "closedStatusWAIVED": "Retirado del pedido",
+    "closedStatusCANCELLED": "Cancelado"
   },
   "preparedLots": {
     "addLot": "Agregar lote",

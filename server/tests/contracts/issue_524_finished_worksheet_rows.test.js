@@ -105,7 +105,7 @@ describe('#524: worksheet shows finished rows read-only', () => {
             const words = require(`../../../client/src/translations/${locale}.json`).workbenchUi;
             for (const key of ['closedAcceptedBy', 'closedAcceptedByName', 'closedSentOn', 'closedRemoved', 'closedNoValue', 'closedReason', 'showFinished', 'hideFinished', 'reviewResultsLink'])
                 expect(words[key]).toEqual(expect.any(String));
-            for (const status of ['SUBMITTED', 'ACCEPTED', 'WAIVED', 'CANCELLED']) expect(words.closedStatus[status]).toEqual(expect.any(String));
+            for (const status of ['SUBMITTED', 'ACCEPTED', 'WAIVED', 'CANCELLED']) expect(words[`closedStatus${status}`]).toEqual(expect.any(String));
         }
     });
 });
