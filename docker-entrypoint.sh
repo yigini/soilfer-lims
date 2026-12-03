@@ -215,6 +215,8 @@ node scripts/install_order_revisions.js --db "${DATABASE_PATH:-$DB_FILE}" --appl
 node scripts/install_label_print_events.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
 node scripts/install_sample_custody.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
 node scripts/install_signin_protection.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+echo "📦 Adding the SoilFER analysis catalogue update (#527)..."
+node scripts/install_catalogue_527.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
 
 # Start the server
 echo "🚀 Starting SoilFER-LIMS..."

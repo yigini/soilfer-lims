@@ -398,6 +398,7 @@ bash "${entryScript.replace(/\\/g, '/')}"
         require('../../scripts/install_sample_custody').installSampleCustody({ dbPath: targetDb, apply: true });
         expect(require('../../scripts/install_signin_protection').installSignInProtection({ dbPath: targetDb, apply: true }))
             .toMatchObject({classification:'COMPLETE_338',backfilledCount:0});
+        expect(require('../../scripts/install_catalogue_527').installCatalogue527({ dbPath: targetDb, apply: true }).mode).toMatch(/^(APPLIED|NO_OP)$/);
         const hashDb = () => createHash('sha256').update(fs.readFileSync(targetDb)).digest('hex');
         const beforeSha = hashDb();
         fs.writeFileSync(path.join(testDir, 'prisma', '.seed_complete'), 'done');
@@ -471,6 +472,8 @@ bash "${entryScript.replace(/\\/g, '/')}"
                 `node "${path.join(serverDir, 'scripts/install_sample_custody.js').replace(/\\/g, '/')}"`)
             .replaceAll('node scripts/install_signin_protection.js',
                 `node "${path.join(serverDir, 'scripts/install_signin_protection.js').replace(/\\/g, '/')}"`)
+            .replaceAll('node scripts/install_catalogue_527.js',
+                `node "${path.join(serverDir, 'scripts/install_catalogue_527.js').replace(/\\/g, '/')}"`)
             .replaceAll('node scripts/install_lab_policy_schema.js',
                 `node "${path.join(serverDir, 'scripts/install_lab_policy_schema.js').replace(/\\/g, '/')}"`)
             .replaceAll('node scripts/install_result_raw_input.js',

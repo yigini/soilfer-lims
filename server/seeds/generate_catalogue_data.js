@@ -151,7 +151,7 @@ function addAnalysis(a, methods = []) {
 }
 
 // 1. CORE SOIL ROUTINE CHEMICAL & ACIDITY
-addAnalysis({ code: 'PH_H2O', name: 'Soil pH (1:2.5 Water)', categoryId: 'chemical_properties', units: 'pH units', matrix: 'SOIL', module: 'FERTILITY', validation: { min: 2.5, max: 11.0, decimalPlaces: 2 } }, [
+addAnalysis({ code: 'PH_H2O', name: 'Soil pH (Water)', categoryId: 'chemical_properties', units: 'pH units', matrix: 'SOIL', module: 'FERTILITY', validation: { min: 2.5, max: 11.0, decimalPlaces: 2 } }, [
     { code: 'GLOSOLAN_PH_H2O', name: 'GLOSOLAN Potentiometry (1:2.5 H₂O)', standard: 'GLOSOLAN-SOP-01', isDefault: true },
     { code: 'ISO_10390_H2O', name: 'ISO 10390 Potentiometry (1:5 H₂O)', standard: 'ISO 10390:2021', isDefault: false }
 ]);
