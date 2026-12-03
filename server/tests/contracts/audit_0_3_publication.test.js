@@ -27,7 +27,10 @@ const mockQcMode = mode => jest.spyOn(policyService, 'get').mockImplementation((
 describe('Audit 0.3: reviewed results and policy-aware publication', () => {
     let token;
     const ownedDatabases = [];
-    beforeAll(async () => { await ensureTestLab(labId, 'GTM'); token = await getAuthToken('LAB_MANAGER', labId); });
+    let analystName;
+    beforeAll(async () => { await ensureTestLab(labId, 'GTM'); token = await getAuthToken('LAB_MANAGER', labId);
+        // #525: the analyst submits; the manager reviews.
+        analystName = jwt.decode(await getAuthToken('LAB_TECHNICIAN', labId)).username; });
     afterEach(() => jest.restoreAllMocks());
     afterAll(async () => { for (const database of ownedDatabases) await database.close(); });
     const call = (path, body) => request(app).post(path).set('Authorization', `Bearer ${token}`).send(body);
@@ -145,7 +148,7 @@ describe('Audit 0.3: reviewed results and policy-aware publication', () => {
         const f = await fixture({ status: 'PROCESSING', itemStatus: 'SUBMITTED', flags: ['METHOD_NOTE'] });
         if (path === 'submission') {
             f.submission = await prisma.submission.create({ data: { id: id('SUB-03'), sampleId: f.sampleId, assignedLab: labId,
-                submittedBy: jwt.decode(token).username, status: 'PENDING_REVIEW', type: 'PARTIAL', workItemCount: 1, workItemIds: JSON.stringify([f.item.id]) } });
+                submittedBy: analystName, status: 'PENDING_REVIEW', type: 'PARTIAL', workItemCount: 1, workItemIds: JSON.stringify([f.item.id]) } });
             await prisma.workItem.update({ where: { id: f.item.id }, data: { submissionId: f.submission.id } });
         }
         return f;

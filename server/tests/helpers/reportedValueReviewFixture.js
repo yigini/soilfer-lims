@@ -38,7 +38,9 @@ async function correctAndApproveReportedValue(db, { app, token, labId, item, ori
         'Recorded report-selection determination', {}, db);
     await require('../../services/submissionStateService').createSubmissionForItems({ db, actor,
         sampleId: item.sampleId, type: 'FULL', workItemIds: [item.id] });
-    const reviewed = await request(app).post(`/api/work/${item.id}/review`).set('Authorization', `Bearer ${token}`)
+    // #525: the person who corrected and submitted the value cannot review it.
+    const { token: reviewerToken } = await require('./independentReviewer').independentReviewerToken(db, token);
+    const reviewed = await request(app).post(`/api/work/${item.id}/review`).set('Authorization', `Bearer ${reviewerToken}`)
         .send({ decision: 'ACCEPT', attemptId: original.attemptId, note: 'Reviewed corrected determination' });
     expect({ status: reviewed.status, body: reviewed.body }).toMatchObject({ status: 200 });
     const approved = await request(app).post(`/api/samples/${item.sampleId}/approve`).set('Authorization', `Bearer ${token}`).send({});
