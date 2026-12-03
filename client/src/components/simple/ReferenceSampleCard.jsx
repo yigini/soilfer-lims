@@ -30,7 +30,9 @@ export function ReadingChip({ reading, t }) {
     return (
         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>
             {ok ? <CheckCircle2 size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
-            {ok ? t('referenceSample.pass', 'In range ({percent}%)', { percent: reading.recoveryPct }) : t('referenceSample.fail', 'Out of range ({percent}%)', { percent: reading.recoveryPct })}
+            {reading.rule === 'DIFFERENCE'
+                ? ok ? t('referenceSample.passDiff', 'In range ({difference} away)', { difference: reading.difference }) : t('referenceSample.failDiff', 'Out of range ({difference} away)', { difference: reading.difference })
+                : ok ? t('referenceSample.pass', 'In range ({percent}%)', { percent: reading.recoveryPct }) : t('referenceSample.fail', 'Out of range ({percent}%)', { percent: reading.recoveryPct })}
         </span>
     );
 }
@@ -66,7 +68,9 @@ export default function ReferenceSampleCard({ refreshKey = 0, onSaved }) {
                 ...(form.blank.trim() && { blank: form.blank }), ...(form.note.trim() && { note: form.note.trim() }) });
             setNotice(res.data.verdict === 'PASS'
                 ? { bad: false, text: t('referenceSample.savedPass', 'Saved. The reading is in range, so today\'s results for this analysis can be accepted.') }
-                : { bad: true, text: t('referenceSample.savedFail', 'Saved. The reading is out of range ({percent}% of the known value). Check the instrument and measure it again, or tell the manager.', { percent: res.data.recoveryPct }) });
+                : { bad: true, text: res.data.rule === 'DIFFERENCE'
+                    ? t('referenceSample.savedFailDiff', 'Saved. The reading is out of range ({difference} away from the known value; your lab allows {allowed}). Check the instrument and measure it again, or tell the manager.', { difference: res.data.difference, allowed: res.data.maxDifference })
+                    : t('referenceSample.savedFail', 'Saved. The reading is out of range ({percent}% of the known value). Check the instrument and measure it again, or tell the manager.', { percent: res.data.recoveryPct }) });
             setForm({ analysis: '', expected: '', measured: '', blank: '', note: '' });
             await load();
             if (onSaved) onSaved(res.data);

@@ -766,7 +766,9 @@
         "WITHDRAWN": "Retirado",
         "DRAFT": "Borrador"
       }
-    }
+    },
+    "auditorNotAudited": "No auditado: estos resultados fueron aprobados por el responsable del laboratorio sin la comprobación independiente de un auditor.",
+    "auditorChecked": "Comprobado por el auditor del laboratorio ({{name}}, {{date}})."
   },
   "common": {
     "save": "Guardar",
@@ -1756,7 +1758,9 @@
       "report_accreditationMarkOnMixedReports": "Responsable de calidad: marca permitida en informes con resultados no acreditados",
       "report_methodUncertainty": "Valor de incertidumbre expandida para este método",
       "report_missingMethod": "Resultado sin método registrado",
-      "report_samplingByLab": "El laboratorio toma las muestras"
+      "report_samplingByLab": "El laboratorio toma las muestras",
+      "qc_simpleReferencePhMaxDifference": "Muestra de referencia para pH: distancia permitida al valor conocido",
+      "workflow_simpleAuditorOk": "Visto bueno del auditor antes del informe (versión sencilla)"
     },
     "title": "Políticas",
     "yes": "Sí",
@@ -1901,7 +1905,9 @@
       "report_accreditationMarkOnMixedReports": "Pregunte a su responsable de calidad. Sí: un certificado con resultados acreditados y no acreditados muestra la marca y señala los demás con *. No: esos certificados no muestran la marca.",
       "report_methodUncertainty": "Elija un parámetro y un método arriba. Se usa con \"Informar incertidumbre expandida\" y el factor de cobertura. La columna de incertidumbre solo aparece cuando un método tiene valor.",
       "report_missingMethod": "Bloquear: no se puede emitir un certificado mientras un resultado no tenga método registrado. Advertir: se emite con una advertencia.",
-      "report_samplingByLab": "No (lo habitual): los certificados dicen que los datos de muestreo vienen del cliente. Sí: dicen que el laboratorio tomó la muestra."
+      "report_samplingByLab": "No (lo habitual): los certificados dicen que los datos de muestreo vienen del cliente. Sí: dicen que el laboratorio tomó la muestra.",
+      "qc_simpleReferencePhMaxDifference": "En la versión sencilla, una lectura de referencia de pH pasa cuando no se aleja más de estas unidades de pH del valor conocido. El pH no se juzga con un porcentaje.",
+      "workflow_simpleAuditorOk": "Activado: no se hace ningún informe hasta que el auditor diga que sí, y la configuración pide un auditor. Desactivado: la aprobación del responsable es definitiva y cada certificado dice que no fue auditado."
     },
     "criticality": {
       "CRITICAL": "Crítico",

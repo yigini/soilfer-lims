@@ -3361,7 +3361,9 @@
     "qcAcknowledgedBy": "Acknowledged by",
     "qcCalibrationBracketRepeatInfo": "A calibration bracket is being repeated; this result is outside the affected scope",
     "filterWithdrawn": "Withdrawn",
-    "withdrawnPendingAmendment": "Withdrawn pending amendment {{amendmentId}}"
+    "withdrawnPendingAmendment": "Withdrawn pending amendment {{amendmentId}}",
+    "auditorNotAudited": "Not audited: these results were approved by the laboratory manager without an independent auditor's check.",
+    "auditorChecked": "Checked by the laboratory's auditor ({{name}}, {{date}})."
   },
   "qaSection": {
     "kicker": "Quality & Regulatory Compliance",
@@ -3738,7 +3740,9 @@
       "report_accreditationMarkOnMixedReports": "Quality lead: mark allowed on reports with non-accredited results",
       "report_methodUncertainty": "Expanded uncertainty value for this method",
       "report_missingMethod": "Result without a recorded method",
-      "report_samplingByLab": "The lab takes the samples itself"
+      "report_samplingByLab": "The lab takes the samples itself",
+      "qc_simpleReferencePhMaxDifference": "Reference sample for pH: how far from the known value",
+      "workflow_simpleAuditorOk": "Auditor's OK before a report (simple version)"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -3883,7 +3887,9 @@
       "report_accreditationMarkOnMixedReports": "Ask your quality lead. Yes: a certificate with accredited and non-accredited results shows the mark, and marks the others with *. No: such certificates show no mark.",
       "report_methodUncertainty": "Choose a parameter and method above. Used with \"Report expanded uncertainty\" and the coverage factor. Certificates show the uncertainty column only when a method has a value.",
       "report_missingMethod": "Block: a certificate cannot be issued while a result has no recorded method. Warn: it is issued with a warning.",
-      "report_samplingByLab": "No (usual): certificates say the sampling details came from the client. Yes: they say the lab took the sample."
+      "report_samplingByLab": "No (usual): certificates say the sampling details came from the client. Yes: they say the lab took the sample.",
+      "qc_simpleReferencePhMaxDifference": "On the simple version, a pH reference reading passes when it is no further than this many pH units from the known value. pH is not judged by a percentage.",
+      "workflow_simpleAuditorOk": "On: no report is made until the auditor says yes, and setup asks for an auditor. Off: the manager's approval is final and every certificate says it was not audited."
     },
     "criticality": {
       "CRITICAL": "Critical",
@@ -5888,6 +5894,11 @@
       "LAB_SWITCHED_ON": {
         "done": "The laboratory is switched on.",
         "todo": "The laboratory is paused or closed. A network administrator switches it back on; until then reception cannot give a sample its code."
+      },
+      "PERSON_AUDITS": {
+        "done": "{count, plural, one {1 auditor gives} other {# auditors give}} the final OK before a report.",
+        "todo": "Add an auditor. No report can be made until an auditor gives the OK. Or switch the auditor step off in Policies.",
+        "waiting": "{invited, plural, one {1 auditor was invited} other {# auditors were invited}}. They still need to open their link."
       }
     },
     "openWizard": "Set up step by step"
@@ -6566,7 +6577,9 @@
       "hintAuditor": "You said yes. The manager makes the report.",
       "hintManager": "The auditor said yes. Open the sample to make its report.",
       "empty": "No sample is waiting for its report."
-    }
+    },
+    "stepOff": "Your lab works without the auditor's OK. The manager's approval is final, and each certificate says it was not audited.",
+    "stepOffManager": "You can switch the auditor's OK back on in Policies."
   },
   "referenceSample": {
     "title": "Reference sample",
@@ -6600,7 +6613,10 @@
       "analysis": "Choose the analysis first.",
       "day": "Choose today or a day in the last month.",
       "note": "Please keep the note shorter."
-    }
+    },
+    "passDiff": "In range ({difference} away)",
+    "failDiff": "Out of range ({difference} away)",
+    "savedFailDiff": "Saved. The reading is out of range ({difference} away from the known value; your lab allows {allowed}). Check the instrument and measure it again, or tell the manager."
   },
   "simpleAdvice": {
     "title": "What the system noticed",
@@ -6624,6 +6640,7 @@
       "BELOW_LOD": "The value is below what the method can detect.",
       "ABOVE_RANGE": "The value is above the calibrated range.",
       "OVERRIDE_APPROVED": "The value was outside the possible range and the manager allowed it."
-    }
+    },
+    "referenceDiff": "Reference sample: known value {expected}, read {measured} ({difference} away). Written by {name}."
   }
 }

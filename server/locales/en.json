@@ -766,7 +766,9 @@
         "WITHDRAWN": "Withdrawn",
         "DRAFT": "Draft"
       }
-    }
+    },
+    "auditorNotAudited": "Not audited: these results were approved by the laboratory manager without an independent auditor's check.",
+    "auditorChecked": "Checked by the laboratory's auditor ({{name}}, {{date}})."
   },
   "common": {
     "save": "Save",
@@ -1756,7 +1758,9 @@
       "report_accreditationMarkOnMixedReports": "Quality lead: mark allowed on reports with non-accredited results",
       "report_methodUncertainty": "Expanded uncertainty value for this method",
       "report_missingMethod": "Result without a recorded method",
-      "report_samplingByLab": "The lab takes the samples itself"
+      "report_samplingByLab": "The lab takes the samples itself",
+      "qc_simpleReferencePhMaxDifference": "Reference sample for pH: how far from the known value",
+      "workflow_simpleAuditorOk": "Auditor's OK before a report (simple version)"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -1901,7 +1905,9 @@
       "report_accreditationMarkOnMixedReports": "Ask your quality lead. Yes: a certificate with accredited and non-accredited results shows the mark, and marks the others with *. No: such certificates show no mark.",
       "report_methodUncertainty": "Choose a parameter and method above. Used with \"Report expanded uncertainty\" and the coverage factor. Certificates show the uncertainty column only when a method has a value.",
       "report_missingMethod": "Block: a certificate cannot be issued while a result has no recorded method. Warn: it is issued with a warning.",
-      "report_samplingByLab": "No (usual): certificates say the sampling details came from the client. Yes: they say the lab took the sample."
+      "report_samplingByLab": "No (usual): certificates say the sampling details came from the client. Yes: they say the lab took the sample.",
+      "qc_simpleReferencePhMaxDifference": "On the simple version, a pH reference reading passes when it is no further than this many pH units from the known value. pH is not judged by a percentage.",
+      "workflow_simpleAuditorOk": "On: no report is made until the auditor says yes, and setup asks for an auditor. Off: the manager's approval is final and every certificate says it was not audited."
     },
     "criticality": {
       "CRITICAL": "Critical",

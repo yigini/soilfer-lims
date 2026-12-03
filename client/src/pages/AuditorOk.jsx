@@ -109,6 +109,15 @@ export default function AuditorOk() {
         </div>
     );
 
+    // The laboratory switched this step off: there is nothing to answer here.
+    if (board.stepOff) return (
+        <div className="p-6 max-w-2xl space-y-2" data-testid="auditor-ok-off">
+            <h1 className="text-xl font-bold">{t('auditorOk.title', 'Auditor\'s OK')}</h1>
+            <p className="rounded-md border border-sf-divider bg-sf-card p-3">{t('auditorOk.stepOff', 'Your lab works without the auditor\'s OK. The manager\'s approval is final, and each certificate says it was not audited.')}</p>
+            <p className="text-sm text-sf-muted"><Link className="underline" to="/lab-policies">{t('auditorOk.stepOffManager', 'You can switch the auditor\'s OK back on in Policies.')}</Link></p>
+        </div>
+    );
+
     const allIds = board.waiting.map(row => row.sampleId);
     return (
         <div className="p-4 sm:p-6 max-w-4xl space-y-4" data-testid="auditor-ok">

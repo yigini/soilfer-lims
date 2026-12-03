@@ -71,6 +71,10 @@ key('qc.blankMaxAllowed', 'number', 0.05, 0.05, 0.05, { min: 0, unit: 'method un
 // YY, 2 Dec 2026: a laboratory setting, required by default. A blank is always optional.
 key('qc.simpleReferenceSample', 'enum', 'REQUIRED', 'REQUIRED', 'REQUIRED',
     { scope: 'LAB', allowedValues: ['REQUIRED', 'OPTIONAL', 'OFF'], help: 'policies.help.qc_simpleReferenceSample' });
+// YY, 3 Dec 2026: pH is judged by distance from the known value, not by a percentage
+// (6.0 against a known 6.5 is 92% and would pass). The laboratory can change the distance.
+key('qc.simpleReferencePhMaxDifference', 'number', 0.3, 0.3, 0.3,
+    { scope: 'LAB', min: 0, unit: 'pH', help: 'policies.help.qc_simpleReferencePhMaxDifference' });
 key('qc.controlMinRecovery', 'number', 90, 90, 90, { min: 0, unit: '%' });
 key('qc.controlMaxRecovery', 'number', 110, 110, 110, { min: 0, unit: '%' });
 key('qc.duplicateNearLoqMultiplier', 'number', 5, 5, 5, { min: 0, unit: 'LOQ multiplier' });
@@ -166,6 +170,9 @@ key('equipment.unconfiguredReadiness', 'equipmentReadinessMap', { CRITICAL: 'BLO
 // laboratory can change this at any time. Every preset starts on the full version.
 key('workflow.mode', 'enum', 'ADVANCED', 'ADVANCED', 'ADVANCED',
     { scope: 'LAB', allowedValues: ['SIMPLE', 'ADVANCED'], help: 'policies.help.workflow_mode' });
+// YY, 3 Dec 2026: a simple-version laboratory may work without the auditor's OK. Then the
+// manager's approval is final and its certificates say they were not audited.
+key('workflow.simpleAuditorOk', 'boolean', true, true, true, { scope: 'LAB', help: 'policies.help.workflow_simpleAuditorOk' });
 key('pt.zScoreLimits', 'ptZScoreLimits', { questionable: 2, unsatisfactory: 3 }, undefined, undefined,
     { scope: 'LAB', analysisOverridesAll: true });
 

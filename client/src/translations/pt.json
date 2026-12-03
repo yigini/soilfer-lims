@@ -3361,7 +3361,9 @@
     "qcAcknowledgedBy": "Aceito por",
     "qcCalibrationBracketRepeatInfo": "Um intervalo de calibração está sendo repetido; este resultado está fora do escopo afetado",
     "filterWithdrawn": "Retirado",
-    "withdrawnPendingAmendment": "Retirado enquanto aguarda a alteração {{amendmentId}}"
+    "withdrawnPendingAmendment": "Retirado enquanto aguarda a alteração {{amendmentId}}",
+    "auditorNotAudited": "Não auditado: estes resultados foram aprovados pelo gerente do laboratório sem a verificação independente de um auditor.",
+    "auditorChecked": "Verificado pelo auditor do laboratório ({{name}}, {{date}})."
   },
   "qaSection": {
     "kicker": "Garantia de qualidade e conformidade regulamentar",
@@ -3738,7 +3740,9 @@
       "report_accreditationMarkOnMixedReports": "Responsável da qualidade: marca permitida em relatórios com resultados não acreditados",
       "report_methodUncertainty": "Valor de incerteza expandida para este método",
       "report_missingMethod": "Resultado sem método registado",
-      "report_samplingByLab": "O laboratório colhe as amostras"
+      "report_samplingByLab": "O laboratório colhe as amostras",
+      "qc_simpleReferencePhMaxDifference": "Amostra de referência para pH: distância permitida ao valor conhecido",
+      "workflow_simpleAuditorOk": "OK do auditor antes do relatório (versão simples)"
     },
     "title": "Políticas",
     "yes": "Sim",
@@ -3883,7 +3887,9 @@
       "report_accreditationMarkOnMixedReports": "Pergunte ao responsável da qualidade. Sim: um certificado com resultados acreditados e não acreditados mostra a marca e assinala os outros com *. Não: esses certificados não mostram a marca.",
       "report_methodUncertainty": "Escolha um parâmetro e um método acima. Usado com \"Informar incerteza expandida\" e o fator de abrangência. A coluna de incerteza só aparece quando um método tem valor.",
       "report_missingMethod": "Bloquear: não é possível emitir um certificado enquanto um resultado não tiver método registado. Avisar: é emitido com um aviso.",
-      "report_samplingByLab": "Não (habitual): os certificados dizem que os dados de amostragem vieram do cliente. Sim: dizem que o laboratório colheu a amostra."
+      "report_samplingByLab": "Não (habitual): os certificados dizem que os dados de amostragem vieram do cliente. Sim: dizem que o laboratório colheu a amostra.",
+      "qc_simpleReferencePhMaxDifference": "Na versão simples, uma leitura de referência de pH passa quando não se afasta mais do que estas unidades de pH do valor conhecido. O pH não é avaliado por percentagem.",
+      "workflow_simpleAuditorOk": "Ligado: nenhum relatório é feito até o auditor dizer sim, e a configuração pede um auditor. Desligado: a aprovação do gerente é final e cada certificado diz que não foi auditado."
     },
     "criticality": {
       "CRITICAL": "Crítico",
@@ -5888,6 +5894,11 @@
       "LAB_SWITCHED_ON": {
         "done": "O laboratório está ativado.",
         "todo": "O laboratório está em pausa ou fechado. Um administrador da rede volta a ativá-lo; até lá, a receção não consegue dar um código a uma amostra."
+      },
+      "PERSON_AUDITS": {
+        "done": "{count, plural, one {1 auditor dá} other {# auditores dão}} o OK final antes do relatório.",
+        "todo": "Adicione um auditor. Nenhum relatório pode ser feito até um auditor dar o OK. Ou desligue o passo do auditor em Políticas.",
+        "waiting": "{invited, plural, one {1 auditor foi convidado} other {# auditores foram convidados}}. Ainda têm de abrir a ligação."
       }
     },
     "openWizard": "Configurar passo a passo"
@@ -6566,7 +6577,9 @@
       "hintAuditor": "Você disse sim. O responsável faz o relatório.",
       "hintManager": "O auditor disse sim. Abra a amostra para fazer o relatório.",
       "empty": "Nenhuma amostra espera o relatório."
-    }
+    },
+    "stepOff": "O seu laboratório trabalha sem o OK do auditor. A aprovação do gerente é final e cada certificado diz que não foi auditado.",
+    "stepOffManager": "Pode voltar a ligar o OK do auditor em Políticas."
   },
   "referenceSample": {
     "title": "Amostra de referência",
@@ -6600,7 +6613,10 @@
       "analysis": "Escolha primeiro a análise.",
       "day": "Escolha hoje ou um dia do último mês.",
       "note": "Por favor, encurte a nota."
-    }
+    },
+    "passDiff": "Dentro do intervalo (a {difference})",
+    "failDiff": "Fora do intervalo (a {difference})",
+    "savedFailDiff": "Guardado. A leitura está fora do intervalo (a {difference} do valor conhecido; o seu laboratório permite {allowed}). Verifique o instrumento e meça de novo, ou avise o gerente."
   },
   "simpleAdvice": {
     "title": "O que o sistema notou",
@@ -6624,6 +6640,7 @@
       "BELOW_LOD": "O valor está abaixo do que o método consegue detetar.",
       "ABOVE_RANGE": "O valor está acima do intervalo calibrado.",
       "OVERRIDE_APPROVED": "O valor estava fora do intervalo possível e o gerente permitiu."
-    }
+    },
+    "referenceDiff": "Amostra de referência: valor conhecido {expected}, marcou {measured} (a {difference}). Anotado por {name}."
   }
 }

@@ -7,7 +7,7 @@ const scalar = value => value && typeof value === 'object' ? scalar(value.label 
 
 // Called only while creating a NEW immutable report. Rendering never calls
 // this function, consults current profiles, or upgrades a historical snapshot.
-function freezeCertificatePresentation(content, { approvalPassEvidence = [] } = {}) {
+function freezeCertificatePresentation(content, { approvalPassEvidence = [], auditorRelease = null } = {}) {
     const locale = locales.includes(content.meta?.locale) ? content.meta.locale : 'en';
     const dictionary = require(`../locales/${locale}.json`), labels = dictionary.resultReports;
     const groups = content.resultGroups || [], items = groups.flatMap(group => group.items || []);
@@ -40,6 +40,17 @@ function freezeCertificatePresentation(content, { approvalPassEvidence = [] } = 
     } else sentences.push(labels.qcNotRecorded);
     if (qc?.reviewedCorrections?.length) sentences.push(sentence('qcCorrectionFor', qc.reviewedCorrections.map(row => row.analysisCode)));
     if (qc?.calibrationBracketRepeats?.length) sentences.push(sentence('qcOutsideRepeatFor', qc.calibrationBracketRepeats.map(row => row.analysisCode)));
+    // Simple version only: say on the certificate whether the laboratory's auditor checked it.
+    // A laboratory that switched the auditor step off issues certificates marked as not audited.
+    let auditorCheck = null;
+    if (auditorRelease?.simple) {
+        const answer = auditorRelease.answer || null, date = answer ? iso(answer.decidedAt) : null;
+        auditorCheck = auditorRelease.stepOff
+            ? { status: 'NOT_AUDITED', text: labels.auditorNotAudited }
+            : { status: 'AUDITED', by: answer?.decidedBy || null, name: answer?.decidedByName || null, date,
+                text: labels.auditorChecked.replace('{{name}}', answer?.decidedByName || labels.nameNotRecorded).replace('{{date}}', date ? date.slice(0, 10) : labels.notRecorded) };
+        sentences.unshift(auditorCheck.text);
+    }
     const signed = content.signedBy || {}, issuer = content.publication?.issuer || {};
     const recordedName = person => {
         const name = scalar(person.name).trim();
@@ -72,7 +83,7 @@ function freezeCertificatePresentation(content, { approvalPassEvidence = [] } = 
     }
     const extras = certificateExtras(content, { labels, dictionary, items, names, uniqueMissing, sentence });
     content.presentation = {
-        version: 2, locale, appVersion, methodNotRecorded: labels.methodNotRecorded,
+        version: 2, locale, appVersion, methodNotRecorded: labels.methodNotRecorded, ...(auditorCheck && { auditorCheck }),
         measurementsHeading: extras.measurementsHeading, resultFlagsLabel: labels.certificateResultFlags,
         approvalPassesTitle: labels.approvalPassesTitle, approvalPasses,
         methods: [...new Map(methods.map(row => [JSON.stringify(row), row])).values()],
