@@ -35,7 +35,8 @@ describe('BLK-3: Report & Certificate PDF Generation Contract', () => {
         sampleId = s.id;
         for (const analysis of ["PH_H2O","SOC","SAND","SILT","CLAY"]) {
             await createWorkItemFixture(prisma, { data: {
-                id: `reviewed-${s.id}-${analysis}`, sampleId: s.id, analysis, assignedLab: 'LAB-PDF', status: 'ACCEPTED'
+                id: `reviewed-${s.id}-${analysis}`, sampleId: s.id, analysis, assignedLab: 'LAB-PDF', status: 'ACCEPTED',
+                methodologyId: await require('../helpers/workflowFixtures').defaultMethodologyId(prisma, analysis)
             } });
         }
 

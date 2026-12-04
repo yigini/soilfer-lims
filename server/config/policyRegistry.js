@@ -128,6 +128,21 @@ key('report.amendedStatement', 'reportAmendmentTemplate', null, undefined, undef
 key('report.uncertaintyMode', 'enum', 'NOT_REPORTED', 'NOT_REPORTED', 'NOT_REPORTED',
     { allowedValues: ['NOT_REPORTED', 'EXPANDED_ABSOLUTE', 'EXPANDED_RELATIVE_PCT'] });
 key('report.uncertaintyCoverageFactor', 'number', null, null, null, { min: 1, nullable: true });
+// #478 (Luis, 27 Nov 2026): accreditation is per laboratory and per method, both off by default.
+// The quality lead ticks whether the mark may appear when a report also holds non-accredited results.
+key('report.labAccredited', 'boolean', false, false, false, { scope: 'LAB', help: 'policies.help.report_labAccredited' });
+key('report.accreditationReference', 'text', null, null, null, { scope: 'LAB', nullable: true, maxLength: 200,
+    help: 'policies.help.report_accreditationReference' });
+key('report.methodAccredited', 'boolean', false, false, false, { help: 'policies.help.report_methodAccredited' });
+key('report.accreditationMarkOnMixedReports', 'boolean', false, false, false,
+    { scope: 'LAB', help: 'policies.help.report_accreditationMarkOnMixedReports' });
+// Expanded uncertainty value per method, read with report.uncertaintyMode and the coverage factor.
+key('report.methodUncertainty', 'number', null, null, null, { nullable: true, min: 0, help: 'policies.help.report_methodUncertainty' });
+// A result without a recorded method stops the certificate (BLOCK) or only warns (WARN).
+key('report.missingMethod', 'enum', 'BLOCK', 'BLOCK', 'BLOCK', { scope: 'LAB', allowedValues: ['BLOCK', 'WARN'],
+    help: 'policies.help.report_missingMethod' });
+// Sampling details come from the client unless the laboratory took the sample itself.
+key('report.samplingByLab', 'boolean', false, false, false, { scope: 'LAB', help: 'policies.help.report_samplingByLab' });
 key('report.ovenDryConvertible', 'boolean', false, false, false,
     { analysisEligible: (code, value) => value !== true || require('../services/ovenDryEligibility').analysisEligible(code) });
 key('report.numberFormat', 'reportFormat', 'RPT-{LAB}-{YYYY}-{SEQ:5}', undefined, undefined, { scope: 'LAB' });
@@ -190,6 +205,7 @@ function valid(name, value) {
                     d.requiredPlaceholders.every(name => tokens.includes('{' + name + '}')) &&
                     !/[{}]/.test(text.replace(/\{(replacedNumber|replacedRevision|reason)\}/g, ''));
             });
+    case 'text': return typeof value === 'string' && value.trim().length > 0 && value.length <= (d.maxLength ?? 200);
     case 'enum': return d.allowedValues.includes(value) && !d.unsupportedValues?.includes(value);
     case 'boolean': return typeof value === 'boolean';
     case 'integer': return Number.isSafeInteger(value) && value >= (d.min ?? 0) && (d.max === undefined || value <= d.max);

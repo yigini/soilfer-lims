@@ -1,6 +1,7 @@
 const parameterNames = require('../data/analysisDisplayNames.json');
 const appVersion = require('../package.json').version;
 const { iso } = require('./reportContentEvidence');
+const { displayUncertainty } = require('./reportContentDisplay');
 const locales = ['en', 'es', 'es-419', 'fr', 'pt'];
 const scalar = value => value && typeof value === 'object' ? scalar(value.label ?? value.name ?? value.value) : value == null ? '' : String(value);
 
@@ -80,13 +81,17 @@ function freezeCertificatePresentation(content, { approvalPassEvidence = [], aud
         const label = candidates.map(scalar).find(text => text !== '');
         if (label != null) location[key] = label;
     }
+    const extras = certificateExtras(content, { labels, dictionary, items, names, uniqueMissing, sentence });
     content.presentation = {
-        version: 1, locale, appVersion, methodNotRecorded: labels.methodNotRecorded, ...(auditorCheck && { auditorCheck }),
-        measurementsHeading: 'Analytical Measurements', resultFlagsLabel: labels.certificateResultFlags,
+        version: 2, locale, appVersion, methodNotRecorded: labels.methodNotRecorded, ...(auditorCheck && { auditorCheck }),
+        measurementsHeading: extras.measurementsHeading, resultFlagsLabel: labels.certificateResultFlags,
         approvalPassesTitle: labels.approvalPassesTitle, approvalPasses,
         methods: [...new Map(methods.map(row => [JSON.stringify(row), row])).values()],
-        warnings: [...(uniqueMissing.length ? [{ code: 'REPORT_METHOD_NOT_RECORDED', severity: 'WARNING', parameters: uniqueMissing,
-            message: sentence('methodsMissingWarning', uniqueMissing.map(row => row.param)) }] : []), ...nameWarnings],
+        warnings: [...(uniqueMissing.length && !extras.blocking.length ? [{ code: 'REPORT_METHOD_NOT_RECORDED', severity: 'WARNING', parameters: uniqueMissing,
+            message: sentence('methodsMissingWarning', uniqueMissing.map(row => row.param)) }] : []), ...nameWarnings, ...extras.warnings],
+        blocking: extras.blocking, text: extras.text, header: extras.header, accreditation: extras.accreditation,
+        showUncertainty: extras.showUncertainty, texture: extras.texture, dates: extras.dates, sampling: extras.sampling,
+        deviations: extras.deviations, opinion: extras.opinion,
         qcStatement: sentences.join(' '), basisStatement: content.basisStatement || labels.certificateDefaultBasis,
         approvalName: fullName(signed), approvalRole: dictionary.roles[signed.title] || labels.notRecorded,
         issuerName: fullName(issuer), issuerRole: dictionary.roles[issuer.role] || labels.notRecorded,
@@ -96,5 +101,62 @@ function freezeCertificatePresentation(content, { approvalPassEvidence = [], aud
             ? labels.certificateParticleSize : group.categoryName)
     };
     return content.presentation;
+}
+// #478: client-facing extras for presentation version 2. Everything is frozen here
+// in the report's language; renderers only print what this returns.
+function certificateExtras(content, { labels, dictionary, items, names, uniqueMissing, sentence }) {
+    const text = labels.certificate, extras = content.certificateExtras || {};
+    const fill = (template, values) => Object.entries(values).reduce((out, [key, value]) => out.replaceAll(`{{${key}}}`, value), template);
+    const day = value => iso(value)?.slice(0, 10) || null;
+    const accreditationIn = extras.accreditation || { claim: false, state: 'NOT_ACCREDITED' };
+    const claim = accreditationIn.claim === true;
+    const mixed = claim && items.some(item => item.accredited !== true);
+    for (const item of items) item.accreditationMark = mixed && item.accredited !== true ? text.notAccreditedMark : '';
+    const accreditation = { state: accreditationIn.state, claim,
+        ...(claim && { badge: text.accreditationBadge, reference: scalar(accreditationIn.reference),
+            statement: fill(text.accreditationStatement, { reference: scalar(accreditationIn.reference) }),
+            legend: mixed ? `${text.notAccreditedMark} ${text.notAccreditedLegend}` : null }) };
+    // Client wording for result flags; a flag without wording is shown as recorded.
+    for (const item of items) item.certificateFlags = (item.flags || []).map(flag => labels.resultFlags[flag] || flag);
+    const showUncertainty = items.some(item => item.uncertainty?.state === 'EXPANDED');
+    for (const item of items) if (showUncertainty) item.certificateUncertaintyText = displayUncertainty(item, labels);
+    const t = extras.texture;
+    const classNames = labels.textureClasses;
+    const texture = !t ? null : t.state === 'CLASSIFIED' ? { state: t.state,
+        usda: `${text.textureUsda}: ${classNames[t.usda.code] || t.usda.name}`,
+        fao: `${text.textureFao}: ${classNames[t.fao.code] || t.fao.name}`,
+        note: t.rescaled ? fill(text.textureRescaled, { sum: String(t.sumPct) }) : null }
+        : { state: t.state, note: t.state === 'SUM_OUT_OF_RANGE' ? fill(text.textureSumOutOfRange, { sum: String(t.sumPct), tolerance: String(t.tolerancePct) })
+            : t.state === 'UNCLASSIFIED' ? text.textureUnclassified : text.textureIncomplete };
+    const evidence = content.sample?.reportEvidence || {};
+    const start = day(evidence.analysisStart), end = day(evidence.analysisEnd);
+    const dates = { receipt: day(evidence.receiptDate || content.sample?.receptionDate), analysisStart: start, analysisEnd: end,
+        receiptText: day(evidence.receiptDate || content.sample?.receptionDate) || labels.notRecorded,
+        analysisText: start ? (start === end || !end ? start : `${start} – ${end}`) : labels.notRecorded };
+    const sampling = extras.sampling || {};
+    const depth = sampling.depthTopCm != null && sampling.depthBottomCm != null ? `${sampling.depthTopCm}–${sampling.depthBottomCm} cm` : null;
+    const deviations = [...(evidence.intakeNonconformities || [])].map(scalar).filter(Boolean);
+    const opinion = items.filter(item => item.reportedMode !== 'NOT_REPORTABLE' && item.interpretation?.label)
+        .map(item => ({ param: item.param, name: names.get(item.param), label: scalar(item.interpretation.label),
+            advice: item.interpretation.advisory ? scalar(item.interpretation.advisory) : null }));
+    const blocking = uniqueMissing.length && (extras.missingMethod || 'BLOCK') === 'BLOCK'
+        ? [{ code: 'REPORT_METHOD_REQUIRED', severity: 'BLOCKING', parameters: uniqueMissing,
+            message: sentence('methodsMissingBlocking', uniqueMissing.map(row => row.param)) }] : [];
+    const noBatch = (content.evidence?.qc?.deviations || []).filter(row => row.qcStatus === 'NO_BATCH').map(row => row.analysisCode);
+    const warnings = [
+        ...(noBatch.length ? [{ code: 'REPORT_QC_BATCH_MISSING', severity: 'WARNING',
+            parameters: [...new Set(noBatch)].map(param => ({ param, name: names.get(param) || parameterNames[param] || labels.unnamedParameter })),
+            message: sentence('qcBatchMissingWarning', noBatch) }] : []),
+        ...(accreditationIn.state === 'REFERENCE_MISSING' ? [{ code: 'REPORT_ACCREDITATION_REFERENCE_MISSING', severity: 'WARNING', message: text.accreditationReferenceMissing }] : []),
+        ...(accreditationIn.state === 'MIXED_NOT_CONFIRMED' ? [{ code: 'REPORT_ACCREDITATION_MARK_LEFT_OUT', severity: 'WARNING', message: text.accreditationMarkLeftOut }] : [])
+    ];
+    const lab = content.lab || {}, branding = content.labBranding || {};
+    return {
+        text, accreditation, showUncertainty, texture, dates, deviations, opinion, blocking, warnings,
+        measurementsHeading: claim ? text.measurementsAccredited : text.measurements,
+        header: { title: scalar(lab.name) || text.laboratory, subtitle: scalar(branding.organization) || scalar(branding.tagline) || null },
+        sampling: { byLab: sampling.byLab === true, note: sampling.byLab === true ? text.samplingByLab : text.samplingClientSupplied,
+            date: sampling.date || null, dateText: sampling.date || labels.notRecorded, depthText: depth || labels.notRecorded }
+    };
 }
 module.exports = { freezeCertificatePresentation };

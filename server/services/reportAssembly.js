@@ -46,7 +46,8 @@ async function assembleReport(sampleId, user, options = {}) {
     const evidenceBatches = [...new Map([...qcBatches,...reportedSelectionProof.qcBatches].map(row=>[row.id,row])).values()];
     const reportOptions = { qcModes, qcBatches:evidenceBatches, qcGates, qcAcknowledgements, reportedSelectionProof };
     const reportableResults = reportedSelectionProof.values;
-    const reportLocale = user?.language || 'en';
+    // #478: the certificate speaks the client's language (project setting), then the lab's.
+    const reportLocale = await require('./certificateExtras').reportLocale(db, sample);
     const omittedByDisposition = sample.results.filter(result =>
         isCurrentValidAnalyticalResult(result, getReportingMode(sample, result, reportOptions)) &&
         matchingItems(result, sample.workItems).length > 0 && governingItems(result, sample.workItems).length === 0)
@@ -76,7 +77,7 @@ async function assembleReport(sampleId, user, options = {}) {
     const analyses = await db.analysis.findMany();
     const analysisMap = new Map(analyses.map(a => [a.code, a]));
 
-    const resultMethodIds = [...new Set(reportableResults.map(r => r.methodologyId).filter(Boolean))];
+    const resultMethodIds = [...new Set([...reportableResults, ...reportedSelectionProof.sourceResults].map(r => r.methodologyId).filter(Boolean))];
     let specificMethodologies = [];
     try {
         specificMethodologies = resultMethodIds.length > 0 ? await db.methodology.findMany({
@@ -100,10 +101,11 @@ async function assembleReport(sampleId, user, options = {}) {
         const sources = reportedSelectionProof.sourceResults.filter(row => result.sourceResultIds.includes(row.id));
         const flags = [...new Set(sources.flatMap(row => typeof row.flags === 'string' ? JSON.parse(row.flags) : row.flags || []))];
         const methodology = result.methodologyId ? specificMethodMap.get(result.methodologyId) : null;
-        const methods = contentEvidence.executedMethods(sources, sourceAttempts, evidenceBatches);
+        const methods = contentEvidence.executedMethods(sources, sourceAttempts, evidenceBatches, specificMethodologies);
         const scope = { db, analysisCode: result.param, methodologyId: result.methodologyId || null };
         const policy = lab ? { mode: await require('./policyService').get(lab.id, 'report.uncertaintyMode', scope),
-            coverageFactor: await require('./policyService').get(lab.id, 'report.uncertaintyCoverageFactor', scope) } : {};
+            coverageFactor: await require('./policyService').get(lab.id, 'report.uncertaintyCoverageFactor', scope),
+            amount: await require('./policyService').get(lab.id, 'report.methodUncertainty', scope) } : {};
         const uncertainty = contentEvidence.expandedUncertainty(result.numericValue, methodology, policy, {
             censored: result.censoring && result.censoring !== 'NONE',
             methodKnown: methods.length > 0 && methods.every(row => row.methodologyId === methodology?.id &&
@@ -172,6 +174,10 @@ async function assembleReport(sampleId, user, options = {}) {
         if (!moistureCorrection.convertedParams.length) throw new TransitionError('No reported value is convertible to an oven-dry basis.', 409,
             'OVEN_DRY_NOTHING_CONVERTIBLE');
     }
+
+    // 8a2. #478: accreditation per result, texture class, sampling source and deviations.
+    const certificateExtras = await require('./certificateExtras').assemble(db, { lab, sample, fieldMeta, receptionData,
+        items: Object.values(groupedResults).flatMap(group => group.items), reportableResults });
 
     // 8b. Compute comprehensive multi-parameter soil diagnostics
     const soilDiagnostics = evaluateSoilProfile(reportableResults.filter(r=>r.mode!=='NOT_REPORTABLE').map(r => ({
@@ -330,6 +336,7 @@ async function assembleReport(sampleId, user, options = {}) {
         diagnostics: soilDiagnostics,
         // Methodologies footnotes
         methodologies: usedMethods,
+        certificateExtras,
         // Work Items
         workItems: workItemSummary,
         // Location data (merged and structured)

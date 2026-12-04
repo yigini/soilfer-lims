@@ -34,7 +34,7 @@ describe('Audit 0.8: issued identity and truthful report evidence', () => {
         await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: labId,
             status: reviewNeeded ? 'PROCESSING' : 'APPROVED', receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE',
             ...(!reviewNeeded ? { approvedBy: require('jsonwebtoken').decode(token).username, approvedAt: new Date() } : {}) } });
-        const item = await createWorkItemFixture(prisma, { data: { id: id('WI-08'), sampleId, analysis: 'PH_H2O',
+        const item = await createWorkItemFixture(prisma, { data: { id: id('WI-08'), sampleId, analysis: 'PH_H2O', methodologyId: 'GLOSOLAN_PH_H2O',
             status: reviewNeeded ? 'SUBMITTED' : 'ACCEPTED', result: '6.2', batchId: batch.id } });
         // #209: declare usable retained order lines during NEW owned positive fixture assembly.
         await prisma.$transaction(tx => tx.sampleOrderRevision.create({ data: { id: id('ORDER-08'), sampleId: sampleId,
@@ -207,7 +207,7 @@ describe('Audit 0.8: issued identity and truthful report evidence', () => {
         const response = await request(app).get(`/api/reports/${first.id}/pdf`).set('Authorization', `Bearer ${token}`);
         expect(response.status).toBe(200);
         const lines = text.mock.calls.map(([value]) => String(value));
-        expect(lines).toContain('Status: SUPERSEDED');
+        expect(lines).toContain('Status: Replaced');
         expect(lines).toContain(`Replaced by newer version – see ${second.reportNumberBase} rev 1`);
         text.mockClear();
         const publicPdf = await request(app).get(`/api/reports/public/${share.body.token}/pdf`);

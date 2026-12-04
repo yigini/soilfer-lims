@@ -2342,6 +2342,11 @@
       "bottomCm": "{layer} bas (cm)",
       "from": "De",
       "to": "À"
+    },
+    "reportLanguage": {
+      "title": "Langue des certificats",
+      "help": "Les certificats de ce projet sont rédigés dans cette langue. Laissez la valeur par défaut du laboratoire pour utiliser sa langue.",
+      "labDefault": "Langue du laboratoire"
     }
   },
   "users": {
@@ -3749,6 +3754,13 @@
       "equipment_technicianEventsRequireSignoff": "Validation du responsable requise pour les événements d'équipement des techniciens",
       "workflow_mode": "Version du laboratoire (simple ou complète)",
       "qc_simpleReferenceSample": "Échantillon de référence dans la version simple",
+      "report_labAccredited": "Laboratoire accrédité ISO/CEI 17025",
+      "report_accreditationReference": "Référence d’accréditation (organisme et numéro)",
+      "report_methodAccredited": "Méthode dans le champ de l’accréditation",
+      "report_accreditationMarkOnMixedReports": "Responsable qualité : marque permise sur les rapports avec résultats non accrédités",
+      "report_methodUncertainty": "Valeur d’incertitude élargie pour cette méthode",
+      "report_missingMethod": "Résultat sans méthode enregistrée",
+      "report_samplingByLab": "Le laboratoire prélève lui-même les échantillons",
       "qc_simpleReferencePhMaxDifference": "Échantillon de référence pour le pH : écart autorisé par rapport à la valeur connue",
       "workflow_simpleAuditorOk": "Accord de l'auditeur avant le rapport (version simple)"
     },
@@ -3889,6 +3901,13 @@
       "equipment_technicianEventsRequireSignoff": "Enregistre les événements des techniciens dans l'attente d'une décision du responsable. Les échecs nécessitent toujours cette décision, quel que soit le profil.",
       "workflow_mode": "La version simple affiche un menu court et trois fonctions : responsable, analyste et auditeur. La version complète affiche tous les modules. Les deux utilisent les mêmes données, vous pouvez donc changer à tout moment.",
       "qc_simpleReferenceSample": "La version simple n'a pas de lots : chaque jour, l'analyste note ce qu'a donné l'échantillon de référence du laboratoire. « Obligatoire » demande au responsable un motif écrit pour accepter des résultats sans lecture ou avec une lecture hors plage. « Facultatif » ne demande le motif que lorsqu'une lecture notée échoue. Le blanc est toujours facultatif.",
+      "report_labAccredited": "À activer uniquement si le laboratoire détient une accréditation ISO/CEI 17025 en cours. Les certificats la mentionnent alors pour les méthodes concernées.",
+      "report_accreditationReference": "Imprimée sur les certificats, par exemple « TUNAC, certificat 1-0123 ». Sans elle, aucun certificat ne mentionne l’accréditation.",
+      "report_methodAccredited": "Choisissez un paramètre et une méthode ci-dessus, puis réglez sur Oui pour chaque méthode du champ d’accréditation.",
+      "report_accreditationMarkOnMixedReports": "Demandez à votre responsable qualité. Oui : un certificat avec des résultats accrédités et non accrédités affiche la marque et signale les autres par *. Non : ces certificats n’affichent pas la marque.",
+      "report_methodUncertainty": "Choisissez un paramètre et une méthode ci-dessus. Utilisée avec « Rapporter l’incertitude élargie » et le facteur de couverture. La colonne d’incertitude n’apparaît que si une méthode a une valeur.",
+      "report_missingMethod": "Bloquer : aucun certificat ne peut être émis tant qu’un résultat n’a pas de méthode enregistrée. Avertir : il est émis avec un avertissement.",
+      "report_samplingByLab": "Non (habituel) : les certificats indiquent que les informations de prélèvement viennent du client. Oui : ils indiquent que le laboratoire a prélevé l’échantillon.",
       "qc_simpleReferencePhMaxDifference": "Dans la version simple, une lecture de référence du pH est acceptée lorsqu'elle ne s'écarte pas de plus de ce nombre d'unités pH de la valeur connue. Le pH n'est pas jugé en pourcentage.",
       "workflow_simpleAuditorOk": "Activé : aucun rapport n'est fait tant que l'auditeur n'a pas dit oui, et la configuration demande un auditeur. Désactivé : l'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité."
     },

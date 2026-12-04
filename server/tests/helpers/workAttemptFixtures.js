@@ -29,7 +29,8 @@ async function insertFixtureExecution(tx, ctx, allocation, evidence, attemptStat
         await tx.workAttempt.create({ data: { id: allocation.id, workItemId: ctx.item.id, orderLineId, attemptNo: allocation.attemptNo,
             status: attemptStatus, reason: allocation.reason, author: ctx.performedBy, authorName: ctx.performedBy,
             batchId: ctx.batchId, qcBatchId: ctx.batchId, instrumentId: ctx.equipmentReadiness?.equipmentId || null,
-            executedMethodRevision: null, version: (ctx.item.version || 0) + 1, evidenceData,
+            // #478: as the production write path (workAttemptWriteService) does, keep the work's method version.
+            executedMethodRevision: ctx.method?.version == null ? null : String(ctx.method.version), version: (ctx.item.version || 0) + 1, evidenceData,
             evidenceHash: createHash('sha256').update(evidenceData).digest('hex'), createdAt: now, updatedAt: now } });
     } else {
         if (attemptStatus != null && attemptStatus !== 'RECORDED') throw Error('Unknown positive fixture attempt status.');
@@ -73,7 +74,9 @@ async function createExecutionResultFixture(db, args) {
         // reference a Batch that exists when this fixture is inserted.
         const batch = data.batchId ? await tx.batch.findUnique({ where: { id: data.batchId }, select: { id: true } }) : null;
         const ctx = { item, performedBy: 'system:fixture', batchId: batch?.id ?? null,
-            method: null, equipmentReadiness, equipmentReadinessText: data.equipmentReadiness ?? null };
+            // #478: like the result write path, the execution names the work's assigned method.
+            method: item.methodologyId ? await tx.methodology.findUnique({ where: { id: item.methodologyId } }) : null,
+            equipmentReadiness, equipmentReadinessText: data.equipmentReadiness ?? null };
         const allocation = await allocateExecution(tx, ctx);
         const evidence = { source: textureSources || data.provenance === 'DERIVED' ? 'test-fixture' : 'fixture',
             sourceResultIds: textureSources ? textureSources.map(row => row.id) : [data.id],
@@ -81,7 +84,9 @@ async function createExecutionResultFixture(db, args) {
             measurements: [{ resultId: data.id, param: data.param, replicateNo: data.replicateNo ?? 1,
                 value: data.value, rawInput: data.rawInput ?? null, numericValue: data.numericValue ?? null }] };
         await insertFixtureExecution(tx, ctx, allocation, evidence, attemptStatus);
-        return createResultFixture(tx, { ...resultArgs, data: { ...data, attemptId: allocation.id } });
+        // #478: like the result write path, a result carries its work's method unless the fixture names one.
+        return createResultFixture(tx, { ...resultArgs, data: { ...data, ...(data.methodologyId === undefined && item.methodologyId &&
+            { methodologyId: item.methodologyId }), attemptId: allocation.id } });
     });
 }
 

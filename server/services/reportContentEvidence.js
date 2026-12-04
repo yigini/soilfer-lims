@@ -22,7 +22,19 @@ function approvalEvidence(sample, auditLogs) {
     return { name: unique.length === 1 ? unique[0].name || by : by, username: by,
         title: unique.length === 1 ? unique[0].role || null : null, date: at };
 }
-function executedMethods(sources, attempts, batches) {
+// #478 / audit ARG-002: a result recorded outside a batch keeps only the method
+// version on its attempt. The method row names that procedure only while it still
+// has that version and has not been touched since the work was done; any later
+// change, even one that keeps the version, leaves the method not recorded.
+function recordedMethod(source, revision, methodologies, attempt) {
+    if (revision == null || typeof revision === 'object') return null;
+    const row = methodologies.find(method => method.id === source.methodologyId);
+    const changed = new Date(row?.updatedAt).getTime(), done = new Date(attempt?.createdAt).getTime();
+    return row && row.version != null && String(row.version) === String(revision) && Number.isFinite(changed) &&
+        Number.isFinite(done) && changed <= done
+        ? { methodologyId: row.id, version: row.version, name: row.name, standard: row.standard || null } : null;
+}
+function executedMethods(sources, attempts, batches, methodologies = []) {
     const rows = sources.map(source => {
         const attempt = attempts.find(row => row.id === source.attemptId), stored = object(attempt?.executedMethodRevision);
         const revision = Object.keys(stored).length ? stored.version ?? null : attempt?.executedMethodRevision ?? null;
@@ -30,7 +42,7 @@ function executedMethods(sources, attempts, batches) {
         const native = object(batch?.analytes?.find(row => row.analysisCode === source.param)?.criteriaSnapshot).methodRevision;
         const candidates = [stored, native].filter(row => row && (row.methodologyId || row.id) === source.methodologyId &&
             revision != null && String(row.version) === String(revision));
-        const method = candidates[0];
+        const method = candidates[0] || (source.methodologyId ? recordedMethod(source, revision, methodologies, attempt) : null);
         return { param: source.param, methodologyId: source.methodologyId || null, methodVersion: revision,
             method: method?.name || null, standard: method?.standard || null, reference: method?.reference || null };
     });
@@ -38,7 +50,7 @@ function executedMethods(sources, attempts, batches) {
 }
 function expandedUncertainty(value, methodology, policy, { censored = false, methodKnown = true } = {}) {
     if (censored) return { state: 'CENSORED' };
-    const amount = methodology?.uncertainty, k = policy.coverageFactor, mode = policy.mode;
+    const amount = typeof policy.amount === 'number' ? policy.amount : methodology?.uncertainty, k = policy.coverageFactor, mode = policy.mode;
     if (!methodKnown || !['EXPANDED_ABSOLUTE', 'EXPANDED_RELATIVE_PCT'].includes(mode) ||
         typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 ||
         typeof k !== 'number' || !Number.isFinite(k) || k < 1 || typeof value !== 'number' || !Number.isFinite(value))

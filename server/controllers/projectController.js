@@ -698,6 +698,18 @@ exports.updateProject = async (req, res) => {
                 }
             }
 
+            // #478: the client's certificate language. null goes back to the lab's language.
+            let reportLanguageChange;
+            if (updates.reportLanguage !== undefined) {
+                const { withReportLanguage, reportLanguageFrom } = require('../services/certificateExtras');
+                const baseConfig = data.policyConfig ?? currentProject.policyConfig;
+                const policyConfig = withReportLanguage(baseConfig, updates.reportLanguage);
+                if (policyConfig !== baseConfig) {
+                    data.policyConfig = policyConfig;
+                    reportLanguageChange = { old: reportLanguageFrom(currentProject.policyConfig), new: reportLanguageFrom(policyConfig) };
+                }
+            }
+
             const proj = await tx.project.update({
                 where: { id: project.id },
                 data
@@ -708,9 +720,10 @@ exports.updateProject = async (req, res) => {
                 entity: 'PROJECT',
                 entityId: project.id,
                 action: 'PROJECT_UPDATED',
-                details: retentionChange || layerDepthChange ? JSON.stringify({ summary: `Updated fields: ${Object.keys(data).join(', ')}`,
+                details: retentionChange || layerDepthChange || reportLanguageChange ? JSON.stringify({ summary: `Updated fields: ${Object.keys(data).join(', ')}`,
                     ...(retentionChange ? { retentionDaysAfterReport: retentionChange } : {}),
-                    ...(layerDepthChange ? { layerDepths: layerDepthChange } : {}) }) : `Updated fields: ${Object.keys(data).join(', ')}`,
+                    ...(layerDepthChange ? { layerDepths: layerDepthChange } : {}),
+                    ...(reportLanguageChange ? { reportLanguage: reportLanguageChange } : {}) }) : `Updated fields: ${Object.keys(data).join(', ')}`,
                 performedBy: req.user.username,
                 timestamp: new Date()
             };
@@ -788,6 +801,7 @@ exports.updateProject = async (req, res) => {
         res.json(updated);
     } catch (err) {
         if (err.code === 'PROJECT_RETENTION_INVALID') return res.status(err.statusCode || 400).json({ code: err.code, error: err.message });
+        if (err.code === 'PROJECT_REPORT_LANGUAGE_INVALID') return res.status(400).json({ code: err.code, error: err.message });
         if (err.code === 'PROJECT_LAYER_DEPTHS_INVALID') return res.status(400).json({ code: err.code, error: err.message, message: err.message });
         if (err.statusCode === 409 || err.code === 'STALE_REVISION') {
             return res.status(409).json({

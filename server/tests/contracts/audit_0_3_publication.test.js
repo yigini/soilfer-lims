@@ -54,7 +54,8 @@ describe('Audit 0.3: reviewed results and policy-aware publication', () => {
             item = await database.client.workItem.findUnique({ where: { id: workItemId } });
         } else {
             await createSampleFixture(prisma, { data: sampleData });
-            item = await createWorkItemFixture(prisma, { data: itemData });
+            item = await createWorkItemFixture(prisma, { data: { ...itemData,
+                methodologyId: await require('../helpers/workflowFixtures').defaultMethodologyId(prisma, param) } });
         }
         const resultData = { id: resultId, sampleId, param, value: '7.2', numericValue: 7.2, isCurrent: true,
             isValid: valid, flags: JSON.stringify(flags), batchId: batch?.id };
@@ -136,6 +137,8 @@ describe('Audit 0.3: reviewed results and policy-aware publication', () => {
         expect((await prisma.result.findUnique({ where: { id: f.result.id } })).isCurrent).toBe(true);
     });
     async function reportValues(f, language = 'en') {
+        // #478: the report language is the client's, then the laboratory's, not the person's who issues it.
+        await prisma.lab.update({ where: { id: labId }, data: { branding: JSON.stringify({ defaultLanguage: language }) } });
         const { content } = await assembleReport(f.sampleId, { ...manager, language });
         return { content, values: content.resultGroups.flatMap(group => group.items) };
     }
@@ -272,7 +275,7 @@ describe('Audit 0.3: reviewed results and policy-aware publication', () => {
         if(['ADVISORY','OFF'].includes(mode)) await require('../helpers/reportedSelectionFixture').selectReviewedFixtureItem(prisma,f.item.id,token);
         const before = await reviewedState(f);
         const res = await generate(f);
-        expect(policy).toHaveBeenCalledWith(labId, 'qc.mode', { analysisCode: 'PH_H2O', methodologyId: null,
+        expect(policy).toHaveBeenCalledWith(labId, 'qc.mode', { analysisCode: 'PH_H2O', methodologyId: f.item.methodologyId,
             db: expect.objectContaining({ lab: expect.anything() }) });
         if (mode === 'REQUIRED_BLOCKING') { expect(res.status).toBe(409); expect(res.body.code).toBe('QC_GATE_FAILED'); }
         else {

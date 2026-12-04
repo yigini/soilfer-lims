@@ -4,6 +4,9 @@ const { freezeCertificatePresentation } = require('../../services/certificatePre
 const { reportPresentationFixture, renderReportHtml, reportPdfTexts } = require('../helpers/reportPresentationFixture');
 const legacy = require('../helpers/fixtures/report_presentation_legacy.json');
 const digest = value => createHash('sha256').update(value).digest('hex');
+// #478: the fixture's clay fraction has no QC batch, which certificates now name as a warning.
+const qcBatchWarning = labels => ({ code: 'REPORT_QC_BATCH_MISSING', severity: 'WARNING', parameters: [{ param: 'CLAY', name: 'Clay fraction' }],
+    message: labels.qcBatchMissingWarning.replace('{{parameters}}', 'Clay fraction') });
 
 test.each([true, false])('already-issued viewer and PDF text remain byte-identical, missing methods=%s', async missing => {
     const content = reportPresentationFixture('en', missing), before = structuredClone(content);
@@ -19,9 +22,11 @@ test.each(['en', 'es', 'es-419', 'fr', 'pt'])('new %s certificates use frozen cl
     const content = reportPresentationFixture(locale), evidenceBefore = structuredClone(content.evidence);
     const labels = require('../../locales/' + locale + '.json').resultReports;
     const presentation = freezeCertificatePresentation(content);
-    expect(presentation.warnings).toEqual([{ code: 'REPORT_METHOD_NOT_RECORDED', severity: 'WARNING',
+    // #478 item 7: a missing method blocks issuing by default; the missing QC batch only warns.
+    expect(presentation.blocking).toEqual([{ code: 'REPORT_METHOD_REQUIRED', severity: 'BLOCKING',
         parameters: [{ param: 'SAND', name: 'Sand fraction' }, { param: 'SILT', name: 'Silt fraction' }, { param: 'CLAY', name: 'Clay fraction' }],
-        message: labels.methodsMissingWarning.replace('{{parameters}}', 'Sand fraction, Silt fraction, Clay fraction') }]);
+        message: labels.methodsMissingBlocking.replace('{{parameters}}', 'Sand fraction, Silt fraction, Clay fraction') }]);
+    expect(presentation.warnings).toEqual([qcBatchWarning(labels)]);
     expect(presentation.qcStatement).toBe(labels.qcNoBatchFor.replace('{{parameters}}', 'Clay fraction'));
     expect(presentation.appVersion).toBe(require('../../package.json').version);
     const html = renderReportHtml(content), texts = await reportPdfTexts(content), pdf = texts.join('\n');
@@ -32,10 +37,12 @@ test.each(['en', 'es', 'es-419', 'fr', 'pt'])('new %s certificates use frozen cl
     }
     expect(html).toContain(presentation.qcStatement + ' ' + presentation.basisStatement.replace('<', '&lt;').replace('>', '&gt;'));
     expect(html).toContain('SoilFER LIMS v' + require('../../package.json').version);
-    expect(html).toContain('Analytical Measurements');
+    expect(html).toContain(labels.certificate.measurements);
     expect(html).not.toContain('ISO/IEC 17025');
     expect(presentation.qcStatement).not.toMatch(/QC_WARN|PROCEED_WITH_WARNING|NO_BATCH/);
-    expect(html).toContain('QC_WARN'); expect(pdf).toContain('QC_WARN');
+    // #478 item 6: result flags in the client's wording.
+    expect(html).toContain(labels.resultFlags.QC_WARN); expect(pdf).toContain(labels.resultFlags.QC_WARN);
+    expect(html).not.toContain('QC_WARN'); expect(pdf).not.toContain('QC_WARN');
     expect(content.evidence).toEqual(evidenceBefore);
     const frozen = JSON.parse(JSON.stringify(content));
     expect(renderReportHtml(frozen)).toBe(html);
@@ -43,9 +50,11 @@ test.each(['en', 'es', 'es-419', 'fr', 'pt'])('new %s certificates use frozen cl
 });
 
 test('known methods need retained name AND version; warnings never choose a current default', () => {
-    const content = reportPresentationFixture('en', false);
-    expect(freezeCertificatePresentation(content).warnings).toEqual([]);
+    const content = reportPresentationFixture('en', false), labels = require('../../locales/en.json').resultReports;
+    expect(freezeCertificatePresentation(content).warnings).toEqual([qcBatchWarning(labels)]);
     content.resultGroups[0].items[0].executedMethods[0].methodVersion = null;
+    expect(freezeCertificatePresentation(content).blocking[0].parameters).toEqual([{ param: 'SAND', name: 'Sand fraction' }]);
+    content.certificateExtras = { missingMethod: 'WARN' };
     expect(freezeCertificatePresentation(content).warnings[0].parameters).toEqual([{ param: 'SAND', name: 'Sand fraction' }]);
     expect(content.resultGroups[0].items[0].certificateMethodText).toBe('Method not recorded');
 });
@@ -80,6 +89,8 @@ test.each([true, false])('generation returns nonblocking release warnings and pr
         await f.db.sampleOrderRevision.create({ data: { id: randomUUID(), sampleId: sample.id, version: 1, status: 'ACTIVE',
             reason: 'Owned report-warning fixture', lines: { create: { id: randomUUID(), analysis: f.analysisCode, workItemId: null, isRequired: true, status: 'ACTIVE' } } } });
         await f.result(item);
+        // The method row changed after the work, so the certificate cannot name the method that was run.
+        await f.db.methodology.update({ where: { id: f.method.id }, data: { standard: 'Changed after the work' } });
         await f.db.$transaction(tx => appendReportedSelection(tx, item, f.actor));
         await f.db.auditLog.create({ data: { id: randomUUID(), entity: 'SAMPLE', entityId: sample.id, sampleId: sample.id,
             action: 'SAMPLE_APPROVED', performedBy: f.actor.username, timestamp: at,
@@ -96,17 +107,23 @@ test.each([true, false])('generation returns nonblocking release warnings and pr
             generatedBy: f.actor.username, status: 'DRAFT', content: historicalContent } });
         const results = await f.db.result.findMany(), attempts = await f.db.workAttempt.findMany();
         await withQcRunHttp(f.db, f.actor, async (app, token) => {
+            // #478 item 7: by default a result without a recorded method stops the certificate, and nothing is written.
+            const refused = await request(app).post('/api/reports/generate/' + sample.id).set('Authorization', 'Bearer ' + token).send({});
+            expect({ status: refused.status, code: refused.body.code, parameters: refused.body.parameters }).toEqual({ status: 409,
+                code: 'REPORT_METHOD_REQUIRED', parameters: [{ param: f.analysisCode, name: 'QC gate analyte' }] });
+            expect(await f.db.report.count({ where: { sampleId: sample.id } })).toBe(1);
+            await f.setPolicy([{ key: 'report.missingMethod', value: 'WARN' }]);
             const issued = await request(app).post('/api/reports/generate/' + sample.id).set('Authorization', 'Bearer ' + token).send({});
             expect({ status: issued.status, body: issued.body }).toMatchObject({ status: 200, body: { version: 2,
                 warnings: expect.arrayContaining([{ code: 'REPORT_METHOD_NOT_RECORDED', severity: 'WARNING',
                     parameters: [{ param: f.analysisCode, name: 'QC gate analyte' }], message: expect.any(String) }]) } });
             const stored = await f.db.report.findUnique({ where: { id: issued.body.id } }), content = JSON.parse(stored.content);
-            expect(content.presentation).toMatchObject({ version: 1, approvalName: namesRecorded ? 'Owned Full Reviewer' : 'Name not recorded', appVersion: require('../../package.json').version });
+            expect(content.presentation).toMatchObject({ version: 2, approvalName: namesRecorded ? 'Owned Full Reviewer' : 'Name not recorded', appVersion: require('../../package.json').version });
             expect(content.presentation.approvalPasses.map(row => row.name)).toEqual(namesRecorded
                 ? ['Owned Earlier Reviewer', 'Owned Full Reviewer'] : ['Name not recorded', 'Name not recorded']);
             expect(content.presentation.approvalPasses.map(row => row.date)).toEqual([priorAt.toISOString(), at.toISOString()]);
             const warningCodes = issued.body.warnings.map(row => row.code);
-            expect(warningCodes).toEqual(namesRecorded ? ['REPORT_METHOD_NOT_RECORDED']
+            expect(warningCodes.filter(code => code !== 'REPORT_QC_BATCH_MISSING')).toEqual(namesRecorded ? ['REPORT_METHOD_NOT_RECORDED']
                 : ['REPORT_METHOD_NOT_RECORDED', 'REPORT_SIGNATORY_NAME_NOT_RECORDED', 'REPORT_ISSUER_NAME_NOT_RECORDED']);
             const html = renderReportHtml(content), pdf = (await reportPdfTexts(content)).join('\n');
             for (const output of [html, pdf]) {
@@ -169,7 +186,8 @@ test.each(['en', 'es', 'es-419', 'fr', 'pt'].flatMap(locale => ['approver', 'iss
         const p = freezeCertificatePresentation(content);
         const expected = [
             ...(which !== 'issuer' ? [{ code: 'REPORT_SIGNATORY_NAME_NOT_RECORDED', severity: 'WARNING', signature: 'approver', message: labels.signatoryNameMissingWarning }] : []),
-            ...(which !== 'approver' ? [{ code: 'REPORT_ISSUER_NAME_NOT_RECORDED', severity: 'WARNING', signature: 'issuer', message: labels.issuerNameMissingWarning }] : [])
+            ...(which !== 'approver' ? [{ code: 'REPORT_ISSUER_NAME_NOT_RECORDED', severity: 'WARNING', signature: 'issuer', message: labels.issuerNameMissingWarning }] : []),
+            qcBatchWarning(labels)
         ];
         expect(p.warnings).toEqual(expected);
         for (const row of p.warnings) expect(row.message).toEqual(expect.any(String));
@@ -183,8 +201,10 @@ test('new render paths retain client-relevant and unknown result flags, censorin
         executedMethods: [{ method: 'Retained zinc method', methodVersion: 2, standard: 'ISO 10390:2021' }],
         qcNotes: ['INTERNAL MANAGER FREE TEXT'] });
     const p = freezeCertificatePresentation(content), html = renderReportHtml(content), pdf = (await reportPdfTexts(content)).join('\n');
+    const wording = require('../../locales/en.json').resultReports.resultFlags;
     for (const output of [html, pdf]) {
-        for (const flag of flags) expect(output).toContain(flag);
+        // #478 item 6: known flags in client wording, unknown flags as recorded.
+        for (const flag of flags) expect(output).toContain(wording[flag] || flag);
         expect(output).toContain('ISO 10390:2021'); expect(output).not.toContain('ISO/IEC 17025');
         expect(output).not.toContain('INTERNAL MANAGER FREE TEXT');
     }

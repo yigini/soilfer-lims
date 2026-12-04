@@ -38,6 +38,8 @@ test('assembly reads the saved selection once, keeps full precision, source ids 
 });
 test.each(['en','es','es-419','fr','pt'])('not-reportable assembly displays its localized recorded reason (%s) and supplies publication proof',async locale=>{
     const f=await fixture();await f.choose({mode:'NOT_REPORTABLE',reason:'Reference worksheet incomplete'});
+    // #478: the report language is the client's, then the laboratory's, not the person's who issues it.
+    await f.db.lab.update({where:{id:f.labId},data:{branding:JSON.stringify({defaultLanguage:locale})}});
     const sample=await f.db.sample.findUnique({where:{id:f.items[0].sampleId},include:{workItems:true,results:true}});
     const proof=await readSampleReportedValues(f.db,sample), before=await f.snapshot();
     const originalQc=await require('../../services/qcGateService').resolveForSample(sample,[],f.db);

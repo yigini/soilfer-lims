@@ -177,7 +177,9 @@ test('later generated report and PDF disclose the original failed evaluation and
     const PDFDocument = require('pdfkit'), text = jest.spyOn(PDFDocument.prototype, 'text');
     try {
         for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
-            const { content: report } = await require('../../services/reportAssembly').assembleReport(item.sampleId, { ...f.reviewer, language: locale }, { db: f.db });
+            // #478: the report language is the client's, then the laboratory's, not the person's who issues it.
+            await f.db.lab.update({ where: { id: f.labId }, data: { branding: JSON.stringify({ defaultLanguage: locale }) } });
+            const { content: report } = await require('../../services/reportAssembly').assembleReport(item.sampleId, { ...f.reviewer, language: 'en' }, { db: f.db });
             expect(report.evidence.qc.withinLimits).toBe(true);
             expect(report.evidence.qc.reviewedCorrections).toHaveLength(1);
             const correction = report.evidence.qc.reviewedCorrections[0];

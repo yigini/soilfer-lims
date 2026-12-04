@@ -85,6 +85,27 @@ describe('simple mode: the auditor step is a laboratory setting', () => {
         expect(shown.qcStatement.startsWith(english.auditorNotAudited)).toBe(true);
     });
 
+    // #478 with #536: the new certificate (version 2) keeps the auditor line, and the
+    // missing-method rule still stops the issue on a simple laboratory with the step off.
+    test('off: a version 2 certificate still says "not audited", and a result with no method still blocks', async () => {
+        const { renderReportHtml, reportPdfTexts } = require('../helpers/reportPresentationFixture');
+        const f = await lab({ auditorStep: false }), sampleId = await approved(f);
+        expect((await generate(f, sampleId)).status).toBe(200);
+        const content = JSON.parse((await prisma.report.findFirst({ where: { sampleId, status: 'PUBLISHED' } })).content);
+        expect(content.presentation).toMatchObject({ version: 2, blocking: [], auditorCheck: { status: 'NOT_AUDITED', text: english.auditorNotAudited } });
+        expect(content.presentation.qcStatement.startsWith(english.auditorNotAudited)).toBe(true);
+        expect(renderReportHtml(content).replace(/&#x27;/g, "'")).toContain(english.auditorNotAudited);
+        expect((await reportPdfTexts(content)).join('\n')).toContain(english.auditorNotAudited);
+
+        const second = await approved(f);
+        await prisma.workItem.updateMany({ where: { sampleId: second }, data: { methodologyId: null } });
+        await prisma.result.updateMany({ where: { sampleId: second }, data: { methodologyId: null } });
+        const blocked = await generate(f, second);
+        expect([blocked.status, blocked.body.code]).toEqual([409, 'REPORT_METHOD_REQUIRED']);
+        expect(blocked.body.error || blocked.body.message).toContain('Soil pH (1:2.5 Water)');
+        expect(await prisma.report.count({ where: { sampleId: second } })).toBe(0);
+    });
+
     test('switching it off and on again: the rule of the moment the report is made counts', async () => {
         const f = await lab(), first = await approved(f), second = await approved(f);
         expect((await generate(f, first)).body.code).toBe('AUDITOR_OK_REQUIRED');
