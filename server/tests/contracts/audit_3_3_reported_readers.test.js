@@ -54,10 +54,11 @@ test('accepted measured work with no selection refuses assembly instead of readi
     await expect(assembleReport(f.items[0].sampleId,f.actor,{db:f.db})).rejects.toMatchObject({code:'REPORTED_VALUE_SELECTION_REQUIRED'});
     expect(await f.snapshot()).toEqual(before);
 });
-test('draft PDF reports a missing selection as 409 with its refused work item and zero writes',async()=>{
+test('no draft PDF is built for a sample with a missing selection, with zero writes',async()=>{
     const f=await fixture(),before=await f.snapshot();
     const response=await invoke(f,'reportController','getSampleReportPdf',{params:{sampleId:f.items[0].sampleId}});
-    expect(response).toMatchObject({status:409,body:{code:'REPORTED_VALUE_SELECTION_REQUIRED',workItemId:f.items[0].id}});
+    // Wave 1 #2: no draft certificate is built any more; an unpublished sample has no PDF at all.
+    expect(response).toMatchObject({status:404,body:{code:'NO_PUBLISHED_REPORT'}});
     expect(await f.snapshot()).toEqual(before);
 });
 test.each([false,true])('bulk views disclose only a missing test and retain good selections (shared sample: %s)',async sharedSample=>{
@@ -129,7 +130,8 @@ test.each([
         else expect(good[action==='getGeoJson'?f.analysisCode.toLowerCase():f.analysisCode]).toBe(Number(results[0].value));
     }
     const pdf=await invoke(f,'reportController','getSampleReportPdf',{params:{sampleId:bad.sampleId}});
-    expect(pdf).toMatchObject({status:409,body:{code:error.code,workItemId:bad.id}});
+    // Wave 1 #2: no draft certificate is built any more; an unpublished sample has no PDF at all.
+    expect(pdf).toMatchObject({status:404,body:{code:'NO_PUBLISHED_REPORT'}});
     const detail=await invoke(f,'sisController','getSampleById',{params:{id:bad.sampleId}});
     expect(detail).toMatchObject({status:409,body:{code:error.code}});
     const after=await f.snapshot();

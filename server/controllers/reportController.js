@@ -23,6 +23,13 @@ const { linkedBatchIds, resolveReportingModes } = require('../services/reportRes
 
 // ─── HELPERS ─────────────────────────────────────────────
 
+// Wave 1 #2: share and revoke records use the real audit log columns.
+function shareAudit(user, action, report, sample, details) {
+    return { id: crypto.randomUUID(), entity: 'REPORT', entityId: report?.id || details.reportId, action,
+        details: JSON.stringify(details), performedBy: user?.username || 'system', performedByName: user?.name || user?.fullName || null,
+        sampleId: report?.sampleId || null, labId: sample?.assignedLab || sample?.labId || null };
+}
+
 function hashToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
@@ -638,30 +645,20 @@ async function createShareLink(req, res) {
             ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000)
             : null;
 
-        const link = await prisma.reportShareLink.create({
-            data: {
-                reportId,
-                tokenHash: tokenHashed,
-                expiresAt,
-                createdBy: req.user?.username || 'system'
-            }
-        });
-
-        // Audit
-        try {
-            await prisma.auditLog.create({
+        // Wave 1 #2: the link and its audit record are written together, or not at all.
+        const link = await prisma.$transaction(async tx => {
+            const created = await tx.reportShareLink.create({
                 data: {
-                    id: crypto.randomUUID(),
-                    action: 'REPORT_SHARED',
-                    userId: req.user?.id || 'system',
-                    details: JSON.stringify({
-                        reportId,
-                        linkId: link.id,
-                        expiresAt: link.expiresAt
-                    })
+                    reportId,
+                    tokenHash: tokenHashed,
+                    expiresAt,
+                    createdBy: req.user?.username || 'system'
                 }
             });
-        } catch (e) { /* best-effort */ }
+            await tx.auditLog.create({ data: shareAudit(req.user, 'REPORT_SHARED', report, sample, {
+                reportId, linkId: created.id, expiresAt: created.expiresAt }) });
+            return created;
+        });
 
         // Build public URL
         const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
@@ -743,26 +740,20 @@ async function revokeShareLink(req, res) {
             }
         }
 
-        await prisma.reportShareLink.update({
-            where: { id: linkId },
-            data: {
-                isRevoked: true,
-                revokedAt: new Date(),
-                revokedBy: req.user?.username || 'system'
-            }
-        });
-
-        // Audit
-        try {
-            await prisma.auditLog.create({
+        const sample = report?.sampleId ? await prisma.sample.findUnique({ where: { id: report.sampleId } }) : null;
+        // Wave 1 #2: revoking and its audit record are written together, or not at all.
+        await prisma.$transaction(async tx => {
+            await tx.reportShareLink.update({
+                where: { id: linkId },
                 data: {
-                    id: crypto.randomUUID(),
-                    action: 'REPORT_LINK_REVOKED',
-                    userId: req.user?.id || 'system',
-                    details: JSON.stringify({ linkId, reportId: link.reportId })
+                    isRevoked: true,
+                    revokedAt: new Date(),
+                    revokedBy: req.user?.username || 'system'
                 }
             });
-        } catch (e) { /* best-effort */ }
+            await tx.auditLog.create({ data: shareAudit(req.user, 'REPORT_LINK_REVOKED', report, sample,
+                { linkId, reportId: link.reportId }) });
+        });
 
         res.json({ success: true });
     } catch (err) {
@@ -914,16 +905,11 @@ async function getSampleReportPdf(req, res) {
             orderBy: { version: 'desc' }
         });
 
-        if (['EXTERNAL_VIEWER', 'VIEWER'].includes(req.user?.role) && !report) {
-            return res.status(404).json({ error: 'No published report available for this sample' });
-        }
-
-        let content;
-        if (report && report.content) {
-            content = typeof report.content === 'string' ? JSON.parse(report.content) : report.content;
-        } else {
-            const assembled = await assembleReport(sampleId, req.user);
-            content = assembled.content;
+        // Wave 1 #2: a certificate exists only as a published report. Never build a
+        // fresh one here: the sample may be unapproved, refused or withdrawn.
+        const content = report?.content ? (typeof report.content === 'string' ? JSON.parse(report.content) : report.content) : null;
+        if (!content) {
+            return res.status(404).json({ error: 'No published report available for this sample', code: 'NO_PUBLISHED_REPORT' });
         }
 
         const sId = content.sample?.labId || content.sample?.originalId || sampleId;

@@ -80,7 +80,7 @@ const ReportContent = ({ data, publication = {}, withdrawalBanner }) => {
         (g.items || []).map(item => {
             const serverInterp = item.interpretation;
             let interp = null;
-            if (serverInterp && serverInterp.rating) {
+            if (serverInterp && serverInterp.rating && serverInterp.rating !== 'NOT_ASSESSED') {
                 const r = serverInterp.rating;
                 const level = (r === 'VERY_LOW' || r === 'VERY_HIGH') ? 'critical' : (r === 'LOW' || r === 'HIGH') ? 'attention' : 'optimal';
                 interp = {

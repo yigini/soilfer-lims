@@ -8,7 +8,8 @@ import {
     ShieldAlert,
     QrCode,
     MoreHorizontal,
-    ClipboardList
+    ClipboardList,
+    FileText
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -19,11 +20,13 @@ export const MobileNavBar = ({ onMoreClick }) => {
     const { user } = useAuth();
     const { t } = useLanguage();
 
-    // Determine primary work route based on user role
+    // Determine primary work route based on user role. Wave 1 #15: people who
+    // only read (viewers, national users) get their reports, not a workbench
+    // they cannot use.
     let roleWorkItem = {
-        icon: Beaker,
-        label: t('nav.workbench', 'Workbench'),
-        path: '/workbench'
+        icon: FileText,
+        label: t('nav.reports', 'Result Reports'),
+        path: '/result-reports'
     };
 
     if (user?.role === 'SAMPLE_RECEPTION') {

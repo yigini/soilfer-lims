@@ -118,7 +118,8 @@ async function assembleReport(sampleId, user, options = {}) {
             analysisId: result.param, // #211: the Analysis.code primary key.
             name: analysis?.name || result.param,
             value: require('./reportedValueReadService').reportedValueText(result,reportLocale),
-            unit: notReportable ? '' : interp.unit || rawUnit,
+            // Wave 1 #1: the printed value is the stored one, so print the stored unit with it.
+            unit: notReportable ? '' : rawUnit || interp.unit,
             decimalPlaces: methodology?.decimalPlaces ?? null,
             reportedValueSelectionId: result.selectionId,
             selectionGroupId: result.selectionGroupId,

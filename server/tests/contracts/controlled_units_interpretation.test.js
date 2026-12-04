@@ -165,7 +165,9 @@ describe('BLK-1: Controlled Unit Vocabulary & Agronomic Interpretation Engine', 
         const allItems = content.resultGroups.flatMap(g => g.items);
         const socItem = allItems.find(i => i.param === 'SOC');
         expect(socItem).toBeDefined();
-        expect(socItem.unit).toBe('g/kg');
+        // Wave 1 #1: 1.5 is stored in %, so the certificate prints 1.5 %, never 1.5 g/kg.
+        expect(socItem.unit).toBe('%');
+        expect(socItem.value).toMatch(/^1[.,]5/);
         expect(socItem.interpretation).toBeDefined();
         expect(socItem.interpretation.label).toMatch(/SOC/);
 
@@ -238,5 +240,14 @@ describe('BLK-1: Controlled Unit Vocabulary & Agronomic Interpretation Engine', 
         expect(pMehlich1.rating).toBe('OPTIMAL');
         expect(pMehlich1.label).toMatch(/Optimum/);
         expect(pMehlich1.method).toMatch(/Mehlich-1/);
+    });
+
+    test('Wave 1 #3: a result nobody assessed is never called normal', () => {
+        const unknownUnit = interpretParameter('SOC', 10, 'g/100g');
+        expect(unknownUnit.rating).toBe('NOT_ASSESSED');
+        expect(unknownUnit.label).toBeNull();
+        const noRule = interpretParameter('SOME_ANALYSIS_WITHOUT_RULE', 12, 'mg/kg');
+        expect(noRule.rating).toBe('NOT_ASSESSED');
+        expect(noRule.label).toBeNull();
     });
 });

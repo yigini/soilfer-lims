@@ -233,7 +233,8 @@ exports.getExportData = async (req, res) => {
                     const norm = normalizeUnit(colKey, r.value, rawUnit);
                     let asMeasured = isNaN(Number(r.value)) ? r.value : Number(r.value);
                     let normalized = norm.normalizedValue !== null ? norm.normalizedValue : asMeasured;
-                    let controlledUnit = norm.standardUnit || rawUnit;
+                    // Wave 1 #1: a value that could not be converted keeps its own unit.
+                    let controlledUnit = norm.normalizedValue !== null ? (norm.standardUnit || rawUnit) : rawUnit;
                     let measuredUnit = rawUnit;
                     selectionPolicies.set(r.selectionId,{labId:sample.assignedLab || sample.labId,analysisCode:colKey,
                         methodologyId:r.methodologyId,version:r.policyVersion,rule:r.policyRule,source:r.policySource,

@@ -494,9 +494,14 @@ describe('Deployment Readiness Acceptance Contract', () => {
             expect(cliRes.stderr).toMatch(/controlled epoch persistence failure/);
 
             // 5. Verify that pre-restore safety snapshots were preserved
+            // Wave 1 #5: the checks now run on a staged copy, so a failed restore never
+            // touches the live database: no snapshot is needed and the WAL row is still there.
             const dirFiles = fs.readdirSync(tmpDir);
-            const bakFiles = dirFiles.filter(f => f.startsWith('fail_target.db.pre_restore_') && f.endsWith('.bak'));
-            expect(bakFiles.length).toBeGreaterThanOrEqual(1);
+            expect(dirFiles.filter(f => f.startsWith('fail_target.db.pre_restore_'))).toEqual([]);
+            expect(dirFiles.filter(f => f.startsWith('fail_target.db.staging_'))).toEqual([]);
+            const live = new Database(failTargetPath, { readonly: true });
+            expect(live.prepare("SELECT username FROM User WHERE id = 'wal-page-test'").get()).toEqual({ username: 'in-wal' });
+            live.close();
         });
     });
 
