@@ -88,6 +88,30 @@ const computeAttention = (sample, t = (k, d) => d) => {
     return flags;
 };
 
+// Assigned to (#519): who holds the sample's work, so a manager sees from the list what still needs assigning.
+const ASSIGNMENT_BADGE = {
+    NOT_ASSIGNED: { key: 'samples.assignment.notAssigned', text: 'Not assigned', className: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-200' },
+    PARTIAL: { key: 'samples.assignment.partial', text: 'Partly assigned', className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200' },
+    ASSIGNED: { key: 'samples.assignment.assigned', text: 'Assigned', className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200' }
+};
+const AssignmentCell = ({ assignment, t }) => {
+    if (!assignment || assignment.state === 'NO_WORK') return <span className="text-xs text-sf-muted italic">—</span>;
+    const badge = ASSIGNMENT_BADGE[assignment.state];
+    const names = (assignment.people || []).map(person => person.name || person.username);
+    const shown = names.slice(0, 2), more = names.length - shown.length;
+    return (
+        <div className="flex flex-col gap-1 min-w-[110px]" title={names.join(', ') || undefined}>
+            {badge && <span className={`self-start rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${badge.className}`}>
+                {t(badge.key, badge.text)}
+                {assignment.state === 'PARTIAL' && <span className="font-normal"> · {t('samples.assignment.waiting', { count: assignment.waiting, total: assignment.total }, '{count} of {total} waiting')}</span>}
+            </span>}
+            {shown.length > 0 && <span className="text-xs text-sf-text">
+                {shown.join(', ')}{more > 0 && <span className="text-sf-muted"> {t('samples.assignment.more', { count: more }, '+{count} more')}</span>}
+            </span>}
+        </div>
+    );
+};
+
 // Progress: uses real work items grouped by category
 const computeProgress = (sample) => {
     const st = sample.status;
@@ -362,6 +386,7 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                             <th className="px-4 py-4 cursor-pointer hover:bg-emerald-100/50 transition-colors" onClick={() => handleSort('status')}>{t('samples.table.state', 'State')} <SortIcon field="status" /></th>
                             <th className="px-4 py-4">{t('samples.table.attention', 'Attention')}</th>
                             <th className="px-4 py-4">{t('samples.table.progress', 'Progress')}</th>
+                            <th className="px-4 py-4">{t('samples.table.assignedTo', 'Assigned to')}</th>
                             <th className="px-4 py-4 cursor-pointer hover:bg-emerald-100/50 transition-colors" onClick={() => handleSort('updatedAt')}>{t('samples.table.updated', 'Updated')} <SortIcon field="updatedAt" /></th>
                             <th className="px-4 py-4 text-right w-20"></th>
                         </tr>
@@ -376,6 +401,7 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                     <td className="px-4 py-4"><div className="w-9 h-9 bg-sf-canvas rounded-xl mx-auto" /></td>
                                     <td className="px-4 py-4"><div className="w-6 h-6 bg-sf-canvas rounded-lg" /></td>
                                     <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="flex-1 h-2 bg-sf-canvas rounded-full" /><div className="w-8 h-3 bg-sf-canvas rounded" /></div></td>
+                                    <td className="px-4 py-4"><div className="h-3 bg-sf-canvas rounded w-20" /></td>
                                     <td className="px-4 py-4"><div className="h-3 bg-sf-canvas rounded w-14" /></td>
                                     <td className="px-4 py-4"><div className="flex justify-end gap-1"><div className="w-6 h-6 bg-sf-canvas rounded" /><div className="w-6 h-6 bg-sf-canvas rounded" /></div></td>
                                 </tr>
@@ -521,6 +547,11 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                                 </div>
                                             );
                                         })() : <span className="text-xs text-sf-muted italic">—</span>}
+                                    </td>
+
+                                    {/* Assigned to (#519) */}
+                                    <td className="px-4 py-4" data-testid="sample-assignment">
+                                        <AssignmentCell assignment={sample.assignment} t={t} />
                                     </td>
 
                                     {/* Updated */}

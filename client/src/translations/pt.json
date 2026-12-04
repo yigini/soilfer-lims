@@ -1478,6 +1478,7 @@
       "state": "Estado",
       "attention": "Atenção",
       "progress": "Progresso",
+      "assignedTo": "Atribuído a",
       "updated": "Atualizado"
     },
     "deleteBlockedAccepted": "Esta amostra não pode ser eliminada porque o laboratório já a aceitou. Só podem ser eliminadas as amostras que ainda estão na receção, para que o histórico das amostras aceites continue rastreável. Para a devolver, abra a amostra e use Anular receção (gestor do laboratório).",
@@ -1485,7 +1486,14 @@
     "deleteBlockedWork": "Esta amostra não pode ser eliminada porque já foi concluído ou submetido trabalho analítico sobre ela. Se não deve continuar, cancele a amostra.",
     "deleteBlockedCustody": "Esta amostra não pode ser eliminada porque o seu manuseio físico (custódia) já foi registado. Esse registo tem de ser guardado. Cancele a amostra em vez disso.",
     "deleteSomeBlocked": "{count, plural, one {1 amostra selecionada já foi aceite} other {# amostras selecionadas já foram aceites}} pelo laboratório e não podem ser eliminadas.",
-    "deleteOnlyIntakeHint": "Só podem ser eliminadas as amostras que ainda estão na receção. Assim o histórico das amostras aceites continua rastreável. Para devolver uma, abra-a e use Anular receção (gestor do laboratório)."
+    "deleteOnlyIntakeHint": "Só podem ser eliminadas as amostras que ainda estão na receção. Assim o histórico das amostras aceites continua rastreável. Para devolver uma, abra-a e use Anular receção (gestor do laboratório).",
+    "assignment": {
+      "notAssigned": "Não atribuído",
+      "partial": "Parcialmente atribuído",
+      "assigned": "Atribuído",
+      "waiting": "{count} de {total} à espera",
+      "more": "+{count} outros"
+    }
   },
   "reception": {
     "notDeclared": "Não declarado",
@@ -6235,7 +6243,9 @@
       "hint": "Marque apenas o que o seu laboratório faz realmente hoje. Os passos seguintes só perguntam por instrumentos e amostras de controlo para estas análises. Pode adicionar mais a qualquer momento.",
       "save": "Guardar {count, plural, one {1 análise} other {# análises}} e continuar",
       "needMethod": "Escolha primeiro um método para {name}.",
-      "yourList": "A sua lista ({count}):",
+      "boxTitle": "Análises que o seu laboratório faz ({count})",
+      "boxEmpty": "Ainda não escolheu nenhuma análise. Marque-as na lista acima ou comece por um conjunto pronto.",
+      "boxRemoved": "Retirada. Marque-a de novo para a manter.",
       "noCatalogue": "Esta instalação ainda não tem lista de análises, por isso não há nada para escolher. O catálogo padrão não foi carregado quando o SoilFER LIMS foi instalado. Peça a quem o instalou que carregue o catálogo e depois volte a este passo."
     },
     "packages": {

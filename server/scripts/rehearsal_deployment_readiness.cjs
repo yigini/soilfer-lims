@@ -189,6 +189,13 @@ function inspectCalculationInstallation(volume, expectedInstalled, expectedDefer
     return JSON.parse(output);
 }
 
+// The fresh install must hold exactly the checked-in catalogue, as counted by its own metadata.
+const CATALOGUE_TOTALS = (() => {
+    const { metadata, analyses, methodologies } = require('../seeds/data/catalogue.json');
+    if (metadata.totalAnalyses !== analyses.length || metadata.totalMethodologies !== methodologies.length) throw Error('Catalogue metadata counts differ from its rows');
+    return { analyses: metadata.totalAnalyses, methodologies: metadata.totalMethodologies };
+})();
+
 function inspectFreshCatalogue(container) {
     const result = cp.execFileSync('docker', ['exec', '-w', '/app/server', container, 'node', '-e',
         `const Database=require('better-sqlite3'),crypto=require('node:crypto');
@@ -199,7 +206,7 @@ function inspectFreshCatalogue(container) {
              const rows=db.prepare('SELECT * FROM "'+table+'" ORDER BY "'+key+'"').all();
              return [table,{count:rows.length,sha256:crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex')}];
            }));
-           if (proof.Analysis.count!==176||proof.Methodology.count!==467) throw Error('Fresh analysis catalogue counts differ');
+           if (proof.Analysis.count!==${CATALOGUE_TOTALS.analyses}||proof.Methodology.count!==${CATALOGUE_TOTALS.methodologies}) throw Error('Fresh analysis catalogue counts differ');
            console.log(JSON.stringify(proof));
          } finally { db.close(); }`], { encoding: 'utf8', timeout: 120000 });
     return JSON.parse(result);
@@ -306,7 +313,7 @@ async function runSuite() {
     console.log(`  ✓ Container healthy on port ${localPort}`);
     const freshCatalogue = inspectFreshCatalogue(localContainer);
     const freshCalculations = inspectCalculationInstallation(localVol, 11, 0);
-    console.log('  ✓ Fresh install has 176 analyses and 467 methodologies; calculation installation repeats with no writes');
+    console.log(`  ✓ Fresh install has ${CATALOGUE_TOTALS.analyses} analyses and ${CATALOGUE_TOTALS.methodologies} methodologies; calculation installation repeats with no writes`);
 
     // Initial Login
     const loginRes = await fetch(`http://127.0.0.1:${localPort}/api/auth/login`, {

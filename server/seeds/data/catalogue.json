@@ -2,8 +2,8 @@
   "metadata": {
     "version": "1.1.0",
     "generatedAt": "2026-09-02T15:39:45.901Z",
-    "totalAnalyses": 176,
-    "totalMethodologies": 467,
+    "totalAnalyses": 185,
+    "totalMethodologies": 500,
     "totalCategories": 10,
     "reviewNote": "Synthetic quota-filling entries removed. Remaining definitions require method-specific laboratory verification; catalogue membership is not SOP validation."
   },
@@ -52,8 +52,8 @@
   "analyses": [
     {
       "code": "PH_H2O",
-      "name": "Soil pH (1:2.5 Water)",
-      "description": "Soil pH (1:2.5 Water) standard determination",
+      "name": "Soil pH (Water)",
+      "description": "Soil pH (Water) standard determination",
       "categoryId": "chemical_properties",
       "units": "pH units",
       "unitCode": "pH_units",
@@ -119,6 +119,78 @@
       "validation": {
         "min": 0.1,
         "max": 580,
+        "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "TOT_C",
+      "name": "Total Carbon (TotC)",
+      "description": "Total Carbon (TotC) standard determination",
+      "categoryId": "chemical_properties",
+      "units": "g/kg",
+      "unitCode": "g/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 1,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.1,
+        "max": 600,
+        "decimalPlaces": 1
+      }
+    },
+    {
+      "code": "TOT_S",
+      "name": "Total Sulfur (TotS)",
+      "description": "Total Sulfur (TotS) standard determination",
+      "categoryId": "chemical_properties",
+      "units": "g/kg",
+      "unitCode": "g/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 2,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.01,
+        "max": 200,
+        "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "EXT_AL_OX",
+      "name": "Extractable Aluminum (Al, Oxalate)",
+      "description": "Extractable Aluminum (Al, Oxalate) standard determination",
+      "categoryId": "chemical_properties",
+      "units": "g/kg",
+      "unitCode": "g/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 2,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.01,
+        "max": 150,
+        "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "EXT_FE_OX",
+      "name": "Extractable Iron (Fe, Oxalate)",
+      "description": "Extractable Iron (Fe, Oxalate) standard determination",
+      "categoryId": "chemical_properties",
+      "units": "g/kg",
+      "unitCode": "g/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 2,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.01,
+        "max": 150,
         "decimalPlaces": 2
       }
     },
@@ -745,6 +817,24 @@
       }
     },
     {
+      "code": "P_OXALATE",
+      "name": "Extractable Phosphorus (P, Oxalate)",
+      "description": "Extractable Phosphorus (P, Oxalate) standard determination",
+      "categoryId": "plant_nutrients",
+      "units": "mg/kg",
+      "unitCode": "mg/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 1,
+      "isGlobal": true,
+      "validation": {
+        "min": 1,
+        "max": 10000,
+        "decimalPlaces": 1
+      }
+    },
+    {
       "code": "P_MEHLICH1",
       "name": "Available Phosphorus (Mehlich-1 Double Acid P)",
       "description": "Available Phosphorus (Mehlich-1 Double Acid P) standard determination",
@@ -922,6 +1012,78 @@
         "min": 0.01,
         "max": 50,
         "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "EXT_ZN_M3",
+      "name": "Extractable Zinc (Zn, Mehlich-3)",
+      "description": "Extractable Zinc (Zn, Mehlich-3) standard determination",
+      "categoryId": "plant_nutrients",
+      "units": "mg/kg",
+      "unitCode": "mg/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 2,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.01,
+        "max": 100,
+        "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "EXT_NI",
+      "name": "Extractable Nickel (Ni, DTPA)",
+      "description": "Extractable Nickel (Ni, DTPA) standard determination",
+      "categoryId": "heavy_metals",
+      "units": "mg/kg",
+      "unitCode": "mg/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 2,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.01,
+        "max": 100,
+        "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "EXT_PB",
+      "name": "Extractable Lead (Pb, DTPA)",
+      "description": "Extractable Lead (Pb, DTPA) standard determination",
+      "categoryId": "heavy_metals",
+      "units": "mg/kg",
+      "unitCode": "mg/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 2,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.01,
+        "max": 500,
+        "decimalPlaces": 2
+      }
+    },
+    {
+      "code": "EXT_CD",
+      "name": "Extractable Cadmium (Cd, DTPA)",
+      "description": "Extractable Cadmium (Cd, DTPA) standard determination",
+      "categoryId": "heavy_metals",
+      "units": "mg/kg",
+      "unitCode": "mg/kg",
+      "matrix": "SOIL",
+      "module": "FERTILITY",
+      "status": "active",
+      "decimalPlaces": 3,
+      "isGlobal": true,
+      "validation": {
+        "min": 0.001,
+        "max": 50,
+        "decimalPlaces": 3
       }
     },
     {
@@ -2855,7 +3017,7 @@
       "unitCode": "%",
       "matrix": "SOIL",
       "module": "FERTILITY",
-      "status": "active",
+      "status": "inactive",
       "decimalPlaces": 2,
       "isGlobal": true,
       "validation": null
@@ -3179,6 +3341,136 @@
       "isDefault": false,
       "glosisProcedure": null,
       "glosisDefinition": "ISO 14235 Sulfochromic Spectrophotometry"
+    },
+    {
+      "id": "TOT_C_DC_EA",
+      "analysisCode": "TOT_C",
+      "name": "ISO 10694 Dry Combustion ≥900 °C, Elemental Analyser (TCD/IR)",
+      "standard": "ISO 10694:1995 / USDA-NRCS 4H2a",
+      "referenceId": "ISO-10694-1995",
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 10694 Dry Combustion ≥900 °C, Elemental Analyser (TCD/IR)"
+    },
+    {
+      "id": "TOT_C_DC_NDIR",
+      "analysisCode": "TOT_C",
+      "name": "ISO 10694 Dry Combustion ≥900 °C, NDIR Detection",
+      "standard": "ISO 10694:1995 / Nelson & Sommers 1996",
+      "referenceId": "ISO-10694-1995",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 10694 Dry Combustion ≥900 °C, NDIR Detection"
+    },
+    {
+      "id": "TOT_C_DC_MT",
+      "analysisCode": "TOT_C",
+      "name": "Dry Combustion (Medium Temperature), CO₂ Detection",
+      "standard": "Nelson & Sommers 1996",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "Dry Combustion (Medium Temperature), CO₂ Detection"
+    },
+    {
+      "id": "TOT_C_CALC_OC_IC",
+      "analysisCode": "TOT_C",
+      "name": "Calculated: Organic Carbon + Inorganic Carbon",
+      "standard": "Nelson & Sommers 1996 / USDA-NRCS",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "Calculated: Organic Carbon + Inorganic Carbon"
+    },
+    {
+      "id": "TOT_S_DC_NDIR",
+      "analysisCode": "TOT_S",
+      "name": "ISO 15178 Dry Combustion 1150–1350 °C, NDIR Detection of SO₂",
+      "standard": "ISO 15178:2000 / USDA-NRCS 4H2a",
+      "referenceId": null,
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 15178 Dry Combustion 1150–1350 °C, NDIR Detection of SO₂"
+    },
+    {
+      "id": "TOT_S_DC_EA",
+      "analysisCode": "TOT_S",
+      "name": "ISO 15178 Dry Combustion 1150–1350 °C with Cu Reduction, Elemental Analyser (TCD)",
+      "standard": "ISO 15178:2000 / Tabatabai 1996",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 15178 Dry Combustion 1150–1350 °C with Cu Reduction, Elemental Analyser (TCD)"
+    },
+    {
+      "id": "TOT_S_FURNACE_IODO",
+      "analysisCode": "TOT_S",
+      "name": "Resistance Furnace Combustion (V₂O₅/WO₃ Accelerator), Iodometric Titration",
+      "standard": "Tabatabai 1996 / USDA-NRCS",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "Resistance Furnace Combustion (V₂O₅/WO₃ Accelerator), Iodometric Titration"
+    },
+    {
+      "id": "EXT_AL_OX_ICP",
+      "analysisCode": "EXT_AL_OX",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), ICP-OES",
+      "standard": "ISO 12782-1:2012 / USDA-NRCS 4G2a",
+      "referenceId": null,
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), ICP-OES"
+    },
+    {
+      "id": "EXT_AL_OX_FAAS",
+      "analysisCode": "EXT_AL_OX",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), FAAS (N₂O–Acetylene)",
+      "standard": "ISRIC / van Reeuwijk 2002",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), FAAS (N₂O–Acetylene)"
+    },
+    {
+      "id": "EXT_AL_OX_SPEC",
+      "analysisCode": "EXT_AL_OX",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), Spectrophotometry (Aluminon/Pyrocatechol)",
+      "standard": "McKeague & Day 1966",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), Spectrophotometry (Aluminon/Pyrocatechol)"
+    },
+    {
+      "id": "EXT_FE_OX_ICP",
+      "analysisCode": "EXT_FE_OX",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), ICP-OES",
+      "standard": "ISO 12782-1:2012 / USDA-NRCS 4G2a",
+      "referenceId": null,
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), ICP-OES"
+    },
+    {
+      "id": "EXT_FE_OX_FAAS",
+      "analysisCode": "EXT_FE_OX",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), FAAS (Air–Acetylene)",
+      "standard": "ISRIC / van Reeuwijk 2002",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), FAAS (Air–Acetylene)"
+    },
+    {
+      "id": "EXT_FE_OX_SPEC",
+      "analysisCode": "EXT_FE_OX",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), Spectrophotometry (Phenanthroline/Ferrozine)",
+      "standard": "Schwertmann 1964",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), Spectrophotometry (Phenanthroline/Ferrozine)"
     },
     {
       "id": "SOM_EST_VAN_BEMMELEN",
@@ -3681,6 +3973,36 @@
       "glosisDefinition": "Mehlich-3 Multi-Element Extraction (ICP/Colorimetry)"
     },
     {
+      "id": "P_OXALATE_ICP",
+      "analysisCode": "P_OXALATE",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), ICP-OES",
+      "standard": "Schwertmann 1964 / USDA-NRCS",
+      "referenceId": null,
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), ICP-OES"
+    },
+    {
+      "id": "P_OXALATE_MOLYBLUE",
+      "analysisCode": "P_OXALATE",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), Molybdenum Blue after Oxalate Destruction",
+      "standard": "van Reeuwijk 2002 / Kuo 1996",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), Molybdenum Blue after Oxalate Destruction"
+    },
+    {
+      "id": "P_OXALATE_CFA",
+      "analysisCode": "P_OXALATE",
+      "name": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), CFA/FIA with Inline Digestion, Molybdenum Blue",
+      "standard": "ISO 15681",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "0.2 M NH₄-Oxalate pH 3.0 (4 h, Dark), CFA/FIA with Inline Digestion, Molybdenum Blue"
+    },
+    {
       "id": "MEHLICH_1_METHOD",
       "analysisCode": "P_MEHLICH1",
       "name": "Mehlich-1 Double Acid (0.05 M HCl + 0.0125 M H₂SO₄)",
@@ -3801,14 +4123,94 @@
       "glosisDefinition": "ISO 14870 0.005 M DTPA-TEA pH 7.3 (AAS/ICP)"
     },
     {
-      "id": "MEHLICH3_ZN",
+      "id": "ISO_14870_ZN_ICP",
       "analysisCode": "EXT_ZN",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "ISO_14870_ZN_FAAS",
+      "analysisCode": "EXT_ZN",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, FAAS",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, FAAS"
+    },
+    {
+      "id": "MEHLICH3_ZN",
+      "analysisCode": "EXT_ZN_M3",
       "name": "Mehlich-3 Multi-Element Micronutrient Zinc",
       "standard": "Mehlich 1984",
       "referenceId": "MEHLICH-1984",
-      "isDefault": false,
+      "isDefault": true,
       "glosisProcedure": null,
       "glosisDefinition": "Mehlich-3 Multi-Element Micronutrient Zinc"
+    },
+    {
+      "id": "EXT_NI_DTPA_ICP",
+      "analysisCode": "EXT_NI",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "EXT_NI_DTPA_AAS",
+      "analysisCode": "EXT_NI",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, FAAS/GF-AAS",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, FAAS/GF-AAS"
+    },
+    {
+      "id": "EXT_PB_DTPA_ICP",
+      "analysisCode": "EXT_PB",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "EXT_PB_DTPA_AAS",
+      "analysisCode": "EXT_PB",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, FAAS/GF-AAS",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, FAAS/GF-AAS"
+    },
+    {
+      "id": "EXT_CD_DTPA_ICP",
+      "analysisCode": "EXT_CD",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": true,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "EXT_CD_DTPA_AAS",
+      "analysisCode": "EXT_CD",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, GF-AAS/FAAS (GF-AAS preferred for low Cd)",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, GF-AAS/FAAS (GF-AAS preferred for low Cd)"
     },
     {
       "id": "ISO_14870_FE",
@@ -3821,6 +4223,26 @@
       "glosisDefinition": "ISO 14870 0.005 M DTPA-TEA pH 7.3 (AAS/ICP)"
     },
     {
+      "id": "ISO_14870_FE_ICP",
+      "analysisCode": "EXT_FE",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "ISO_14870_FE_FAAS",
+      "analysisCode": "EXT_FE",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, FAAS",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, FAAS"
+    },
+    {
       "id": "ISO_14870_CU",
       "analysisCode": "EXT_CU",
       "name": "ISO 14870 0.005 M DTPA-TEA pH 7.3 (AAS/ICP)",
@@ -3831,6 +4253,26 @@
       "glosisDefinition": "ISO 14870 0.005 M DTPA-TEA pH 7.3 (AAS/ICP)"
     },
     {
+      "id": "ISO_14870_CU_ICP",
+      "analysisCode": "EXT_CU",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "ISO_14870_CU_FAAS",
+      "analysisCode": "EXT_CU",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, FAAS",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, FAAS"
+    },
+    {
       "id": "ISO_14870_MN",
       "analysisCode": "EXT_MN",
       "name": "ISO 14870 0.005 M DTPA-TEA pH 7.3 (AAS/ICP)",
@@ -3839,6 +4281,26 @@
       "isDefault": true,
       "glosisProcedure": null,
       "glosisDefinition": "ISO 14870 0.005 M DTPA-TEA pH 7.3 (AAS/ICP)"
+    },
+    {
+      "id": "ISO_14870_MN_ICP",
+      "analysisCode": "EXT_MN",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES",
+      "standard": "ISO 14870:2001 / GLOSOLAN SOP",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, ICP-OES"
+    },
+    {
+      "id": "ISO_14870_MN_FAAS",
+      "analysisCode": "EXT_MN",
+      "name": "ISO 14870 DTPA-TEA pH 7.3, FAAS",
+      "standard": "ISO 14870:2001 / Lindsay & Norvell 1978",
+      "referenceId": "ISO-14870-2001",
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "ISO 14870 DTPA-TEA pH 7.3, FAAS"
     },
     {
       "id": "GLOSOLAN_B_HOTWATER",
@@ -3924,7 +4386,7 @@
       "id": "ISO_10693_CALCIMETER",
       "analysisCode": "CACO3",
       "name": "ISO 10693 Bernard Calcimeter Volumetry",
-      "standard": "ISO 10693:1995",
+      "standard": "ISO 10693:1995 / GLOSOLAN-SOP-04",
       "referenceId": "ISO-10693-1995",
       "isDefault": true,
       "glosisProcedure": null,
@@ -3939,6 +4401,36 @@
       "isDefault": false,
       "glosisProcedure": null,
       "glosisDefinition": "Standard Acid Neutralization Back-Titration"
+    },
+    {
+      "id": "CACO3_GLOSOLAN_BACKTITR",
+      "analysisCode": "CACO3",
+      "name": "GLOSOLAN Acid Dissolution (Excess HCl), NaOH Back-Titration",
+      "standard": "GLOSOLAN-SOP-05 / van Reeuwijk 2002",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "GLOSOLAN Acid Dissolution (Excess HCl), NaOH Back-Titration"
+    },
+    {
+      "id": "CACO3_PRESSURE_CALCIM",
+      "analysisCode": "CACO3",
+      "name": "Pressure Calcimetry (HCl/FeCl₂, Sealed Vessel)",
+      "standard": "Loeppert & Suarez 1996 / USDA-NRCS 4E1a",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "Pressure Calcimetry (HCl/FeCl₂, Sealed Vessel)"
+    },
+    {
+      "id": "CACO3_GRAV_CO2_LOSS",
+      "analysisCode": "CACO3",
+      "name": "Gravimetric CO₂ Loss (3 M HCl)",
+      "standard": "Allison & Moodie 1965 / USDA-NRCS",
+      "referenceId": null,
+      "isDefault": false,
+      "glosisProcedure": null,
+      "glosisDefinition": "Gravimetric CO₂ Loss (3 M HCl)"
     },
     {
       "id": "DROUINEAU_ACTIVE_CA",
