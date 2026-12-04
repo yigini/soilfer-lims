@@ -383,7 +383,12 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         navigate(`/workbench?workItemId=${encodeURIComponent(itemId)}`);
     };
 
-    const handleReviewItem = async (itemId, status, note = 'Item review decision', reasonCode = '') => {
+    // #525: in a simple-mode lab, reviewing your own result needs a written reason.
+    const askSelfReviewReason = retry => showDialog({ type: 'prompt', title: t('selfReview.title'), message: t('selfReview.message'),
+        inputPlaceholder: t('selfReview.placeholder'), inputRequired: true, confirmText: t('selfReview.confirm'), cancelText: t('common.cancel', 'Cancel'),
+        onConfirm: value => retry(String(value || '').trim()) });
+
+    const handleReviewItem = async (itemId, status, note = 'Item review decision', reasonCode = '', selfReviewReason = '') => {
         if (status === 'REANALYSIS_REQUIRED' && !reasonCode) {
             setReturningSubmissionId(itemId);
             setReturnReason('');
@@ -394,11 +399,20 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
             await axios.post(`/api/work/${itemId}/review`, { status, note,
                 ...(status === 'ACCEPTED' && reportedChoices[itemId]?.selection && { reportedValueSelection: reportedChoices[itemId].selection }),
                 ...(status === 'REANALYSIS_REQUIRED' && { reasonCode }),
+                ...(selfReviewReason && { selfReviewReason }),
                 ...(status === 'ACCEPTED' && qcAcknowledgementReason.trim() && { qcAcknowledgement: { reason: qcAcknowledgementReason.trim() } }) });
             fetchWorkspaceData(true);
             return true;
         } catch (err) {
             console.error('Item review failed', err);
+            if (err.response?.data?.code === 'SELF_REVIEW_REASON_REQUIRED') {
+                askSelfReviewReason(reason => handleReviewItem(itemId, status, note, reasonCode, reason));
+                return false;
+            }
+            if (err.response?.data?.code === 'SELF_REVIEW_FORBIDDEN') {
+                showInfo(t('common.error', 'Error'), t('selfReview.forbidden'));
+                return false;
+            }
             if (err.response?.data?.code === 'QC_ACKNOWLEDGEMENT_REQUIRED') setQcAcknowledgementRequested(true);
             showInfo(t('common.error', 'Error'), t(`repeatCommands.errors.${err.response?.data?.code}`,
                 t(`qcGate.errors.${err.response?.data?.code}`, err.response?.data?.error || err.message)));
@@ -406,19 +420,34 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         }
     };
 
-    const handleReviewBulk = async (itemIds, status) => {
+    const handleReviewBulk = async (itemIds, status, selfReviewReason = '') => {
         try {
             const response = await axios.post(`/api/work/review/bulk`, { workItemIds: itemIds, status, note: 'Bulk Review',
+                ...(selfReviewReason && { selfReviewReason }),
                 ...(status === 'ACCEPTED' && { reportedValueSelections: Object.fromEntries(itemIds.filter(itemId => reportedChoices[itemId]?.selection)
                     .map(itemId => [itemId, reportedChoices[itemId].selection])) }),
                 ...(status === 'ACCEPTED' && qcAcknowledgementReason.trim() && { qcAcknowledgement: { reason: qcAcknowledgementReason.trim() } }) });
             const errors = response.data.errors || [];
+            const ownWork = errors.filter(row => row.code === 'SELF_REVIEW_REASON_REQUIRED').map(row => row.workItemId);
+            if (ownWork.length && !selfReviewReason) {
+                fetchWorkspaceData(true);
+                askSelfReviewReason(reason => handleReviewBulk(ownWork, status, reason));
+                return;
+            }
             showInfo(t(errors.length ? 'common.error' : 'common.success', errors.length ? 'Error' : 'Success'),
                 t('reportedValue.bulkReceipt', { accepted: response.data.results?.length ?? itemIds.length, refused: errors.length }) +
-                (errors.length ? '\n' + errors.map(row => `${row.workItemId}: ${t(`reportedValue.errors.${row.code}`, row.error || row.code)}`).join('\n') : ''));
+                (errors.length ? '\n' + errors.map(row => `${row.workItemId}: ${t(`selfReview.errors.${row.code}`, t(`reportedValue.errors.${row.code}`, row.error || row.code))}`).join('\n') : ''));
             fetchWorkspaceData(true);
         } catch (err) {
             console.error('Bulk review failed', err);
+            if (err.response?.data?.code === 'SELF_REVIEW_REASON_REQUIRED' && !selfReviewReason) {
+                askSelfReviewReason(reason => handleReviewBulk(itemIds, status, reason));
+                return;
+            }
+            if (err.response?.data?.code?.startsWith('SELF_REVIEW_')) {
+                showInfo(t('common.error', 'Error'), t(`selfReview.errors.${err.response.data.code}`));
+                return;
+            }
             if (err.response?.data?.code === 'QC_ACKNOWLEDGEMENT_REQUIRED') setQcAcknowledgementRequested(true);
             showInfo(t('common.error', 'Error'), t(`qcGate.errors.${err.response?.data?.code}`, err.response?.data?.error || err.message));
         }

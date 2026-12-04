@@ -32,8 +32,46 @@ import { isResultDraftReady, resultDraftSignature } from './worksheetReady';
 const isOperationalGroup = group => group?.category === 'Operational Gates' ||
     ['SPEC_VIS_NIR', 'SPEC_MIR', 'SPEC_NIR', 'SPEC_FTIR'].includes(group?.analysis);
 // Confirmation and manager verification are separate actions.
+// #520/#524: finished (sent, accepted) or removed (waived, cancelled) tasks
+// take no value; they show a read-only summary instead of an empty input.
+const CLOSED_STATUSES = ['SUBMITTED', 'ACCEPTED', 'WAIVED', 'CANCELLED'];
+const isClosedItem = item => CLOSED_STATUSES.includes(item?.status);
 const canConfirmOperation = item => ['NOT_ASSIGNED', 'ASSIGNED', 'IN_PROGRESS', 'REPEAT_REQUIRED',
     'PENDING', 'REJECTED', 'REANALYSIS_REQUIRED'].includes(item.status);
+
+const formatClosedDate = value => {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+// #524: read-only line for a finished or removed task: value, who and when.
+function ClosedItemSummary({ item, unit, t }) {
+    const record = item.closedRecord || { status: item.status };
+    const value = item.currentResult ?? item.previousResult?.value ?? null;
+    const shownUnit = item.currentUnit || item.previousResult?.unit || unit || '';
+    const date = formatClosedDate(record.reviewedAt || record.submittedAt);
+    let detail = '';
+    if (record.status === 'ACCEPTED') {
+        detail = record.reviewedBy && date ? t('workbenchUi.closedAcceptedBy', { name: record.reviewedBy, date })
+            : record.reviewedBy ? t('workbenchUi.closedAcceptedByName', { name: record.reviewedBy }) : '';
+    } else if (record.status === 'SUBMITTED' && date) {
+        detail = t('workbenchUi.closedSentOn', { date });
+    }
+    const shownValue = value == null || value === '' ? null
+        : typeof value === 'string' && value.trim().startsWith('{') ? null : String(value);
+    return (
+        <div className="flex flex-col gap-0.5 text-xs" data-testid={`closed-summary-${item.workItemId}`}>
+            {['WAIVED', 'CANCELLED'].includes(record.status) ? (
+                <span className="text-sf-muted">{t('workbenchUi.closedRemoved')}</span>
+            ) : (
+                <span className="font-semibold text-sf-text">{shownValue ? `${shownValue}${shownUnit ? ` ${shownUnit}` : ''}` : t('workbenchUi.closedNoValue')}</span>
+            )}
+            {detail && <span className="text-[11px] text-sf-muted">{detail}</span>}
+            {record.reason && <span className="text-[11px] text-sf-muted">{t('workbenchUi.closedReason', { reason: record.reason })}</span>}
+        </div>
+    );
+}
 
 /**
  * WorksheetArea
@@ -156,9 +194,15 @@ export default function WorksheetArea({
     const isOperationalGate = activeGroup?.category === 'Operational Gates';
     const isSpectral = ['SPEC_VIS_NIR', 'SPEC_MIR', 'SPEC_NIR', 'SPEC_FTIR'].includes(activeGroup?.analysis) || activeGroup?.items?.some(i => i.editorKind === 'SPECTRAL');
 
+    // #524: finished rows stay out of the way unless asked for (or all rows are finished,
+    // as when the worksheet is opened from Sent & Completed).
+    const [showFinished, setShowFinished] = useState(false);
+    const finishedCount = items.filter(isClosedItem).length;
+    const finishedVisible = showFinished || finishedCount === items.length;
+
     // Filter items by search and sort stably by rackPosition
     const filteredItems = useMemo(() => {
-        let list = items;
+        let list = finishedVisible ? items : items.filter(i => !isClosedItem(i));
         if (searchQuery) {
             const q = searchQuery.toLowerCase();
             list = list.filter(i =>
@@ -176,7 +220,18 @@ export default function WorksheetArea({
             if (posB !== null) return 1;
             return 0;
         });
-    }, [items, searchQuery]);
+    }, [items, searchQuery, finishedVisible]);
+
+    const inspectorRef = useRef(null);
+    const inspectItem = workItemId => {
+        setSelectedItemId(workItemId);
+        const panel = inspectorRef.current;
+        if (!panel) return;
+        panel.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+        panel.classList.remove('sf-inspector-flash');
+        void panel.offsetWidth; // restart the highlight on repeated clicks
+        panel.classList.add('sf-inspector-flash');
+    };
 
     const visibleItems = runBatch && selectedRun ? runWorksheetRows(runBatch.positions || [], items, activeGroup?.analysis)
         .map(row => row.item).filter(Boolean) : filteredItems;
@@ -347,6 +402,7 @@ export default function WorksheetArea({
                                     const draft = item.draft;
                                     const hasConflict = !!draft?.conflictValue;
                                     const isRecorded = item.status === 'COMPLETED';
+                                    const closed = isClosedItem(item);
 
                                     let savedChecks = null;
                                     let savedReceipt = null;
@@ -412,8 +468,8 @@ export default function WorksheetArea({
                                                 <input
                                                     type="checkbox"
                                                     tabIndex={-1}
-                                                    checked={isChecked}
-                                                    disabled={!canSelectRow}
+                                                    checked={isChecked && !closed}
+                                                    disabled={!canSelectRow || closed}
                                                     onChange={() => toggleRowSelect(item)}
                                                     aria-label={t("workbenchUi.selectCount", { value0: item.sampleDisplayId || item.sampleId })}
                                                     className="w-4 h-4 rounded text-sf-primary focus:ring-sf-primary"
@@ -448,6 +504,7 @@ export default function WorksheetArea({
                                             </td>
 
                                             <td className="py-3 px-3" onClick={e => e.stopPropagation()}>
+                                                {closed ? <ClosedItemSummary item={item} unit={activeGroup?.unit} t={t} /> : <>
                                                 {isTexture ? (
                                                     <TextureEditor
                                                         onBarcodeRejected={scanner.rejectValueBurst}
@@ -520,12 +577,17 @@ export default function WorksheetArea({
                                                     onChange={aliquotId => onDraftChange(item.workItemId, null, { values: { ...(item.draft?.values || {}), aliquotId } })} />}
                                                 {!isOperationalGate && !isTexture && !isSpectral && item.valueRules && <ResultValueActions item={item}
                                                     onChooseApproval={onChooseApproval} onChanged={onBatchUpdated} />}
+                                                </>}
                                                 {position && nativeControls.renderObservation(position)}
                                             </td>
 
                                             <td className="py-3 px-3">
                                                 {position && nativeControls.renderEvidence(position)}
                                                 <div className="flex flex-col gap-1">
+                                                    {closed ? (
+                                                        <span data-testid={`closed-status-${item.workItemId}`} className="inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-sf-inset text-sf-muted">
+                                                            <CheckCircle2 size={10} /> {t(`workbenchUi.closedStatus${item.status}`)}</span>
+                                                    ) : <>
                                                     <div className="flex items-center gap-1.5 flex-wrap">
                                                         {item.readiness?.isReady ? (
                                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
@@ -551,13 +613,15 @@ export default function WorksheetArea({
                                                             {item.readiness.reasons?.[0]}
                                                         </span>
                                                     )}
+                                                    </>}
                                                 </div>
                                             </td>
 
                                             <td className="py-3 px-3 text-right">
                                                 <button
                                                     type="button"
-                                                    onClick={() => setSelectedItemId(item.workItemId)}
+                                                    onClick={() => inspectItem(item.workItemId)}
+                                                    data-testid={`inspect-${item.workItemId}`}
                                                     tabIndex={-1}
                                                     className="px-2 py-1 rounded text-xs text-sf-primary hover:underline font-medium transition-colors"
                                                 >{t("workbenchUi.inspect")}</button>
@@ -613,6 +677,7 @@ export default function WorksheetArea({
                 </div>
 
                 {/* Docked Inspector (1 col) */}
+                <div ref={inspectorRef} data-testid="worksheet-inspector" className="rounded-xl">
                 <WorkbenchInspector
                     runBatch={runBatch}
                     selectedItem={inspectedItem}
@@ -623,6 +688,7 @@ export default function WorksheetArea({
                     onResolveConflict={onResolveConflict}
                     isDiscarding={isDiscarding}
                 />
+                </div>
             </div>
     );
 
@@ -645,6 +711,19 @@ export default function WorksheetArea({
                             ))}
                         </select>
                     </label>
+
+                    {finishedCount > 0 && finishedCount < items.length && (
+                        <button type="button" data-testid="toggle-finished-rows" onClick={() => setShowFinished(value => !value)}
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-sf-divider bg-sf-surface hover:bg-sf-hover transition-colors text-sf-text">
+                            {showFinished ? t('workbenchUi.hideFinished') : t('workbenchUi.showFinished', { count: finishedCount })}
+                        </button>
+                    )}
+                    {hasPermission?.('APPROVE_RESULTS') === true && (
+                        <a href="/manager-queue" data-testid="workbench-review-link"
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-sf-divider bg-sf-surface hover:bg-sf-hover transition-colors text-sf-primary">
+                            {t('workbenchUi.reviewResultsLink')}
+                        </a>
+                    )}
 
                     {!isSpectral && !isOperationalGate && (
                         <>

@@ -34,25 +34,27 @@ test.each(['individual', 'bulk', 'submission'])('%s acceptance requires an ackno
         const response = await post({ ...body, qcAcknowledgement: { reason: '  Reviewed missing batch evidence  ' } });
         expect(response.status).toBe(200);
     }, { reviews: true });
+    // #525: the harness reviews as a second user of the same lab.
+    const reviewer = `${f.actor.username}_reviewer`;
     const items = await f.db.workItem.findMany();
     expect(items.every(item => item.status === 'ACCEPTED')).toBe(true);
     const acknowledgements = await f.db.auditLog.findMany({ where: { action: 'QC_GATE_ACKNOWLEDGED' } });
     expect(acknowledgements).toHaveLength(count);
     for (const audit of acknowledgements) {
         const record = JSON.parse(audit.details);
-        expect(record).toMatchObject({ resultId: audit.entityId, actor: f.actor.username, reason: 'Reviewed missing batch evidence',
+        expect(record).toMatchObject({ resultId: audit.entityId, actor: reviewer, reason: 'Reviewed missing batch evidence',
             gate: { value: 'NO_BATCH', mode: 'REQUIRED_WARN', modeSource: 'LIVE', batchIds: [], evaluationId: null, dispositionId: null } });
         const item = items.find(row => row.id === record.workItemId);
         expect(JSON.parse(item.history)).toContainEqual(expect.objectContaining({ action: 'QC_GATE_ACKNOWLEDGED', resultId: audit.entityId,
-            reason: record.reason, changedBy: f.actor.username }));
+            reason: record.reason, changedBy: reviewer }));
     }
     const sample = await f.db.sample.findUnique({ where: { id: f.items[0].sampleId }, include: { workItems: true, results: true } });
     const gates = await qcGate.resolveForSample(sample, [], f.db);
     expect(Object.keys(gates.qcAcknowledgements)).toHaveLength(sample.results.length);
     const evidence = freezeReportEvidence(sample.results, sample.workItems, [], gates);
-    expect(evidence.qc.deviations[0]).toMatchObject({ acknowledgedBy: f.actor.username, acknowledgementReason: 'Reviewed missing batch evidence' });
+    expect(evidence.qc.deviations[0]).toMatchObject({ acknowledgedBy: reviewer, acknowledgementReason: 'Reviewed missing batch evidence' });
     const labels = require('../../locales/en.json').resultReports;
-    expect(describeReportEvidence(evidence, labels).qcStatement).toContain(f.actor.username);
+    expect(describeReportEvidence(evidence, labels).qcStatement).toContain(reviewer);
     expect(describeReportEvidence(evidence, labels).qcStatement).toContain('Reviewed missing batch evidence');
     await withQcRunHttp(f.db, f.actor, async (app, token) => {
         const approval = await request(app).post(`/api/samples/${sample.id}/approve`).set('Authorization', `Bearer ${token}`);

@@ -308,6 +308,8 @@ describe('Audit 1.4: UUID writes and atomic replicate supersession', () => {
     }
 
     test('workbench appends the second replica of a repeated fraction, recalculates from REPLICATE_ADDED and requires a new real review',async()=>{
+        // #525: the manager records and submits; a second manager of the lab reviews.
+        const reviewerToken=(await require('../helpers/independentReviewer').independentReviewerToken(prisma,token)).token;
         await prepareTextureReview(jwt.decode(token));
         const f=await textureFixture({repeatFractions:['SAND']}),actor=jwt.decode(token);
         const parent=await prisma.workAttempt.findUnique({where:{id:f.rows.find(row=>row.param==='SAND').attemptId}});
@@ -345,12 +347,12 @@ describe('Audit 1.4: UUID writes and atomic replicate supersession', () => {
                 await require('../../services/submissionStateService').createSubmissionForItems({db:prisma,actor,sampleId:f.sampleId,type:'PARTIAL',workItemIds:[f.items[analysis].id]});
             }
             const body={decision:'ACCEPT',...(analysis==='SAND' && {reportedValueSelection:{mode:'ATTEMPT',attemptIds:[child.id]}})};
-            const review=await request(app).post('/api/work/'+f.items[analysis].id+'/review').set('Authorization','Bearer '+token).send(body);
+            const review=await request(app).post('/api/work/'+f.items[analysis].id+'/review').set('Authorization','Bearer '+reviewerToken).send(body);
             expect({status:review.status,body:review.body}).toMatchObject({status:200});
         }
         await require('../../services/workItemStateService').transitionWorkItem(textureItem.id,'COMPLETED',actor,'Recalculated texture requires review',{},prisma);
         await require('../../services/submissionStateService').createSubmissionForItems({db:prisma,actor,sampleId:f.sampleId,type:'PARTIAL',workItemIds:[textureItem.id]});
-        const reviewed=await request(app).post('/api/work/'+textureItem.id+'/review').set('Authorization','Bearer '+token)
+        const reviewed=await request(app).post('/api/work/'+textureItem.id+'/review').set('Authorization','Bearer '+reviewerToken)
             .send({decision:'ACCEPT',attemptId:texture.attemptId,note:'New review of recalculated texture and source evidence'});
         expect({status:reviewed.status,body:reviewed.body}).toMatchObject({status:200});
         const decisions=await prisma.reviewDecision.findMany({where:{workItemId:textureItem.id}});
@@ -377,6 +379,8 @@ describe('Audit 1.4: UUID writes and atomic replicate supersession', () => {
     });
 
     test('an accepted fraction cannot be repeated and the accepted TEXTURE stays frozen',async()=>{
+        // #525: the manager records and submits; a second manager of the lab reviews.
+        const reviewerToken=(await require('../helpers/independentReviewer').independentReviewerToken(prisma,token)).token;
         const actor=jwt.decode(token);
         await prepareTextureReview(actor);
         const f=await textureFixture({repeatFractions:[]}),texture=f.rows.find(row=>row.param==='TEXTURE' && row.replicateNo===2);
@@ -384,7 +388,7 @@ describe('Audit 1.4: UUID writes and atomic replicate supersession', () => {
         for(const analysis of ['SAND','SILT','CLAY']) {
             await require('../../services/workItemStateService').transitionWorkItem(f.items[analysis].id,'COMPLETED',actor,'Fraction review before texture',{},prisma);
             await require('../../services/submissionStateService').createSubmissionForItems({db:prisma,actor,sampleId:f.sampleId,type:'PARTIAL',workItemIds:[f.items[analysis].id]});
-            const reviewed=await request(app).post('/api/work/'+f.items[analysis].id+'/review').set('Authorization','Bearer '+token).send({decision:'ACCEPT'});
+            const reviewed=await request(app).post('/api/work/'+f.items[analysis].id+'/review').set('Authorization','Bearer '+reviewerToken).send({decision:'ACCEPT'});
             if(reviewed.status!==200)throw Error('Fraction review refused: '+JSON.stringify(reviewed.body));
             expect(reviewed.status).toBe(200);
             const current=await require('../../services/workflowStateRules').inTransaction(prisma,tx=>require('../../services/reportedValueSelectionService').readReportedSelection(tx,f.items[analysis]));
@@ -393,7 +397,7 @@ describe('Audit 1.4: UUID writes and atomic replicate supersession', () => {
         }
         await require('../../services/workItemStateService').transitionWorkItem(f.items.TEXTURE.id,'COMPLETED',actor,'Derived fixture ready for review',{},prisma);
         await require('../../services/submissionStateService').createSubmissionForItems({db:prisma,actor,sampleId:f.sampleId,type:'PARTIAL',workItemIds:[f.items.TEXTURE.id]});
-        const originalReview=await request(app).post(`/api/work/${f.items.TEXTURE.id}/review`).set('Authorization',`Bearer ${token}`)
+        const originalReview=await request(app).post(`/api/work/${f.items.TEXTURE.id}/review`).set('Authorization',`Bearer ${reviewerToken}`)
             .send({decision:'ACCEPT',attemptId:texture.attemptId,note:'Reviewed original derived value'});
         if(originalReview.status!==200)throw Error('Texture review refused: '+JSON.stringify(originalReview.body));
         expect(originalReview.status).toBe(200);

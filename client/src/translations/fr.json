@@ -166,6 +166,18 @@
     "exampleEquipment": "pH-mètre de démonstration",
     "eligibleAnalysesHint": "Codes d’analyse actifs pour ce laboratoire, séparés par | ou ;. Laissez vide si aucun. Si aucune affectation n’existe encore, un équipement devient obligatoire pour cette analyse."
   },
+  "selfReview": {
+    "title": "Revoir votre propre résultat",
+    "message": "Vous avez saisi ou envoyé ce résultat vous-même. Votre laboratoire est en mode simple, vous pouvez donc le revoir, mais écrivez pourquoi (par exemple : « Je suis le seul analyste aujourd’hui »). Le résultat est marqué comme auto-revu pour être vérifié plus tard.",
+    "placeholder": "Pourquoi vous revoyez votre propre résultat",
+    "confirm": "Enregistrer avec le motif",
+    "forbidden": "Une autre personne doit revoir ce résultat. Vous l’avez saisi ou envoyé vous-même.",
+    "flag": "Auto-revu",
+    "errors": {
+      "SELF_REVIEW_FORBIDDEN": "Une autre personne doit le revoir : vous l’avez saisi ou envoyé vous-même.",
+      "SELF_REVIEW_REASON_REQUIRED": "Votre propre résultat : écrivez pourquoi vous le revoyez."
+    }
+  },
   "exchangeAdmin": {
     "systemCategory": "Système V2",
     "coreCategory": "Données principales V2",
@@ -5608,7 +5620,20 @@
     "valueTitle": "Valeur",
     "numericDetermination": "Détermination numérique",
     "acceptItem": "Accepter l'élément",
-    "returnForCorrection": "Renvoyer pour correction"
+    "returnForCorrection": "Renvoyer pour correction",
+    "closedAcceptedBy": "Accepté par {{name}} le {{date}}",
+    "closedAcceptedByName": "Accepté par {{name}}",
+    "closedSentOn": "Envoyé pour revue le {{date}}",
+    "closedRemoved": "N'est plus demandé pour cet échantillon",
+    "closedNoValue": "Aucune valeur affichée",
+    "closedReason": "Motif : {{reason}}",
+    "showFinished": "Afficher les terminés ({{count}})",
+    "hideFinished": "Masquer les terminés",
+    "reviewResultsLink": "Revoir les résultats",
+    "closedStatusSUBMITTED": "Envoyé pour revue",
+    "closedStatusACCEPTED": "Accepté",
+    "closedStatusWAIVED": "Retiré de la commande",
+    "closedStatusCANCELLED": "Annulé"
   },
   "preparedLots": {
     "addLot": "Ajouter un lot",

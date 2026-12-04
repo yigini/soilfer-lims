@@ -73,7 +73,9 @@ const MyWork = () => {
                 if (!groups[key]) {
                     groups[key] = {
                         sampleId: key,
-                        labId: item.labId || key,
+                        // #523: the sample's own code and field ID; item.labId is the laboratory.
+                        labId: item.sampleLabId || key,
+                        originalId: item.originalId || null,
                         items: [item],
                         analyses: [item.analysis],
                         status: item.status,
@@ -340,8 +342,8 @@ const MyWork = () => {
                                     {/* Sample info */}
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-bold text-sm text-sf-text truncate">
-                                                {group.labId || group.sampleId.substring(0, 12)}
+                                            <span className="font-bold text-sm text-sf-text break-all" data-testid={`my-work-sample-${group.sampleId}`}>
+                                                {group.labId || group.sampleId}
                                             </span>
                                             <button
                                                 type="button"
@@ -353,6 +355,9 @@ const MyWork = () => {
                                                 title={t("workbenchUi.viewSampleRecord")}
                                             >{t("qaSection.colDetails")}</button>
                                         </div>
+                                        {group.originalId && group.originalId !== group.labId && (
+                                            <div className="text-[11px] text-sf-muted font-mono break-all">{t("workbenchUi.field")} {group.originalId}</div>
+                                        )}
                                         <div className="text-[10px] text-sf-muted mt-0.5 truncate">
                                             {group.analyses?.map(a => getAnalysisDisplayName(a)).join(', ')}
                                         </div>

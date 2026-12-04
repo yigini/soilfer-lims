@@ -14,6 +14,8 @@ const TEXTURE_ALIASES = new Set([
     'Particle Size Analysis'
 ]);
 const DERIVED_TEXTURE_FRACTIONS = ['SAND', 'SILT', 'CLAY'];
+// #520: work items that no longer count as active laboratory tasks.
+const CLOSED_TASK_STATUSES = new Set(['WAIVED', 'CANCELLED']);
 
 /**
  * Sample Workspace Projection Service
@@ -264,6 +266,9 @@ class SampleWorkspaceService {
                 isGate,
                 isDerived,
                 derivedFrom: isDerived ? 'TEXTURE' : null,
+                // #525: the latest self-review flag (simple-mode labs only), shown next to the status.
+                selfReview: (() => { try { const h = typeof item.history === 'string' ? JSON.parse(item.history) : item.history;
+                    return Array.isArray(h) ? [...h].reverse().find(e => e?.action === 'SELF_REVIEW') || null : null; } catch { return null; } })(),
                 status: item.status,
                 priority: item.priority || sample.priority || 'NORMAL',
                 assignedTo: item.assignedTo,
@@ -339,7 +344,8 @@ class SampleWorkspaceService {
         if (activeRevision && activeRevision.lines && activeRevision.lines.length > 0) {
             orderLines = activeRevision.lines.map(line => {
                 const meta = analysisMap[line.analysis] || { name: line.analysis, category: 'Analytical' };
-                const linkedItem = enrichedWorkItems.find(w => w.analysis === line.analysis);
+                const linkedItem = enrichedWorkItems.find(w => w.analysis === line.analysis && !CLOSED_TASK_STATUSES.has(w.status))
+                    || enrichedWorkItems.find(w => w.analysis === line.analysis);
                 return {
                     id: line.id,
                     analysis: line.analysis,
@@ -355,9 +361,15 @@ class SampleWorkspaceService {
             });
 
             // Detect mismatch between active order lines and active analytical work items
-            const orderAnalyses = activeRevision.lines.map(l => l.analysis).sort();
+            // #520: removed analyses stay as WAIVED (or CANCELLED) work items for
+            // traceability, and cancelled/omitted order lines are no longer asked
+            // for. Neither side counts them, so a reduced order matches its tasks.
+            const orderAnalyses = activeRevision.lines
+                .filter(l => !['CANCELLED', 'OMITTED'].includes(l.status))
+                .map(l => l.analysis).sort();
             const analyticalTasks = enrichedWorkItems
                 .filter(w => !['DRYING', 'PREPARATION', 'ARCHIVING', 'ARCH', 'Archive', 'DISPOSAL', 'DISP', 'Dispose'].includes(w.analysis))
+                .filter(w => !CLOSED_TASK_STATUSES.has(w.status))
                 .map(w => w.analysis)
                 .sort();
 

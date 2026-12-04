@@ -33,6 +33,11 @@ function fixture(count) {
     return owned.get(count);
 }
 
+// #524 adds `closedRecord` to every queue row after the frozen main source;
+// compare the rest of each row unchanged.
+const withoutLaterFields = body => body?.groups ? { ...body, groups: body.groups.map(group => ({ ...group,
+    items: group.items.map(({ closedRecord: _closedRecord, ...row }) => row) })) } : body;
+
 async function withReaders(f, exercise) {
     mockDatabase = f.db;
     await jest.isolateModulesAsync(async () => {
@@ -68,7 +73,7 @@ test('mixed queues preserve the main response for every view, search and deep li
             const expectedBody = query.sampleId && !query.workItemId
                 ? { ...expected.body, target: { sampleId: query.sampleId, status: 'OK' } }
                 : expected.body;
-            expect({ status: actual.status, body: actual.body }).toStrictEqual({ status: expected.status, body: expectedBody });
+            expect({ status: actual.status, body: withoutLaterFields(actual.body) }).toStrictEqual({ status: expected.status, body: expectedBody });
             if (query.view === 'my_work') {
                 const rows = actual.body.groups.flatMap(group => group.items);
                 expect(new Set(rows.map(row => row.editorKind))).toEqual(new Set(['NUMERIC', 'TEXTURE', 'SPECTRAL', 'OPERATIONAL']));
@@ -94,7 +99,7 @@ test('scope denials and different laboratory queues retain the main response', a
         const actor = { ...f.actor, labId: 'OTHER-LAB', role: 'LAB_TECHNICIAN' };
         for (const query of [{}, { workItemId: 'item-0' }, { sampleId: 'sample-0' }]) {
             const expected = await read(main, query, actor), actual = await read(candidate, query, actor);
-            expect({ status: actual.status, body: actual.body }).toStrictEqual({ status: expected.status, body: expected.body });
+            expect({ status: actual.status, body: withoutLaterFields(actual.body) }).toStrictEqual({ status: expected.status, body: expected.body });
             expect(actual.status).toBe(query.workItemId || query.sampleId ? 403 : 200);
             if (actual.status === 200) expect(actual.body.groups).toEqual([]);
         }
@@ -108,7 +113,7 @@ test('a subsequent request observes changed policy instead of reusing an earlier
         try {
             await f.db.labPolicyOverride.update({ where: { id: 'override-results.replicatesRequired' }, data: { value: '1' } });
             const expected = await read(main, { view: 'completed' }), actual = await read(candidate, { view: 'completed' });
-            expect({ status: actual.status, body: actual.body }).toStrictEqual({ status: expected.status, body: expected.body });
+            expect({ status: actual.status, body: withoutLaterFields(actual.body) }).toStrictEqual({ status: expected.status, body: expected.body });
             expect(actual.body.groups.flatMap(group => group.items).find(row => row.workItemId === 'item-5')
                 .sampleReplicates.requiredCount).toBe(1);
         } finally {
@@ -134,7 +139,7 @@ test('optimized queries have substantially lower per-item growth at 20 and 100 i
         await withReaders(f, async ({ main, candidate, read }) => {
             const expected = await read(main, { view: 'my_work' });
             const actual = await read(candidate, { view: 'my_work' });
-            expect({ status: actual.status, body: actual.body }).toStrictEqual({ status: expected.status, body: expected.body });
+            expect({ status: actual.status, body: withoutLaterFields(actual.body) }).toStrictEqual({ status: expected.status, body: expected.body });
             expect(actual.queries).toBeLessThan(expected.queries * 0.6);
             measurements.set(count, { main: expected.queries, optimized: actual.queries });
         });

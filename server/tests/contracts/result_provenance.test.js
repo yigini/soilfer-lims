@@ -16,8 +16,9 @@ describe('WP-31: Result Provenance Tracking', () => {
         for (const analysis of analyses) {
             const item=await prisma.workItem.findUnique({where:{id:`entry-${testSampleId}-${analysis}`}});
             if(item.status==='ACCEPTED')continue;
-            await transitionWorkItem(item.id,'COMPLETED',repeatReviewer,'Reviewed provenance fixture');
-            await require('../../services/submissionStateService').createSubmissionForItems({db:prisma,actor:repeatReviewer,
+            // #525: the analyst completes and submits; the reviewer is another person.
+            await transitionWorkItem(item.id,'COMPLETED',analyst,'Reviewed provenance fixture');
+            await require('../../services/submissionStateService').createSubmissionForItems({db:prisma,actor:analyst,
                 sampleId:testSampleId,type:'PARTIAL',workItemIds:[item.id]});
             const current=await prisma.result.findFirst({where:{sampleId:testSampleId,param:analysis,isCurrent:true}});
             const reviewed=await require('supertest')(require('../../app')).post('/api/work/'+item.id+'/review')

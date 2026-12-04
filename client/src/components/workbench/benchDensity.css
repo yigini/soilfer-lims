@@ -34,3 +34,15 @@
     color: #991b1b !important;
     background: #fef2f2 !important;
 }
+
+/* #524: Inspect gives visible feedback by briefly outlining the inspector. */
+@keyframes sf-inspector-flash {
+    0% { box-shadow: 0 0 0 3px var(--sf-primary); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+.sf-inspector-flash {
+    animation: sf-inspector-flash 1.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+    .sf-inspector-flash { animation-duration: 0.01s; }
+}

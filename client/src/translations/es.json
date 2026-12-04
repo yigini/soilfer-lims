@@ -166,6 +166,18 @@
     "exampleEquipment": "Medidor de pH de demostración",
     "eligibleAnalysesHint": "Códigos de análisis activos para este laboratorio, separados por | o ;. Déjelo vacío si no hay ninguno. Si todavía no existe una asignación, el equipo pasa a ser obligatorio para ese análisis."
   },
+  "selfReview": {
+    "title": "Revisar su propio resultado",
+    "message": "Usted registró o envió este resultado. Su laboratorio trabaja en modo simple, así que puede revisarlo, pero escriba por qué (por ejemplo: «Hoy soy el único analista»). El resultado queda marcado como autorrevisado para que alguien lo compruebe más tarde.",
+    "placeholder": "Por qué revisa su propio resultado",
+    "confirm": "Guardar con motivo",
+    "forbidden": "Otra persona debe revisar este resultado. Usted lo registró o envió.",
+    "flag": "Autorrevisado",
+    "errors": {
+      "SELF_REVIEW_FORBIDDEN": "Necesita otro revisor: usted lo registró o envió.",
+      "SELF_REVIEW_REASON_REQUIRED": "Su propio resultado: escriba por qué lo revisa."
+    }
+  },
   "exchangeAdmin": {
     "systemCategory": "Sistema V2",
     "coreCategory": "Datos básicos V2",
@@ -5608,7 +5620,20 @@
     "valueTitle": "Valor",
     "numericDetermination": "Determinación numérica",
     "acceptItem": "Aceptar elemento",
-    "returnForCorrection": "Devolver para corrección"
+    "returnForCorrection": "Devolver para corrección",
+    "closedAcceptedBy": "Aceptado por {{name}} el {{date}}",
+    "closedAcceptedByName": "Aceptado por {{name}}",
+    "closedSentOn": "Enviado a revisión el {{date}}",
+    "closedRemoved": "Ya no se pide para esta muestra",
+    "closedNoValue": "Sin valor",
+    "closedReason": "Motivo: {{reason}}",
+    "showFinished": "Mostrar terminados ({{count}})",
+    "hideFinished": "Ocultar terminados",
+    "reviewResultsLink": "Revisar resultados",
+    "closedStatusSUBMITTED": "Enviado a revisión",
+    "closedStatusACCEPTED": "Aceptado",
+    "closedStatusWAIVED": "Retirado del pedido",
+    "closedStatusCANCELLED": "Cancelado"
   },
   "preparedLots": {
     "addLot": "Agregar lote",
