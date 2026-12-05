@@ -102,7 +102,9 @@ describe('simple mode: the auditor step is a laboratory setting', () => {
         await prisma.result.updateMany({ where: { sampleId: second }, data: { methodologyId: null } });
         const blocked = await generate(f, second);
         expect([blocked.status, blocked.body.code]).toEqual([409, 'REPORT_METHOD_REQUIRED']);
-        expect(blocked.body.error || blocked.body.message).toContain('Soil pH (1:2.5 Water)');
+        // The certificate names the analysis as the catalogue calls it (#533 renamed it).
+        const phName = (await prisma.analysis.findUnique({ where: { code: 'PH_H2O' } })).name;
+        expect(blocked.body.error || blocked.body.message).toContain(phName);
         expect(await prisma.report.count({ where: { sampleId: second } })).toBe(0);
     });
 
