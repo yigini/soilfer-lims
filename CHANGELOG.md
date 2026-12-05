@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.21.0] - 2026-12-05
+
+### Added
+- Wizard analyses box, "Assigned to" on Samples, and SoilFER analysis catalogue update (`install_catalogue_527.js`) (#533).
+- Simple mode: pH reference check by distance (within 0.3 pH units) and auditor step as a per-lab setting (#536).
+- Certificate extras: accreditation, texture class, uncertainty, and client language (#538, closes #478).
+
+### Changed
+- Setup wizard: Next on finished steps and "everyone signed in" waits for invites (#539).
+
+### Fixed
+- Five reported bug fixes: self-review, false discrepancy, finished rows, instrument list, and sample names (#532).
+- Wave 1 audit fixes: certificate unit, PDF access, unassessed results, safe restore, spectral delete, shared workbench, and phone menu (#537).
+- Update `dompurify` to 3.5.1 in client lockfile for GHSA-qm7q-q8h9-jg8q and GHSA-hrxw-jjj6-2g2j (#540).
+
 ## [1.20.0] - 2026-12-03
 
 ### Added
