@@ -42,10 +42,10 @@ export default function LabelTest({ labId, labName, done, reload, t }) {
         return () => { cancelAnimationFrame(run); window.removeEventListener('afterprint', finish); };
     }, [printing]);
 
-    const check = async event => {
-        event.preventDefault();
-        const value = scanned.trim();
-        if (!value) return;
+    const check = async (event, typed = scanned) => {
+        event?.preventDefault();
+        const value = typed.trim();
+        if (!value || state === 'saving') return;
         setFailed('');
         if (value !== code) {
             setState('mismatch'); setScanned('');
@@ -102,7 +102,12 @@ export default function LabelTest({ labId, labName, done, reload, t }) {
                 <label className="block font-semibold" htmlFor="label-test-scan">
                     <ScanLine size={16} className="inline mr-1.5 -mt-0.5" aria-hidden="true" />{t('setupWizard.tryIt.scanHere', 'Scan the printed label here')}
                 </label>
-                <input id="label-test-scan" ref={scanBox} value={scanned} onChange={e => { setScanned(e.target.value); if (state === 'mismatch') setState('waiting'); }}
+                <input id="label-test-scan" ref={scanBox} value={scanned} onChange={e => {
+                        const typed = e.target.value;
+                        setScanned(typed); if (state === 'mismatch') setState('waiting');
+                        // Some scanners do not press Enter. A scan that already matches the label is enough.
+                        if (typed.trim() === code) check(null, typed);
+                    }}
                     autoComplete="off" spellCheck={false} className="w-full max-w-sm border border-sf-divider rounded-md px-3 py-2 font-mono bg-white dark:bg-transparent"
                     placeholder={t('setupWizard.tryIt.scanPlaceholder', 'The code appears here when you scan')} />
                 <p className="text-xs text-sf-muted">{t('setupWizard.tryIt.scanHint', 'Most scanners press Enter by themselves. If yours does not, press Enter.')}</p>

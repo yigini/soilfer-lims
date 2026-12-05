@@ -66,9 +66,28 @@ describe('setup wizard screens', () => {
     });
 
     test('a step that is not done offers only to skip it, and says what skipping means', () => {
-        expect(shell).toContain("const notDone = status !== 'ok' && Boolean(step.readinessKey) && !(step.answerIsEnough && status);");
+        expect(shell).toContain("const notDone = status !== 'ok' && Boolean(step.readinessKey) && !(step.answerIsEnough && status) && !waiting;");
         expect(shell).toContain('const showNext = !last && !notDone && !step.ownsNext;');
         expect(shell).toMatch(/showSkip && status === 'block' && step\.skipNote/);
+    });
+
+    test('a page that only waits on invited people offers Next, not "Skip for now"', () => {
+        const vm = require('node:vm');
+        const source = read('components/setup/readinessText.js').replace(/^export /gm, '');
+        const scope = {};
+        vm.runInNewContext(`${source}; this.isWaitingOnSomeoneElse = isWaitingOnSomeoneElse;`, scope);
+        const waiting = scope.isWaitingOnSomeoneElse;
+        expect(waiting({ code: 'PERSON_TESTS', status: 'later', params: { invited: 1 } })).toBe(true);
+        expect(waiting({ code: 'PERSON_TESTS', status: 'later', params: { invited: 0 } })).toBe(false);
+        expect(waiting({ code: 'EVERYONE_SIGNED_IN', status: 'later', params: { count: 4 } })).toBe(true);
+        expect(waiting({ code: 'INSTRUMENTS_ADDED', status: 'later', params: { count: 0 } })).toBe(false);
+        expect(steps).toContain('return open.length > 0 && open.every(isWaitingOnSomeoneElse);');
+        expect(shell).toContain('const waiting = Boolean(readiness.data) && waitsOnOthers(step, readiness.data);');
+    });
+
+    test('a printer test scan that matches is accepted without pressing Enter', () => {
+        expect(labelTest).toContain('if (typed.trim() === code) check(null, typed);');
+        expect(labelTest).toContain("if (!value || state === 'saving') return;");
     });
 
     test('leaving a page with unsaved typing asks first', () => {
