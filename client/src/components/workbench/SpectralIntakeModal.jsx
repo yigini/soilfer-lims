@@ -282,6 +282,10 @@ export default function SpectralIntakeModal({
         if (item.parseError) {
             return { tone: 'text-red-700 bg-red-50 dark:bg-red-950/40 border-red-200', text: t('spectralUi.parseFailed'), eligible: false, reason: item.parseError };
         }
+        if (item.notRequested && dec.decision === 'SKIP') {
+            return { tone: 'text-amber-700 bg-amber-50 dark:bg-amber-950/40 border-amber-200', text: t('spectralWorkflow.notRequestedShort'), eligible: false,
+                reason: t('spectralWorkflow.notRequested', { modality: item.modality === 'MIR' ? 'MIR' : 'Vis-NIR' }) };
+        }
         if (dec.decision === 'SKIP') {
             return { tone: 'text-slate-500 bg-slate-100 dark:bg-slate-800 border-slate-300', text: t('spectralUi.skipped'), eligible: false, reason: t('spectralUi.excluded') };
         }
@@ -317,8 +321,8 @@ export default function SpectralIntakeModal({
                 idempotencyKey,
                 decisions
             };
-            const res = await requestWithSpectralReopen(reopenReason =>
-                axios.post('/api/spectral/batch/commit', { ...payload, reopenReason }), showDialog, t);
+            const res = await requestWithSpectralReopen((reopenReason, { unrequestedReason } = {}) =>
+                axios.post('/api/spectral/batch/commit', { ...payload, reopenReason, unrequestedReason }), showDialog, t);
             if (!res) return;
 
             setCommitReceipt(res.data);
@@ -667,6 +671,28 @@ export default function SpectralIntakeModal({
                                                             <option value="ADD_REPLICATE">{t('spectralUi.addReplicate')}</option>
                                                             <option value="SKIP">{t('spectralUi.skipFile')}</option>
                                                         </select>
+                                                    </div>
+                                                )}
+
+                                                {/* #542: spectroscopy not requested for this sample */}
+                                                {item.notRequested && (
+                                                    <div className="mt-1 pt-1.5 border-t border-dashed border-sf-divider text-[11px]" onClick={e => e.stopPropagation()}>
+                                                        <div className="text-amber-700 dark:text-amber-400 font-semibold">
+                                                            {t('spectralWorkflow.notRequested', { modality: item.modality === 'MIR' ? 'MIR' : 'Vis-NIR' })}
+                                                        </div>
+                                                        {item.canKeepUnrequested ? (
+                                                            <label className="mt-1 flex items-center gap-2 text-sf-text">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={dec.decision !== 'SKIP'}
+                                                                    onChange={(e) => setDecisions({ ...decisions,
+                                                                        [item.id]: { ...dec, decision: e.target.checked ? (item.duplicateType === 'REPLICATE_EXISTS' ? 'REPLACE' : 'PROCEED') : 'SKIP' } })}
+                                                                />
+                                                                {t('spectralWorkflow.keepUnrequested')}
+                                                            </label>
+                                                        ) : (
+                                                            <div className="mt-0.5 text-sf-muted">{t('spectralWorkflow.askManager')}</div>
+                                                        )}
                                                     </div>
                                                 )}
                                             </div>

@@ -822,7 +822,24 @@
     "receiptCounts": "{count} espectros registrados; {failed} falharam.",
     "retryFailed": "Revisar e tentar novamente as entradas restantes",
     "physicalQuantityYAxis": "Grandeza física (eixo Y)",
-    "physicalQuantityHelp": "A grandeza física é o que os valores espectrais medem no eixo Y. Escolha a grandeza indicada na exportação do seu instrumento. Esta escolha aplica-se a todos os espectros do ficheiro."
+    "physicalQuantityHelp": "A grandeza física é o que os valores espectrais medem no eixo Y. Escolha a grandeza indicada na exportação do seu instrumento. Esta escolha aplica-se a todos os espectros do ficheiro.",
+    "notRequestedShort": "Não solicitada",
+    "notRequested": "A espectroscopia ({modality}) não foi solicitada para esta amostra.",
+    "askManager": "Só o gestor do laboratório pode adicioná-la. Este ficheiro será ignorado.",
+    "keepUnrequested": "Adicionar a análise e manter este espectro",
+    "unrequestedTitle": "Espectroscopia não solicitada",
+    "unrequestedMessage": "A espectroscopia não foi solicitada para {samples}. Indique um motivo para adicionar a análise ao pedido e manter o espectro. O espectro fica Pendente até ser ligado à análise.",
+    "unrequestedConfirm": "Adicionar análise e manter",
+    "linkingFilterAll": "Ligados ou não",
+    "linkingFilterUnlinked": "Não ligados a uma análise",
+    "notLinked": "Não ligado",
+    "notLinkedHelp": "Este espectro ainda não faz parte de nenhuma análise. Ligue-o quando a análise de espectroscopia estiver atribuída.",
+    "linkToAnalysis": "Ligar à sua análise",
+    "linkedTitle": "Espectro ligado",
+    "linkedMessage": "O espectro faz agora parte da análise de espectroscopia de {sample}.",
+    "linkFailedTitle": "Não foi possível ligar o espectro",
+    "unlinkedAfterAdd": "{count} espectro(s) já carregado(s) para esta amostra podem entrar na nova análise de espectroscopia. Atribua a análise, abra a Biblioteca espectral, escolha \"Não ligados a uma análise\" e use \"Ligar à sua análise\".",
+    "unlinkedAfterAddTitle": "Há espectros anteriores para ligar"
   },
   "numbers": {
     "ambiguous": "Esclareça o separador decimal ou de milhares.",
@@ -3762,7 +3779,8 @@
       "report_missingMethod": "Resultado sem método registado",
       "report_samplingByLab": "O laboratório colhe as amostras",
       "qc_simpleReferencePhMaxDifference": "Amostra de referência para pH: distância permitida ao valor conhecido",
-      "workflow_simpleAuditorOk": "OK do auditor antes do relatório (versão simples)"
+      "workflow_simpleAuditorOk": "OK do auditor antes do relatório (versão simples)",
+      "spectral_refuseUnrequested": "Recusar espectros não solicitados"
     },
     "title": "Políticas",
     "yes": "Sim",
@@ -3909,7 +3927,8 @@
       "report_missingMethod": "Bloquear: não é possível emitir um certificado enquanto um resultado não tiver método registado. Avisar: é emitido com um aviso.",
       "report_samplingByLab": "Não (habitual): os certificados dizem que os dados de amostragem vieram do cliente. Sim: dizem que o laboratório colheu a amostra.",
       "qc_simpleReferencePhMaxDifference": "Na versão simples, uma leitura de referência de pH passa quando não se afasta mais do que estas unidades de pH do valor conhecido. O pH não é avaliado por percentagem.",
-      "workflow_simpleAuditorOk": "Ligado: nenhum relatório é feito até o auditor dizer sim, e a configuração pede um auditor. Desligado: a aprovação do gerente é final e cada certificado diz que não foi auditado."
+      "workflow_simpleAuditorOk": "Ligado: nenhum relatório é feito até o auditor dizer sim, e a configuração pede um auditor. Desligado: a aprovação do gerente é final e cada certificado diz que não foi auditado.",
+      "spectral_refuseUnrequested": "Ligado: um espectro de uma amostra sem espectroscopia no pedido é recusado aos técnicos, e um gestor tem de indicar um motivo (a análise é então adicionada). Desligado: o espectro é guardado e fica à espera, sem ligação a nenhuma análise, até alguém o ligar."
     },
     "criticality": {
       "CRITICAL": "Crítico",
@@ -6677,5 +6696,12 @@
       "OVERRIDE_APPROVED": "O valor estava fora do intervalo possível e o gerente permitiu."
     },
     "referenceDiff": "Amostra de referência: valor conhecido {expected}, marcou {measured} (a {difference}). Anotado por {name}."
+  },
+  "assignmentRefused": {
+    "NOT_ACCEPTED": "Esta amostra ainda não foi aceite.",
+    "ON_HOLD": "Esta amostra está suspensa.",
+    "APPROVED": "Esta amostra já foi aprovada; use uma emenda.",
+    "SUBMITTED_FULL": "Todo o trabalho desta amostra já foi submetido. Adicione a análise à amostra para a reabrir.",
+    "CLOSED": "Esta amostra está fechada ou rejeitada."
   }
 }

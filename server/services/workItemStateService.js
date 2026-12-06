@@ -10,6 +10,15 @@ const INTAKE_ACTION = Symbol('authorized intake work action');
 const CANCELLABLE = Object.freeze(['NOT_ASSIGNED', 'ASSIGNED', 'IN_PROGRESS', 'ON_HOLD']);
 const CANCELLATION_CODES = Object.freeze({ cancelForIntakeUndo: 'INTAKE_UNDONE', cancelForIntakeRejection: 'INTAKE_REJECTED' });
 
+// #542: the message names the real reason a sample cannot take an assignment.
+function notAssignableReason(state) {
+    if (state === 'ON_HOLD') return ['This sample is on hold.', 'ON_HOLD'];
+    if (state === 'APPROVED') return ['This sample is already approved; use an amendment.', 'APPROVED'];
+    if (state === 'SUBMITTED_FULL') return ['All work on this sample is already submitted. Add the analysis to the sample to reopen it.', 'SUBMITTED_FULL'];
+    if (['ARCHIVED', 'DISPOSED', 'CANCELLED', 'RECEIVED_REJECTED'].includes(state)) return ['This sample is closed or rejected.', 'CLOSED'];
+    return ['This sample has not been accepted yet.', 'NOT_ACCEPTED'];
+}
+
 async function hasIntakeEvidence(tx, item) {
     return Boolean(item.batchId || item.result?.trim() || await tx.result.count({ where: { sampleId: item.sampleId, param: item.analysis } }) ||
         await tx.spectralData.count({ where: { OR: [{ workItemId: item.id }, { sampleId: item.sampleId, workItemId: null }] } }) ||
@@ -169,8 +178,11 @@ async function transitionWorkItem(workItemId, requestedStatus, actor, reason = n
             // capability. Draft reverts and same-state edits are not assignments.
             if (assignment && current !== 'CANCELLED') {
                 // Wave 1 #11: analyses still waiting on a partly submitted sample can be assigned.
-                if (!['ACCEPTED', 'PROCESSING', 'SUBMITTED_PARTIAL'].includes(workflow.normalizeSampleState(sample.status))) {
-                    throw new TransitionError('Accept the sample before assignment.', 409, 'SAMPLE_NOT_ASSIGNABLE');
+                const sampleState = workflow.normalizeSampleState(sample.status);
+                if (!['ACCEPTED', 'PROCESSING', 'SUBMITTED_PARTIAL'].includes(sampleState)) {
+                    // #542: say the real reason the sample cannot take an assignment.
+                    const [message, reason] = notAssignableReason(sampleState);
+                    throw new TransitionError(message, 409, 'SAMPLE_NOT_ASSIGNABLE', { reason, sampleStatus: sampleState });
                 }
                 await require('./sampleHoldService').assertNotHeld(client, sample);
             }

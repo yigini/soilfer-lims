@@ -1,5 +1,5 @@
 const { cleanupWorkflowFixtures } = require("../helpers/workflowFixtures");
-const { createSampleFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, requestSpectroscopyFixture } = require('../helpers/workflowFixtures');
 const request = require('supertest');
 const app = require('../../app');
 const prisma = require('../../prisma');
@@ -61,6 +61,7 @@ describe('Spectral Library Stage D: Quality Control Worth the Name (SL-17 to SL-
                 receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE'
             }
         });
+        await requestSpectroscopyFixture(prisma, sampleGtmId);
     });
 
     afterAll(async () => {

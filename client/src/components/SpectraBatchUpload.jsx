@@ -361,8 +361,9 @@ const SpectraBatchUpload = ({
                 formData.append('quantity', quantity);
             }
 
-            const res = await requestWithSpectralReopen(reopenReason => {
+            const res = await requestWithSpectralReopen((reopenReason, { unrequestedReason } = {}) => {
                 if (reopenReason) formData.set('reopenReason', reopenReason);
+                if (unrequestedReason) formData.set('unrequestedReason', unrequestedReason);
                 return axios.post('/api/spectral/batch', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
             }, showDialog, t);
             if (!res) return;

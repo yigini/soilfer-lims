@@ -1760,7 +1760,8 @@
       "report_missingMethod": "Resultado sem método registado",
       "report_samplingByLab": "O laboratório colhe as amostras",
       "qc_simpleReferencePhMaxDifference": "Amostra de referência para pH: distância permitida ao valor conhecido",
-      "workflow_simpleAuditorOk": "OK do auditor antes do relatório (versão simples)"
+      "workflow_simpleAuditorOk": "OK do auditor antes do relatório (versão simples)",
+      "spectral_refuseUnrequested": "Recusar espectros não solicitados"
     },
     "title": "Políticas",
     "yes": "Sim",
@@ -1907,7 +1908,8 @@
       "report_missingMethod": "Bloquear: não é possível emitir um certificado enquanto um resultado não tiver método registado. Avisar: é emitido com um aviso.",
       "report_samplingByLab": "Não (habitual): os certificados dizem que os dados de amostragem vieram do cliente. Sim: dizem que o laboratório colheu a amostra.",
       "qc_simpleReferencePhMaxDifference": "Na versão simples, uma leitura de referência de pH passa quando não se afasta mais do que estas unidades de pH do valor conhecido. O pH não é avaliado por percentagem.",
-      "workflow_simpleAuditorOk": "Ligado: nenhum relatório é feito até o auditor dizer sim, e a configuração pede um auditor. Desligado: a aprovação do gerente é final e cada certificado diz que não foi auditado."
+      "workflow_simpleAuditorOk": "Ligado: nenhum relatório é feito até o auditor dizer sim, e a configuração pede um auditor. Desligado: a aprovação do gerente é final e cada certificado diz que não foi auditado.",
+      "spectral_refuseUnrequested": "Ligado: um espectro de uma amostra sem espectroscopia no pedido é recusado aos técnicos, e um gestor tem de indicar um motivo (a análise é então adicionada). Desligado: o espectro é guardado e fica à espera, sem ligação a nenhuma análise, até alguém o ligar."
     },
     "criticality": {
       "CRITICAL": "Crítico",

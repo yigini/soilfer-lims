@@ -1,5 +1,5 @@
 const { cleanupWorkflowFixtures } = require("../helpers/workflowFixtures");
-const { createSampleFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, requestSpectroscopyFixture } = require('../helpers/workflowFixtures');
 const request = require('supertest');
 const app = require('../../app');
 const prisma = require('../../prisma');
@@ -36,6 +36,7 @@ describe('Spectral Library Stage A (SL-01 to SL-05)', () => {
                 receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE'
             }
         });
+        await requestSpectroscopyFixture(prisma, sampleGtmId);
 
         // Create sample in MOZ
         sampleMozId = 'TEST-SPEC-SMP-MOZ-01';

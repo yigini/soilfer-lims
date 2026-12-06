@@ -153,6 +153,10 @@ async function prepareReview(tx, expected, actor, { action, reopenReason, prefli
             400, 'SPECTRAL_QUANTITY_REQUIRED'
         );
     }
+    if (action === 'APPROVE' && !scan.workItemId && require('./spectralRequestService').isUnrequested(scan)) {
+        throw new rules.TransitionError('This spectrum was not requested. Link it to its spectroscopy analysis before approving.',
+            409, 'SPECTRA_LINK_REQUIRED');
+    }
     const status = action === 'UNDO' ? 'VALIDATED' : action === 'APPROVE' ? 'APPROVED' : 'REJECTED';
     // Review never infers a WorkItem association from sample/modality matching.
     const expectedItem = scan.workItemId ? await tx.workItem.findUnique({ where: { id: scan.workItemId } }) : null;

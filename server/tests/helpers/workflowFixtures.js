@@ -32,6 +32,13 @@ async function createWorkItemsFixture(db, { data }) {
     });
 }
 
+// #542: library-style upload fixtures need spectroscopy on the sample's order.
+// Closed items mark it as requested without giving the upload an open item to complete.
+async function requestSpectroscopyFixture(db, sampleId, { status = 'COMPLETED', assignedLab = 'LAB-GTM' } = {}) {
+    return createWorkItemsFixture(db, { data: ['SPEC_VIS_NIR', 'SPEC_MIR'].map(analysis => ({
+        id: `${sampleId}-REQ-${analysis}`, sampleId, assignedLab, analysis, status })) });
+}
+
 // Isolated route rehearsals use actual users and normal JWT/session validation.
 async function createAuthTokenFixture(db, role = 'SUPER_ADMIN', labId = 'LAB-GTM', countries = ['GTM'], projects = ['SOILFER-US']) {
     if (process.env.NODE_ENV !== 'test') throw new Error('Authentication fixtures are test-only.');
@@ -106,6 +113,8 @@ async function cleanupWorkflowFixtures(db, entity, ids, { single = false } = {})
     const removableIds = explicitIds.filter(id => !retainedIds.has(id));
     if (retainedIds.size && !removableIds.length) return { count: 0, retainedIds: [...retainedIds] };
     if (entity === 'sample') {
+        // #542: spectroscopy request fixtures go with their sample.
+        await db.workItem.deleteMany({ where: { id: { in: removableIds.flatMap(id => [`${id}-REQ-SPEC_VIS_NIR`, `${id}-REQ-SPEC_MIR`]) } } });
         return single && removableIds.length ? db.sample.delete({ where: { id: removableIds[0] } })
             : db.sample.deleteMany({ where: { id: { in: removableIds } } });
     }
@@ -121,5 +130,5 @@ async function defaultMethodologyId(db, analysis) {
     return row.id;
 }
 
-module.exports = { createSampleFixture, createWorkItemFixture, createSamplesFixture, createWorkItemsFixture, createAuthTokenFixture, cleanupWorkflowFixtures,
+module.exports = { requestSpectroscopyFixture, createSampleFixture, createWorkItemFixture, createSamplesFixture, createWorkItemsFixture, createAuthTokenFixture, cleanupWorkflowFixtures,
     defaultMethodologyId };

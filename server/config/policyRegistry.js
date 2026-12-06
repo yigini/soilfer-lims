@@ -173,6 +173,9 @@ key('workflow.mode', 'enum', 'ADVANCED', 'ADVANCED', 'ADVANCED',
 // YY, 3 Dec 2026: a simple-version laboratory may work without the auditor's OK. Then the
 // manager's approval is final and its certificates say they were not audited.
 key('workflow.simpleAuditorOk', 'boolean', true, true, true, { scope: 'LAB', help: 'policies.help.workflow_simpleAuditorOk' });
+// #542: refuse spectra for samples with no spectroscopy on the order. Off for labs that
+// build a spectral library without ordering the analysis; scans still wait unlinked.
+key('spectral.refuseUnrequested', 'boolean', true, true, true, { scope: 'LAB', help: 'policies.help.spectral_refuseUnrequested' });
 key('pt.zScoreLimits', 'ptZScoreLimits', { questionable: 2, unsatisfactory: 3 }, undefined, undefined,
     { scope: 'LAB', analysisOverridesAll: true });
 

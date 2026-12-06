@@ -822,7 +822,24 @@
     "receiptCounts": "{count} spectres enregistrés ; {failed} échecs.",
     "retryFailed": "Vérifier et réessayer les entrées restantes",
     "physicalQuantityYAxis": "Grandeur physique (axe Y)",
-    "physicalQuantityHelp": "La grandeur physique est ce que mesurent les valeurs spectrales sur l'axe Y. Choisissez la grandeur indiquée dans l'export de votre instrument. Ce choix s'applique à tous les spectres du fichier."
+    "physicalQuantityHelp": "La grandeur physique est ce que mesurent les valeurs spectrales sur l'axe Y. Choisissez la grandeur indiquée dans l'export de votre instrument. Ce choix s'applique à tous les spectres du fichier.",
+    "notRequestedShort": "Non demandée",
+    "notRequested": "La spectroscopie ({modality}) n'est pas demandée pour cet échantillon.",
+    "askManager": "Seul le responsable du laboratoire peut l’ajouter. Ce fichier sera ignoré.",
+    "keepUnrequested": "Ajouter l'analyse et garder ce spectre",
+    "unrequestedTitle": "Spectroscopie non demandée",
+    "unrequestedMessage": "La spectroscopie n'est pas demandée pour {samples}. Indiquez une raison pour ajouter l'analyse à la commande et garder le spectre. Le spectre reste En attente jusqu'à ce qu'il soit lié à l'analyse.",
+    "unrequestedConfirm": "Ajouter l'analyse et garder",
+    "linkingFilterAll": "Liés ou non",
+    "linkingFilterUnlinked": "Non liés à une analyse",
+    "notLinked": "Non lié",
+    "notLinkedHelp": "Ce spectre ne fait encore partie d'aucune analyse. Liez-le une fois l'analyse de spectroscopie attribuée.",
+    "linkToAnalysis": "Lier à son analyse",
+    "linkedTitle": "Spectre lié",
+    "linkedMessage": "Le spectre fait maintenant partie de l'analyse de spectroscopie de {sample}.",
+    "linkFailedTitle": "Impossible de lier le spectre",
+    "unlinkedAfterAdd": "{count} spectre(s) déjà téléversé(s) pour cet échantillon peuvent rejoindre la nouvelle analyse de spectroscopie. Attribuez l'analyse, puis ouvrez la Bibliothèque spectrale, choisissez « Non liés à une analyse » et utilisez « Lier à son analyse ».",
+    "unlinkedAfterAddTitle": "Des spectres existants peuvent être liés"
   },
   "numbers": {
     "ambiguous": "Précisez le séparateur décimal ou de milliers.",
@@ -3762,7 +3779,8 @@
       "report_missingMethod": "Résultat sans méthode enregistrée",
       "report_samplingByLab": "Le laboratoire prélève lui-même les échantillons",
       "qc_simpleReferencePhMaxDifference": "Échantillon de référence pour le pH : écart autorisé par rapport à la valeur connue",
-      "workflow_simpleAuditorOk": "Accord de l'auditeur avant le rapport (version simple)"
+      "workflow_simpleAuditorOk": "Accord de l'auditeur avant le rapport (version simple)",
+      "spectral_refuseUnrequested": "Refuser les spectres non demandés"
     },
     "title": "Politiques",
     "yes": "Oui",
@@ -3909,7 +3927,8 @@
       "report_missingMethod": "Bloquer : aucun certificat ne peut être émis tant qu’un résultat n’a pas de méthode enregistrée. Avertir : il est émis avec un avertissement.",
       "report_samplingByLab": "Non (habituel) : les certificats indiquent que les informations de prélèvement viennent du client. Oui : ils indiquent que le laboratoire a prélevé l’échantillon.",
       "qc_simpleReferencePhMaxDifference": "Dans la version simple, une lecture de référence du pH est acceptée lorsqu'elle ne s'écarte pas de plus de ce nombre d'unités pH de la valeur connue. Le pH n'est pas jugé en pourcentage.",
-      "workflow_simpleAuditorOk": "Activé : aucun rapport n'est fait tant que l'auditeur n'a pas dit oui, et la configuration demande un auditeur. Désactivé : l'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité."
+      "workflow_simpleAuditorOk": "Activé : aucun rapport n'est fait tant que l'auditeur n'a pas dit oui, et la configuration demande un auditeur. Désactivé : l'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité.",
+      "spectral_refuseUnrequested": "Activé : un spectre pour un échantillon sans spectroscopie dans la commande est refusé aux techniciens, et un responsable doit donner une raison (l'analyse est alors ajoutée). Désactivé : le spectre est enregistré et attend, sans lien avec une analyse, jusqu'à ce que quelqu'un le lie."
     },
     "criticality": {
       "CRITICAL": "Critique",
@@ -6677,5 +6696,12 @@
       "OVERRIDE_APPROVED": "La valeur était en dehors de la plage possible et le responsable l'a autorisée."
     },
     "referenceDiff": "Échantillon de référence : valeur connue {expected}, lu {measured} (écart de {difference}). Noté par {name}."
+  },
+  "assignmentRefused": {
+    "NOT_ACCEPTED": "Cet échantillon n'a pas encore été accepté.",
+    "ON_HOLD": "Cet échantillon est en attente (suspendu).",
+    "APPROVED": "Cet échantillon est déjà approuvé ; utilisez un amendement.",
+    "SUBMITTED_FULL": "Tout le travail sur cet échantillon est déjà soumis. Ajoutez l'analyse à l'échantillon pour le rouvrir.",
+    "CLOSED": "Cet échantillon est clos ou rejeté."
   }
 }

@@ -4,6 +4,7 @@ import axios from 'axios';
 import { X, Droplet, CheckCircle, AlertTriangle, Plus, Search, Trash2, Info, Layers } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useDialog } from '../../context/DialogContext';
 import InfoTooltip from '../common/InfoTooltip';
 
 const AnalysisUpdateModal = ({ sample, isOpen, onClose, onUpdateSuccess }) => {
@@ -19,6 +20,7 @@ const AnalysisUpdateModal = ({ sample, isOpen, onClose, onUpdateSuccess }) => {
     const getAnalysisDisplayName = useAnalysisNames();
     const { token } = useAuth();
     const { t } = useLanguage();
+    const { showDialog } = useDialog();
     const [loading, setLoading] = useState(false);
     const [groups, setGroups] = useState([]);
     const [allAnalyses, setAllAnalyses] = useState([]);
@@ -118,7 +120,7 @@ const AnalysisUpdateModal = ({ sample, isOpen, onClose, onUpdateSuccess }) => {
         setLoading(true);
         setError(null);
         try {
-            await axios.put(`/api/samples/${sample.id}/analyses`, {
+            const response = await axios.put(`/api/samples/${sample.id}/analyses`, {
                 analyses: currentAnalyses,
                 analysisGroupIds: selectedGroup ? [selectedGroup] : [],
                 reason: reason.trim() || undefined
@@ -127,6 +129,12 @@ const AnalysisUpdateModal = ({ sample, isOpen, onClose, onUpdateSuccess }) => {
             });
             onUpdateSuccess();
             onClose();
+            // #542: scans already on this sample can join the newly added spectroscopy.
+            const unlinked = response?.data?.unlinkedScans || [];
+            if (unlinked.length) {
+                showDialog({ type: 'info', title: t('spectralWorkflow.unlinkedAfterAddTitle'),
+                    message: t('spectralWorkflow.unlinkedAfterAdd', { count: unlinked.length }) });
+            }
         } catch (e) {
             setError(e.response?.data?.error || e.message);
         } finally {

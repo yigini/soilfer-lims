@@ -822,7 +822,24 @@
     "receiptCounts": "Se registraron {count} espectros; {failed} fallaron.",
     "retryFailed": "Revisar y reintentar las entradas restantes",
     "physicalQuantityYAxis": "Magnitud física (eje Y)",
-    "physicalQuantityHelp": "La magnitud física es lo que miden los valores espectrales en el eje Y. Elija la magnitud indicada en la exportación de su instrumento. Esta elección se aplica a todos los espectros del archivo."
+    "physicalQuantityHelp": "La magnitud física es lo que miden los valores espectrales en el eje Y. Elija la magnitud indicada en la exportación de su instrumento. Esta elección se aplica a todos los espectros del archivo.",
+    "notRequestedShort": "No solicitada",
+    "notRequested": "La espectroscopía ({modality}) no está solicitada para esta muestra.",
+    "askManager": "Solo el responsable del laboratorio puede añadirla. Este archivo se omitirá.",
+    "keepUnrequested": "Añadir el análisis y conservar este espectro",
+    "unrequestedTitle": "Espectroscopía no solicitada",
+    "unrequestedMessage": "La espectroscopía no está solicitada para {samples}. Indique un motivo para añadir el análisis al pedido y conservar el espectro. El espectro queda Pendiente hasta que se vincule al análisis.",
+    "unrequestedConfirm": "Añadir análisis y conservar",
+    "linkingFilterAll": "Vinculados o no",
+    "linkingFilterUnlinked": "No vinculados a un análisis",
+    "notLinked": "No vinculado",
+    "notLinkedHelp": "Este espectro aún no forma parte de ningún análisis. Vincúlelo cuando el análisis de espectroscopía esté asignado.",
+    "linkToAnalysis": "Vincular a su análisis",
+    "linkedTitle": "Espectro vinculado",
+    "linkedMessage": "El espectro ahora forma parte del análisis de espectroscopía de {sample}.",
+    "linkFailedTitle": "No se pudo vincular el espectro",
+    "unlinkedAfterAdd": "{count} espectro(s) ya cargado(s) para esta muestra pueden unirse al nuevo análisis de espectroscopía. Asigne el análisis, abra la Biblioteca espectral, elija \"No vinculados a un análisis\" y use \"Vincular a su análisis\".",
+    "unlinkedAfterAddTitle": "Hay espectros anteriores para vincular"
   },
   "numbers": {
     "ambiguous": "Aclare el separador decimal o de miles.",
@@ -3762,7 +3779,8 @@
       "report_missingMethod": "Resultado sin método registrado",
       "report_samplingByLab": "El laboratorio toma las muestras",
       "qc_simpleReferencePhMaxDifference": "Muestra de referencia para pH: distancia permitida al valor conocido",
-      "workflow_simpleAuditorOk": "Visto bueno del auditor antes del informe (versión sencilla)"
+      "workflow_simpleAuditorOk": "Visto bueno del auditor antes del informe (versión sencilla)",
+      "spectral_refuseUnrequested": "Rechazar espectros no solicitados"
     },
     "title": "Políticas",
     "yes": "Sí",
@@ -3909,7 +3927,8 @@
       "report_missingMethod": "Bloquear: no se puede emitir un certificado mientras un resultado no tenga método registrado. Advertir: se emite con una advertencia.",
       "report_samplingByLab": "No (lo habitual): los certificados dicen que los datos de muestreo vienen del cliente. Sí: dicen que el laboratorio tomó la muestra.",
       "qc_simpleReferencePhMaxDifference": "En la versión sencilla, una lectura de referencia de pH pasa cuando no se aleja más de estas unidades de pH del valor conocido. El pH no se juzga con un porcentaje.",
-      "workflow_simpleAuditorOk": "Activado: no se hace ningún informe hasta que el auditor diga que sí, y la configuración pide un auditor. Desactivado: la aprobación del responsable es definitiva y cada certificado dice que no fue auditado."
+      "workflow_simpleAuditorOk": "Activado: no se hace ningún informe hasta que el auditor diga que sí, y la configuración pide un auditor. Desactivado: la aprobación del responsable es definitiva y cada certificado dice que no fue auditado.",
+      "spectral_refuseUnrequested": "Activado: un espectro de una muestra sin espectroscopía en el pedido se rechaza a los técnicos, y un responsable debe indicar un motivo (entonces se añade el análisis). Desactivado: el espectro se guarda y queda en espera, sin vínculo con ningún análisis, hasta que alguien lo vincule."
     },
     "criticality": {
       "CRITICAL": "Crítico",
@@ -6677,5 +6696,12 @@
       "OVERRIDE_APPROVED": "El valor estaba fuera del rango posible y el responsable lo permitió."
     },
     "referenceDiff": "Muestra de referencia: valor conocido {expected}, marcó {measured} (a {difference}). Anotado por {name}."
+  },
+  "assignmentRefused": {
+    "NOT_ACCEPTED": "Esta muestra aún no ha sido aceptada.",
+    "ON_HOLD": "Esta muestra está en espera.",
+    "APPROVED": "Esta muestra ya está aprobada; use una enmienda.",
+    "SUBMITTED_FULL": "Todo el trabajo de esta muestra ya está enviado. Añada el análisis a la muestra para reabrirla.",
+    "CLOSED": "Esta muestra está cerrada o rechazada."
   }
 }
