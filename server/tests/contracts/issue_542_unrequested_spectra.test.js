@@ -130,8 +130,7 @@ test('adding spectroscopy to a sample with an unlinked scan reports the scan for
 });
 
 test('adding an analysis after a first submission is audited', async () => {
-    const sample = await sampleWithout();
-    await db.$executeRawUnsafe('UPDATE "Sample" SET status = ? WHERE id = ?', 'SUBMITTED_PARTIAL', sample.id);
+    const sample = await sampleWithout('SUBMITTED_PARTIAL');
     const response = await request(app).put(`/api/samples/${sample.id}/analyses`).set('Authorization', `Bearer ${managerToken}`)
         .send({ analyses: [measured, 'SPEC_VIS_NIR'], reason: 'Forgotten analysis' });
     expect(response.status).toBe(200);

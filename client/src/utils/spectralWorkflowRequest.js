@@ -20,7 +20,9 @@ export async function requestWithSpectralReopen(send, showDialog, t) {
     let reopenReason;
     let unrequestedReason;
     for (let attempt = 0; attempt < 3; attempt++) {
-        try { return await send(reopenReason, { unrequestedReason }); }
+        // Only the reasons actually supplied travel; a first try sends none.
+        const args = unrequestedReason ? [reopenReason, { unrequestedReason }] : reopenReason ? [reopenReason] : [];
+        try { return await send(...args); }
         catch (error) {
             const code = error.response?.status === 409 ? error.response?.data?.code : null;
             if (code === 'WORKITEM_REOPEN_REQUIRED' && !reopenReason) {
