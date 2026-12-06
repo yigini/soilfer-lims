@@ -8,6 +8,7 @@ const path = require('path');
 const { broadcastToLab } = require('../wsServer');
 const scopeGuard = require('../utils/scopeGuard');
 const spectralState = require('../services/spectralWorkItemStateService');
+const spectralRequest = require('../services/spectralRequestService');
 const stateRules = require('../services/workflowStateRules');
 
 const UPLOADS_SPECTRA_DIR = path.join(require('../utils/uploadFiles').uploadsRoot(), 'spectra');
@@ -96,7 +97,7 @@ async function canReadLegacyManifest(user, manifest, decisions) {
 
 exports.getLibrary = async (req, res) => {
     try {
-        const { status, modality, qcStatus, search, sampleId, page, limit, includeSuperseded } = req.query;
+        const { status, modality, qcStatus, search, sampleId, page, limit, includeSuperseded, unlinked } = req.query;
         const user = req.user;
 
         // Build the query conditions
@@ -118,6 +119,11 @@ exports.getLibrary = async (req, res) => {
         // Add modality filter
         if (modality) {
             andConditions.push({ modality: modality.toUpperCase() });
+        }
+
+        // #542: sample scans not linked to any analysis (old data included).
+        if (unlinked === 'true') {
+            andConditions.push({ workItemId: null }, { sampleId: { not: null } }, { OR: [{ scanType: null }, { scanType: { not: 'CONTROL' } }] });
         }
 
         // Add QC status filter
@@ -227,7 +233,9 @@ exports.getLibrary = async (req, res) => {
                 replicateNo: true,
                 isCurrent: true,
                 supersedes: true,
-                supersededBy: true
+                supersededBy: true,
+                workItemId: true,
+                scanType: true
             }
         };
 
@@ -593,17 +601,13 @@ exports.previewBatch = async (req, res) => {
             let matchedWorkItem = null;
             if (contextWorkItem) {
                 matchedWorkItem = contextWorkItem;
-            } else if (matchedSample && matchedSample.workItems) {
-                const mMod = (parsed.modality || effectiveModality || 'NIR').toUpperCase();
-                const spectralItems = matchedSample.workItems.filter(w =>
-                    w.duplicateOf == null && !['COMPLETED', 'ACCEPTED', 'SUBMITTED', 'WAIVED'].includes(w.status)
-                );
-                matchedWorkItem = spectralItems.find(w => {
-                    const wa = (w.analysis || '').toUpperCase();
-                    if (mMod === 'MIR') return wa === 'SPEC_MIR' || wa === 'SPEC_FTIR' || wa.includes('MIR') || wa.includes('FTIR');
-                    if (mMod === 'NIR') return wa === 'SPEC_VIS_NIR' || wa === 'SPEC_NIR' || wa.includes('NIR') || wa.includes('VIS-NIR');
-                    return false;
-                }) || null;
+            }
+            // #542: a sample scan needs a requested spectroscopy analysis of its modality.
+            let notRequested = false;
+            if (!contextWorkItem && matchedSample) {
+                const request = spectralRequest.findRequest(matchedSample.workItems, parsed.modality || effectiveModality);
+                matchedWorkItem = request.openItem;
+                notRequested = !request.requested;
             }
 
             // Check duplicates
@@ -642,6 +646,8 @@ exports.previewBatch = async (req, res) => {
                 duplicateReason = `Replicate 1 already exists for this sample (Scan: ${duplicateByReplicate.id})`;
                 duplicateScanId = duplicateByReplicate.id;
             }
+            // A manager can still choose to keep an unrequested scan with a reason.
+            if (notRequested) suggestedAction = 'SKIP';
 
             // Operational prerequisites check
             let operationalBlocked = false;
@@ -694,6 +700,9 @@ exports.previewBatch = async (req, res) => {
                 duplicateScanId,
                 operationalBlocked,
                 operationalReason,
+                notRequested,
+                notRequestedReason: notRequested ? spectralRequest.notRequestedMessage(parsed.modality || effectiveModality) : null,
+                canKeepUnrequested: notRequested ? spectralRequest.canKeepUnrequested(user) : undefined,
                 suggestedAction
             });
         }
@@ -835,6 +844,30 @@ exports.commitBatch = async (req, res) => {
             }
         }
 
+        // #542: a manager keeping a scan nobody requested must give a reason first.
+        const unrequestedNeedingReason = [];
+        if (spectralRequest.canKeepUnrequested(user)) {
+            for (const item of manifest.items) {
+                const key = entryKey(item);
+                if (item.parseError || Object.hasOwn(committedEntries, key) || Object.hasOwn(settledEntries, key)) continue;
+                const decisionObj = decisions[item.id] || decisions[item.filename] || {};
+                if ((decisionObj.decision || item.suggestedAction || 'PROCEED') === 'SKIP') continue;
+                if (decisionObj.targetWorkItemId || item.targetWorkItemId || item.matchedWorkItem?.id) continue;
+                const sampleId = decisionObj.sampleId || item.sampleId || item.matchedSample?.id;
+                if (!sampleId) continue;
+                const sample = await prisma.sample.findUnique({ where: { id: sampleId }, include: { workItems: true } });
+                if (!sample || spectralRequest.findRequest(sample.workItems, item.modality).requested) continue;
+                if (!spectralRequest.suppliedReason(req.body.unrequestedReason, decisionObj.unrequestedReason)) {
+                    unrequestedNeedingReason.push({ id: item.id, filename: item.filename, sampleId: sample.id,
+                        sampleDisplayId: sample.labId || sample.originalId || sample.id, modality: item.modality });
+                }
+            }
+        }
+        if (unrequestedNeedingReason.length) {
+            return res.status(409).json({ error: 'Spectroscopy is not requested for some samples. Give a reason to add the analysis and keep the scan.',
+                code: 'SPECTRA_UNREQUESTED_REASON_REQUIRED', details: { affected: unrequestedNeedingReason } });
+        }
+
         await spectralState.preflightBatch(manifest.items.filter(item => !item.parseError &&
             !Object.hasOwn(committedEntries, entryKey(item)) && !Object.hasOwn(settledEntries, entryKey(item))).map(item => ({ id: item.id, filename: item.filename,
             check: async () => {
@@ -866,6 +899,7 @@ exports.commitBatch = async (req, res) => {
                 }
             } })));
 
+        const refusedUnrequested = [];
         for (const item of manifest.items) {
             const key = entryKey(item);
             if (Object.hasOwn(committedEntries, key)) {
@@ -935,6 +969,17 @@ exports.commitBatch = async (req, res) => {
                 continue;
             }
 
+            // #542: no scan for an analysis nobody requested.
+            const unrequested = !targetWorkItem && !spectralRequest.findRequest(sample.workItems, item.modality).requested;
+            const unrequestedReason = unrequested ? spectralRequest.suppliedReason(req.body.unrequestedReason, decisionObj.unrequestedReason) : null;
+            if (unrequested && (!spectralRequest.canKeepUnrequested(user) || !unrequestedReason)) {
+                results.failed++;
+                results.errors.push({ filename: item.filename, code: 'SPECTRA_NOT_REQUESTED',
+                    error: `${spectralRequest.notRequestedMessage(item.modality)} Ask the lab manager to add the analysis.` });
+                refusedUnrequested.push({ sampleId: sample.id, sampleDisplayId: sample.labId || sample.originalId || sample.id });
+                continue;
+            }
+
             // Determine Replicate and Supersession
             let replicateNo = decisionObj.replicateNo ? parseInt(decisionObj.replicateNo, 10) : 1;
             if (decision === 'ADD_REPLICATE') {
@@ -985,7 +1030,11 @@ exports.commitBatch = async (req, res) => {
                         fs.copyFileSync(stagedFilePath, permanentFullPath);
                     }
 
-                    const workflowStatus = item.qcStatus === 'FAIL' ? 'PENDING' : (canAutoApprove ? 'APPROVED' : 'VALIDATED');
+                    const analysisAdded = unrequested
+                        ? await spectralRequest.addRequestedAnalysis(tx, sample, item.modality, user, unrequestedReason) : null;
+                    // #542: a scan outside any analysis is never validated evidence.
+                    const approved = canAutoApprove && targetWorkItem && item.qcStatus !== 'FAIL';
+                    const workflowStatus = item.qcStatus === 'FAIL' || !targetWorkItem ? 'PENDING' : (approved ? 'APPROVED' : 'VALIDATED');
                     const attemptNo = decisionObj.attemptNo || (supersedesId ? 2 : 1);
 
                     const created = await tx.spectralData.create({
@@ -1021,16 +1070,22 @@ exports.commitBatch = async (req, res) => {
                                 manifestId: manifestId,
                                 manifestEntryId: key,
                                 replicateNo: replicateNo,
-                                attemptNo: attemptNo
+                                attemptNo: attemptNo,
+                                ...(unrequested && { notRequested: { reason: unrequestedReason, by: user.username,
+                                    at: new Date().toISOString(), analysisAdded } })
                             }),
                             qcStatus: item.qcStatus,
                             qcFlags: JSON.stringify(item.qcFlags || []),
                             scanType: 'SAMPLE',
                             status: workflowStatus,
                             uploadedBy: user.username,
-                            ...(canAutoApprove ? { reviewedBy: user.username, reviewedAt: new Date() } : {})
+                            ...(approved ? { reviewedBy: user.username, reviewedAt: new Date() } : {})
                         }
                     });
+                    if (unrequested) {
+                        await spectralState.auditScan(tx, created, user, 'SPECTRA_UNREQUESTED_KEPT',
+                            { reason: unrequestedReason, analysisAdded, modality: item.modality });
+                    }
 
                     if (executableItem && item.qcStatus !== 'FAIL') {
                         await spectralState.completeItem(tx, executableItem, user, {
@@ -1041,7 +1096,7 @@ exports.commitBatch = async (req, res) => {
                     }
 
                     await spectralState.auditScan(tx, created, user,
-                        canAutoApprove ? 'SPECTRA_AUTO_APPROVED' : 'SPECTRA_COMMIT',
+                        approved ? 'SPECTRA_AUTO_APPROVED' : 'SPECTRA_COMMIT',
                         `Committed ${item.modality} scan for sample ${sample.labId || sample.id} (QC: ${item.qcStatus})`);
 
                     return created;
@@ -1059,6 +1114,9 @@ exports.commitBatch = async (req, res) => {
                 results.errors.push({ filename: item.filename, error: itemErr.message, ...(itemErr.code && { code: itemErr.code }) });
             }
         }
+
+        await spectralRequest.notifyRefused(prisma, user, refusedUnrequested)
+            .catch(notifyError => console.warn('[COMMIT] Manager notice failed:', notifyError.message));
 
         // A partial receipt remains retryable; successful entries are never replayed.
         const complete = manifest.items.every(item => Object.hasOwn(committedEntries, entryKey(item)) || Object.hasOwn(settledEntries, entryKey(item)));
@@ -1099,15 +1157,29 @@ exports.commitBatch = async (req, res) => {
 exports.linkTask = async (req, res) => {
     try {
         const user = req.user;
-        const { scanId, workItemId, managerOverrideReason } = req.body || {};
+        const { scanId, managerOverrideReason } = req.body || {};
+        let { workItemId } = req.body || {};
 
-        if (!scanId || !workItemId) {
+        if (!scanId) {
             return res.status(400).json({ error: 'MISSING_PARAMETERS', message: 'scanId and workItemId are required.' });
         }
 
         const scan = await prisma.spectralData.findUnique({ where: { id: scanId } });
         if (!scan || scan.status === 'DELETED') {
             return res.status(404).json({ error: 'SCAN_NOT_FOUND', message: 'Spectral scan not found.' });
+        }
+        // #542: without an explicit target, take the sample's open analysis for this modality.
+        if (!workItemId && scan.sampleId) {
+            if (!await canReadScan(user, scan)) return res.status(404).json({ error: 'SCAN_NOT_FOUND', message: 'Spectral scan not found.' });
+            const items = await prisma.workItem.findMany({ where: { sampleId: scan.sampleId } });
+            workItemId = spectralRequest.findRequest(items, scan.modality).openItem?.id;
+            if (!workItemId) {
+                return res.status(409).json({ error: 'NO_OPEN_SPECTRAL_ANALYSIS', code: 'NO_OPEN_SPECTRAL_ANALYSIS',
+                    message: 'This sample has no open spectroscopy analysis for this scan. Add the analysis, or assign it, then link again.' });
+            }
+        }
+        if (!workItemId) {
+            return res.status(400).json({ error: 'MISSING_PARAMETERS', message: 'scanId and workItemId are required.' });
         }
 
         // Historical Scan Eligibility (Amendment 4)
@@ -1140,6 +1212,11 @@ exports.linkTask = async (req, res) => {
             return res.status(404).json({ error: 'WORK_ITEM_NOT_FOUND', message: 'WorkItem not found.' });
         }
 
+        if (scan.sampleId && scan.sampleId !== workItem.sampleId) {
+            return res.status(409).json({ error: 'SPECTRAL_PARENT_MISMATCH',
+                message: 'The spectrum and the analysis belong to different samples.' });
+        }
+
         // Operator authorization
         if (user.role === 'LAB_TECHNICIAN' && workItem.assignedTo && workItem.assignedTo !== user.username) {
             return res.status(403).json({
@@ -1168,8 +1245,10 @@ exports.linkTask = async (req, res) => {
             const item = await spectralState.prepareItem(tx, workItem, workItem.sampleId, user,
                 { reopenReason: req.body.reopenReason });
             const priorItem = await spectralState.preparePriorItem(tx, currentScan, user, item.id, req.body.reopenReason);
+            // #542: a scan kept waiting outside any analysis becomes validated evidence once linked.
+            const validates = !currentScan.workItemId && currentScan.status === 'PENDING' && currentScan.qcStatus !== 'FAIL';
             const updatedScan = await spectralState.updateScan(tx, currentScan, {
-                workItemId: item.id, sampleId: item.sampleId
+                workItemId: item.id, sampleId: item.sampleId, ...(validates && { status: 'VALIDATED' })
             });
             await spectralState.recomputePriorItem(tx, priorItem, user);
             const updatedWI = await spectralState.completeItem(tx, item, user, {
@@ -1180,7 +1259,7 @@ exports.linkTask = async (req, res) => {
             await tx.auditLog.create({ data: {
                 id: crypto.randomUUID(), entity: 'WORK_ITEM', entityId: item.id,
                 action: 'LINK_SPECTRUM', performedBy: user.username, timestamp: new Date(), sampleId: item.sampleId,
-                details: `Linked scan ${currentScan.id} to workItem ${item.id} (${item.analysis})`
+                details: `Linked scan ${currentScan.id} to workItem ${item.id} (${item.analysis})${validates ? '; scan now VALIDATED' : ''}`
             } });
             return { updatedScan, updatedWI };
         });
@@ -1272,6 +1351,8 @@ exports.uploadBatch = async (req, res) => {
             console.log(`[SPECTRAL] Context sample: ${contextSample?.id} (labId=${contextSample?.labId}, originalId=${contextSample?.originalId})`);
         }
 
+        const unrequestedNeedingReason = [];
+        const refusedUnrequested = [];
         async function processScans(preflight) {
         const checks = [];
         const results = {
@@ -1609,6 +1690,29 @@ exports.uploadBatch = async (req, res) => {
                 }) || null;
             }
 
+            // #542: a sample scan needs a requested spectroscopy analysis of its modality.
+            let unrequested = false;
+            let unrequestedReason = null;
+            if (sample && !isControlScan && !targetWorkItem) {
+                const sampleItems = await prisma.workItem.findMany({ where: { sampleId: sample.id } });
+                unrequested = !spectralRequest.findRequest(sampleItems, scanItem.modality).requested;
+                unrequestedReason = unrequested ? spectralRequest.suppliedReason(req.body?.unrequestedReason, scanItem.unrequestedReason) : null;
+                if (unrequested && (!spectralRequest.canKeepUnrequested(user) || !unrequestedReason)) {
+                    if (preflight && spectralRequest.canKeepUnrequested(user)) {
+                        unrequestedNeedingReason.push({ filename: scanItem.filename, sampleId: sample.id,
+                            sampleDisplayId: sample.labId || sample.originalId || sample.id, modality: scanItem.modality || 'NIR' });
+                        continue;
+                    }
+                    results.failed++;
+                    results.errors.push({ filename: scanItem.filename, code: 'SPECTRA_NOT_REQUESTED',
+                        error: `${spectralRequest.notRequestedMessage(scanItem.modality)} Ask the lab manager to add the analysis. Spectrum was NOT uploaded.` });
+                    if (!preflight) refusedUnrequested.push({ sampleId: sample.id, sampleDisplayId: sample.labId || sample.originalId || sample.id });
+                    continue;
+                }
+            }
+            // A sample scan outside any analysis is never validated evidence.
+            if (sample && !isControlScan && !targetWorkItem) workflowStatus = 'PENDING';
+
             if (preflight) {
                 checks.push({ filename: scanItem.filename, sampleId: sample?.id, check: async () => {
                     const executableItem = await spectralState.prepareItem(prisma, targetWorkItem, sample?.id, user,
@@ -1645,6 +1749,8 @@ exports.uploadBatch = async (req, res) => {
                         await spectralState.recomputePriorItem(tx, priorItem, user);
                     }
 
+                    const analysisAdded = unrequested
+                        ? await spectralRequest.addRequestedAnalysis(tx, sample, scanItem.modality, user, unrequestedReason) : null;
                     persistRawFile();
 
                     // Create new spectral record with workItemId and attemptNo (Amendment 3)
@@ -1694,7 +1800,9 @@ exports.uploadBatch = async (req, res) => {
                                 scanVersion: scanVersion,
                                 csvLabId: scanItem.labId,
                                 linkedSampleId: sample ? sample.id : null,
-                                autoApproved: canAutoApprove ? true : undefined,
+                                autoApproved: workflowStatus === 'APPROVED' ? true : undefined,
+                                ...(unrequested && { notRequested: { reason: unrequestedReason, by: user.username,
+                                    at: new Date().toISOString(), analysisAdded } }),
                                 axisDirection: axisDirection,
                                 axisUnit: axisUnit,
                                 quantity: quantity,
@@ -1705,15 +1813,19 @@ exports.uploadBatch = async (req, res) => {
                             scanType: isControlScan ? 'CONTROL' : 'SAMPLE',
                             status: workflowStatus,
                             uploadedBy: user ? user.id : null,
-                            ...(canAutoApprove && validation.qcStatus !== 'FAIL' ? {
+                            ...(workflowStatus === 'APPROVED' ? {
                                 reviewedBy: user.username || user.id,
                                 reviewedAt: new Date()
                             } : {})
                         }
                     });
 
+                    if (unrequested) {
+                        await spectralState.auditScan(tx, createdScan, user, 'SPECTRA_UNREQUESTED_KEPT',
+                            { reason: unrequestedReason, analysisAdded, modality: createdScan.modality });
+                    }
                     await spectralState.auditScan(tx, createdScan, user,
-                        canAutoApprove ? 'SPECTRA_AUTO_APPROVED' : 'SPECTRA_UPLOAD',
+                        workflowStatus === 'APPROVED' ? 'SPECTRA_AUTO_APPROVED' : 'SPECTRA_UPLOAD',
                         `Uploaded ${createdScan.modality} scan${sample ? ` for Sample ${sample.labId}` : ` (CSV ID: ${scanItem.labId})`}. Status: ${workflowStatus}`);
 
                     if (executableItem && validation.qcStatus !== 'FAIL') {
@@ -1767,6 +1879,10 @@ exports.uploadBatch = async (req, res) => {
             }
         }
 
+        if (preflight && unrequestedNeedingReason.length) {
+            throw new stateRules.TransitionError('Spectroscopy is not requested for some samples. Give a reason to add the analysis and keep the scan.',
+                409, 'SPECTRA_UNREQUESTED_REASON_REQUIRED', { affected: unrequestedNeedingReason });
+        }
         if (preflight) await spectralState.preflightBatch(checks);
         return results;
         }
@@ -1774,6 +1890,8 @@ exports.uploadBatch = async (req, res) => {
         // The same planning and authority checks run before any database/file write.
         await processScans(true);
         const results = await processScans(false);
+        await spectralRequest.notifyRefused(prisma, user, refusedUnrequested)
+            .catch(notifyError => console.warn('[SPECTRAL] Manager notice failed:', notifyError.message));
         const skippedMsg = results.skipped > 0
             ? ` ${results.skipped} skipped (no matching sample).`
             : '';

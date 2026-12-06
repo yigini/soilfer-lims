@@ -257,7 +257,8 @@ exports.assignWork = async (req, res) => {
                     action: 'WORKITEM_ASSIGNED', details: `${user.username} assigned ${analysis} to ${assignee}` } });
             } catch (error) {
                 if (!error.statusCode) throw error;
-                errors.push({ id: item.id, error: error.message, code: error.code, statusCode: error.statusCode });
+                errors.push({ id: item.id, error: error.message, code: error.code, statusCode: error.statusCode,
+                    ...(error.details?.reason && { reason: error.details.reason }) });
                 continue;
             }
 

@@ -10,6 +10,7 @@ const { normalizedSelection, orderRevisionRequest } = require('./orderRevisionCo
 const { normalizeAnalysisCodes } = require('./analysisCodesService');
 const { reconcileWorkItemsForSample } = require('./workItemReconciliationService');
 const { inspectTextureOwners } = require('./textureOrderContract');
+const { SPECTRAL_CODES } = require('./workItemKinds');
 
 function currentAnalyses(sample) {
     let value;
@@ -78,6 +79,17 @@ async function createInitialOrder(tx, sample, codes, actor) {
 }
 
 /** All reconciliation, order identity, sample state, receipt and audit writes share one transaction. */
+// #542: scans already on the sample that a newly added spectroscopy analysis can take.
+async function unlinkedScansFor(tx, sampleId, addedCodes) {
+    const { analysisMatches } = require('./spectralRequestService');
+    const modalities = ['NIR', 'MIR'].filter(modality => addedCodes.some(code => SPECTRAL_CODES.has(code) && analysisMatches(code, modality)));
+    if (!modalities.length) return [];
+    const scans = await tx.spectralData.findMany({ where: { sampleId, workItemId: null, isCurrent: true,
+        status: { notIn: ['DELETED', 'REJECTED'] }, modality: { in: modalities } },
+    select: { id: true, modality: true, filename: true, status: true, qcStatus: true, scanType: true } });
+    return scans.filter(scan => scan.scanType !== 'CONTROL').map(({ scanType, ...scan }) => scan);
+}
+
 async function reviseAnalyses(sampleId, changes, actor, options = {}) {
     if (!hasPermission(actor, 'EDIT_ANALYSES')) throw new rules.TransitionError('Insufficient permissions to edit analyses.', 403, 'EDIT_ANALYSES_FORBIDDEN');
     const performedBy = rules.actorName(actor), isOrder = options.mode === 'order';
@@ -142,7 +154,17 @@ async function reviseAnalyses(sampleId, changes, actor, options = {}) {
                     reconcileSummary: reconcile.summary, reason: request.reason }),
                 before: JSON.stringify({ analyses: sample.requiredAnalyses, groups: sample.analysisGroupIds, status: sample.status }),
                 after: JSON.stringify({ ...updates, status: updated.status, reconcile }) } });
+            const priorState = workflow.normalizeSampleState(sample.status);
+            if (reconcile.added.length && ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'].includes(priorState)) {
+                // #542: work added after a first submission stays assignable and visible.
+                await tx.auditLog.create({ data: { id: randomUUID(), entity: 'SAMPLE', entityId: sample.id, sampleId: sample.id, performedBy,
+                    action: 'ANALYSIS_ADDED_AFTER_SUBMISSION', timestamp: new Date(),
+                    details: JSON.stringify({ message: `Analysis added after submission: ${reconcile.added.join(', ')}`,
+                        added: reconcile.added, priorStatus: sample.status, status: updated.status, reason: request.reason }) } });
+            }
+            const unlinkedScans = await unlinkedScansFor(tx, sample.id, reconcile.added);
             const outcome = { success: true, sample: updated, added: reconcile.added, waived: reconcile.waived, removed: reconcile.removed,
+                ...(unlinkedScans.length && { unlinkedScans }),
                 ...(isOrder ? { revision: order.revision } : { message: 'Analyses updated successfully', reconcile, summary: reconcile.summary }) };
             if (key) await receipts.recordReceipt(tx, { idempotencyKey: key, commandType: 'APPLY_ORDER_REVISION', targetResource: resource,
                 actor: performedBy, outcome, payloadHash });

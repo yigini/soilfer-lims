@@ -1,5 +1,5 @@
 const { cleanupWorkflowFixtures } = require("../helpers/workflowFixtures");
-const { createSampleFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, requestSpectroscopyFixture } = require('../helpers/workflowFixtures');
 const request = require('supertest');
 const app = require('../../app');
 const prisma = require('../../prisma');
@@ -39,6 +39,7 @@ describe('Spectral Library Stage B (SL-06 to SL-12)', () => {
                 receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE'
             }
         });
+        await requestSpectroscopyFixture(prisma, sampleGtmId);
 
         // Create spectrometer asset in GTM
         spectrometerId = 'TEST-EQ-SPEC-01';
@@ -212,7 +213,8 @@ describe('Spectral Library Stage B (SL-06 to SL-12)', () => {
         const initial = await upload();
         expect(initial.body.results).toMatchObject({ success: 1 });
         const rejected = await prisma.spectralData.findFirst({ where: { sampleId: sampleGtmId, filename, isCurrent: true } });
-        expect(rejected).toMatchObject({ status: 'VALIDATED', quantity: 'UNVERIFIED' });
+        // #542: not linked to an open analysis, so it waits as PENDING rather than VALIDATED.
+        expect(rejected).toMatchObject({ status: 'PENDING', quantity: 'UNVERIFIED' });
 
         const earlyRetry = await upload('REFLECTANCE');
         expect(earlyRetry.body.results).toMatchObject({ success: 0, skipped: 1 });

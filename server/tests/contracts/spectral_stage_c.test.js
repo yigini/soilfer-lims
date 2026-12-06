@@ -1,5 +1,5 @@
 const { cleanupWorkflowFixtures } = require("../helpers/workflowFixtures");
-const { createSampleFixture, createWorkItemFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, createWorkItemFixture, requestSpectroscopyFixture } = require('../helpers/workflowFixtures');
 const request = require('supertest');
 const app = require('../../app');
 const prisma = require('../../prisma');
@@ -140,6 +140,7 @@ describe('Spectral Library Stage C (SL-13 to SL-16)', () => {
 
         // Target sample is at the end (record > 500)
         const targetSampleId = 'TEST-STAGEC-SMP-DUMMY-0505';
+        await requestSpectroscopyFixture(prisma, targetSampleId);
 
         const uploadRes = await request(app)
             .post('/api/spectral/batch')

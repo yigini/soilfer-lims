@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useDialog } from '../../context/DialogContext';
 import InfoTooltip from '../common/InfoTooltip';
+import { assignmentErrorText } from '../../utils/assignmentRefusal';
 
 const WorkItemsTable = ({
     workItems,
@@ -61,6 +62,11 @@ const WorkItemsTable = ({
         try {
             setAssigning(itemId);
             const res = await axios.post(`/api/work/${itemId}/assign`, { technicianUserId: techUsername });
+            if (res.data?.errors?.length) {
+                showDialog({ type: 'error', title: 'Assignment Failed',
+                    message: res.data.errors.map(row => assignmentErrorText(row, t)).join('\n') });
+                return;
+            }
 
             showDialog({
                 type: 'success',
@@ -171,6 +177,12 @@ const WorkItemsTable = ({
                 workItemIds: eligibleItemIds,
                 assignee: selectedTech
             });
+            if (res.data?.errors?.length) {
+                showDialog({ type: 'error', title: 'Bulk Assignment Failed',
+                    message: res.data.errors.map(row => assignmentErrorText(row, t)).join('\n') });
+                if (res.data.assigned > 0 && onAssignmentSuccess) onAssignmentSuccess();
+                return;
+            }
 
             // Specific message for post-analytical
             let msg = `Assigned ${eligibleItemIds.length} items to ${selectedTech}.`;

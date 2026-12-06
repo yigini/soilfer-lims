@@ -1,5 +1,5 @@
 const { cleanupWorkflowFixtures } = require("../helpers/workflowFixtures");
-const { createSampleFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, requestSpectroscopyFixture } = require('../helpers/workflowFixtures');
 const request = require('supertest');
 const app = require('../../app');
 const prisma = require('../../prisma');
@@ -37,6 +37,7 @@ describe('Spectral Multipart Raw Ingest & Byte-Identical Preservation Contract (
                 receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE'
             }
         });
+        await requestSpectroscopyFixture(prisma, sampleId);
     });
 
     afterAll(async () => {

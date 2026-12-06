@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import axios from 'axios';
-import { Search, Upload, Activity, RefreshCw, Eye, FileText, Download, CheckCircle, AlertTriangle, XCircle, Trash, Database, Sparkles, BarChart3, Calendar, User, Cpu, Clock, ThumbsUp, ThumbsDown, Shield, ClipboardCheck, Undo2, Trash2, RotateCcw, AlertOctagon, ChevronDown, ChevronRight } from 'lucide-react';
+import { Search, Upload, Activity, RefreshCw, Eye, FileText, Download, CheckCircle, AlertTriangle, XCircle, Trash, Database, Sparkles, BarChart3, Calendar, User, Cpu, Clock, ThumbsUp, ThumbsDown, Shield, ClipboardCheck, Undo2, Trash2, RotateCcw, AlertOctagon, ChevronDown, ChevronRight, Link2 } from 'lucide-react';
 import SpectraBatchUpload from '../components/SpectraBatchUpload';
 import SpectraViewer from '../components/SpectraViewer';
 import InfoTooltip from '../components/common/InfoTooltip';
@@ -19,7 +19,7 @@ const SpectralLibrary = () => {
     const [loading, setLoading] = useState(false);
     const [selectedScan, setSelectedScan] = useState(null);
     const [overlayScans, setOverlayScans] = useState(null); // Array of scan objects for overlay mode
-    const [filters, setFilters] = useState({ search: '', modality: '', qcStatus: '', status: '' });
+    const [filters, setFilters] = useState({ search: '', modality: '', qcStatus: '', status: '', unlinked: '' });
     const [selectedIds, setSelectedIds] = useState(new Set());
     const [batchLoading, setBatchLoading] = useState(false);
     const [expandedGroups, setExpandedGroups] = useState(new Set());
@@ -127,6 +127,23 @@ const SpectralLibrary = () => {
     useEffect(() => {
         setPage(1);
     }, [filters]);
+
+    // #542: a sample scan that is not part of any analysis yet.
+    const isUnlinkedSampleScan = (scan) => Boolean(scan.sampleId) && !scan.workItemId && scan.scanType !== 'CONTROL';
+
+    const handleLinkToAnalysis = async (scan) => {
+        try {
+            const res = await requestWithSpectralReopen(reopenReason =>
+                axios.post('/api/spectral/link-task', { scanId: scan.id, reopenReason }), showDialog, t);
+            if (!res) return;
+            showDialog({ type: 'success', title: t('spectralWorkflow.linkedTitle'),
+                message: t('spectralWorkflow.linkedMessage', { sample: getDisplayLabId(scan) }) });
+            fetchLibrary();
+        } catch (e) {
+            showDialog({ type: 'error', title: t('spectralWorkflow.linkFailedTitle'),
+                message: e.response?.data?.message || e.response?.data?.error || e.message });
+        }
+    };
 
     // Soft delete (move to trash)
     const handleDelete = async (scanId, labId) => {
@@ -595,6 +612,16 @@ const SpectralLibrary = () => {
                                 <option value="REJECTED">Rejected</option>
                             </select>
                         )}
+                        {!isTrashView && (
+                            <select
+                                value={filters.unlinked}
+                                onChange={e => setFilters(prev => ({ ...prev, unlinked: e.target.value }))}
+                                className="px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 dark:text-white font-medium shadow-sm"
+                            >
+                                <option value="">{t('spectralWorkflow.linkingFilterAll')}</option>
+                                <option value="true">{t('spectralWorkflow.linkingFilterUnlinked')}</option>
+                            </select>
+                        )}
                         <Tip label="Refresh list">
                             <button
                                 onClick={fetchLibrary}
@@ -806,6 +833,13 @@ const SpectralLibrary = () => {
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         {getStatusBadge(scan.status)}
+                                                        {isUnlinkedSampleScan(scan) && (
+                                                            <Tip label={t('spectralWorkflow.notLinkedHelp')}>
+                                                                <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                                                                    <Link2 size={12} /> {t('spectralWorkflow.notLinked')}
+                                                                </span>
+                                                            </Tip>
+                                                        )}
                                                     </td>
                                                     <td className="px-6 py-4 text-sm text-sf-muted">
                                                         {formatDate(scan.metadata?.scanDate || scan.timestamp)}
@@ -832,6 +866,13 @@ const SpectralLibrary = () => {
                                                                             <Eye size={18} />
                                                                         </button>
                                                                     </Tip>
+                                                                    {isUnlinkedSampleScan(scan) && ['PENDING', 'VALIDATED'].includes(scan.status) && scan.qcStatus !== 'FAIL' && (
+                                                                        <Tip label={t('spectralWorkflow.linkToAnalysis')}>
+                                                                            <button onClick={() => handleLinkToAnalysis(scan)} className="p-2 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-700 transition-colors">
+                                                                                <Link2 size={18} />
+                                                                            </button>
+                                                                        </Tip>
+                                                                    )}
                                                                     {isManager && isReviewable && (
                                                                         <>
                                                                             <Tip label="Approve spectrum">

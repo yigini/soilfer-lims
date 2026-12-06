@@ -5,13 +5,32 @@ export const promptSpectralReason = (showDialog, t) => new Promise(resolve => {
         onConfirm: value => { if (value?.trim()) resolve(value.trim()); }, onCancel: () => resolve(null) });
 });
 
-// A refusal has made no changes. Retry once with the operator's supplied reason;
-// cancel leaves the original form/files intact.
+// #542: a manager keeping a scan nobody requested gives one reason for the batch.
+export const promptUnrequestedReason = (showDialog, t, affected = []) => new Promise(resolve => {
+    const samples = [...new Set(affected.map(row => row.sampleDisplayId || row.sampleId).filter(Boolean))].join(', ');
+    showDialog({ type: 'prompt', inputRequired: true,
+        title: t('spectralWorkflow.unrequestedTitle'), message: t('spectralWorkflow.unrequestedMessage', { samples }),
+        inputPlaceholder: t('spectralWorkflow.reason'), confirmText: t('spectralWorkflow.unrequestedConfirm'), cancelText: t('common.cancel'),
+        onConfirm: value => { if (value?.trim()) resolve(value.trim()); }, onCancel: () => resolve(null) });
+});
+
+// A refusal has made no changes. Retry with the operator's supplied reason(s);
+// cancel leaves the original form/files intact. send(reopenReason, { unrequestedReason }).
 export async function requestWithSpectralReopen(send, showDialog, t) {
-    try { return await send(); }
-    catch (error) {
-        if (error.response?.status !== 409 || error.response?.data?.code !== 'WORKITEM_REOPEN_REQUIRED') throw error;
-        const reason = await promptSpectralReason(showDialog, t);
-        return reason ? send(reason) : null;
+    let reopenReason;
+    let unrequestedReason;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        try { return await send(reopenReason, { unrequestedReason }); }
+        catch (error) {
+            const code = error.response?.status === 409 ? error.response?.data?.code : null;
+            if (code === 'WORKITEM_REOPEN_REQUIRED' && !reopenReason) {
+                reopenReason = await promptSpectralReason(showDialog, t);
+                if (!reopenReason) return null;
+            } else if (code === 'SPECTRA_UNREQUESTED_REASON_REQUIRED' && !unrequestedReason) {
+                unrequestedReason = await promptUnrequestedReason(showDialog, t, error.response.data.details?.affected);
+                if (!unrequestedReason) return null;
+            } else throw error;
+        }
     }
+    return null;
 }

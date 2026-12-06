@@ -73,8 +73,9 @@ const SpectraUpload = ({ sampleId, onUploadSuccess }) => {
                 formData.append('labId', sampleId);
             }
 
-            const res = await requestWithSpectralReopen(reopenReason => {
+            const res = await requestWithSpectralReopen((reopenReason, { unrequestedReason } = {}) => {
                 if (reopenReason) formData.set('reopenReason', reopenReason);
+                if (unrequestedReason) formData.set('unrequestedReason', unrequestedReason);
                 return axios.post('/api/spectral/batch', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
             }, showDialog, t);
             if (!res) return;

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAnalysisNames } from '../../context/AnalysisCatalogueContext';
 import { ASSIGNABLE_WORK_ITEM_STATES, CLOSURE_TASK_ANALYSES } from '../../utils/assignmentWorkflow';
+import { assignmentErrorText } from '../../utils/assignmentRefusal';
 
 const PREP = new Set(['DRYING', 'PREPARATION']);
 const CLOSURE_PAIR = { ARCHIVING: 'DISPOSAL', DISPOSAL: 'ARCHIVING' };
@@ -233,7 +234,7 @@ export default function BulkAssignmentDialog({ selection, onClose, onAssigned, i
                                 {result.failed.length > 0 && <ul className="max-h-32 overflow-auto text-sm list-disc ps-5">
                                     {result.failed.map(row => {
                                         const item = eligible.find(candidate => candidate.id === row.id);
-                                        return <li key={row.id}>{item ? item.sample + ' · ' + analysisName(item.analysis) : row.id} · {row.error}</li>;
+                                        return <li key={row.id}>{item ? item.sample + ' · ' + analysisName(item.analysis) : row.id} · {assignmentErrorText(row, t)}</li>;
                                     })}
                                 </ul>}
                             </div>

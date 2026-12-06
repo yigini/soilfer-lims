@@ -822,7 +822,24 @@
     "receiptCounts": "Recorded {count} scans; {failed} failed.",
     "retryFailed": "Review and retry remaining entries",
     "physicalQuantityYAxis": "Physical quantity (Y-axis)",
-    "physicalQuantityHelp": "Physical quantity is what the spectral values measure on the Y-axis. Choose the quantity stated in your instrument export. This choice applies to every scan in the file."
+    "physicalQuantityHelp": "Physical quantity is what the spectral values measure on the Y-axis. Choose the quantity stated in your instrument export. This choice applies to every scan in the file.",
+    "notRequestedShort": "Not requested",
+    "notRequested": "Spectroscopy ({modality}) is not requested for this sample.",
+    "askManager": "Only the lab manager can add it. This file will be skipped.",
+    "keepUnrequested": "Add the analysis and keep this scan",
+    "unrequestedTitle": "Spectroscopy not requested",
+    "unrequestedMessage": "Spectroscopy is not requested for {samples}. Give a reason to add the analysis to the order and keep the scan. The scan waits as Pending until it is linked to the analysis.",
+    "unrequestedConfirm": "Add analysis and keep",
+    "linkingFilterAll": "Linked or not",
+    "linkingFilterUnlinked": "Not linked to an analysis",
+    "notLinked": "Not linked",
+    "notLinkedHelp": "This scan is not part of any analysis yet. Link it once the spectroscopy analysis is assigned.",
+    "linkToAnalysis": "Link to its analysis",
+    "linkedTitle": "Scan linked",
+    "linkedMessage": "The scan is now part of the spectroscopy analysis of {sample}.",
+    "linkFailedTitle": "Could not link the scan",
+    "unlinkedAfterAdd": "{count} scan(s) already uploaded for this sample can join the new spectroscopy analysis. Assign the analysis, then open the Spectral Library, choose \"Not linked to an analysis\" and use \"Link to its analysis\".",
+    "unlinkedAfterAddTitle": "Earlier scans can be linked"
   },
   "numbers": {
     "ambiguous": "Clarify the decimal or thousands separator.",
@@ -6677,5 +6694,12 @@
       "OVERRIDE_APPROVED": "The value was outside the possible range and the manager allowed it."
     },
     "referenceDiff": "Reference sample: known value {expected}, read {measured} ({difference} away). Written by {name}."
+  },
+  "assignmentRefused": {
+    "NOT_ACCEPTED": "This sample has not been accepted yet.",
+    "ON_HOLD": "This sample is on hold.",
+    "APPROVED": "This sample is already approved; use an amendment.",
+    "SUBMITTED_FULL": "All work on this sample is already submitted. Add the analysis to the sample to reopen it.",
+    "CLOSED": "This sample is closed or rejected."
   }
 }

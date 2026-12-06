@@ -822,7 +822,24 @@
     "receiptCounts": "{count} espectros registrados; {failed} falharam.",
     "retryFailed": "Revisar e tentar novamente as entradas restantes",
     "physicalQuantityYAxis": "Grandeza física (eixo Y)",
-    "physicalQuantityHelp": "A grandeza física é o que os valores espectrais medem no eixo Y. Escolha a grandeza indicada na exportação do seu instrumento. Esta escolha aplica-se a todos os espectros do ficheiro."
+    "physicalQuantityHelp": "A grandeza física é o que os valores espectrais medem no eixo Y. Escolha a grandeza indicada na exportação do seu instrumento. Esta escolha aplica-se a todos os espectros do ficheiro.",
+    "notRequestedShort": "Não solicitada",
+    "notRequested": "A espectroscopia ({modality}) não foi solicitada para esta amostra.",
+    "askManager": "Só o gestor do laboratório pode adicioná-la. Este ficheiro será ignorado.",
+    "keepUnrequested": "Adicionar a análise e manter este espectro",
+    "unrequestedTitle": "Espectroscopia não solicitada",
+    "unrequestedMessage": "A espectroscopia não foi solicitada para {samples}. Indique um motivo para adicionar a análise ao pedido e manter o espectro. O espectro fica Pendente até ser ligado à análise.",
+    "unrequestedConfirm": "Adicionar análise e manter",
+    "linkingFilterAll": "Ligados ou não",
+    "linkingFilterUnlinked": "Não ligados a uma análise",
+    "notLinked": "Não ligado",
+    "notLinkedHelp": "Este espectro ainda não faz parte de nenhuma análise. Ligue-o quando a análise de espectroscopia estiver atribuída.",
+    "linkToAnalysis": "Ligar à sua análise",
+    "linkedTitle": "Espectro ligado",
+    "linkedMessage": "O espectro faz agora parte da análise de espectroscopia de {sample}.",
+    "linkFailedTitle": "Não foi possível ligar o espectro",
+    "unlinkedAfterAdd": "{count} espectro(s) já carregado(s) para esta amostra podem entrar na nova análise de espectroscopia. Atribua a análise, abra a Biblioteca espectral, escolha \"Não ligados a uma análise\" e use \"Ligar à sua análise\".",
+    "unlinkedAfterAddTitle": "Há espectros anteriores para ligar"
   },
   "numbers": {
     "ambiguous": "Esclareça o separador decimal ou de milhares.",
@@ -6677,5 +6694,12 @@
       "OVERRIDE_APPROVED": "O valor estava fora do intervalo possível e o gerente permitiu."
     },
     "referenceDiff": "Amostra de referência: valor conhecido {expected}, marcou {measured} (a {difference}). Anotado por {name}."
+  },
+  "assignmentRefused": {
+    "NOT_ACCEPTED": "Esta amostra ainda não foi aceite.",
+    "ON_HOLD": "Esta amostra está suspensa.",
+    "APPROVED": "Esta amostra já foi aprovada; use uma emenda.",
+    "SUBMITTED_FULL": "Todo o trabalho desta amostra já foi submetido. Adicione a análise à amostra para a reabrir.",
+    "CLOSED": "Esta amostra está fechada ou rejeitada."
   }
 }
