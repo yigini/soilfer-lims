@@ -87,3 +87,18 @@ async function notifyRefused(db, user, refused) {
 }
 
 module.exports.notifyRefused = notifyRefused;
+
+// Per-lab setting (default on). Off: an unrequested scan is saved and waits unlinked.
+const SETTING = 'spectral.refuseUnrequested';
+function refusalChecker(db) {
+    const cache = new Map();
+    return async sample => {
+        const labId = sample?.assignedLab || sample?.labId || null;
+        if (!cache.has(labId)) {
+            cache.set(labId, require('./policyService').get(labId, SETTING, { db }).then(value => value !== false).catch(() => true));
+        }
+        return cache.get(labId);
+    };
+}
+
+module.exports.refusalChecker = refusalChecker;

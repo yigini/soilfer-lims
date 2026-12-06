@@ -176,3 +176,22 @@ test('the staged commit refuses an unrequested scan for a technician even when t
     expect(managerCommit.status).toBe(409);
     expect(managerCommit.body.code).toBe('SPECTRA_UNREQUESTED_REASON_REQUIRED');
 });
+
+test('the refusal is a per-laboratory setting, on by default; off saves the scan unlinked and waiting', async () => {
+    expect(require('../../config/policyRegistry').registry['spectral.refuseUnrequested']).toMatchObject({ type: 'boolean', scope: 'LAB',
+        presets: { ISO17025_STRICT: true, BASIC: true, ADVISORY: true } });
+    const sample = await sampleWithout();
+    await require('../../services/policyService').change(manager, lab.id,
+        { changes: [{ key: 'spectral.refuseUnrequested', value: false }], reason: 'We build a spectral library without ordering it' });
+    try {
+        const response = await upload(techToken, { scans: [scan(sample.labId)] });
+        expect(response.body.results).toMatchObject({ success: 1, failed: 0 });
+        const saved = await db.spectralData.findFirst({ where: { sampleId: sample.id } });
+        expect(saved).toMatchObject({ status: 'PENDING', workItemId: null });
+        expect(JSON.parse(saved.metadata).notRequested).toBeUndefined();
+        expect(await db.workItem.count({ where: { sampleId: sample.id, analysis: 'SPEC_VIS_NIR' } })).toBe(0);
+    } finally {
+        await require('../../services/policyService').change(manager, lab.id,
+            { changes: [{ key: 'spectral.refuseUnrequested', value: true }], reason: 'Back to the default' });
+    }
+});

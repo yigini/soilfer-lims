@@ -3779,7 +3779,8 @@
       "report_missingMethod": "Résultat sans méthode enregistrée",
       "report_samplingByLab": "Le laboratoire prélève lui-même les échantillons",
       "qc_simpleReferencePhMaxDifference": "Échantillon de référence pour le pH : écart autorisé par rapport à la valeur connue",
-      "workflow_simpleAuditorOk": "Accord de l'auditeur avant le rapport (version simple)"
+      "workflow_simpleAuditorOk": "Accord de l'auditeur avant le rapport (version simple)",
+      "spectral_refuseUnrequested": "Refuser les spectres non demandés"
     },
     "title": "Politiques",
     "yes": "Oui",
@@ -3926,7 +3927,8 @@
       "report_missingMethod": "Bloquer : aucun certificat ne peut être émis tant qu’un résultat n’a pas de méthode enregistrée. Avertir : il est émis avec un avertissement.",
       "report_samplingByLab": "Non (habituel) : les certificats indiquent que les informations de prélèvement viennent du client. Oui : ils indiquent que le laboratoire a prélevé l’échantillon.",
       "qc_simpleReferencePhMaxDifference": "Dans la version simple, une lecture de référence du pH est acceptée lorsqu'elle ne s'écarte pas de plus de ce nombre d'unités pH de la valeur connue. Le pH n'est pas jugé en pourcentage.",
-      "workflow_simpleAuditorOk": "Activé : aucun rapport n'est fait tant que l'auditeur n'a pas dit oui, et la configuration demande un auditeur. Désactivé : l'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité."
+      "workflow_simpleAuditorOk": "Activé : aucun rapport n'est fait tant que l'auditeur n'a pas dit oui, et la configuration demande un auditeur. Désactivé : l'approbation du responsable est définitive et chaque certificat indique qu'il n'a pas été audité.",
+      "spectral_refuseUnrequested": "Activé : un spectre pour un échantillon sans spectroscopie dans la commande est refusé aux techniciens, et un responsable doit donner une raison (l'analyse est alors ajoutée). Désactivé : le spectre est enregistré et attend, sans lien avec une analyse, jusqu'à ce que quelqu'un le lie."
     },
     "criticality": {
       "CRITICAL": "Critique",

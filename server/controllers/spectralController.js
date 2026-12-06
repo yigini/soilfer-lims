@@ -525,6 +525,7 @@ exports.previewBatch = async (req, res) => {
             }
         }
 
+        const refusesUnrequested = spectralRequest.refusalChecker(prisma);
         const items = [];
         for (let i = 0; i < files.length; i++) {
             const f = files[i];
@@ -607,7 +608,7 @@ exports.previewBatch = async (req, res) => {
             if (!contextWorkItem && matchedSample) {
                 const request = spectralRequest.findRequest(matchedSample.workItems, parsed.modality || effectiveModality);
                 matchedWorkItem = request.openItem;
-                notRequested = !request.requested;
+                notRequested = !request.requested && await refusesUnrequested(matchedSample);
             }
 
             // Check duplicates
@@ -845,6 +846,7 @@ exports.commitBatch = async (req, res) => {
         }
 
         // #542: a manager keeping a scan nobody requested must give a reason first.
+        const refusesUnrequested = spectralRequest.refusalChecker(prisma);
         const unrequestedNeedingReason = [];
         if (spectralRequest.canKeepUnrequested(user)) {
             for (const item of manifest.items) {
@@ -856,7 +858,7 @@ exports.commitBatch = async (req, res) => {
                 const sampleId = decisionObj.sampleId || item.sampleId || item.matchedSample?.id;
                 if (!sampleId) continue;
                 const sample = await prisma.sample.findUnique({ where: { id: sampleId }, include: { workItems: true } });
-                if (!sample || spectralRequest.findRequest(sample.workItems, item.modality).requested) continue;
+                if (!sample || spectralRequest.findRequest(sample.workItems, item.modality).requested || !await refusesUnrequested(sample)) continue;
                 if (!spectralRequest.suppliedReason(req.body.unrequestedReason, decisionObj.unrequestedReason)) {
                     unrequestedNeedingReason.push({ id: item.id, filename: item.filename, sampleId: sample.id,
                         sampleDisplayId: sample.labId || sample.originalId || sample.id, modality: item.modality });
@@ -970,7 +972,8 @@ exports.commitBatch = async (req, res) => {
             }
 
             // #542: no scan for an analysis nobody requested.
-            const unrequested = !targetWorkItem && !spectralRequest.findRequest(sample.workItems, item.modality).requested;
+            const unrequested = !targetWorkItem && !spectralRequest.findRequest(sample.workItems, item.modality).requested
+                && await refusesUnrequested(sample);
             const unrequestedReason = unrequested ? spectralRequest.suppliedReason(req.body.unrequestedReason, decisionObj.unrequestedReason) : null;
             if (unrequested && (!spectralRequest.canKeepUnrequested(user) || !unrequestedReason)) {
                 results.failed++;
@@ -1353,6 +1356,7 @@ exports.uploadBatch = async (req, res) => {
 
         const unrequestedNeedingReason = [];
         const refusedUnrequested = [];
+        const refusesUnrequested = spectralRequest.refusalChecker(prisma);
         async function processScans(preflight) {
         const checks = [];
         const results = {
@@ -1695,7 +1699,7 @@ exports.uploadBatch = async (req, res) => {
             let unrequestedReason = null;
             if (sample && !isControlScan && !targetWorkItem) {
                 const sampleItems = await prisma.workItem.findMany({ where: { sampleId: sample.id } });
-                unrequested = !spectralRequest.findRequest(sampleItems, scanItem.modality).requested;
+                unrequested = !spectralRequest.findRequest(sampleItems, scanItem.modality).requested && await refusesUnrequested(sample);
                 unrequestedReason = unrequested ? spectralRequest.suppliedReason(req.body?.unrequestedReason, scanItem.unrequestedReason) : null;
                 if (unrequested && (!spectralRequest.canKeepUnrequested(user) || !unrequestedReason)) {
                     if (preflight && spectralRequest.canKeepUnrequested(user)) {

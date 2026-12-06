@@ -1760,7 +1760,8 @@
       "report_missingMethod": "Result without a recorded method",
       "report_samplingByLab": "The lab takes the samples itself",
       "qc_simpleReferencePhMaxDifference": "Reference sample for pH: how far from the known value",
-      "workflow_simpleAuditorOk": "Auditor's OK before a report (simple version)"
+      "workflow_simpleAuditorOk": "Auditor's OK before a report (simple version)",
+      "spectral_refuseUnrequested": "Refuse spectra nobody requested"
     },
     "title": "Policies",
     "yes": "Yes",
@@ -1907,7 +1908,8 @@
       "report_missingMethod": "Block: a certificate cannot be issued while a result has no recorded method. Warn: it is issued with a warning.",
       "report_samplingByLab": "No (usual): certificates say the sampling details came from the client. Yes: they say the lab took the sample.",
       "qc_simpleReferencePhMaxDifference": "On the simple version, a pH reference reading passes when it is no further than this many pH units from the known value. pH is not judged by a percentage.",
-      "workflow_simpleAuditorOk": "On: no report is made until the auditor says yes, and setup asks for an auditor. Off: the manager's approval is final and every certificate says it was not audited."
+      "workflow_simpleAuditorOk": "On: no report is made until the auditor says yes, and setup asks for an auditor. Off: the manager's approval is final and every certificate says it was not audited.",
+      "spectral_refuseUnrequested": "On: a scan for a sample with no spectroscopy on the order is refused for technicians, and a manager must give a reason (the analysis is then added). Off: the scan is saved and waits, not linked to any analysis, until someone links it."
     },
     "criticality": {
       "CRITICAL": "Critical",
