@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.21.1',
+        date: 'December 6, 2026',
+        tag: 'Unrequested spectra policy, Spectral Library filter and assignment reasons',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Added a per-lab "Refuse spectra nobody requested" policy (on by default) and a "Not linked" filter with one-click task linking in the Spectral Library.',
+            'Technician uploads of unrequested spectra are refused with a manager notification, while managers can keep unrequested scans with a recorded reason and automatic analysis order update.',
+            'Work assignment refusals now explain the exact sample state reason and no longer show a false success message.'
+        ]
+    },
+    {
         version: 'v1.21.0',
         date: 'December 5, 2026',
         tag: 'Certificate extras, SoilFER catalogue and audit fixes',
