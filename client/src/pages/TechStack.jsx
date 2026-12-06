@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.21.0',
+        date: 'December 5, 2026',
+        tag: 'Certificate extras, SoilFER catalogue and audit fixes',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Certificates now support accreditation details, soil texture class, measurement uncertainty, and client language.',
+            'Updated the SoilFER analysis catalogue, added "Assigned to" on Samples, and improved the setup wizard analyses box, finished-step navigation, and invite checks.',
+            'Simple mode checks pH references by distance (0.3 pH units) and makes the auditor step a lab setting; includes five reported bug fixes and wave 1 audit fixes.'
+        ]
+    },
+    {
         version: 'v1.20.0',
         date: 'December 3, 2026',
         tag: 'Simple mode workbench and auditor approval',
