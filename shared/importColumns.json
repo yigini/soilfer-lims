@@ -92,7 +92,9 @@
   "criticalities": [
     "CRITICAL",
     "IMPORTANT",
-    "NON_CRITICAL",
-    "STANDARD"
-  ]
+    "NON_CRITICAL"
+  ],
+  "criticalityAliases": {
+    "STANDARD": "NON_CRITICAL"
+  }
 }

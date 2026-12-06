@@ -3,8 +3,12 @@ import axios from 'axios';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { X, Plus, Monitor, Tag, Hash, MapPin, ShieldAlert, Info, RefreshCw } from 'lucide-react';
+import importColumns from '../../../../shared/importColumns.json';
 
-const ASSET_TYPES = ['SPECTROMETER', 'BALANCE', 'PH_METER', 'EC_METER', 'OVEN', 'SHAKER', 'AUTO_ANALYZER', 'OTHER'];
+// Same lists as the import template and the lab's readiness rule (shared/importColumns.json).
+const ASSET_TYPES = importColumns.assetTypes;
+const CRITICALITIES = importColumns.criticalities;
+const formCriticality = value => importColumns.criticalityAliases?.[value] || (CRITICALITIES.includes(value) ? value : 'IMPORTANT');
 
 const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
     const { t } = useLanguage();
@@ -40,7 +44,7 @@ const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
                 model: asset.model || '',
                 serialNumber: asset.serialNumber || '',
                 internalAssetTag: asset.internalAssetTag || '',
-                criticality: asset.criticality || 'IMPORTANT',
+                criticality: formCriticality(asset.criticality),
                 locationId: asset.locationId || ''
             });
         } else {
@@ -187,9 +191,7 @@ const RegisterAssetModal = ({ show, onClose, onSuccess, asset = null }) => {
                                 onChange={e => setForm({ ...form, criticality: e.target.value })}
                                 className="w-full px-3 py-2.5 rounded-xl border dark:border-gray-600 bg-white dark:bg-gray-700 text-sm outline-none"
                             >
-                                <option value="CRITICAL">🔥 CRITICAL</option>
-                                <option value="IMPORTANT">⚡ IMPORTANT</option>
-                                <option value="STANDARD">📦 STANDARD</option>
+                                {CRITICALITIES.map(level => <option key={level} value={level}>{t(`policies.criticality.${level}`, level.replace(/_/g, ' '))}</option>)}
                             </select>
                         </div>
                     </div>

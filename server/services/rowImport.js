@@ -1,4 +1,5 @@
 'use strict';
+const { matchEnum } = require('../utils/enumMatch');
 const MAX_ROWS = 2000, MAX_BYTES = 2 * 1024 * 1024;
 const control = /[\u0000-\u001f\u007f-\u009f]/;
 const problem = (statusCode, code) => Object.assign(new Error(code), { statusCode, code });
@@ -49,7 +50,15 @@ function envelope(input, user, COLUMNS) {
     return { labId, fileName, duplicateMode: input.duplicateMode, atomic: input.atomic, rows, ignoredColumns };
 }
 function required(row, fields) { for (const field of fields) if (!row.values[field]) issue(row, 'IMPORT_REQUIRED', field); }
-function oneOf(row, field, choices) { if (!choices.includes(row.values[field])) issue(row, 'IMPORT_INVALID_ENUM', field); }
+// Accepts the form's spelling too (case, spaces and hyphens ignored) and stores the code.
+// A value that still does not match is reported with the typed value and the accepted list.
+function oneOf(row, field, choices, aliases) {
+    const code = matchEnum(row.values[field], choices, aliases);
+    if (code) { row.values[field] = code; return; }
+    issue(row, 'IMPORT_INVALID_ENUM', field);
+    const problem = row.errors.find(error => error.code === 'IMPORT_INVALID_ENUM' && error.field === field);
+    Object.assign(problem, { value: row.values[field] || '', allowed: [...choices] });
+}
 function decimal(row, field, { positive = false, optional = false } = {}) {
     const value = row.values[field];
     if (!value && optional) return 0;
