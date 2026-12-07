@@ -1522,7 +1522,8 @@
       "assigned": "Work Assigned",
       "reanalysis": "Reanalysis Required",
       "review": "Pending Review",
-      "hold": "On Hold"
+      "hold": "On Hold",
+      "held": "Held"
     },
     "table": {
       "id": "ID",
@@ -3605,7 +3606,8 @@
       "searchPlaceholder": "Search by Lab ID or Original ID...",
       "matches": "{count} matches",
       "clearAllFilters": "Clear all filters",
-      "filtersButton": "Filters"
+      "filtersButton": "Filters",
+      "held": "Held / ID conflicts"
     },
     "filterDrawer": {
       "title": "Advanced Filters",

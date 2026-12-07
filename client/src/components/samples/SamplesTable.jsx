@@ -65,10 +65,21 @@ const StatusIcon = ({ status, overrideText }) => {
 };
 
 // Attention: returns null (N/A), [] (OK), or array of flags
+// #574: an open hold (for example two field records with the same ID) is flagged in every state,
+// Expected included, so the lab can find and fix it before reception starts.
+const holdFlag = (sample, t) => {
+    const open = (sample.holds || []).filter(hold => !hold.resolvedAt);
+    const types = [...new Set(open.map(hold => t(`sampleHolds.types.${hold.type}`, hold.type)))];
+    const detail = open.map(hold => `${t(`sampleHolds.types.${hold.type}`, hold.type)}: ${hold.reason}`).join('\n');
+    return { key: 'held', badge: true, icon: AlertTriangle, label: t('samples.attention.held', 'Held'),
+        types: types.join(', '), title: detail || t('sampleHolds.badge', 'Sample held') };
+};
+
 const computeAttention = (sample, t = (k, d) => d) => {
     const st = sample.status;
-    if (['EXPECTED', 'ARCHIVED', 'DISPOSED', 'APPROVED', 'SUBMITTED_FULL', 'RECEIVED_REJECTED', 'REJECTED'].includes(st)) return null;
-    const flags = [];
+    const held = sample.held ? [holdFlag(sample, t)] : [];
+    if (['EXPECTED', 'ARCHIVED', 'DISPOSED', 'APPROVED', 'SUBMITTED_FULL', 'RECEIVED_REJECTED', 'REJECTED'].includes(st)) return held.length ? held : null;
+    const flags = [...held];
     if (st === 'Draft Intake' || st === 'DRAFT')
         flags.push({ key: 'draft_intake', icon: AlertTriangle, color: 'text-orange-500', label: t('samples.attention.draftIntake', 'Info Only – Not yet accepted') });
     if (['RECEIVED', 'COLLECTED'].includes(st))
@@ -481,6 +492,12 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                             ) : (
                                                 attention.map(flag => {
                                                     const FlagIcon = flag.icon;
+                                                    if (flag.badge) return (
+                                                        <span key={flag.key} data-testid="held-badge" title={flag.title}
+                                                            className="inline-flex items-center gap-1 self-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap bg-[var(--sf-warning-bg)] text-[var(--sf-warning)] border border-current/30">
+                                                            <FlagIcon size={12} />{flag.label}{flag.types && <span className="font-medium">· {flag.types}</span>}
+                                                        </span>
+                                                    );
                                                     return (
                                                         <div key={flag.key} className="group/flag relative flex items-center">
                                                             <div className={`p-1.5 rounded-lg border-2 border-transparent transition-all duration-300 group-hover/flag:border-current group-hover/flag:bg-current/10 ${flag.color}`}>

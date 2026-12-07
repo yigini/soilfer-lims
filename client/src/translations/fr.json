@@ -1522,7 +1522,8 @@
       "assigned": "Travail assigné",
       "reanalysis": "Nouvelle analyse requise",
       "review": "Examen en attente",
-      "hold": "En attente"
+      "hold": "En attente",
+      "held": "Bloqué"
     },
     "table": {
       "id": "ID",
@@ -3605,7 +3606,8 @@
       "searchPlaceholder": "Rechercher par identifiant laboratoire ou terrain...",
       "matches": "{count} correspondances",
       "clearAllFilters": "Effacer tous les filtres",
-      "filtersButton": "Filtres"
+      "filtersButton": "Filtres",
+      "held": "Bloqués / conflits d’ID"
     },
     "filterDrawer": {
       "title": "Filtres avancés",

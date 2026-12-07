@@ -339,6 +339,15 @@ exports.getSamples = async (req, res) => {
             };
         }
 
+        // #574: samples with an open hold (for example duplicate Kobo IDs) are counted, can be
+        // filtered on their own, and come first in attention order. heldSql also reads the old
+        // Kobo marker in metadata, so it agrees with the "held" flag on each row.
+        const heldIds = (await prisma.$queryRawUnsafe(`SELECT s."id" AS id FROM "Sample" s WHERE ${sampleHolds.heldSql('s')}`)).map(row => row.id);
+        const heldSet = new Set(heldIds);
+        const heldOnly = ['1', 'true', 'yes'].includes(String(req.query.held || '').toLowerCase());
+        const heldCountWhere = { AND: [where, { id: { in: heldIds } }] };
+        if (heldOnly) where = heldCountWhere;
+
         // --- 2. SORT ALLOWLIST & ATTENTION-FIRST ORDERING ---
         const ALLOWED_SORTS = ['labId', 'projectCode', 'status', 'updatedAt', 'createdAt', 'attention'];
         const safeSort = ALLOWED_SORTS.includes(sort) ? sort : 'createdAt';
@@ -347,7 +356,7 @@ exports.getSamples = async (req, res) => {
         // For attention sort, we need work item statuses to compute rank
         const needsAttentionSort = safeSort === 'attention';
 
-        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts] = await Promise.all([
+        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount] = await Promise.all([
             prisma.sample.count({ where }),
             // --- Phase 1: Lightweight ranking query (ALL matching rows, minimal fields) ---
             prisma.sample.findMany({
@@ -375,11 +384,13 @@ exports.getSamples = async (req, res) => {
                 by: ['assignedLab'],
                 where: baseWhere,
                 _count: true
-            })
+            }),
+            heldIds.length ? prisma.sample.count({ where: heldCountWhere }) : 0
         ]);
 
         // --- 3. BUILD FACETS & VIEW COUNTS ---
-        const lifecycle = { EXPECTED: 0, RECEIVED: 0, ACCEPTED: 0, ONGOING: 0, COMPLETED: 0, HISTORY: 0, REJECTED: 0 };
+        // HELD counts the held samples in the list as it is filtered now (view, status, search...).
+        const lifecycle = { EXPECTED: 0, RECEIVED: 0, ACCEPTED: 0, ONGOING: 0, COMPLETED: 0, HISTORY: 0, REJECTED: 0, HELD: heldCount };
         const views = { daily: 0, expected: 0, registry: 0 };
 
         baseStatusCounts.forEach(sc => {
@@ -428,7 +439,8 @@ exports.getSamples = async (req, res) => {
                 const hasReanalysis = wis.some(wi => wi.status === 'REANALYSIS_REQUIRED');
                 const pendingReview = ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'].includes(s.status);
                 let rank = 5;
-                if (hasInProgress) rank = 0;
+                if (heldSet.has(s.id)) rank = -1;
+                else if (hasInProgress) rank = 0;
                 else if (hasAssigned || hasReanalysis) rank = 1;
                 else if (pendingReview) rank = 2;
                 else if (s.status === 'PROCESSING') rank = 3;
@@ -527,8 +539,10 @@ exports.getSamples = async (req, res) => {
             const hasAssignedWork = workItems.some(wi => wi.status === 'ASSIGNED');
             const hasReanalysisWork = workItems.some(wi => wi.status === 'REANALYSIS_REQUIRED');
             const pendingReview = ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'].includes(s.status);
+            const held = sampleHolds.isHeldSnapshot(s);
             let attentionRank = 5;
-            if (hasInProgressWork) attentionRank = 0;
+            if (held) attentionRank = -1;
+            else if (hasInProgressWork) attentionRank = 0;
             else if (hasAssignedWork || hasReanalysisWork) attentionRank = 1;
             else if (pendingReview) attentionRank = 2;
             else if (s.status === 'PROCESSING') attentionRank = 3;
@@ -543,10 +557,10 @@ exports.getSamples = async (req, res) => {
                 workItemProgress: { total: totalWI, completed: completedWI, items: progressItems },
                 assignment,
                 hasInProgressWork, hasAssignedWork, hasReanalysisWork, pendingReview, attentionRank,
-                held: sampleHolds.isHeldSnapshot(s),
+                held,
                 holds: s.holds.map(sampleHolds.presentHold),
                 gatesComplete: s.dryingStatus === 'DONE' && s.preparationStatus === 'DONE',
-                nextAction: sampleHolds.isHeldSnapshot(s) ? 'Reconcile' : s.status === 'EXPECTED' ? 'Receive' :
+                nextAction: held ? 'Reconcile' : s.status === 'EXPECTED' ? 'Receive' :
                     s.status === 'RECEIVED' ? 'Accept' :
                         s.status === 'ACCEPTED' ? 'Process' : 'View'
             };

@@ -22,6 +22,8 @@ const extractUrlState = (searchParams) => {
     const urlFilters = {};
 
     if (searchParams.get('status')) urlFilters.status = searchParams.get('status');
+    // #574: held samples only (open holds such as duplicate Kobo IDs).
+    if (searchParams.get('held')) urlFilters.held = searchParams.get('held');
 
     // Canonical 'projects' with fallback to 'project' or 'projectId'
     const projects = searchParams.get('projects') || searchParams.get('project') || searchParams.get('projectId');

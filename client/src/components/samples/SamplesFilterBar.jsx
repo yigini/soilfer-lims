@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import {
     Search, SlidersHorizontal, X,
-    CalendarClock, Inbox, CheckCircle2, Clock, PackageCheck, Archive, AlertTriangle,
+    CalendarClock, Inbox, CheckCircle2, Clock, PackageCheck, Archive, AlertTriangle, ShieldAlert,
     ChevronLeft, ChevronRight
 } from 'lucide-react';
 
@@ -14,6 +14,8 @@ const QUICK_FILTERS = [
     { id: 'processing', label: 'In Progress', param: 'status', value: 'PROCESSING,SUBMITTED_PARTIAL', icon: Clock, color: 'text-amber-600', activeColor: 'text-white', activeBg: 'bg-amber-600', facetKey: 'ONGOING' },
     { id: 'completed', label: 'Completed', param: 'status', value: 'SUBMITTED_FULL,APPROVED', icon: PackageCheck, color: 'text-blue-600', activeColor: 'text-white', activeBg: 'bg-blue-600', facetKey: 'COMPLETED' },
     { id: 'archived', label: 'Archived', param: 'status', value: 'ARCHIVED,DISPOSED', icon: Archive, color: 'text-purple-600', activeColor: 'text-white', activeBg: 'bg-purple-600', facetKey: 'HISTORY' },
+    // #574: samples with an open hold (for example duplicate Kobo IDs), counted in the current list.
+    { id: 'held', label: 'Held / ID conflicts', labelKey: 'samplesSection.filterBar.held', param: 'held', value: 'true', icon: ShieldAlert, color: 'text-amber-600', activeColor: 'text-white', activeBg: 'bg-amber-600', facetKey: 'HELD', alwaysCount: true },
     { id: 'rejected', label: 'Rejected', param: 'status', value: 'RECEIVED_REJECTED', icon: AlertTriangle, color: 'text-rose-600', activeColor: 'text-white', activeBg: 'bg-rose-600', facetKey: 'REJECTED' },
 ];
 
@@ -165,12 +167,15 @@ const SamplesFilterBar = ({
                                 const active = isFilterActive(qf);
                                 const Icon = qf.icon;
                                 const count = lifecycle[qf.facetKey] || 0;
+                                const label = qf.labelKey ? t(qf.labelKey, qf.label) : qf.label;
+                                const showCount = count > 0 || (qf.alwaysCount && lifecycle[qf.facetKey] !== undefined);
                                 const isAnimating = animatingId === qf.id;
 
                                 return (
                                     <div key={qf.id} className="group relative shrink-0">
                                         <button
                                             data-testid={`qf-${qf.id}`}
+                                            aria-label={`${label} (${count})`}
                                             onClick={() => handleFilterClick(qf)}
                                             className={`
                                                 relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg 
@@ -183,13 +188,13 @@ const SamplesFilterBar = ({
                                             `}
                                         >
                                             <Icon size={16} className={`transition-transform duration-200 ${isAnimating ? 'scale-125' : ''}`} />
-                                            {count > 0 && (
+                                            {showCount && (
                                                 <span className={`
                                                     text-[10px] font-black tabular-nums leading-none
                                                     transition-all duration-300
                                                     ${active
                                                         ? 'text-white/90'
-                                                        : 'text-sf-muted'
+                                                        : qf.id === 'held' && count > 0 ? qf.color : 'text-sf-muted'
                                                     }
                                                 `}>
                                                     {count}
@@ -199,7 +204,7 @@ const SamplesFilterBar = ({
 
                                         {/* Tooltip */}
                                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 bg-sf-raised text-sf-text text-[10px] font-black uppercase tracking-widest rounded-lg opacity-0 group-hover:opacity-100 pointer-events-none z-50 transition-all duration-200 transform translate-y-1 group-hover:translate-y-0 whitespace-nowrap shadow-2xl border border-sf-divider">
-                                            {active ? `✓ ${qf.label}` : qf.label}{count > 0 ? ` (${count})` : ''}
+                                            {active ? `✓ ${label}` : label}{showCount ? ` (${count})` : ''}
                                             <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-sf-raised"></div>
                                         </div>
                                     </div>

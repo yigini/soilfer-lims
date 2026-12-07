@@ -1522,7 +1522,8 @@
       "assigned": "Trabalho atribuído",
       "reanalysis": "Reanálise necessária",
       "review": "Revisão pendente",
-      "hold": "Em espera"
+      "hold": "Em espera",
+      "held": "Bloqueada"
     },
     "table": {
       "id": "ID",
@@ -3605,7 +3606,8 @@
       "searchPlaceholder": "Pesquisar por ID do laboratório ou ID original...",
       "matches": "{count} correspondências",
       "clearAllFilters": "Limpar todos os filtros",
-      "filtersButton": "Filtros"
+      "filtersButton": "Filtros",
+      "held": "Bloqueadas / conflitos de ID"
     },
     "filterDrawer": {
       "title": "Filtros avançados",
