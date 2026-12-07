@@ -1041,7 +1041,7 @@ async function seedDemoLab(options = {}) {
         });
         const uvVis = await api(tokens.manager1, 'POST', '/api/equipment', {
             name: 'UV-Vis Spectrophotometer 01',
-            assetType: 'SPECTROPHOTOMETER',
+            assetType: 'SPECTROMETER',
             manufacturer: 'Shimadzu Demo',
             model: 'UV-1900i Practice',
             serialNumber: 'DEMO-UV-001',

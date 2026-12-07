@@ -47,7 +47,7 @@ async function validate(db, user, input) {
         }
         v.criticality ||= 'IMPORTANT';
         required(row, ['name', 'assetType']);
-        oneOf(row, 'assetType', schema.assetTypes); oneOf(row, 'criticality', schema.criticalities);
+        oneOf(row, 'assetType', schema.assetTypes); oneOf(row, 'criticality', schema.criticalities, schema.criticalityAliases);
         row.lastCalibrationDate = date(row, 'lastCalibrationDate');
         row.nextCalibrationDueDate = date(row, 'nextCalibrationDueDate');
         if (row.lastCalibrationDate && row.nextCalibrationDueDate && row.nextCalibrationDueDate <= row.lastCalibrationDate) issue(row, 'IMPORT_CALIBRATION_DATE_ORDER', 'nextCalibrationDueDate');
