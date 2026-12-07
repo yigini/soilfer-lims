@@ -234,11 +234,14 @@ const PARAMETER_EVALUATORS = {
         if (v <= 25.0) return { rating: 'OPTIMAL', label: 'Moderate CEC (10 - 25 cmol/kg)', advisory: 'Good nutrient buffering capacity.', method };
         return { rating: 'HIGH', label: 'High CEC (> 25 cmol/kg)', advisory: 'High clay or humus content; excellent nutrient retention.', method };
     },
-    'EC': (v) => {
+    'EC': (v, options = {}) => {
         const method = 'Conductometry in 1:5 Soil:Water Suspension (ISO 11265)';
-        if (v < 200) return { rating: 'OPTIMAL', label: 'Non-Saline (< 200 µS/cm)', advisory: 'No salinity restriction for crops.', method };
-        if (v <= 400) return { rating: 'MODERATE', label: 'Slightly Saline (200 - 400 µS/cm)', advisory: 'Sensitive crops may experience mild yield depression.', method };
-        return { rating: 'HIGH', label: 'Saline (> 400 µS/cm)', advisory: 'Salinity hazard; improve drainage and leach root zone with quality irrigation water.', method };
+        // #549: state the band in the unit the result is printed in (0.30 dS/m sits in 0.2 - 0.4 dS/m).
+        const factor = options.inputFactor || 1, unit = factor !== 1 && options.inputUnit ? options.inputUnit : 'µS/cm';
+        const band = limit => String(Number((limit / factor).toPrecision(3)));
+        if (v < 200) return { rating: 'OPTIMAL', label: `Non-Saline (< ${band(200)} ${unit})`, advisory: 'No salinity restriction for crops.', method };
+        if (v <= 400) return { rating: 'MODERATE', label: `Slightly Saline (${band(200)} - ${band(400)} ${unit})`, advisory: 'Sensitive crops may experience mild yield depression.', method };
+        return { rating: 'HIGH', label: `Saline (> ${band(400)} ${unit})`, advisory: 'Salinity hazard; improve drainage and leach root zone with quality irrigation water.', method };
     },
     'EC_E': (v) => {
         const method = 'Conductometry in Saturated Paste Extract (USDA Agriculture Handbook 60)';
@@ -286,7 +289,8 @@ function interpretParameter(param, value, unit = '', options = {}) {
 
     const evaluator = PARAMETER_EVALUATORS[pCode] || PARAMETER_EVALUATORS[param];
     if (evaluator) {
-        const evalResult = evaluator(norm.normalizedValue, options);
+        const evalResult = evaluator(norm.normalizedValue, { ...options,
+            ...(norm.wasConverted && { inputFactor: norm.factor, inputUnit: String(unit || '').trim() }) });
         return {
             param: pCode,
             normalizedValue: norm.normalizedValue,
