@@ -1540,6 +1540,10 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                             <span className="text-purple-600 flex items-center gap-1.5">
                                                 <Clock size={15} /> Blocked: {counters.submitted} review(s) pending
                                             </span>
+                                        ) : ['AUDITOR_OK_REQUIRED', 'AUDITOR_SAID_NO'].includes(capabilities.canReleaseReport?.code) ? (
+                                            <span className="text-amber-600 flex items-center gap-1.5" data-release-auditor={capabilities.canReleaseReport.code}>
+                                                <Clock size={15} /> {capabilities.canReleaseReport.code === 'AUDITOR_SAID_NO' ? t('reportRelease.auditorSaidNo') : t('reportRelease.awaitingAuditor')}
+                                            </span>
                                         ) : counters.accepted > 0 && counters.accepted >= counters.ordered ? (
                                             <span className="text-emerald-600 flex items-center gap-1.5">
                                                 <CheckCircle size={15} /> Ready for official release

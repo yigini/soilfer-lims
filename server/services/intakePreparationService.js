@@ -188,6 +188,10 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
                 code: 'INCOMPLETE_INTAKE_CONTEXT', message: `Required sample context is missing: ${context.unansweredItems.join(', ')}.`,
                 unansweredItems: context.unansweredItems
             });
+            if (context.invalidDepth) throw new IntakeError(400, {
+                success: false, code: 'INVALID_DEPTH_INTERVAL', error: 'INVALID_DEPTH_INTERVAL',
+                message: 'The sampling depth is not valid: the bottom depth must be at or below the top depth, and neither can be negative.'
+            });
             compliance = evaluateChecklistCompliance(checklist, { rules });
 
             if (compliance.invalidNAItems.length > 0) {

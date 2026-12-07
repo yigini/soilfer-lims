@@ -595,6 +595,13 @@ class SampleWorkspaceService {
             // numbering authority refuses that identifier for label printing.
             labelCodeRefusal = error.code;
         }
+        // #559: on the simple version the auditor's yes for this approval comes before any report.
+        let auditorGate = null;
+        try { await require('./auditorReleaseService').assertReleased(prisma, sample); }
+        catch (error) {
+            if (!['AUDITOR_OK_REQUIRED', 'AUDITOR_SAID_NO'].includes(error.code)) throw error;
+            auditorGate = { code: error.code, message: error.message };
+        }
         const capabilities = {
             canReceive: {
                 allowed: isReception && sample.status === 'EXPECTED',
@@ -634,8 +641,9 @@ class SampleWorkspaceService {
                 reason: finalApprovalEval.reason
             },
             canReleaseReport: {
-                allowed: isManagerOrAdmin && !isDisposed && acceptedCount > 0 && submittedCount === 0 && !hasHistoricalGap,
-                reason: hasHistoricalGap ? 'Historical evidence verification gap blocks release' : (submittedCount > 0 ? 'Pending submitted reviews must be completed' : (acceptedCount === 0 ? 'No accepted results to release' : null))
+                allowed: isManagerOrAdmin && !isDisposed && acceptedCount > 0 && submittedCount === 0 && !hasHistoricalGap && !auditorGate,
+                reason: hasHistoricalGap ? 'Historical evidence verification gap blocks release' : (submittedCount > 0 ? 'Pending submitted reviews must be completed' : (acceptedCount === 0 ? 'No accepted results to release' : auditorGate?.message || null)),
+                ...(auditorGate && { code: auditorGate.code })
             },
             canArchive: {
                 allowed: isManagerOrAdmin && sample.status === 'APPROVED' && !isDisposed,

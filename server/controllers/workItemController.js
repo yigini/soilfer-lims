@@ -16,6 +16,13 @@ const stateRules = require('../services/workflowStateRules');
 const { transitionWorkItem } = require('../services/workItemStateService');
 
 // Helper to get effective analysis list for a sample
+// #564: what people call a sample in messages: its laboratory accession, with the field ID
+// after it. A work item's own labId is the laboratory, never the sample.
+async function sampleReference(db, sampleId) {
+    const sample = await db.sample.findUnique({ where: { id: String(sampleId) }, select: { labId: true, originalId: true } });
+    const code = sample?.labId || sample?.originalId || sampleId;
+    return sample?.originalId && sample.originalId !== code ? `${code} (${sample.originalId})` : code;
+}
 const getEffectiveAnalyses = (sample) => {
     return typeof sample.requiredAnalyses === 'string' ? JSON.parse(sample.requiredAnalyses) : (sample.requiredAnalyses || []);
 };
@@ -263,12 +270,13 @@ exports.assignWork = async (req, res) => {
             }
 
             if (!summarizeNotifications) {
+                const sampleRef = await sampleReference(prisma, item.sampleId);
                 // Send notification (bell) to assignee
                 await createNotification(
                     techUser.id,
                     'INFO',
                     `New Assignment: ${analysis}`,
-                    `${getDisplayName(user)} assigned you "${analysis}" for sample ${item.labId || item.sampleId}.`,
+                    `${getDisplayName(user)} assigned you "${analysis}" for sample ${sampleRef}.`,
                     `/samples/${item.sampleId}`
                 );
 
@@ -279,7 +287,7 @@ exports.assignWork = async (req, res) => {
                         senderId: user.id,
                         recipientId: techUser.id,
                         subject: `📋 New Work Assigned: ${analysis}`,
-                        body: `You have been assigned a new analysis task.\n\n**Analysis:** ${analysis}\n**Sample:** ${item.labId || item.sampleId}\n**Priority:** ${priority || item.priority || 'NORMAL'}\n${dueDate ? `**Due:** ${new Date(dueDate).toLocaleDateString()}\n` : ''}\nPlease complete this task in a timely manner.\n\nAssigned by: ${getDisplayName(user)}`,
+                        body: `You have been assigned a new analysis task.\n\n**Analysis:** ${analysis}\n**Sample:** ${sampleRef}\n**Priority:** ${priority || item.priority || 'NORMAL'}\n${dueDate ? `**Due:** ${new Date(dueDate).toLocaleDateString()}\n` : ''}\nPlease complete this task in a timely manner.\n\nAssigned by: ${getDisplayName(user)}`,
                         status: 'SENT',
                         folderSender: 'SENT',
                         folderRecipient: 'INBOX',
@@ -484,11 +492,12 @@ exports.reassignWork = async (req, res) => {
         });
 
         // Notify new assignee with bell and message
+        const sampleRef = await sampleReference(prisma, item.sampleId);
         await createNotification(
             techUser.id,
             'INFO',
             `📋 Reassigned: ${analysis}`,
-            `${getDisplayName(user)} reassigned "${analysis}" for sample ${item.labId || item.sampleId} to you.`,
+            `${getDisplayName(user)} reassigned "${analysis}" for sample ${sampleRef} to you.`,
             `/samples/${item.sampleId}`
         );
 
@@ -498,7 +507,7 @@ exports.reassignWork = async (req, res) => {
                 senderId: user.id,
                 recipientId: techUser.id,
                 subject: `📋 Work Reassigned: ${analysis}`,
-                body: `A work item has been reassigned to you.\n\n**Analysis:** ${analysis}\n**Sample:** ${item.labId || item.sampleId}\n**Reason:** ${reason}\n${previousAssignee ? `**Previously assigned to:** ${previousAssignee}\n` : ''}\nPlease complete this task in a timely manner.\n\nReassigned by: ${getDisplayName(user)}`,
+                body: `A work item has been reassigned to you.\n\n**Analysis:** ${analysis}\n**Sample:** ${sampleRef}\n**Reason:** ${reason}\n${previousAssignee ? `**Previously assigned to:** ${previousAssignee}\n` : ''}\nPlease complete this task in a timely manner.\n\nReassigned by: ${getDisplayName(user)}`,
                 status: 'SENT',
                 folderSender: 'SENT',
                 folderRecipient: 'INBOX',
@@ -1001,12 +1010,8 @@ exports.reviewWorkItem = async (req, res) => {
 
         // Send message to technician if assigned
         if (item.assignedTo) {
-            // Get sample labId for better context
-            const sample = await prisma.sample.findUnique({
-                where: { id: String(item.sampleId) },
-                select: { labId: true }
-            });
-            const labId = sample?.labId || item.sampleId;
+            // #564: name the sample by its accession, with its field ID.
+            const labId = await sampleReference(prisma, String(item.sampleId));
 
             // Lookup recipient user ID (assignedTo is username)
             const recipient = await prisma.user.findFirst({
@@ -1301,17 +1306,19 @@ exports.reviewWorkItemsBulk = async (req, res) => {
                 const isApproved = status === workflow.WORK_ITEM_STATES.ACCEPTED;
                 const isWaived = status === workflow.WORK_ITEM_STATES.WAIVED;
                 const isRejected = status === workflow.WORK_ITEM_STATES.REPEAT_REQUIRED;
+                // #564: item.labId is the laboratory, not the sample.
+                const sampleRef = await sampleReference(reviewDb, item.sampleId);
 
                 let subject, body;
                 if (isApproved) {
                     subject = `✓ Work Approved: ${item.analysis}`;
-                    body = `Your work on "${item.analysis}" for sample ${item.labId || item.sampleId} has been approved.${note ? `\n\nNote: ${note}` : ''}`;
+                    body = `Your work on "${item.analysis}" for sample ${sampleRef} has been approved.${note ? `\n\nNote: ${note}` : ''}`;
                 } else if (isWaived) {
                     subject = `⊘ Work Waived: ${item.analysis}`;
-                    body = `The analysis "${item.analysis}" for sample ${item.labId || item.sampleId} has been waived.${note ? `\n\nReason: ${note}` : ''}`;
+                    body = `The analysis "${item.analysis}" for sample ${sampleRef} has been waived.${note ? `\n\nReason: ${note}` : ''}`;
                 } else if (isRejected) {
                     subject = `✗ Reanalysis Required: ${item.analysis}`;
-                    body = `Your work on "${item.analysis}" for sample ${item.labId || item.sampleId} requires reanalysis.${note ? `\n\nFeedback: ${note}` : ''}`;
+                    body = `Your work on "${item.analysis}" for sample ${sampleRef} requires reanalysis.${note ? `\n\nFeedback: ${note}` : ''}`;
                 }
 
                 // Only create message if we have a valid recipient ID and sender ID
@@ -1340,7 +1347,7 @@ exports.reviewWorkItemsBulk = async (req, res) => {
                         recipient.id,
                         notifType,
                         notifTitle,
-                        `${item.analysis} for sample ${item.labId || item.sampleId}`,
+                        `${item.analysis} for sample ${sampleRef}`,
                         `/samples/${item.sampleId}`
                     ));
                 }

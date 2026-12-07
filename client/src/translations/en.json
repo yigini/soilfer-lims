@@ -4244,7 +4244,14 @@
     "legacySigmaMissing": "This historical PT score was recorded without an assessment sigma. It has not been recomputed; supply a valid sigma in an explicit correction.",
     "legacySigmaNonpositive": "This historical PT score used a nonpositive or nonfinite assessment sigma. It has not been recomputed; supply a valid sigma in an explicit correction."
   },
+  "reportRelease": {
+    "awaitingAuditor": "Awaiting the auditor's OK",
+    "auditorSaidNo": "The auditor said no: follow it up, then ask again"
+  },
   "attemptEvidence": {
+    "awaitingReview": "Awaiting review",
+    "decisionBy": "{decision} by {name}",
+    "referenceCheck": "Reference check",
     "title": "Tries",
     "number": "Try #{number}",
     "importedNoAttempt": "Imported with no recorded try",
@@ -5131,6 +5138,7 @@
     "naAllowed": "Not applicable",
     "depthFrom": "Depth from (cm)",
     "depthTo": "Depth to (cm)",
+    "depthReversed": "Sampling depth: the bottom depth must be at or below the top depth (for example 0 – 20 cm)",
     "subsamples": "Sub-samples count",
     "radius": "Composite radius (m)",
     "enabledItems": "enabled observations",

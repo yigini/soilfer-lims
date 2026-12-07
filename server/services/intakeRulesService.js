@@ -22,6 +22,12 @@ function object(value) {
     return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 const present = value => value !== undefined && value !== null && value !== '';
+// A supplied interval is wrong when a value is negative or not a number, or when it ends above where it starts.
+function reversedDepth(top, bottom) {
+    const values = [top, bottom].filter(present);
+    if (values.some(value => !Number.isFinite(Number(value)) || Number(value) < 0)) return true;
+    return values.length === 2 && Number(bottom) < Number(top);
+}
 function evaluateContext(body = {}, sample, rules) {
     const field = Object.fromEntries(Object.entries(object(sample?.fieldMetadata)).map(([key, value]) =>
         [key, value && typeof value === 'object' && Object.hasOwn(value, 'value') ? value.value : value]));
@@ -40,6 +46,9 @@ function evaluateContext(body = {}, sample, rules) {
         composite: typeof sampling.isComposite === 'boolean'
     };
     const unansweredItems = Object.entries(rules.context).filter(([name, rule]) => rule.enabled && rule.required && !answered[name]).map(([name]) => name);
-    return { isComplete: unansweredItems.length === 0, unansweredItems };
+    // #548: a depth that was given must make sense even where depth is optional.
+    const [rangeTop, rangeBottom] = range ? sampling.depthType.split('-').map(Number) : [];
+    const invalidDepth = reversedDepth(top, bottom) || (range && reversedDepth(rangeTop, rangeBottom));
+    return { isComplete: unansweredItems.length === 0, unansweredItems, invalidDepth };
 }
-module.exports = { resolve, profileFor, evaluateContext };
+module.exports = { resolve, profileFor, evaluateContext, reversedDepth };
