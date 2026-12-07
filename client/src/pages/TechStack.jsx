@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.21.2',
+        date: 'December 7, 2026',
+        tag: 'Unified instrument type and criticality list',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'The Register form, equipment import and bench readiness now share one list of instrument types and criticalities.',
+            'Existing STANDARD instruments are read as NON_CRITICAL so unconfigured instruments are no longer left out of bench runs.',
+            'Invalid instrument types or criticalities now return a clear error naming the accepted values.'
+        ]
+    },
+    {
         version: 'v1.21.1',
         date: 'December 6, 2026',
         tag: 'Unrequested spectra policy, Spectral Library filter and assignment reasons',
