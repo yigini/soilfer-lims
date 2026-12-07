@@ -120,6 +120,7 @@
       "IMPORT_INTERNAL_ERROR": "Não foi possível concluir a importação. Verifique o resultado antes de tentar novamente.",
       "IMPORT_REQUIRED": "Falta um valor obrigatório.",
       "IMPORT_INVALID_ENUM": "Escolha um valor da folha de valores permitidos do modelo.",
+      "IMPORT_INVALID_ENUM_DETAIL": "“{{value}}” não está na lista. Valores aceitos: {{allowed}}.",
       "IMPORT_INVALID_NUMBER": "Introduza um número válido não negativo; a quantidade recebida deve ser superior a zero.",
       "IMPORT_INVALID_DATE": "Use uma data válida no formato AAAA-MM-DD (YYYY-MM-DD).",
       "IMPORT_DUPLICATE_IN_FILE": "Este registo aparece mais de uma vez no ficheiro.",
@@ -2505,6 +2506,8 @@
       "LAB_NOT_FOUND": "Esse laboratório não existe. Recarregue a página e escolha de novo.",
       "EQUIPMENT_NAME_REQUIRED": "Dê um nome ao instrumento.",
       "EQUIPMENT_TYPE_REQUIRED": "Escolha o tipo de instrumento.",
+      "EQUIPMENT_TYPE_INVALID": "Escolha um tipo de instrumento da lista.",
+      "EQUIPMENT_CRITICALITY_INVALID": "Escolha uma criticidade da lista.",
       "saveFailed": "O instrumento não foi guardado. Verifique a sua ligação e tente de novo. Se continuar a falhar, avise o seu administrador."
     }
   },
