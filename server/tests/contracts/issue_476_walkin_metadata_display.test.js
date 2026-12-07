@@ -81,6 +81,7 @@ function loadFieldMetadataCard() {
         if (name === 'lucide-react') return icons;
         if (name.includes('useKoboMediaUrls')) return () => (...urls) => urls.find(Boolean) || '';
         if (name.includes('utils/sampleDepth')) return loadModule('utils/sampleDepth.js');
+        if (name.includes('utils/fieldMetadataFields')) return loadModule('utils/fieldMetadataFields.js');
         return () => null;
     });
     return { Component: exported.default, hooks };

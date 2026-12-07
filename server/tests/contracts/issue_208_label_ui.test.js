@@ -20,7 +20,7 @@ function load(filename) {
             if (name === 'qrcode') return { toDataURL: qr };
             if (name === 'jsbarcode') return require('../../../client/node_modules/jsbarcode');
             if (name.includes('LanguageContext')) return { useLanguage: () => ({ t }) };
-            return load(path.resolve(path.dirname(filename), name + (name.endsWith('labelBarcode') ? '.js' : '.jsx')));
+            return load(path.resolve(path.dirname(filename), name + (name.endsWith('labelBarcode') || name.endsWith('fieldMetadataFields') ? '.js' : '.jsx')));
         } });
     return cache[filename] = module.exports;
 }

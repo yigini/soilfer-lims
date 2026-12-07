@@ -1657,7 +1657,8 @@
     "greenhouse": "Serre",
     "intakeConfirmedSubtitle": "Identité de l'échantillon établie et enregistrements synchronisés.",
     "bundleOutsideList": "Le forfait de ce projet contient des analyses que votre laboratoire n'a pas cochées dans Configuration du labo ; il n'est donc pas proposé ici. Choisissez un autre forfait, ou ajoutez les analyses dans Configuration du labo.",
-    "receiveBox": "Réceptionner une boîte"
+    "receiveBox": "Réceptionner une boîte",
+    "searchAnalysisCodeOrName": "Rechercher un code ou un nom d'analyse..."
   },
   "workItems": {
     "myTasks": "Mes tâches assignées",

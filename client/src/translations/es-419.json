@@ -1657,7 +1657,8 @@
     "greenhouse": "Invernadero",
     "intakeConfirmedSubtitle": "Identidad de la muestra establecida y registros sincronizados.",
     "bundleOutsideList": "El paquete de este proyecto tiene análisis que su laboratorio no marcó en Configuración del lab, por eso no se ofrece aquí. Elija otro paquete, o añada los análisis en Configuración del lab.",
-    "receiveBox": "Recibir una caja"
+    "receiveBox": "Recibir una caja",
+    "searchAnalysisCodeOrName": "Buscar código o nombre de análisis..."
   },
   "workItems": {
     "myTasks": "Mis tareas asignadas",
