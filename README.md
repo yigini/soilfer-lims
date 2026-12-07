@@ -128,7 +128,17 @@ The current resolution paths are documented in [`policyService`](server/services
 
 ## Installation
 
-Follow the [HTTPS-first installation walkthrough](docs/INSTALL.md). It covers
+One command, from a copy of this repository on your own computer:
+
+```sh
+./install.sh --mode local --server user@SERVER_IP --domain lims.example.org   # Ubuntu server, HTTPS
+./install.sh --mode local                                                     # this computer, http://localhost:3000 (testing)
+```
+
+Use `--mode global` for a network of laboratories. See the
+[one-line install](docs/INSTALL.md#one-line-install) for what it does and how to update.
+
+For the manual path, follow the [HTTPS-first installation walkthrough](docs/INSTALL.md). It covers
 server sizing, certificates, the shipped proxy, environment configuration,
 first sign-in and off-host backups. For an existing instance, use the
 [upgrade guide](docs/UPGRADING.md).

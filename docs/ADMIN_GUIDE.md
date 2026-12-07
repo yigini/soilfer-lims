@@ -186,14 +186,14 @@ SoilFER-LIMS stores all database records in SQLite with Write-Ahead Logging (WAL
 ### Creating an Online Backup
 Execute an online backup inside the running container:
 ```bash
-docker exec soilfer-lims node scripts/backup_db.js
+docker exec -w /app/server soilfer-lims node scripts/backup_db.js
 ```
 The compressed backup is stored at `/app/server/backups/soilfer_lims_backup_<timestamp>.db.gz` inside the `lims-backups` Docker named volume.
 
 ### Verifying and Restoring Backups
 ```bash
 # 1. Verify backup archive integrity:
-docker exec soilfer-lims node scripts/verify_backup.js /app/server/backups/<backup-filename>.db.gz
+docker exec -w /app/server soilfer-lims node scripts/verify_backup.js /app/server/backups/<backup-filename>.db.gz
 
 # 2. To restore (stop application first to ensure clean state):
 docker compose stop

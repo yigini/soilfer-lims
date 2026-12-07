@@ -109,6 +109,11 @@ if [ ! -f "$SEED_FLAG" ] && [ "$EXISTING_USERS" -eq 0 ]; then
         echo "FATAL: First-time catalogue seeding failed. Startup stopped." >&2
         exit 1
     fi
+    # Interface languages, so Branding's default-language list works at first sign-in (#534).
+    if ! node seed_languages.js; then
+        echo "FATAL: First-time language seeding failed. Startup stopped." >&2
+        exit 1
+    fi
     touch "$SEED_FLAG"
     rm -f "$CATALOGUE_SEED_PENDING"
 fi

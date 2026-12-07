@@ -57,7 +57,7 @@ All four numbering patterns below are configurable per laboratory in **Policies*
 | *View live server logs* | `docker logs soilfer-lims -f --tail 50` |
 | *Check container status* | `docker ps` |
 | *Check application health* | `curl -s http://localhost:3000/api/health` |
-| *Create online database backup* | `docker exec soilfer-lims node scripts/backup_db.js` |
-| *Verify backup archive integrity* | `docker exec soilfer-lims node scripts/verify_backup.js /app/server/backups/<file>.db.gz` |
+| *Create online database backup* | `docker exec -w /app/server soilfer-lims node scripts/backup_db.js` |
+| *Verify backup archive integrity* | `docker exec -w /app/server soilfer-lims node scripts/verify_backup.js /app/server/backups/<file>.db.gz` |
 | *Restore database backup* | `docker run --rm -v lims-data:/app/server/prisma -v lims-backups:/app/server/backups soilfer-lims-app node scripts/restore_db.js /app/server/backups/<file>.db.gz` |
 | *Reset admin password* | See [Resetting the Admin Password](../maintenance/password-reset.md) |
