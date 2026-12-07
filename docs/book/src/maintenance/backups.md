@@ -23,7 +23,7 @@ SoilFER-LIMS includes an online backup script that uses SQLite's transactional b
 
 ```bash
 # Run the online backup script inside the container
-docker exec soilfer-lims node scripts/backup_db.js
+docker exec -w /app/server soilfer-lims node scripts/backup_db.js
 ```
 
 This creates a compressed backup archive inside the container at:
@@ -42,7 +42,7 @@ docker cp soilfer-lims:/app/server/backups/ /opt/
 Verify that the backup archive decompresses cleanly and passes SQLite `PRAGMA integrity_check`:
 
 ```bash
-docker exec soilfer-lims node scripts/verify_backup.js /app/server/backups/<backup-filename>.db.gz
+docker exec -w /app/server soilfer-lims node scripts/verify_backup.js /app/server/backups/<backup-filename>.db.gz
 ```
 
 ---
@@ -53,7 +53,7 @@ Set up a daily cron job to run the backup script automatically every day at 2 AM
 
 ```bash
 # Set up the daily backup cron job
-echo '0 2 * * * root docker exec soilfer-lims node scripts/backup_db.js' | sudo tee /etc/cron.d/lims-backup
+echo '0 2 * * * root docker exec -w /app/server soilfer-lims node scripts/backup_db.js' | sudo tee /etc/cron.d/lims-backup
 ```
 
 The backup script automatically rotates old backups according to retention policy.

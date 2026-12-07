@@ -13,7 +13,9 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # install.sh writes the domain into deploy/nginx.site.conf and sets
+      # LIMS_NGINX_CONF in .env; manual installs keep editing deploy/nginx.conf.
+      - ${LIMS_NGINX_CONF:-./deploy/nginx.conf}:/etc/nginx/conf.d/default.conf:ro
       # Mount SSL certificates from host (after running certbot)
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:

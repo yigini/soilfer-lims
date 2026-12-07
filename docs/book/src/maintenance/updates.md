@@ -13,7 +13,7 @@ Before updating, review the [Release Notes (1.11 & 1.12)](./release-notes.md) to
 ssh root@YOUR_SERVER_IP
 
 # 2. Back up your database first (always!)
-docker exec soilfer-lims node scripts/backup_db.js
+docker exec -w /app/server soilfer-lims node scripts/backup_db.js
 mkdir -p /opt/backups
 docker cp soilfer-lims:/app/server/backups/ /opt/
 
