@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import { useLanguage } from '../../context/LanguageContext';
 import LabelCode128 from './LabelCode128';
 import { fitsLabel } from '../../utils/labelBarcode';
+import { parseFieldMetadata, fieldValue, entryValue } from '../../utils/fieldMetadataFields';
 
 const refusedStates = ['REJECTED', 'RECEIVED_REJECTED', 'DISPOSED'];
 const keyOf = item => `${item.entity}:${item.entityId}`;
@@ -165,13 +166,18 @@ export const resolveCollectionDate = (sample) => {
         if (formatted) return formatted;
     }
 
-    const fm = parseJsonSafely(sample.fieldMetadata);
-    if (fm) {
-        const fmDate = fm.collectionDate || fm.samplingDate || fm.collection_date || fm.sampling_date || fm.date || fm.samplingDetails?.date;
-        if (fmDate) {
-            const formatted = formatLabelDate(fmDate);
-            if (formatted) return formatted;
-        }
+    // #552: field data entries are stored as { value, source }; read them like the Field Data card.
+    const fm = parseFieldMetadata(sample.fieldMetadata);
+    const fmDate = fieldValue(fm, 'collectionDate') || entryValue(fm.samplingDetails)?.date;
+    if (fmDate) {
+        const formatted = formatLabelDate(fmDate);
+        if (formatted) return formatted;
+    }
+
+    const rd = parseJsonSafely(sample.receptionData);
+    if (rd?.samplingDetails?.date) {
+        const formatted = formatLabelDate(rd.samplingDetails.date);
+        if (formatted) return formatted;
     }
 
     const meta = parseJsonSafely(sample.metadata);

@@ -3,6 +3,19 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Save, MapPin } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import LocationPicker from '../reception/LocationPicker';
+import { parseFieldMetadata, fieldValue, writeKeys, compositeAnswer } from '../../utils/fieldMetadataFields';
+
+// The changed fields, each written under every key it is already saved as (#555),
+// with yes/no answers sent as booleans.
+export function editedMetadata(meta, formData, original) {
+    const out = {};
+    for (const [field, value] of Object.entries(formData)) {
+        if (JSON.stringify(value) === JSON.stringify(original[field])) continue;
+        const stored = field === 'isComposite' ? (value === 'true' ? true : value === 'false' ? false : value) : value;
+        for (const key of writeKeys(meta, field)) out[key] = stored;
+    }
+    return out;
+}
 
 const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
     const { user } = useAuth();
@@ -12,8 +25,16 @@ const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
     const [formData, setFormData] = useState({});
     const originalData = useRef({});
 
-    // Helper to get initial value from fieldMetadata
-    const getVal = (key) => sample.fieldMetadata?.[key]?.value ?? sample.fieldMetadata?.[key] ?? '';
+    // #555: read the same keys and aliases as the Field Data card, from a parsed copy.
+    const meta = parseFieldMetadata(sample?.fieldMetadata);
+    const getVal = (field) => fieldValue(meta, field) ?? '';
+    const dateOnly = (value) => {
+        if (!value) return '';
+        const text = String(value);
+        if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.slice(0, 10);
+        const parsed = new Date(text);
+        return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+    };
 
     useEffect(() => {
         if (sample) {
@@ -33,17 +54,19 @@ const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
                 longitude: getVal('longitude'),
                 gpsAccuracy: getVal('gpsAccuracy'),
                 elevation: getVal('elevation'),
-                admin1: getVal('admin1'), // Region
-                admin2: getVal('admin2'), // District
+                district: getVal('district'),
+                areaVillage: getVal('areaVillage'),
+                landmark: getVal('landmark'),
+                captureMethod: getVal('captureMethod') || (getVal('latitude') !== '' && getVal('longitude') !== '' ? 'MAP_PIN' : 'TEXT_ONLY'),
 
                 // Sampling
-                collectionDate: sample.collectionDate || getVal('collectionDate'),
+                collectionDate: dateOnly(sample.collectionDate || getVal('collectionDate')),
                 depthType: getVal('depthType'),
                 depthTop: getVal('depthTop'),
                 depthBottom: getVal('depthBottom'),
                 samplingPurpose: getVal('samplingPurpose'),
                 numberOfSubsamples: getVal('numberOfSubsamples'),
-                isComposite: getVal('isComposite'),
+                isComposite: compositeAnswer(sample, meta),
 
                 // Land Use
                 landUse: getVal('landUse'),
@@ -62,6 +85,8 @@ const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
+    const setField = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
+
     const handleLocationChange = (loc) => {
         setFormData(prev => ({
             ...prev,
@@ -73,7 +98,7 @@ const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
     };
 
     const handleSubmit = () => {
-        onSave(Object.fromEntries(Object.entries(formData).filter(([key, value])=>JSON.stringify(value) !== JSON.stringify(originalData.current[key]))));
+        onSave(editedMetadata(meta, formData, originalData.current));
     };
 
     const Section = ({ title, children }) => (
@@ -135,7 +160,6 @@ const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
 
                     <Section title="Identification">
                         <Input label="Project Code" name="projectCode" />
-                        <Input label="Site Name" name="siteName" />
                         <Input label="Submitter Name" name="submitterName" />
                         <Input label="Organization" name="organization" />
                         <Input label="Phone" name="submitterPhone" />
@@ -153,10 +177,18 @@ const MetadataEditorModal = ({ isOpen, onClose, sample, onSave }) => {
                                 }}
                                 labCoordinates={labCoordinates}
                                 onChange={handleLocationChange}
+                                captureMethod={formData.captureMethod || 'MAP_PIN'}
+                                onCaptureMethodChange={(value) => setField('captureMethod', value)}
+                                siteName={formData.siteName}
+                                onSiteNameChange={(value) => setField('siteName', value)}
+                                areaVillage={formData.areaVillage}
+                                onAreaVillageChange={(value) => setField('areaVillage', value)}
+                                district={formData.district}
+                                onDistrictChange={(value) => setField('district', value)}
+                                landmark={formData.landmark}
+                                onLandmarkChange={(value) => setField('landmark', value)}
                             />
                         </div>
-                        <Input label="Region (Admin 1)" name="admin1" />
-                        <Input label="District (Admin 2)" name="admin2" />
                         <Input label="Elevation (m)" name="elevation" type="number" />
                     </Section>
 

@@ -126,10 +126,24 @@ exports.listSubmissions = async (req, res) => {
         });
         const sampleMap = new Map(samples.map(s => [s.id, s]));
 
+        // #568: name the analyses a submission carries, so review cards never fall back
+        // to the submission type (PARTIAL/FULL) as if it were an analysis code.
+        const idsOf = sub => { try { const ids = JSON.parse(sub.workItemIds || '[]'); return Array.isArray(ids) ? ids.map(String) : []; } catch { return []; } };
+        const itemIds = [...new Set(submissions.flatMap(idsOf))];
+        const linked = await prisma.workItem.findMany({
+            where: { OR: [{ submissionId: { in: submissions.map(sub => sub.id) } }, ...(itemIds.length ? [{ id: { in: itemIds } }] : [])] },
+            select: { id: true, submissionId: true, analysis: true }
+        });
+        const analysesOf = sub => {
+            const ids = new Set(idsOf(sub));
+            return [...new Set(linked.filter(item => item.submissionId === sub.id || ids.has(item.id)).map(item => item.analysis).filter(Boolean))];
+        };
+
         const enriched = submissions.map(sub => {
             const s = sampleMap.get(sub.sampleId);
             return {
                 ...sub,
+                analyses: analysesOf(sub),
                 sampleLabId: s?.labId || null,
                 originalId: s?.originalId || null,
                 projectCode: s?.projectCode || null

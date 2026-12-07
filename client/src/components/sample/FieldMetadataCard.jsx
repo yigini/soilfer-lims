@@ -5,6 +5,7 @@ import MetadataEditorModal from './MetadataEditorModal';
 
 import useKoboMediaUrls from '../../hooks/useKoboMediaUrls';
 import { formatDepthLabel, sampleDepthInterval } from '../../utils/sampleDepth';
+import { parseFieldMetadata, fieldEntry, compositeAnswer } from '../../utils/fieldMetadataFields';
 
 // ─── Shared Components ───────────────────────────────────────────
 
@@ -579,14 +580,19 @@ const ManualFieldDataView = ({ sample, meta }) => {
         ? `${Number(lat.value).toFixed(5)}, ${Number(lng.value).toFixed(5)}`
         : null;
     const elevation = get('elevation');
-    const admin1 = get('admin1');
-    const admin2 = get('admin2');
+    // #554: label each place by the meaning it was entered with. Walk-in intake asks for
+    // District / County and Area / Village; other sources fill the admin levels.
+    const district = fieldEntry(meta, 'district');
+    const areaVillage = fieldEntry(meta, 'areaVillage');
+    const districtLabel = district.key === 'admin1' ? 'Region' : 'District / County';
+    const areaLabel = areaVillage.key === 'admin2' ? 'District' : 'Area / Village';
     const description = get('location', 'locationDescription');
     const collectionDate = get('date', 'collectionDate');
     const depthType = get('depthType');
     const depthTop = get('depthTopCm', 'depthTop');
     const depthBottom = get('depthBottomCm', 'depthBottom');
-    const isComposite = get('isComposite');
+    const composite = compositeAnswer(sample, meta);
+    const isComposite = { value: composite ? composite === 'true' : null, source: get('isComposite').source };
     const purpose = get('purpose', 'samplingPurpose');
     const landUse = get('landUse');
     const crop = get('crop');
@@ -612,8 +618,8 @@ const ManualFieldDataView = ({ sample, meta }) => {
                         <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
                             <Row label="Coordinates" value={coords} source={lat.source || lng.source} />
                             <Row label="Elevation" value={elevation.value} source={elevation.source} />
-                            <Row label="Region" value={admin1.value} source={admin1.source} />
-                            <Row label="District" value={admin2.value} source={admin2.source} />
+                            <Row label={districtLabel} value={district.value} source={district.source} />
+                            <Row label={areaLabel} value={areaVillage.value} source={areaVillage.source} />
                             <Row label="Description" value={description.value} source={description.source} />
                         </div>
                     </SectionHeader>
@@ -712,8 +718,7 @@ const PendingSyncView = ({ sample, onSynced }) => {
 const FieldMetadataCard = ({ sample, canEdit, onUpdateMetadata }) => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-    let meta = sample.fieldMetadata || {};
-    if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch { meta = {}; } }
+    const meta = parseFieldMetadata(sample.fieldMetadata);
 
     let rawMeta = sample.metadata || {};
     if (typeof rawMeta === 'string') { try { rawMeta = JSON.parse(rawMeta); } catch { rawMeta = {}; } }
