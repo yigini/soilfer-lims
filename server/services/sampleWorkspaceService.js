@@ -457,23 +457,11 @@ class SampleWorkspaceService {
             !(simpleLab && w.isGate)).length;
 
         // 10. Operational Gates
-        const gateReceipt = analysis => {
-            const result = sample.workItems.find(item => item.analysis === analysis && !item.duplicateOf)?.result;
-            if (!result) return null;
-            try {
-                const receipt = JSON.parse(result);
-                if (!Array.isArray(receipt?.checklist) || typeof receipt.receiptId !== 'string' || !receipt.receiptId.trim()) return null;
-                return { receiptId: receipt.receiptId, schemaVersion: typeof receipt.schemaVersion === 'string' ? receipt.schemaVersion : null };
-            } catch {
-                return null;
-            }
-        };
         // #558: a step the simple version closed without a record says so, instead of
         // reading as a completed checklist or as missing evidence.
-        const notRecorded = analysis => {
-            const items = sample.workItems.filter(item => item.analysis === analysis && !item.duplicateOf);
-            return items.length > 0 && items.every(item => item.status === 'WAIVED') && !gateReceipt(analysis);
-        };
+        const gateView = require('./gateRecordView');
+        const gateReceipt = analysis => gateView.gateReceipt(sample.workItems, analysis);
+        const notRecorded = analysis => gateView.gateNotRecorded(sample.workItems, analysis);
         const gates = {
             simpleVersion: simpleLab,
             drying: {

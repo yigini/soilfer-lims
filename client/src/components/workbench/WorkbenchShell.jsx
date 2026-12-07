@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import * as LabMode from '../../context/LabModeContext';
+import useSimpleLab from '../../context/useSimpleLab';
 import { useNotifications } from '../../context/NotificationContext';
 import { useHelp } from '../../context/HelpContext';
 import {
@@ -71,7 +71,7 @@ export default function WorkbenchShell({
         return initialQueue ? 'queue' : 'runs';
     });
     // #556: the simple version has no batches or runs, so it opens on the work list.
-    const simpleVersion = Boolean((typeof LabMode.useLabMode === 'function' ? LabMode.useLabMode() : null)?.simple);
+    const simpleVersion = useSimpleLab();
     useEffect(() => { if (simpleVersion && activeTab === 'runs') setActiveTab('queue'); }, [simpleVersion, activeTab]);
     const [reviewSubView, setReviewSubView] = useState(() => {
         if (initialQueue === 'bench.toSubmit') return 'submission';

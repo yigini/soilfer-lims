@@ -23,7 +23,7 @@ import ResultValueActions from './ResultValueActions';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import * as LabMode from '../../context/LabModeContext';
+import useSimpleLab from '../../context/useSimpleLab';
 import NativeRunPanel from './NativeRunPanel';
 import RunHeader from './RunHeader';
 import QcRunHistory, { isHistoricalRun } from './QcRunHistory';
@@ -123,7 +123,7 @@ export default function WorksheetArea({
     const reviewButtonRef = useRef(null);
     const { t } = useLanguage(), { hasPermission } = useAuth();
     // #556: the simple version enters results with the daily reference sample, never in batch runs.
-    const simpleVersion = Boolean((typeof LabMode.useLabMode === 'function' ? LabMode.useLabMode() : null)?.simple);
+    const simpleVersion = useSimpleLab();
     const canEditQc = hasPermission?.('CHANGE_STATUS') === true;
     const [runList, setRunList] = useState([]), [selectedRun, setSelectedRun] = useState('');
     const selectedRunRef = useRef(selectedRun);

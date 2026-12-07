@@ -50,6 +50,29 @@ async function sampleWithWork(labId, { status = 'ACCEPTED', analyses = ['PH_H2O'
 describe('Newton: simple-mode screens (#553 #556 #557 #558 #560 #561)', () => {
     afterAll(async () => { await prisma.$disconnect(); });
 
+    test('#558: on the simple version a drying step recorded before the switch still reads as completed', async () => {
+        const f = await lab();
+        const sampleId = `nsm-${randomUUID()}`;
+        await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: f.labId, country: 'TEST', status: 'PROCESSING',
+            dryingStatus: 'DONE', preparationStatus: 'DONE', requiredAnalyses: JSON.stringify(['PH_H2O']) } });
+        const receipt = JSON.stringify({ receiptId: `RCPT-${randomUUID()}`, schemaVersion: '1', checklist: [{ step: 'oven', done: true }] });
+        await createWorkItemFixture(prisma, { data: { id: `nsmi-${randomUUID()}`, sampleId, assignedLab: f.labId, analysis: 'DRYING', status: 'COMPLETED', result: receipt } });
+        await createWorkItemFixture(prisma, { data: { id: `nsmi-${randomUUID()}`, sampleId, assignedLab: f.labId, analysis: 'PREPARATION', status: 'WAIVED' } });
+        await createWorkItemFixture(prisma, { data: { id: `nsmi-${randomUUID()}`, sampleId, assignedLab: f.labId, analysis: 'PH_H2O', status: 'IN_PROGRESS', assignedTo: f.analyst.username } });
+
+        const gates = (await call(f.manager, 'get', `/api/samples/${sampleId}/workspace`)).body.operationalGates;
+        expect(gates).toMatchObject({ simpleVersion: true, drying: { notRecorded: false }, preparation: { notRecorded: true } });
+        // The workbench carries the same per-step answer, so the inspector does not guess from the lab mode.
+        const queue = (await call(f.analyst, 'get', '/api/workbench/queue').query({ sampleId })).body;
+        const groups = Array.isArray(queue) ? queue : (queue.groups || queue.data || []);
+        const item = groups.flatMap(group => group.items || []).find(row => row.sampleId === sampleId && row.analysis === 'PH_H2O');
+        expect(item).toBeDefined();
+        expect(item.gatesNotRecorded).toEqual({ drying: false, preparation: true });
+        const inspector = clientSource('components/workbench/WorkbenchInspector.jsx');
+        expect(inspector).toMatch(/simpleVersion && selectedItem\.gatesNotRecorded\?\.drying/);
+        expect(inspector).toMatch(/simpleVersion && selectedItem\.gatesNotRecorded\?\.preparation/);
+    });
+
     test('#553 #558: the sample asks to pass the analyses, not to assign or chase drying; skipped steps read as not recorded', async () => {
         const f = await lab(), s = await sampleWithWork(f.labId);
         const before = (await call(f.manager, 'get', `/api/samples/${s.sampleId}/workspace`)).body;
