@@ -1623,7 +1623,8 @@
     "greenhouse": "Greenhouse",
     "intakeConfirmedSubtitle": "Sample identity established and records synchronized.",
     "bundleOutsideList": "This project's package holds analyses your lab has not ticked in Lab setup, so it is not offered here. Choose another package, or add the analyses in Lab setup.",
-    "receiveBox": "Receive a box"
+    "receiveBox": "Receive a box",
+    "searchAnalysisCodeOrName": "Search analysis code or name..."
   },
   "workItems": {
     "myTasks": "My Assigned Tasks",

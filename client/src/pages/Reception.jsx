@@ -28,6 +28,7 @@ import { resolveCoordinates } from '../utils/coordinateResolver';
 import { recordSyncOperation } from '../services/offline/syncEngine';
 
 import { parseCoordinates } from '../utils/mapConfig';
+import { analysisMatches } from '../utils/analysisSearch';
 
 
 const Reception = () => {
@@ -2051,10 +2052,10 @@ const Reception = () => {
                             <div className="mb-4">
                                 <label className="block text-sm font-semibold text-sf-text mb-1">Add Individual Test</label>
                                 <div className="flex gap-2 relative">
-                                    <input value={searchAnalysis} onChange={e => setSearchAnalysis(e.target.value)} placeholder="Search analysis code..." className="flex-1 p-2 border border-sf-divider rounded bg-sf-surface text-sf-text" />
-                                    {searchAnalysis && (
+                                    <input value={searchAnalysis} onChange={e => setSearchAnalysis(e.target.value)} placeholder={t('reception.searchAnalysisCodeOrName', 'Search analysis code or name...')} className="flex-1 p-2 border border-sf-divider rounded bg-sf-surface text-sf-text" />
+                                    {searchAnalysis.trim() && (
                                         <div className="absolute top-full left-0 w-full bg-sf-surface border border-sf-divider shadow-lg rounded z-10 max-h-40 overflow-y-auto">
-                                            {analyses.filter(a => a.orderable && a.inScope !== false && !effectiveList.includes(a.code) && a.name.toLowerCase().includes(searchAnalysis.toLowerCase())).map(a => (
+                                            {analyses.filter(a => a.orderable && a.inScope !== false && !effectiveList.includes(a.code) && analysisMatches(a, searchAnalysis, getAnalysisDisplayName(a.code, a.name))).map(a => (
                                                 <div key={a.code} onClick={() => { toggleAnalysis(a.code); setSearchAnalysis(''); }} className="p-2 hover:bg-sf-raised cursor-pointer text-sm text-sf-text">
                                                     {getAnalysisDisplayName(a.code, a.name)}
                                                 </div>

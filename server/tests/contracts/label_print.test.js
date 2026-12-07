@@ -167,7 +167,11 @@ describe('Contract: Sample Label Printing, Sizing & Offline QR Code Isolation (I
 
         // Extract helper functions via dynamic evaluation in isolated context
         const vm = require('vm');
-        const sandbox = { console, exports: {} };
+        // The label reads field data through the shared field-data helpers.
+        const fieldData = { exports: {} };
+        vm.runInNewContext(require('../../../client/node_modules/esbuild').transformSync(fs.readFileSync(path.resolve(__dirname,
+            '../../../client/src/utils/fieldMetadataFields.js'), 'utf8'), { loader: 'js', format: 'cjs' }).code, { module: fieldData, exports: fieldData.exports });
+        const sandbox = { console, exports: {}, ...fieldData.exports };
         // Simple extraction of date helpers from source
         const helpersCode = `
             ${dialogSource.slice(dialogSource.indexOf('const parseJsonSafely'), dialogSource.indexOf('export const StandardLabelCard'))}

@@ -1623,7 +1623,8 @@
     "greenhouse": "Estufa",
     "intakeConfirmedSubtitle": "Identidade da amostra estabelecida e registros sincronizados.",
     "bundleOutsideList": "O pacote deste projeto tem análises que o seu laboratório não marcou em Configuração do lab, por isso não é oferecido aqui. Escolha outro pacote, ou adicione as análises em Configuração do lab.",
-    "receiveBox": "Receber uma caixa"
+    "receiveBox": "Receber uma caixa",
+    "searchAnalysisCodeOrName": "Pesquisar código ou nome da análise..."
   },
   "workItems": {
     "myTasks": "Minhas tarefas atribuídas",

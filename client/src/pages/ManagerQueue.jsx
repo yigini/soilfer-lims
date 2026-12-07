@@ -249,13 +249,14 @@ const ManagerQueue = () => {
                             submissionIds: [sub.id],
                             taskCount: sub.workItemCount || 0,
                             isAggregated: true,
-                            types: [sub.type]
+                            // #568: the analyses on the card, never the submission type (PARTIAL/FULL).
+                            types: [...(sub.analyses || [])]
                         };
                     } else {
                         groups[sId].submissionIds.push(sub.id);
                         groups[sId].taskCount += (sub.workItemCount || 0);
-                        if (!groups[sId].types.includes(sub.type)) {
-                            groups[sId].types.push(sub.type);
+                        for (const code of sub.analyses || []) {
+                            if (!groups[sId].types.includes(code)) groups[sId].types.push(code);
                         }
                         if (new Date(sub.submittedAt) > new Date(groups[sId].submittedAt)) {
                             groups[sId].submittedAt = sub.submittedAt;
@@ -604,7 +605,7 @@ const QueueCard = ({ item, type, navigate, t, selectedAnalysis, onInspectBatch }
         : type === 'assign'
             ? (item.analyses ? item.analyses.map(a => getAnalysisDisplayName(a)).join(', ') : t('queue.noAnalyses', 'No analyses'))
             : (type === 'review' && item.isAggregated)
-                ? `${item.types?.map(t => getAnalysisDisplayName(t)).join('/') || ''} ${t('queue.cardReview', 'Review')}`
+                ? (item.types?.length ? `${item.types.map(code => getAnalysisDisplayName(code)).join(' / ')} ${t('queue.cardReview', 'Review')}` : t('queue.cardResultsPending', 'Results Pending'))
                 : (item.clientName || (item.analysis ? getAnalysisDisplayName(item.analysis) : t('queue.unknownClient', 'Unknown Client')));
     const date = new Date(item.createdAt || item.receptionDate).toLocaleDateString();
 
