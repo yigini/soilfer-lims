@@ -1416,7 +1416,9 @@
       "viewerReleased": "Published reports",
       "adminConfiguration": "Configuration issues",
       "adminLabs": "Laboratories",
-      "adminActivity": "Configuration changes"
+      "adminActivity": "Configuration changes",
+      "auditAuditorOk": "Waiting for your OK",
+      "auditReferences": "Reference checks to look at"
     },
     "units": {
       "samples": "{count, plural, =0 {samples} one {sample} other {samples}}",
@@ -1448,7 +1450,39 @@
       "runs": "{count, plural, =0 {runs} one {run} other {runs}}",
       "run": "{count, plural, =0 {runs} one {run} other {runs}}",
       "items": "{count, plural, =0 {items} one {item} other {items}}",
-      "item": "{count, plural, =0 {items} one {item} other {items}}"
+      "item": "{count, plural, =0 {items} one {item} other {items}}",
+      "analyses": "{count, plural, =0 {analyses} one {analysis} other {analyses}}",
+      "analysis": "{count, plural, =0 {analyses} one {analysis} other {analyses}}"
+    },
+    "simple": {
+      "analyst": {
+        "subtitle": "Take work from the shared workbench, enter results and send them for review.",
+        "primaryAction": "Open the shared workbench",
+        "notesTitle": "How the work goes",
+        "note1": "Take the work you will do from the shared workbench. Once taken, it is yours.",
+        "note2": "Measure the reference sample once a day for each analysis, then enter your results. There are no batches.",
+        "note3": "Drying and grinding are not recorded in the simple version."
+      },
+      "manager": {
+        "notesTitle": "How the work goes",
+        "note1": "Pass new work to the shared workbench. Any analyst can take it.",
+        "note2": "Review the results the analysts send, then approve the sample.",
+        "note3": "The report can be made once the auditor has given the OK."
+      },
+      "auditor": {
+        "subtitle": "Give your OK, or say no with a reason, for each approved sample.",
+        "primaryAction": "Open the auditor's OK",
+        "notesTitle": "Your checks",
+        "note1": "Approved samples wait for your OK before the manager can make the report.",
+        "note2": "Look at today's reference sample readings: a failed or missing reading needs attention.",
+        "note3": "A no always needs a reason, so the manager knows what to follow up."
+      }
+    },
+    "rows": {
+      "waitingForOk": "Waiting for your OK",
+      "openAuditorOk": "Open the auditor's OK",
+      "referenceFailed": "Reference check failed today",
+      "referenceMissing": "No reference reading today"
     }
   },
   "samples": {
@@ -1811,7 +1845,13 @@
     "homogenizedFraction": "Homogenized fraction",
     "evidenceNeedsVerification": "Evidence needs verification",
     "openWorksheet": "Open worksheet",
-    "viewWorkAndResults": "View work & results"
+    "viewWorkAndResults": "View work & results",
+    "simple": {
+      "passHint": "Manager · Pass the work to the shared workbench. An analyst takes it, enters the results and sends them for your review. Drying and grinding are not recorded.",
+      "openSharedWorkbench": "Open the shared workbench",
+      "passLabel": "Pass {count} analyses to the shared workbench",
+      "notRecorded": "Not recorded (simple version)"
+    }
   },
   "queue": {
     "title": "Manager Task List",
@@ -5679,7 +5719,9 @@
     "closedStatusSUBMITTED": "Sent for review",
     "closedStatusACCEPTED": "Accepted",
     "closedStatusWAIVED": "Removed from order",
-    "closedStatusCANCELLED": "Cancelled"
+    "closedStatusCANCELLED": "Cancelled",
+    "notRecordedSimple": "Not recorded (simple version)",
+    "linkedTaskFinished": "The task you opened was already sent. It is shown read-only."
   },
   "preparedLots": {
     "addLot": "Add lot",

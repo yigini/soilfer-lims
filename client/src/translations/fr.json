@@ -1416,7 +1416,9 @@
       "viewerReleased": "Rapports publiés",
       "adminConfiguration": "Problèmes de configuration",
       "adminLabs": "Laboratoires",
-      "adminActivity": "Modifications de configuration"
+      "adminActivity": "Modifications de configuration",
+      "auditAuditorOk": "En attente de votre accord",
+      "auditReferences": "Contrôles de référence à regarder"
     },
     "units": {
       "samples": "{count, plural, =0 {échantillons} one {échantillon} other {échantillons}}",
@@ -1448,7 +1450,39 @@
       "runs": "{count, plural, =0 {séries} one {série} other {séries}}",
       "run": "{count, plural, =0 {séries} one {série} other {séries}}",
       "items": "{count, plural, =0 {éléments} one {élément} other {éléments}}",
-      "item": "{count, plural, =0 {éléments} one {élément} other {éléments}}"
+      "item": "{count, plural, =0 {éléments} one {élément} other {éléments}}",
+      "analyses": "{count, plural, =0 {analyses} one {analyse} other {analyses}}",
+      "analysis": "{count, plural, =0 {analyses} one {analyse} other {analyses}}"
+    },
+    "simple": {
+      "analyst": {
+        "subtitle": "Prenez le travail sur le poste partagé, saisissez les résultats et envoyez-les pour vérification.",
+        "primaryAction": "Ouvrir le poste partagé",
+        "notesTitle": "Comment se passe le travail",
+        "note1": "Prenez sur le poste partagé le travail que vous allez faire. Une fois pris, il est à vous.",
+        "note2": "Mesurez l'échantillon de référence une fois par jour pour chaque analyse, puis saisissez vos résultats. Il n'y a pas de séries.",
+        "note3": "Le séchage et le broyage ne sont pas enregistrés dans la version simple."
+      },
+      "manager": {
+        "notesTitle": "Comment se passe le travail",
+        "note1": "Passez le nouveau travail au poste partagé. N'importe quel analyste peut le prendre.",
+        "note2": "Vérifiez les résultats envoyés par les analystes, puis approuvez l'échantillon.",
+        "note3": "Le rapport peut être fait une fois que l'auditeur a donné son accord."
+      },
+      "auditor": {
+        "subtitle": "Donnez votre accord, ou dites non avec une raison, pour chaque échantillon approuvé.",
+        "primaryAction": "Ouvrir l'accord de l'auditeur",
+        "notesTitle": "Vos contrôles",
+        "note1": "Les échantillons approuvés attendent votre accord avant que le responsable puisse faire le rapport.",
+        "note2": "Regardez les mesures du jour de l'échantillon de référence : une mesure manquante ou en échec demande votre attention.",
+        "note3": "Un non demande toujours une raison, pour que le responsable sache quoi suivre."
+      }
+    },
+    "rows": {
+      "waitingForOk": "En attente de votre accord",
+      "openAuditorOk": "Ouvrir l'accord de l'auditeur",
+      "referenceFailed": "Contrôle de référence en échec aujourd'hui",
+      "referenceMissing": "Pas de mesure de référence aujourd'hui"
     }
   },
   "samples": {
@@ -1811,7 +1845,13 @@
     "homogenizedFraction": "Fraction homogénéisée",
     "evidenceNeedsVerification": "La preuve nécessite une vérification",
     "openWorksheet": "Ouvrir la feuille de travail",
-    "viewWorkAndResults": "Voir le travail et les résultats"
+    "viewWorkAndResults": "Voir le travail et les résultats",
+    "simple": {
+      "passHint": "Responsable · Passez le travail au poste partagé. Un analyste le prend, saisit les résultats et vous les envoie pour vérification. Le séchage et le broyage ne sont pas enregistrés.",
+      "openSharedWorkbench": "Ouvrir le poste partagé",
+      "passLabel": "Passer {count} analyses au poste partagé",
+      "notRecorded": "Non enregistré (version simple)"
+    }
   },
   "queue": {
     "title": "Liste de tâches",
@@ -5679,7 +5719,9 @@
     "closedStatusSUBMITTED": "Envoyé pour revue",
     "closedStatusACCEPTED": "Accepté",
     "closedStatusWAIVED": "Retiré de la commande",
-    "closedStatusCANCELLED": "Annulé"
+    "closedStatusCANCELLED": "Annulé",
+    "notRecordedSimple": "Non enregistré (version simple)",
+    "linkedTaskFinished": "La tâche ouverte a déjà été envoyée. Elle est affichée en lecture seule."
   },
   "preparedLots": {
     "addLot": "Ajouter un lot",

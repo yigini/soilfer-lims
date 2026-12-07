@@ -23,6 +23,7 @@ import ResultValueActions from './ResultValueActions';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import * as LabMode from '../../context/LabModeContext';
 import NativeRunPanel from './NativeRunPanel';
 import RunHeader from './RunHeader';
 import QcRunHistory, { isHistoricalRun } from './QcRunHistory';
@@ -121,6 +122,8 @@ export default function WorksheetArea({
     const inputRefs = useRef(new Map());
     const reviewButtonRef = useRef(null);
     const { t } = useLanguage(), { hasPermission } = useAuth();
+    // #556: the simple version enters results with the daily reference sample, never in batch runs.
+    const simpleVersion = Boolean((typeof LabMode.useLabMode === 'function' ? LabMode.useLabMode() : null)?.simple);
     const canEditQc = hasPermission?.('CHANGE_STATUS') === true;
     const [runList, setRunList] = useState([]), [selectedRun, setSelectedRun] = useState('');
     const selectedRunRef = useRef(selectedRun);
@@ -199,6 +202,11 @@ export default function WorksheetArea({
     const [showFinished, setShowFinished] = useState(false);
     const finishedCount = items.filter(isClosedItem).length;
     const finishedVisible = showFinished || finishedCount === items.length;
+    // #557: a link to a finished task shows that task (read-only), never quietly another sample.
+    const deepLinkTarget = (initialWorkItemId && items.find(i => i.id === initialWorkItemId || i.workItemId === initialWorkItemId)) ||
+        (initialSampleId && items.find(i => i.sampleId === initialSampleId || i.originalId === initialSampleId || i.labId === initialSampleId || i.sampleDisplayId === initialSampleId)) || null;
+    const deepLinkFinished = Boolean(deepLinkTarget && isClosedItem(deepLinkTarget));
+    useEffect(() => { if (deepLinkFinished) setShowFinished(true); }, [deepLinkFinished]);
 
     // Filter items by search and sort stably by rackPosition
     const filteredItems = useMemo(() => {
@@ -257,7 +265,8 @@ export default function WorksheetArea({
         if (!selectedItemId && visibleItems.length > 0) {
             return visibleItems[0];
         }
-        return visibleItems.find(i => i.workItemId === selectedItemId) || visibleItems[0] || null;
+        // #557: a chosen task that is now hidden is never replaced by another sample.
+        return visibleItems.find(i => i.workItemId === selectedItemId) || null;
     }, [visibleItems, selectedItemId]);
 
     // Synchronize execution readiness blockers with contextual help
@@ -712,6 +721,11 @@ export default function WorksheetArea({
                         </select>
                     </label>
 
+                    {deepLinkFinished && (
+                        <span data-testid="deep-link-finished" className="text-xs text-sf-muted">
+                            {t('workbenchUi.linkedTaskFinished', 'The task you opened was already sent. It is shown read-only.')}
+                        </span>
+                    )}
                     {finishedCount > 0 && finishedCount < items.length && (
                         <button type="button" data-testid="toggle-finished-rows" onClick={() => setShowFinished(value => !value)}
                             className="px-3 py-1.5 rounded-lg text-xs font-medium border border-sf-divider bg-sf-surface hover:bg-sf-hover transition-colors text-sf-text">
@@ -736,7 +750,7 @@ export default function WorksheetArea({
                                 <span>{t("workbenchUi.pasteValues")}</span>
                             </button>
 
-                            <button
+                            {!simpleVersion && <button
                                 type="button"
                                 onClick={() => setIsBatchModalOpen(true)}
                                 data-testid="open-batch-modal-btn"
@@ -744,13 +758,13 @@ export default function WorksheetArea({
                             >
                                 <Layers size={13} />
                                 <span>{t("workbenchUi.batchQCRuns")}</span>
-                            </button>
+                            </button>}
                         </>
                     )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                    {!isSpectral && !isOperationalGate && <label className="grid gap-1 text-xs">
+                    {!isSpectral && !isOperationalGate && !simpleVersion && <label className="grid gap-1 text-xs">
                         {t('qcWorksheet.selectRun')}
                         <select data-testid="worksheet-run-select" value={selectedRun} onChange={event => openWorksheet(event.target.value)}>
                             <option value="">{t('qcWorksheet.assignedSamples')}</option>

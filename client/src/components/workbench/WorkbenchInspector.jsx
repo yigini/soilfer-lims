@@ -8,6 +8,7 @@ import ConflictComparePanel from './ConflictComparePanel';
 import { canSelectInstrument } from './entryReadiness';
 import RunHeader from './RunHeader';
 import { useLanguage } from '../../context/LanguageContext';
+import * as LabMode from '../../context/LabModeContext';
 
 /**
  * WorkbenchInspector
@@ -29,6 +30,8 @@ export default function WorkbenchInspector({
     isDiscarding = false
 }) {
     const { t } = useLanguage();
+    // #558: the simple version closes drying and grinding without a record; say so.
+    const simpleVersion = Boolean((typeof LabMode.useLabMode === 'function' ? LabMode.useLabMode() : null)?.simple);
     const getAnalysisDisplayName = useAnalysisNames();
     if (!selectedItem) {
         return (
@@ -128,14 +131,14 @@ export default function WorkbenchInspector({
                     <div className="flex items-center justify-between text-[11px]">
                         <span className="text-sf-muted">{t('plainLabels.dryingStep')}</span>
                         <span className={`font-medium ${dryingStatus === 'DONE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'}`}>
-                            {dryingStatus === 'DONE' ? t("workbenchUi.completed") : dryingStatus || t("replicateGrid.status.PENDING")}
+                            {dryingStatus === 'DONE' ? (simpleVersion ? t('workbenchUi.notRecordedSimple', 'Not recorded (simple version)') : t("workbenchUi.completed")) : dryingStatus || t("replicateGrid.status.PENDING")}
                         </span>
                     </div>
                     {!isOperationalGate && (
                         <div className="flex items-center justify-between text-[11px]">
                             <span className="text-sf-muted">{t('plainLabels.preparationStep')}</span>
                             <span className={`font-medium ${preparationStatus === 'DONE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'}`}>
-                                {preparationStatus === 'DONE' ? t("workbenchUi.completed") : preparationStatus || t("replicateGrid.status.PENDING")}
+                                {preparationStatus === 'DONE' ? (simpleVersion ? t('workbenchUi.notRecordedSimple', 'Not recorded (simple version)') : t("workbenchUi.completed")) : preparationStatus || t("replicateGrid.status.PENDING")}
                             </span>
                         </div>
                     )}

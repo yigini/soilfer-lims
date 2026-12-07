@@ -196,6 +196,9 @@ class SampleWorkspaceService {
         const enrichedWorkItems = [];
         let historicalGapCount = 0;
         let activeQcFailCount = 0;
+        // #553 #558: the simple version records no drying or grinding. Passing the work
+        // closes those steps, so they are never work to assign or a prerequisite to chase.
+        const simpleLab = await require('./labModeService').isSimple(sample.assignedLab || sample.labId);
 
         for (const item of sample.workItems) {
             const analysisMeta = analysisMap[item.analysis] || {
@@ -237,10 +240,10 @@ class SampleWorkspaceService {
             if (sample.status === 'ON_HOLD') {
                 blockers.push('Sample is on administrative hold');
             }
-            if (!isGate && sample.dryingStatus !== 'DONE' && ['PH_H2O', 'EC', 'TEXTURE'].includes(item.analysis)) {
+            if (!simpleLab && !isGate && sample.dryingStatus !== 'DONE' && ['PH_H2O', 'EC', 'TEXTURE'].includes(item.analysis)) {
                 blockers.push('Prerequisite Drying has not been completed');
             }
-            if (!isGate && sample.preparationStatus !== 'DONE') {
+            if (!simpleLab && !isGate && sample.preparationStatus !== 'DONE') {
                 blockers.push('Prerequisite Sample Preparation has not been completed');
             }
             if (qcStatus === 'QC_FAIL') {
@@ -450,7 +453,8 @@ class SampleWorkspaceService {
         const acceptedCount = analyticalItems.filter(w => w.status === 'ACCEPTED' && !w.isHistoricalGap).length;
         const omittedCount = orderLines.filter(l => l.status === 'OMITTED' || l.status === 'CANCELLED').length + analyticalItems.filter(w => w.status === 'WAIVED').length;
         const blockedCount = analyticalItems.filter(w => w.blockers.length > 0).length;
-        const unassignedCount = enrichedWorkItems.filter(w => !w.assignedTo && ['NOT_ASSIGNED', 'PENDING', 'UNASSIGNED'].includes(w.status)).length;
+        const unassignedCount = enrichedWorkItems.filter(w => !w.assignedTo && ['NOT_ASSIGNED', 'PENDING', 'UNASSIGNED'].includes(w.status) &&
+            !(simpleLab && w.isGate)).length;
 
         // 10. Operational Gates
         const gateReceipt = analysis => {
@@ -464,21 +468,30 @@ class SampleWorkspaceService {
                 return null;
             }
         };
+        // #558: a step the simple version closed without a record says so, instead of
+        // reading as a completed checklist or as missing evidence.
+        const notRecorded = analysis => {
+            const items = sample.workItems.filter(item => item.analysis === analysis && !item.duplicateOf);
+            return items.length > 0 && items.every(item => item.status === 'WAIVED') && !gateReceipt(analysis);
+        };
         const gates = {
+            simpleVersion: simpleLab,
             drying: {
                 code: 'DRYING',
                 label: 'Air Drying (40°C)',
                 status: sample.dryingStatus || 'PENDING',
                 isDone: sample.dryingStatus === 'DONE',
                 isFailed: sample.dryingStatus === 'FAILED',
-                receipt: gateReceipt('DRYING')
+                receipt: gateReceipt('DRYING'),
+                notRecorded: notRecorded('DRYING')
             },
             preparation: {
                 code: 'PREPARATION',
                 label: 'Sieving / Milling',
                 status: sample.preparationStatus || 'PENDING',
                 isDone: sample.preparationStatus === 'DONE',
-                receipt: gateReceipt('PREPARATION')
+                receipt: gateReceipt('PREPARATION'),
+                notRecorded: notRecorded('PREPARATION')
             },
             allGatesPassed: sample.dryingStatus === 'DONE' && sample.preparationStatus === 'DONE'
         };
@@ -667,8 +680,10 @@ class SampleWorkspaceService {
         } else if (sample.status === 'RECEIVED') {
             nextAction = { action: 'ACCEPT_INTAKE', label: 'Accept intake & generate work', role: 'SAMPLE_RECEPTION' };
         } else if (unassignedCount > 0 && isManagerOrAdmin) {
-            nextAction = { action: 'ASSIGN', label: `Assign ${unassignedCount} unassigned task(s) to technician`, role: 'LAB_MANAGER' };
-        } else if (!gates.allGatesPassed && analyticalItems.length > 0) {
+            nextAction = simpleLab
+                ? { action: 'ASSIGN', label: `Pass ${unassignedCount} analysis(es) to the shared workbench`, role: 'LAB_MANAGER', simple: true }
+                : { action: 'ASSIGN', label: `Assign ${unassignedCount} unassigned task(s) to technician`, role: 'LAB_MANAGER' };
+        } else if (!simpleLab && !gates.allGatesPassed && analyticalItems.length > 0) {
             nextAction = { action: 'PREPARATION', label: 'Complete Drying and Preparation gates', role: 'LAB_TECHNICIAN' };
         } else if (submittedCount > 0) {
             nextAction = { action: 'REVIEW', label: `Review ${submittedCount} submitted result(s)`, role: 'LAB_MANAGER' };

@@ -4,7 +4,7 @@
  *
  * For LAB_MANAGER, provides title 'Laboratory overview' rather than 'Manager queue' per issue #107.
  */
-export function getRoleConfig(role, t = (k, d) => d) {
+export function getRoleConfig(role, t = (k, d) => d, { simple = false } = {}) {
     const configs = {
         SAMPLE_RECEPTION: {
             eyebrow: t('dashboard.roles.sampleReception.eyebrow', 'Laboratory intake'),
@@ -347,5 +347,46 @@ export function getRoleConfig(role, t = (k, d) => d) {
         }
     };
 
-    return configs[role] || null;
+    const config = configs[role] || null;
+    return config && simple && SIMPLE_OVERRIDES[role] ? { ...config, ...SIMPLE_OVERRIDES[role](t) } : config;
 }
+
+// #553 #561: on the simple version the three jobs read what that version does:
+// pass, take, enter results and review, one reference sample a day, no batches,
+// drying and grinding not recorded, and the auditor's OK before any report.
+const SIMPLE_OVERRIDES = {
+    LAB_TECHNICIAN: t => ({
+        subtitle: t('dashboard.simple.analyst.subtitle', 'Take work from the shared workbench, enter results and send them for review.'),
+        primaryAction: { label: t('dashboard.simple.analyst.primaryAction', 'Open the shared workbench'), route: '/shared-workbench' },
+        shiftNotes: {
+            title: t('dashboard.simple.analyst.notesTitle', 'How the work goes'),
+            items: [
+                t('dashboard.simple.analyst.note1', 'Take the work you will do from the shared workbench. Once taken, it is yours.'),
+                t('dashboard.simple.analyst.note2', 'Measure the reference sample once a day for each analysis, then enter your results. There are no batches.'),
+                t('dashboard.simple.analyst.note3', 'Drying and grinding are not recorded in the simple version.')
+            ]
+        }
+    }),
+    LAB_MANAGER: t => ({
+        shiftNotes: {
+            title: t('dashboard.simple.manager.notesTitle', 'How the work goes'),
+            items: [
+                t('dashboard.simple.manager.note1', 'Pass new work to the shared workbench. Any analyst can take it.'),
+                t('dashboard.simple.manager.note2', 'Review the results the analysts send, then approve the sample.'),
+                t('dashboard.simple.manager.note3', "The report can be made once the auditor has given the OK.")
+            ]
+        }
+    }),
+    AUDIT_USER: t => ({
+        subtitle: t('dashboard.simple.auditor.subtitle', 'Give your OK, or say no with a reason, for each approved sample.'),
+        primaryAction: { label: t('dashboard.simple.auditor.primaryAction', "Open the auditor's OK"), route: '/auditor-ok' },
+        shiftNotes: {
+            title: t('dashboard.simple.auditor.notesTitle', 'Your checks'),
+            items: [
+                t('dashboard.simple.auditor.note1', 'Approved samples wait for your OK before the manager can make the report.'),
+                t('dashboard.simple.auditor.note2', "Look at today's reference sample readings: a failed or missing reading needs attention."),
+                t('dashboard.simple.auditor.note3', 'A no always needs a reason, so the manager knows what to follow up.')
+            ]
+        }
+    })
+};

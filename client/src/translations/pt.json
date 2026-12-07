@@ -1416,7 +1416,9 @@
       "viewerReleased": "Relatórios publicados",
       "adminConfiguration": "Problemas de configuração",
       "adminLabs": "Laboratórios",
-      "adminActivity": "Alterações de configuração"
+      "adminActivity": "Alterações de configuração",
+      "auditAuditorOk": "À espera do seu OK",
+      "auditReferences": "Verificações de referência a ver"
     },
     "units": {
       "samples": "{count, plural, =0 {amostras} one {amostra} other {amostras}}",
@@ -1448,7 +1450,39 @@
       "runs": "{count, plural, =0 {corridas} one {corrida} other {corridas}}",
       "run": "{count, plural, =0 {corridas} one {corrida} other {corridas}}",
       "items": "{count, plural, =0 {itens} one {item} other {itens}}",
-      "item": "{count, plural, =0 {itens} one {item} other {itens}}"
+      "item": "{count, plural, =0 {itens} one {item} other {itens}}",
+      "analyses": "{count, plural, =0 {análises} one {análise} other {análises}}",
+      "analysis": "{count, plural, =0 {análises} one {análise} other {análises}}"
+    },
+    "simple": {
+      "analyst": {
+        "subtitle": "Pegue trabalho na bancada partilhada, introduza os resultados e envie-os para revisão.",
+        "primaryAction": "Abrir a bancada partilhada",
+        "notesTitle": "Como decorre o trabalho",
+        "note1": "Pegue na bancada partilhada o trabalho que vai fazer. Depois de pegado, é seu.",
+        "note2": "Meça a amostra de referência uma vez por dia para cada análise e depois introduza os seus resultados. Não há lotes.",
+        "note3": "A secagem e a moagem não são registadas na versão simples."
+      },
+      "manager": {
+        "notesTitle": "Como decorre o trabalho",
+        "note1": "Passe o trabalho novo para a bancada partilhada. Qualquer analista o pode pegar.",
+        "note2": "Reveja os resultados que os analistas enviam e depois aprove a amostra.",
+        "note3": "O relatório pode ser feito quando o auditor tiver dado o OK."
+      },
+      "auditor": {
+        "subtitle": "Dê o seu OK, ou diga não com um motivo, para cada amostra aprovada.",
+        "primaryAction": "Abrir o OK do auditor",
+        "notesTitle": "As suas verificações",
+        "note1": "As amostras aprovadas esperam o seu OK antes de o responsável poder fazer o relatório.",
+        "note2": "Veja as leituras de hoje da amostra de referência: uma leitura falhada ou em falta precisa de atenção.",
+        "note3": "Um não precisa sempre de um motivo, para o responsável saber o que acompanhar."
+      }
+    },
+    "rows": {
+      "waitingForOk": "À espera do seu OK",
+      "openAuditorOk": "Abrir o OK do auditor",
+      "referenceFailed": "Verificação de referência falhou hoje",
+      "referenceMissing": "Sem leitura de referência hoje"
     }
   },
   "samples": {
@@ -1811,7 +1845,13 @@
     "homogenizedFraction": "Fração homogeneizada",
     "evidenceNeedsVerification": "A evidência necessita de verificação",
     "openWorksheet": "Abrir folha de trabalho",
-    "viewWorkAndResults": "Ver trabalho e resultados"
+    "viewWorkAndResults": "Ver trabalho e resultados",
+    "simple": {
+      "passHint": "Responsável · Passe o trabalho para a bancada partilhada. Um analista pega-o, introduz os resultados e envia-os para a sua revisão. A secagem e a moagem não são registadas.",
+      "openSharedWorkbench": "Abrir a bancada partilhada",
+      "passLabel": "Passar {count} análises para a bancada partilhada",
+      "notRecorded": "Não registado (versão simples)"
+    }
   },
   "queue": {
     "title": "Lista de tarefas",
@@ -5679,7 +5719,9 @@
     "closedStatusSUBMITTED": "Enviado para revisão",
     "closedStatusACCEPTED": "Aceite",
     "closedStatusWAIVED": "Retirado do pedido",
-    "closedStatusCANCELLED": "Cancelado"
+    "closedStatusCANCELLED": "Cancelado",
+    "notRecordedSimple": "Não registado (versão simples)",
+    "linkedTaskFinished": "A tarefa que abriu já foi enviada. É mostrada só para leitura."
   },
   "preparedLots": {
     "addLot": "Adicionar lote",

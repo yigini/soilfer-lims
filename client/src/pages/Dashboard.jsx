@@ -6,12 +6,14 @@ import { useNotifications } from '../context/NotificationContext';
 import DashboardShell from '../components/dashboard/DashboardShell';
 import SetupProgressCard from '../components/setup/SetupProgressCard';
 import { useLanguage } from '../context/LanguageContext';
+import { useLabMode } from '../context/LabModeContext';
 import { getRoleConfig } from '../utils/dashboardConfig';
 import { Loader2, ShieldAlert } from 'lucide-react';
 
 export default function Dashboard() {
     const { user, token: ctxToken } = useAuth();
     const { t } = useLanguage();
+    const labMode = useLabMode();
     const token = ctxToken || (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || '';
     const { subscribeToEvent } = useNotifications();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -244,7 +246,7 @@ export default function Dashboard() {
     }
 
     // Guard: Canonical role registry check (Fail Closed)
-    const roleConfig = user?.role ? getRoleConfig(user.role, t) : null;
+    const roleConfig = user?.role ? getRoleConfig(user.role, t, { simple: Boolean(labMode?.simple) }) : null;
     if (!roleConfig) {
         return (
             <div className="max-w-xl mx-auto my-12 p-6 rounded-2xl bg-sf-surface border border-sf-divider shadow-sm text-center">

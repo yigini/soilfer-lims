@@ -22,6 +22,15 @@ exports.getAssignableRoles = async (req, res) => {
         }
 
         const catalogue = actionPolicyService.getAssignableRolesCatalogue(actor, targetLabId);
+        // #560 (YY, 7 Dec 2026): a simple-version laboratory offers only its three jobs.
+        const labMode = require('../services/labModeService');
+        if (targetLabId && await labMode.isSimple(targetLabId).catch(() => false)) {
+            const jobs = Object.values(labMode.SIMPLE_ROLES);
+            const reason = 'The simple version has three jobs: manager, analyst and auditor.';
+            catalogue.unmanageableRoles = [...catalogue.unmanageableRoles,
+                ...catalogue.assignableRoles.filter(r => !jobs.includes(r.key)).map(r => ({ ...r, isManageable: false, reason }))];
+            catalogue.assignableRoles = catalogue.assignableRoles.filter(r => jobs.includes(r.key));
+        }
 
         res.json({
             actorRole: actor.role,

@@ -199,6 +199,15 @@ async function createInvitation(actor, { name, email, role, labId, projects, rei
             throw err;
         }
 
+        // #560 (YY, 7 Dec 2026): a simple-version laboratory has three jobs: manager, analyst, auditor.
+        const labMode = require('./labModeService');
+        if (await labMode.isSimple(targetLab.id, { db: tx }) && !Object.values(labMode.SIMPLE_ROLES).includes(role)) {
+            const err = new Error('The simple version has three jobs: manager, analyst and auditor. Choose one of them.');
+            err.statusCode = 400;
+            err.code = 'SIMPLE_ROLE_NOT_OFFERED';
+            throw err;
+        }
+
         // Role hierarchy & lab scoping with targetLab country
         const decision = canManageUser(
             actor,
