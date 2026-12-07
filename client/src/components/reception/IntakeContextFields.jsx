@@ -12,7 +12,20 @@ export function missingIntakeContext(sampling, rules) {
             present(top) && present(bottom) && Number.isFinite(Number(top)) && Number.isFinite(Number(bottom)) && Number(top) >= 0 && Number(bottom) >= Number(top),
         composite: typeof sampling.isComposite === 'boolean'
     };
-    return Object.entries(rules?.context || {}).filter(([name, rule]) => rule.enabled && rule.required && !answered[name]);
+    const missing = Object.entries(rules?.context || {}).filter(([name, rule]) => rule.enabled && rule.required && !answered[name]);
+    // #548: a depth that was given must make sense even where depth is optional.
+    const range = /^\d+(?:\.\d+)?-\d+(?:\.\d+)?$/.test(sampling.depthType || '') ? sampling.depthType.split('-') : [];
+    if (invalidDepth(top, bottom) || invalidDepth(range[0], range[1])) {
+        return [...missing.filter(([name]) => name !== 'samplingDepth'), ['samplingDepth', { label: 'intakeRules.depthReversed' }]];
+    }
+    return missing;
+}
+
+export function invalidDepth(top, bottom) {
+    const present = value => value !== undefined && value !== null && value !== '';
+    const values = [top, bottom].filter(present);
+    if (values.some(value => !Number.isFinite(Number(value)) || Number(value) < 0)) return true;
+    return values.length === 2 && Number(bottom) < Number(top);
 }
 
 export default function IntakeContextFields({ sampling, setSampling, rules }) {

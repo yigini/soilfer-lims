@@ -4247,7 +4247,14 @@
     "legacySigmaMissing": "Ce score historique d’aptitude a été enregistré sans sigma d’évaluation. Il n’a pas été recalculé ; fournissez un sigma valide dans une correction explicite.",
     "legacySigmaNonpositive": "Ce score historique d’aptitude utilisait un sigma d’évaluation non positif ou non fini. Il n’a pas été recalculé ; fournissez un sigma valide dans une correction explicite."
   },
+  "reportRelease": {
+    "awaitingAuditor": "En attente de l'accord de l'auditeur",
+    "auditorSaidNo": "L'auditeur a dit non : faites le suivi, puis redemandez"
+  },
   "attemptEvidence": {
+    "awaitingReview": "En attente de vérification",
+    "decisionBy": "{decision} par {name}",
+    "referenceCheck": "Contrôle de référence",
     "title": "Essais",
     "number": "Essai n° {number}",
     "importedNoAttempt": "Importé sans essai enregistré",
@@ -5134,6 +5141,7 @@
     "naAllowed": "Sans objet",
     "depthFrom": "Profondeur de (cm)",
     "depthTo": "Profondeur à (cm)",
+    "depthReversed": "Profondeur d'échantillonnage : la profondeur du bas doit être égale ou supérieure à celle du haut (par exemple 0 – 20 cm)",
     "subsamples": "Nombre de sous-échantillons",
     "radius": "Rayon du composite (m)",
     "enabledItems": "observations activées",

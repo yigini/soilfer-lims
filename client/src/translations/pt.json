@@ -4247,7 +4247,14 @@
     "legacySigmaMissing": "Esta pontuação histórica de proficiência foi registrada sem sigma de avaliação. Não foi recalculada; forneça um sigma válido em uma correção explícita.",
     "legacySigmaNonpositive": "Esta pontuação histórica de proficiência usou um sigma de avaliação não positivo ou não finito. Não foi recalculada; forneça um sigma válido em uma correção explícita."
   },
+  "reportRelease": {
+    "awaitingAuditor": "Aguardando o OK do auditor",
+    "auditorSaidNo": "O auditor disse não: acompanhe e peça novamente"
+  },
   "attemptEvidence": {
+    "awaitingReview": "Aguardando revisão",
+    "decisionBy": "{decision} por {name}",
+    "referenceCheck": "Verificação de referência",
     "title": "Tentativas",
     "number": "Tentativa n.º {number}",
     "importedNoAttempt": "Importado sem tentativa registada",
@@ -5134,6 +5141,7 @@
     "naAllowed": "Não aplicável",
     "depthFrom": "Profundidade de (cm)",
     "depthTo": "Profundidade até (cm)",
+    "depthReversed": "Profundidade de amostragem: a profundidade de baixo deve ser igual ou maior que a de cima (por exemplo, 0 – 20 cm)",
     "subsamples": "Número de subamostras",
     "radius": "Raio da amostra composta (m)",
     "enabledItems": "observações ativadas",

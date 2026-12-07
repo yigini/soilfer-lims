@@ -2924,6 +2924,7 @@
     "naAllowed": "Sans objet",
     "depthFrom": "Profondeur de (cm)",
     "depthTo": "Profondeur à (cm)",
+    "depthReversed": "Profondeur d'échantillonnage : la profondeur du bas doit être égale ou supérieure à celle du haut (par exemple 0 – 20 cm)",
     "subsamples": "Nombre de sous-échantillons",
     "radius": "Rayon du composite (m)",
     "enabledItems": "observations activées",
