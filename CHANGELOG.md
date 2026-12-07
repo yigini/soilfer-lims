@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.21.3] - 2026-12-07
+
+### Fixed
+- #569 certificates (closes #562, #549): show submitter surname, phone and crop on certificates, and evaluate EC bands in the result's unit.
+- #570 statuses and data (closes #548, #559, #564, #565, #566): validate reversed depths, enforce the auditor gate on report release, include sample names in notifications, and report truthful try and QC states.
+- #571 Simple-mode screens (closes #553, #556, #557, #558, #560, #561): Simple-mode screen fixes from Newton's test.
+- #572 display fixes (closes #552, #554, #555, #567, #568): display fixes for collection date, field data labels and related views.
+
 ## [1.21.2] - 2026-12-07
 
 ### Fixed

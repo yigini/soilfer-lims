@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.21.3',
+        date: 'December 7, 2026',
+        tag: 'Simple-mode, certificate, status and display bug fixes',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Certificates now include submitter surname, phone and crop, and evaluate EC interpretation bands in the result\'s unit.',
+            'Added reversed-depth validation, enforced the auditor gate on report release, added sample names to notifications, and made try and QC states truthful.',
+            'Fixed Simple-mode screens and display issues across collection dates, field data labels and related views.'
+        ]
+    },
+    {
         version: 'v1.21.2',
         date: 'December 7, 2026',
         tag: 'Unified instrument type and criticality list',
