@@ -1417,7 +1417,9 @@
       "viewerReleased": "Informes publicados",
       "adminConfiguration": "Problemas de configuración",
       "adminLabs": "Laboratorios",
-      "adminActivity": "Cambios de configuración"
+      "adminActivity": "Cambios de configuración",
+      "auditAuditorOk": "Esperando su visto bueno",
+      "auditReferences": "Controles de referencia por revisar"
     },
     "units": {
       "samples": "{count, plural, =0 {muestras} one {muestra} other {muestras}}",
@@ -1449,7 +1451,39 @@
       "runs": "{count, plural, =0 {tandas} one {tanda} other {tandas}}",
       "run": "{count, plural, =0 {tandas} one {tanda} other {tandas}}",
       "items": "{count, plural, =0 {elementos} one {elemento} other {elementos}}",
-      "item": "{count, plural, =0 {elementos} one {elemento} other {elementos}}"
+      "item": "{count, plural, =0 {elementos} one {elemento} other {elementos}}",
+      "analyses": "{count, plural, =0 {análisis} one {análisis} other {análisis}}",
+      "analysis": "{count, plural, =0 {análisis} one {análisis} other {análisis}}"
+    },
+    "simple": {
+      "analyst": {
+        "subtitle": "Tome trabajo del banco compartido, introduzca los resultados y envíelos a revisión.",
+        "primaryAction": "Abrir el banco compartido",
+        "notesTitle": "Cómo va el trabajo",
+        "note1": "Tome del banco compartido el trabajo que va a hacer. Una vez tomado, es suyo.",
+        "note2": "Mida la muestra de referencia una vez al día para cada análisis y luego introduzca sus resultados. No hay lotes.",
+        "note3": "El secado y la molienda no se registran en la versión simple."
+      },
+      "manager": {
+        "notesTitle": "Cómo va el trabajo",
+        "note1": "Pase el trabajo nuevo al banco compartido. Cualquier analista puede tomarlo.",
+        "note2": "Revise los resultados que envían los analistas y luego apruebe la muestra.",
+        "note3": "El informe se puede hacer cuando el auditor haya dado el visto bueno."
+      },
+      "auditor": {
+        "subtitle": "Dé su visto bueno, o diga que no con un motivo, para cada muestra aprobada.",
+        "primaryAction": "Abrir el visto bueno del auditor",
+        "notesTitle": "Sus controles",
+        "note1": "Las muestras aprobadas esperan su visto bueno antes de que el responsable pueda hacer el informe.",
+        "note2": "Mire las lecturas de hoy de la muestra de referencia: una lectura fallida o que falta requiere atención.",
+        "note3": "Un no siempre necesita un motivo, para que el responsable sepa qué seguir."
+      }
+    },
+    "rows": {
+      "waitingForOk": "Esperando su visto bueno",
+      "openAuditorOk": "Abrir el visto bueno del auditor",
+      "referenceFailed": "Control de referencia fallido hoy",
+      "referenceMissing": "Sin lectura de referencia hoy"
     }
   },
   "samples": {
@@ -1813,7 +1847,13 @@
     "homogenizedFraction": "Fracción homogeneizada",
     "evidenceNeedsVerification": "La evidencia requiere verificación",
     "openWorksheet": "Abrir hoja de trabajo",
-    "viewWorkAndResults": "Ver trabajo y resultados"
+    "viewWorkAndResults": "Ver trabajo y resultados",
+    "simple": {
+      "passHint": "Responsable · Pase el trabajo al banco compartido. Un analista lo toma, introduce los resultados y se los envía para revisión. El secado y la molienda no se registran.",
+      "openSharedWorkbench": "Abrir el banco compartido",
+      "passLabel": "Pasar {count} análisis al banco compartido",
+      "notRecorded": "No registrado (versión simple)"
+    }
   },
   "queue": {
     "title": "Lista de tareas",
@@ -5691,7 +5731,9 @@
     "closedStatusSUBMITTED": "Enviado a revisión",
     "closedStatusACCEPTED": "Aceptado",
     "closedStatusWAIVED": "Retirado del pedido",
-    "closedStatusCANCELLED": "Cancelado"
+    "closedStatusCANCELLED": "Cancelado",
+    "notRecordedSimple": "No registrado (versión simple)",
+    "linkedTaskFinished": "La tarea que abrió ya se envió. Se muestra en solo lectura."
   },
   "preparedLots": {
     "addLot": "Agregar lote",

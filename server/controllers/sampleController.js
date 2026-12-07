@@ -510,7 +510,10 @@ exports.getSamples = async (req, res) => {
                 if (['SAND', 'SILT', 'CLAY', 'TEXTURE'].includes(a)) return 'Texture';
                 return 'Wet Chemistry';
             };
+            // #558: waived or cancelled work (such as preparation the simple version does not
+            // record) is not part of the sample's remaining work, so it is not counted at all.
             const progressItems = workItems
+                .filter(wi => !['WAIVED', 'CANCELLED'].includes(wi.status))
                 .map(wi => ({ analysis: wi.analysis, category: categorizeWI(wi.analysis), status: wi.status }))
                 .filter(wi => wi.category !== null);
             const totalWI = progressItems.length;

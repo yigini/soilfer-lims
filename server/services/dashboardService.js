@@ -24,7 +24,7 @@ const ALLOWED_ROLE_QUEUES = {
     LAB_MANAGER: ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history'],
     MASTER_USER: ['master.exceptions', 'master.active', 'master.released', 'audit.exceptions', 'audit.qc', 'audit.history'],
     PROJECT_MANAGER: ['project.attention', 'project.active', 'project.expected', 'project.released'],
-    AUDIT_USER: ['audit.exceptions', 'audit.qc', 'audit.history'],
+    AUDIT_USER: ['audit.auditorOk', 'audit.references', 'audit.exceptions', 'audit.qc', 'audit.history'],
     SURVEYOR: ['surveyor.incomplete', 'surveyor.expected', 'surveyor.received'],
     EXTERNAL_VIEWER: ['external.released'],
     VIEWER: ['viewer.active', 'viewer.expected', 'viewer.released'],
@@ -86,6 +86,25 @@ async function checkDryingApplicable(labId) {
     } catch {
         return true;
     }
+}
+
+/**
+ * #561: what the auditor of a simple-version laboratory has to do. Null on the full
+ * version, when the auditor step is switched off, or without one active laboratory.
+ */
+async function simpleAuditorWork(actorScope) {
+    const labId = actorScope.activeLabId;
+    if (!labId || !await require('./labModeService').isSimple(labId)) return null;
+    const auditor = { role: 'AUDIT_USER', username: actorScope.username, id: actorScope.userId, labId };
+    const release = await require('./auditorReleaseService').view(auditor);
+    if (release.stepOff) return null;
+    let references = [], today = null;
+    try {
+        const reference = await require('./simpleReferenceService').view(auditor);
+        today = reference.today;
+        if (reference.setting !== 'OFF') references = reference.analyses.filter(row => row.open && (!row.today || row.today.verdict === 'FAIL' || row.today.blankVerdict === 'FAIL'));
+    } catch (error) { if (!error.statusCode) throw error; }
+    return { waiting: release.waiting, references, today };
 }
 
 /**
@@ -576,7 +595,16 @@ async function getDashboardHome(user, options = {}) {
             prisma.sampleAmendment.count()
         ]);
 
+        // #561: on the simple version the auditor's own work comes first: the approvals
+        // waiting for their OK and today's reference readings that failed or are missing.
+        const simple = await simpleAuditorWork(actorScope);
+        if (simple) priorityQueues = ['audit.auditorOk', 'audit.references', ...priorityQueues];
+
         metrics = [
+            ...(simple ? [
+                { key: 'audit.auditorOk', label: 'Waiting for your OK', labelKey: 'dashboard.metrics.auditAuditorOk', value: simple.waiting.length, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'audit.auditorOk', tone: simple.waiting.length > 0 ? 'problem' : '' },
+                { key: 'audit.references', label: 'Reference checks to look at', labelKey: 'dashboard.metrics.auditReferences', value: simple.references.length, unit: 'analyses', unitKey: 'dashboard.units.analyses', availability: 'available', queueKey: 'audit.references', tone: simple.references.length > 0 ? 'problem' : '' }
+            ] : []),
             { key: 'audit.exceptions', label: 'Evidence exceptions', labelKey: 'dashboard.metrics.auditExceptions', value: exceptionsCount, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'audit.exceptions', tone: exceptionsCount > 0 ? 'problem' : '' },
             { key: 'audit.qc', label: 'QC requiring attention', labelKey: 'dashboard.metrics.auditQc', value: qcFailedCount, unit: 'batches', unitKey: 'dashboard.units.batches', availability: 'available', queueKey: 'audit.qc', tone: qcFailedCount > 0 ? 'problem' : '' },
             { key: 'audit.history', label: 'Recent amendments', labelKey: 'dashboard.metrics.auditHistory', value: amendmentsCount, unit: 'amendments', unitKey: 'dashboard.units.amendments', availability: 'available', queueKey: 'audit.history' }
@@ -585,7 +613,7 @@ async function getDashboardHome(user, options = {}) {
         recommendedQueue = priorityQueues.find(q => {
             const m = metrics.find(x => x.queueKey === q);
             return m && m.value > 0;
-        }) || 'audit.qc';
+        }) || (simple ? 'audit.auditorOk' : 'audit.qc');
 
         preview = await getQueueRowsInternal(actorScope, recommendedQueue, { page: 1, pageSize: 10, catMap });
     }
@@ -1778,6 +1806,19 @@ async function getQueueRowsInternal(actorScope, queueKey, options = {}) {
             pageSize,
             hasMore: skip + amendments.length < total
         };
+    }
+
+    if (queueKey === 'audit.auditorOk' || queueKey === 'audit.references') {
+        const simple = await simpleAuditorWork(actorScope);
+        const all = !simple ? [] : queueKey === 'audit.auditorOk'
+            ? simple.waiting.map(row => ({ key: row.sampleId, title: row.sampleCode, context: [row.originalId, row.projectCode].filter(Boolean).join(' · ') || null,
+                status: 'Waiting for your OK', statusKey: 'dashboard.rows.waitingForOk', count: 1, unit: 'sample', action: 'Open auditor\'s OK', actionKey: 'dashboard.rows.openAuditorOk',
+                route: '/auditor-ok', note: row.approvedBy ? `Approved by ${row.approvedBy}` : null, tone: 'problem' }))
+            : simple.references.map(row => ({ key: row.analysis, title: row.analysisName, context: simple.today,
+                status: row.today ? 'Reference check failed' : 'No reference reading today', statusKey: row.today ? 'dashboard.rows.referenceFailed' : 'dashboard.rows.referenceMissing',
+                count: 1, unit: 'analysis', action: 'Open auditor\'s OK', actionKey: 'dashboard.rows.openAuditorOk', route: '/auditor-ok', tone: 'problem' }));
+        return { queueKey, unit: queueKey === 'audit.auditorOk' ? 'samples' : 'analyses', rows: all.slice(skip, skip + pageSize),
+            total: all.length, page, pageSize, hasMore: skip + pageSize < all.length };
     }
 
     if (queueKey === 'audit.exceptions') {

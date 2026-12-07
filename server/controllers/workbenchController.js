@@ -529,6 +529,7 @@ exports.getQueue = async (req, res) => {
         const groupsMap = {};
         const numberFormats = new Map();
         const calculationSelections = new Map(), preparationSteps = new Map();
+        const gatesNotRecorded = await require('../services/gateRecordView').notRecordedBySample(queueDb, items.map(item => item.sampleId));
         for (const item of items) {
             const code = item.analysis;
             // #520/#524: a sample deep link loads every task of the sample. Finished
@@ -641,6 +642,8 @@ exports.getQueue = async (req, res) => {
                 eligibleEquipment,
                 dryingStatus: item.sample?.dryingStatus || 'PENDING',
                 preparationStatus: item.sample?.preparationStatus || 'PENDING',
+                // The simple version's skipped steps, per step; a recorded step reads as completed.
+                gatesNotRecorded: gatesNotRecorded.get(item.sampleId) || { drying: false, preparation: false },
                 sampleStatus: item.sample?.status || null,
                 ...(operationalChecklists[code] && { preparationSteps: preparationSteps.get(JSON.stringify([labId, code])) }),
                 version: item.version,

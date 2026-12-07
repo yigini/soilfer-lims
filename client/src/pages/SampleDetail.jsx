@@ -966,7 +966,8 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                     <div className="space-y-0.5">
                         <span className="sf-kicker">Recommended Next Action</span>
                         <h3 className="font-bold text-sf-text text-base">
-                            {integrity.hasHistoricalGap ? 'Resolve the historical evidence gap' : nextAction.label}
+                            {integrity.hasHistoricalGap ? 'Resolve the historical evidence gap' : nextAction.simple
+                                ? t('sampleDetail.simple.passLabel', { count: counters.unassigned }, 'Pass {count} analyses to the shared workbench') : nextAction.label}
                         </h3>
                         <p className="text-xs text-sf-muted">
                             {integrity.hasHistoricalGap ? 'Manager · Inspect recorded acceptance decisions and verify original physical records.' :
@@ -974,6 +975,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                              identity.status === 'EXPECTED' ? 'Reception · Confirm physical specimen condition, label, and requested methods.' :
                              currentReleasedReport ? 'Report v' + (currentReleasedReport.version || 1) + ' is the released record. Subsequent changes require an amendment.' :
                              nextAction.action === 'AWAIT_AUDITOR' ? (nextAction.code === 'AUDITOR_SAID_NO' ? t('reportRelease.auditorSaidNo') : t('reportRelease.awaitingAuditor')) :
+                             nextAction.simple ? t('sampleDetail.simple.passHint', 'Manager · Pass the work to the shared workbench. An analyst takes it, enters the results and sends them for your review. Drying and grinding are not recorded.') :
                              (nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager)) ? 'Manager · Assign unassigned analytical tasks to laboratory technicians for testing.' :
                              !hasAssignedWork ? noAssignedWorkReason :
                              'Technician · Record laboratory results and submit package for managerial review.'}
@@ -992,6 +994,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                             else if (identity.status === 'EXPECTED' || identity.status === 'RECEIVED') setActiveTab('request');
                             else if (currentReleasedReport) handleViewReport();
                             else if (counters.accepted >= counters.ordered && counters.ordered > 0) setActiveTab('reports');
+                            else if (nextAction.simple) navigate('/shared-workbench');
                             else if (nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager)) handleFocusAssignment();
                             else if (canOpenWorksheet) navigate(`/workbench?sampleId=${encodeURIComponent(sample?.id || id)}`);
                             else focusWorkSection();
@@ -1009,6 +1012,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                          identity.status === 'EXPECTED' ? 'Review intake' :
                          currentReleasedReport ? 'View report' :
                          counters.accepted >= counters.ordered && counters.ordered > 0 ? 'Preview report' :
+                         nextAction.simple ? t('sampleDetail.simple.openSharedWorkbench', 'Open the shared workbench') :
                          (nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager)) ? 'Assign to technician' :
                          canOpenWorksheet ? t('sampleDetail.openWorksheet', 'Open worksheet') : t('sampleDetail.viewWorkAndResults', 'View work & results')}
                     </button>
@@ -1111,13 +1115,17 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                             {workspace?.operationalGates?.drying?.receipt?.schemaVersion || 'operational-checklist-v1'} · {t('sampleDetail.constantWeight', 'Constant weight')}
                                         </div>
                                     </div>
-                                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                                    {workspace?.operationalGates?.drying?.notRecorded ? (
+                                        <span data-gate-not-recorded="DRYING" className="px-2.5 py-1 rounded-full text-xs font-bold bg-sf-raised text-sf-muted border border-sf-divider">
+                                            {t('sampleDetail.simple.notRecorded', 'Not recorded (simple version)')}
+                                        </span>
+                                    ) : <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                                         workspace?.operationalGates?.drying?.isDone || sample?.dryingStatus === 'DONE'
                                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                                             : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
                                     }`}>
                                         {workspace?.operationalGates?.drying?.isDone || sample?.dryingStatus === 'DONE' ? t('status.COMPLETED', 'Completed') : t('status.PENDING', 'Pending')}
-                                    </span>
+                                    </span>}
                                 </div>
 
                                 <div className="p-4 rounded-xl bg-sf-canvas border border-sf-divider flex items-center justify-between">
@@ -1131,6 +1139,14 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                         const isPrepDone = workspace?.operationalGates?.preparation?.isDone || sample?.preparationStatus === 'DONE';
                                         const hasReceipt = !!workspace?.operationalGates?.preparation?.receipt?.receiptId;
                                         const isGap = isPrepDone && !hasReceipt;
+
+                                        if (workspace?.operationalGates?.preparation?.notRecorded) {
+                                            return (
+                                                <span data-gate-not-recorded="PREPARATION" className="px-2.5 py-1 rounded-full text-xs font-bold bg-sf-raised text-sf-muted border border-sf-divider">
+                                                    {t('sampleDetail.simple.notRecorded', 'Not recorded (simple version)')}
+                                                </span>
+                                            );
+                                        }
 
                                         if (isGap) {
                                             return (

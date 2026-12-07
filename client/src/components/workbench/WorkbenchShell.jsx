@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import useSimpleLab from '../../context/useSimpleLab';
 import { useNotifications } from '../../context/NotificationContext';
 import { useHelp } from '../../context/HelpContext';
 import {
@@ -69,6 +70,9 @@ export default function WorkbenchShell({
         if (initialAnalysis || initialSampleId || initialRunId || initialWorkItemId) return 'worksheet';
         return initialQueue ? 'queue' : 'runs';
     });
+    // #556: the simple version has no batches or runs, so it opens on the work list.
+    const simpleVersion = useSimpleLab();
+    useEffect(() => { if (simpleVersion && activeTab === 'runs') setActiveTab('queue'); }, [simpleVersion, activeTab]);
     const [reviewSubView, setReviewSubView] = useState(() => {
         if (initialQueue === 'bench.toSubmit') return 'submission';
         return 'completion';
@@ -812,7 +816,7 @@ export default function WorkbenchShell({
             {/* Navigation Tabs */}
             <nav className="flex items-center gap-1.5 border-b border-sf-divider text-xs font-semibold" aria-label={t("workbenchUi.workbenchNavigation")}>
                 {[
-                    { id: 'runs', label: t('runFirst.myRuns') },
+                    ...(simpleVersion ? [] : [{ id: 'runs', label: t('runFirst.myRuns') }]),
                     { id: 'queue', label: t("workbenchUi.myWorkCount", { count: stats.myWorkCount ?? stats.totalItems ?? 0 }) },
                     { id: 'worksheet', label: t("workbenchUi.worksheetCount", { count: currentGroup?.items?.length || 0 }) },
                     { id: 'review', label: t("workbenchUi.readyToSubmitCount", { count: stats.readyToSubmitCount ?? 0 }) },
@@ -849,7 +853,7 @@ export default function WorkbenchShell({
             {/* Tab Views */}
             <div className="pt-2">
                 {activeTab === 'overrides' && <ResultOverrideInbox actorId={user?.id} />}
-                {activeTab === 'runs' && <MyRunsPanel groups={groups} onStarted={() => fetchQueue(queueView)} onOpenRun={run => {
+                {activeTab === 'runs' && !simpleVersion && <MyRunsPanel groups={groups} onStarted={() => fetchQueue(queueView)} onOpenRun={run => {
                     setUnassignedSampleTarget(null); setOpenedRun(run); setActiveRunId(run.id); setActiveAnalysis(run.analysis); setActiveSampleId(null); setActiveTab('worksheet');
                 }} />}
                 {(activeTab === 'queue' || activeTab === 'completed') && (

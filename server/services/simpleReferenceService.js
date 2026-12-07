@@ -141,10 +141,10 @@ async function view(user, db = prisma) {
     const today = localDay(lab.timezone), setting = await settingOf(db, lab.id);
     const items = await db.workItem.findMany({ where: { status: { in: OPEN_WORK }, sample: labWhere(lab.id) },
         select: { analysis: true, assignedTo: true }, take: 5000 });
-    const mine = new Set(), codes = new Set();
+    const mine = new Set(), codes = new Set(), open = new Set();
     for (const item of items) {
         if (isNonMeasurement(item)) continue;
-        codes.add(item.analysis);
+        codes.add(item.analysis); open.add(item.analysis);
         if (item.assignedTo === user.username) mine.add(item.analysis);
     }
     const rows = await db.auditLog.findMany({ where: { labId: lab.id, entity: 'LAB', action: ACTION },
@@ -155,7 +155,7 @@ async function view(user, db = prisma) {
         .map(item => [item.code, item]));
     const analyses = [...codes].filter(code => names.has(code)).sort().map(code => {
         const last = readings.find(item => item.analysis === code) || null;
-        return { analysis: code, analysisName: names.get(code).name || code, unit: names.get(code).units || null, mine: mine.has(code),
+        return { analysis: code, analysisName: names.get(code).name || code, unit: names.get(code).units || null, mine: mine.has(code), open: open.has(code),
             today: readings.find(item => item.analysis === code && item.day === today) || null, lastExpected: last?.expected ?? null };
     });
     return { labId: lab.id, today, setting, canRecord: RECORDERS.includes(user.role), analyses,
