@@ -2924,6 +2924,7 @@
     "naAllowed": "Not applicable",
     "depthFrom": "Depth from (cm)",
     "depthTo": "Depth to (cm)",
+    "depthReversed": "Sampling depth: the bottom depth must be at or below the top depth (for example 0 – 20 cm)",
     "subsamples": "Sub-samples count",
     "radius": "Composite radius (m)",
     "enabledItems": "enabled observations",

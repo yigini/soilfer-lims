@@ -3,6 +3,23 @@ import { operationalEvidence, workItemEvidenceText } from '../../utils/workItemE
 import React, { useEffect } from 'react';
 import { FileText, AlertTriangle, ShieldCheck, CheckCircle, X, ExternalLink, Activity } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useLabMode } from '../../context/LabModeContext';
+
+// #566: Simple reference checks record FAIL / WARN; batch QC records QC_FAIL / QC_WARN.
+const QC_FAILED = new Set(['FAIL', 'QC_FAIL', 'REJECT', 'REPEAT', 'REPEAT_ORDERED']);
+const QC_WARNED = new Set(['WARN', 'QC_WARN', 'PROCEED_WITH_WARNING']);
+export function qcTone(status) {
+    return QC_FAILED.has(status) ? 'fail' : QC_WARNED.has(status) ? 'warn' : status ? 'pass' : 'none';
+}
+// #565: a decision belongs to the try it was given for. A try still waiting for its
+// review shows that, never an earlier try's decision and never an assumed ACCEPTED.
+const AWAITING = new Set(['OPEN', 'RECORDED', 'SUBMITTED', 'IN_PROGRESS', 'PENDING', 'ASSIGNED']);
+export function reviewDecision(item) {
+    const status = String(item.status || '').toUpperCase();
+    if (AWAITING.has(status)) return { awaiting: true };
+    const decision = item.reviewDecision || (['ACCEPTED', 'QUESTIONED', 'INVALIDATED', 'RETURNED', 'REJECTED'].includes(status) ? status : null);
+    return item.reviewedBy && decision ? { decision, by: item.reviewedBy } : { unreviewed: true };
+}
 
 const EvidenceInspectionModal = ({ item, sample, isOpen, onClose, onViewSpectra }) => {
     useEffect(() => {
@@ -16,6 +33,7 @@ const EvidenceInspectionModal = ({ item, sample, isOpen, onClose, onViewSpectra 
     }, [isOpen, onClose]);
     const getAnalysisDisplayName = useAnalysisNames();
     const { t } = useLanguage();
+    const { simple } = useLabMode() || {};
 
     if (!isOpen || !item) return null;
 
@@ -33,6 +51,8 @@ const EvidenceInspectionModal = ({ item, sample, isOpen, onClose, onViewSpectra 
     const statusLabel = status => Object.hasOwn(statusKeys, status)
         ? t(`attemptEvidence.status.${statusKeys[status]}`)
         : `${String(status)} (${t('attemptEvidence.legacy')})`;
+
+    const review = reviewDecision(item), tone = qcTone(item.qcStatus);
 
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 p-4">
@@ -88,13 +108,15 @@ const EvidenceInspectionModal = ({ item, sample, isOpen, onClose, onViewSpectra 
                         </div>
                         <div>
                             <span className="block text-[11px] uppercase font-bold text-gray-400">Review Decision</span>
-                            <span className="font-semibold text-sf-text">{item.reviewedBy ? `${item.reviewDecision || 'ACCEPTED'} by ${item.reviewedBy}` : 'Unreviewed'}</span>
+                            <span className="font-semibold text-sf-text" data-review-decision>{review.awaiting ? t('attemptEvidence.awaitingReview')
+                                : review.unreviewed ? 'Unreviewed'
+                                    : t('attemptEvidence.decisionBy', { decision: Object.hasOwn(statusKeys, review.decision) ? statusLabel(review.decision) : review.decision, name: review.by })}</span>
                         </div>
                         <div>
-                            <span className="block text-[11px] uppercase font-bold text-gray-400">Batch QC Status</span>
-                            <span className={`font-semibold flex items-center gap-1 ${item.qcStatus === 'QC_FAIL' ? 'text-red-600' : 'text-emerald-600'}`}>
-                                {item.qcStatus === 'QC_FAIL' ? <AlertTriangle size={14} /> : <ShieldCheck size={14} />}
-                                {item.qcStatus === 'NOT_REQUIRED' ? t('qcRuns.notRequired') : item.qcStatus || 'QC_PASS'}
+                            <span className="block text-[11px] uppercase font-bold text-gray-400">{simple ? t('attemptEvidence.referenceCheck') : 'Batch QC Status'}</span>
+                            <span data-qc-tone={tone} className={`font-semibold flex items-center gap-1 ${tone === 'fail' ? 'text-red-600' : tone === 'warn' ? 'text-amber-600' : tone === 'pass' ? 'text-emerald-600' : 'text-sf-muted'}`}>
+                                {tone === 'fail' || tone === 'warn' ? <AlertTriangle size={14} /> : tone === 'pass' ? <ShieldCheck size={14} /> : null}
+                                {item.qcStatus === 'NOT_REQUIRED' ? t('qcRuns.notRequired') : item.qcStatus || t('attemptEvidence.notRecorded')}
                             </span>
                         </div>
                     </div>

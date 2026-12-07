@@ -12,6 +12,7 @@ function render(item){
         if(name==='lucide-react')return new Proxy({},{get:()=>()=>null});
         if(name.includes('LanguageContext'))return {useLanguage:()=>({t})};
         if(name.includes('AnalysisCatalogueContext'))return {useAnalysisNames:()=>code=>code};
+        if(name.includes('LabModeContext'))return {useLabMode:()=>({simple:false})};
         if(name.includes('workItemEvidence'))return {operationalEvidence:()=>null,workItemEvidenceText:row=>row.result};
         throw Error('Unexpected component dependency '+name);
     }});

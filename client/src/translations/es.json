@@ -4287,7 +4287,14 @@
     "legacySigmaMissing": "Esta puntuación histórica de aptitud se registró sin sigma de evaluación. No se ha recalculado; indique un sigma válido mediante una corrección explícita.",
     "legacySigmaNonpositive": "Esta puntuación histórica de aptitud usó un sigma de evaluación no positivo o no finito. No se ha recalculado; indique un sigma válido mediante una corrección explícita."
   },
+  "reportRelease": {
+    "awaitingAuditor": "Esperando el visto bueno del auditor",
+    "auditorSaidNo": "El auditor dijo que no: haga el seguimiento y vuelva a pedirlo"
+  },
   "attemptEvidence": {
+    "awaitingReview": "Pendiente de revisión",
+    "decisionBy": "{decision} por {name}",
+    "referenceCheck": "Control de referencia",
     "title": "Intentos",
     "number": "Intento n.º {number}",
     "importedNoAttempt": "Importado sin intento registrado",
@@ -5174,6 +5181,7 @@
     "naAllowed": "No aplica",
     "depthFrom": "Profundidad desde (cm)",
     "depthTo": "Profundidad hasta (cm)",
+    "depthReversed": "Profundidad de muestreo: la profundidad inferior debe ser igual o mayor que la superior (por ejemplo, 0 – 20 cm)",
     "subsamples": "Número de submuestras",
     "radius": "Radio de la muestra compuesta (m)",
     "enabledItems": "observaciones habilitadas",

@@ -2924,6 +2924,7 @@
     "naAllowed": "Não aplicável",
     "depthFrom": "Profundidade de (cm)",
     "depthTo": "Profundidade até (cm)",
+    "depthReversed": "Profundidade de amostragem: a profundidade de baixo deve ser igual ou maior que a de cima (por exemplo, 0 – 20 cm)",
     "subsamples": "Número de subamostras",
     "radius": "Raio da amostra composta (m)",
     "enabledItems": "observações ativadas",

@@ -596,6 +596,14 @@ class SampleWorkspaceService {
             // numbering authority refuses that identifier for label printing.
             labelCodeRefusal = error.code;
         }
+        // #559: on the simple version the auditor's yes for this approval comes before any report.
+        let auditorGate = null;
+        try { await require('./auditorReleaseService').assertReleased(prisma, sample); }
+        catch (error) {
+            if (!['AUDITOR_OK_REQUIRED', 'AUDITOR_SAID_NO'].includes(error.code)) throw error;
+            auditorGate = { code: error.code, message: error.message };
+        }
+        const auditorWaiting = Boolean(auditorGate) && !isDisposed && acceptedCount > 0 && acceptedCount >= orderedCount && submittedCount === 0 && !hasHistoricalGap;
         const capabilities = {
             canReceive: {
                 allowed: isReception && sample.status === 'EXPECTED',
@@ -635,8 +643,11 @@ class SampleWorkspaceService {
                 reason: finalApprovalEval.reason
             },
             canReleaseReport: {
-                allowed: isManagerOrAdmin && !isDisposed && acceptedCount > 0 && submittedCount === 0 && !hasHistoricalGap,
-                reason: hasHistoricalGap ? 'Historical evidence verification gap blocks release' : (submittedCount > 0 ? 'Pending submitted reviews must be completed' : (acceptedCount === 0 ? 'No accepted results to release' : null))
+                allowed: isManagerOrAdmin && !isDisposed && acceptedCount > 0 && submittedCount === 0 && !hasHistoricalGap && !auditorGate,
+                reason: hasHistoricalGap ? 'Historical evidence verification gap blocks release' : (submittedCount > 0 ? 'Pending submitted reviews must be completed' : (acceptedCount === 0 ? 'No accepted results to release' : auditorGate?.message || null)),
+                // The auditor's answer is only named once it is the one thing left;
+                // an unfinished sample keeps reading as unfinished.
+                ...(auditorWaiting && { code: auditorGate.code })
             },
             canArchive: {
                 allowed: isManagerOrAdmin && sample.status === 'APPROVED' && !isDisposed,
@@ -679,6 +690,11 @@ class SampleWorkspaceService {
             nextAction = { action: 'SUBMIT', label: 'Submit recorded results for review', role: 'LAB_TECHNICIAN' };
         } else if (finalApprovalEval.allowed && sample.status !== 'APPROVED') {
             nextAction = { action: 'APPROVE', label: 'Perform final managerial approval', role: 'LAB_MANAGER' };
+        } else if (acceptedCount > 0 && acceptedCount >= orderedCount && !currentReleasedReport && auditorGate) {
+            // #559: no release offer before the auditor's OK; the auditor acts on the Auditor OK page.
+            nextAction = auditorGate.code === 'AUDITOR_SAID_NO'
+                ? { action: 'AWAIT_AUDITOR', label: 'The auditor said no: follow it up, then ask again', role: 'LAB_MANAGER', code: auditorGate.code }
+                : { action: 'AWAIT_AUDITOR', label: "Waiting for the auditor's OK", role: 'AUDIT_USER', code: auditorGate.code };
         } else if (acceptedCount > 0 && acceptedCount >= orderedCount && !currentReleasedReport) {
             nextAction = { action: 'RELEASE_REPORT', label: 'Authorize & release analytical report', role: 'LAB_MANAGER' };
         } else if (currentReleasedReport) {

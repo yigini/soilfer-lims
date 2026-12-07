@@ -402,7 +402,14 @@ function extractClientInfo(metadata, fieldMeta, receptionData, sample) {
     const rd = receptionData || {};
     const md = metadata || {};
 
-    const rawName = unwrapVal(rd.clientName || rd.farmerName || sample?.clientName || fm.submitterName || fm.farmer_name || fm.farmerName || fm.client_name || fm.clientName);
+    // #562: reception saves the submitter as submitterDetails (name, surname, phone, ...)
+    // and copies each part into field data as submitterName, submitterSurname, submitterPhone.
+    const sd = rd.submitterDetails && typeof rd.submitterDetails === 'object' ? rd.submitterDetails : {};
+    const first = (...values) => values.map(unwrapVal).find(value => value) || null;
+    const submitterGiven = first(sd.name, fm.submitterName), submitterSurname = first(sd.surname, fm.submitterSurname);
+    const submitter = submitterGiven && submitterSurname && !submitterGiven.split(/\s+/).includes(submitterSurname)
+        ? `${submitterGiven} ${submitterSurname}` : submitterGiven;
+    const rawName = first(rd.clientName, rd.farmerName, sample?.clientName, submitter, fm.farmer_name, fm.farmerName, fm.client_name, fm.clientName);
     if (rawName) {
         const parts = rawName.split(/\s+/);
         info.firstName = parts[0] || null;
@@ -410,10 +417,10 @@ function extractClientInfo(metadata, fieldMeta, receptionData, sample) {
         info.fullName = rawName;
     }
 
-    info.phone = unwrapVal(rd.phone || rd.clientPhone || fm.contactPhone || fm.phone || fm.farmer_phone || fm.farmerPhone || md.phone);
-    info.email = unwrapVal(rd.email || rd.clientEmail || fm.contactEmail || fm.email || fm.farmer_email || fm.farmerEmail || md.email);
-    info.address = unwrapVal(rd.address || rd.clientAddress || fm.address || fm.farmer_address || md.address);
-    info.organization = unwrapVal(rd.organization || rd.company || fm.organization || fm.submitterOrganization || fm.company || md.organization);
+    info.phone = first(rd.phone, rd.clientPhone, sd.phone, fm.submitterPhone, fm.contactPhone, fm.phone, fm.farmer_phone, fm.farmerPhone, md.phone);
+    info.email = first(rd.email, rd.clientEmail, sd.email, fm.submitterEmail, fm.contactEmail, fm.email, fm.farmer_email, fm.farmerEmail, md.email);
+    info.address = first(rd.address, rd.clientAddress, sd.address, fm.submitterAddress, fm.address, fm.farmer_address, md.address);
+    info.organization = first(rd.organization, rd.company, sd.organization, fm.organization, fm.submitterOrganization, fm.company, md.organization);
 
     return info;
 }
@@ -430,7 +437,8 @@ function extractLocationData(fieldMeta, receptionData, sample) {
         gpsLng: unwrapVal(fm.longitude || fm.gps_lng || rd.gpsLng),
         altitude: unwrapVal(fm.altitude || rd.altitude),
         landUse: unwrapVal(fm.landUse || fm.land_use || rd.landUse),
-        cropType: unwrapVal(fm.cropType || fm.crop_type || rd.cropType),
+        // #562: reception saves the crop as samplingDetails.crop.
+        cropType: [fm.cropType, fm.crop_type, fm.crop, rd.cropType, rd.samplingDetails?.crop].map(unwrapVal).find(value => value) || null,
         soilDepth: unwrapVal(fm.soilDepth || fm.soil_depth || rd.depth || rd.soilDepth),
         soilTexture: unwrapVal(fm.soilTexture || fm.soil_texture || rd.soilTexture),
         district: unwrapVal(fm.district || rd.district),
