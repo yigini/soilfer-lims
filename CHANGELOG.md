@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.21.2] - 2026-12-07
+
+### Fixed
+- #546 (bug part of #541): the Register form, equipment import and bench readiness now share one list of instrument types and criticalities; STANDARD is read as NON_CRITICAL, so unconfigured STANDARD instruments are no longer left out of bench runs; invalid type or criticality now gives a clear error.
+
 ## [1.21.1] - 2026-12-06
 
 ### Added
