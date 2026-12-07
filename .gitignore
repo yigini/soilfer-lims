@@ -10,6 +10,10 @@ build/
 .env.local
 .env.*.local
 **/.initial-admin-credentials/
+# Proxy configuration written by install.sh for this server's domain
+deploy/nginx.site.conf
+# Backup copies made by tools/deploy/lims-backup.sh on a test computer
+/backups/
 
 # ─── Database ───
 server/prisma/*.db
