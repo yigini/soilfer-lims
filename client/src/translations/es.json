@@ -1522,7 +1522,8 @@
       "assigned": "Trabajo asignado",
       "reanalysis": "Reanálisis requerido",
       "review": "Revisión pendiente",
-      "hold": "En espera"
+      "hold": "En espera",
+      "held": "Retenida"
     },
     "table": {
       "id": "ID",
@@ -3605,7 +3606,8 @@
       "searchPlaceholder": "Buscar por ID de laboratorio o ID original...",
       "matches": "{count} coincidencias",
       "clearAllFilters": "Limpiar todos los filtros",
-      "filtersButton": "Filtros"
+      "filtersButton": "Filtros",
+      "held": "Retenidas / conflictos de ID"
     },
     "filterDrawer": {
       "title": "Filtros avanzados",

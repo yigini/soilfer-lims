@@ -4,7 +4,7 @@ const path = require('path');
 jest.mock('../../prisma', () => {
     const methods = Object.fromEntries(['findUnique', 'findFirst', 'findMany', 'count'].map(key => [key, jest.fn()]));
     return Object.fromEntries(['sample', 'consignment', 'project', 'workItem', 'auditLog', 'lab'].map(key => [key, methods])
-        .concat([['$transaction', jest.fn()]]));
+        .concat([['$transaction', jest.fn()], ['$queryRawUnsafe', jest.fn()]]));
 });
 jest.mock('../../controllers/workItemController', () => ({}));
 jest.mock('../../controllers/sampleAmendmentController', () => ({ request: jest.fn() }));
@@ -40,6 +40,7 @@ function failAtBoundary(failure) {
     const fail = () => { throw failure; };
     for (const method of Object.values(prisma.sample)) method.mockImplementation(fail);
     prisma.$transaction.mockImplementation(fail);
+    prisma.$queryRawUnsafe.mockImplementation(fail);
     intake.snapshot.mockImplementation(fail);
     closure.requestClosure.mockImplementation(fail);
     workspace.getWorkspace.mockImplementation(fail);

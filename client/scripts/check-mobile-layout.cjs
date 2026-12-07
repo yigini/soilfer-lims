@@ -130,7 +130,7 @@ async function checkMobileLayout({ chromium, artifactDir }) {
                 if (width >= 1024 && samples.filterBarHeight > 140) failures.push(`${label}: filter bar is taller than two rows (${samples.filterBarHeight}).`);
                 if (width >= 1024 && Math.abs(samples.sidebarWidth - 256) > 1) failures.push(`${label}: expanded app sidebar is missing.`);
                 if (samples.quickStripContentWidth > samples.quickStripWidth + 1 && !['auto', 'scroll'].includes(samples.quickStripOverflowX)) failures.push(`${label}: quick filters escape instead of scrolling.`);
-                if (samples.stageCount !== 6 || samples.filterCount !== 7) failures.push(`Samples ${width}px: expected controls are missing.`);
+                if (samples.stageCount !== 6 || samples.filterCount !== 8) failures.push(`Samples ${width}px: expected controls are missing.`);
                 if (samples.stripContentWidth > samples.stripWidth + 1 && !['auto', 'scroll'].includes(samples.stripOverflowX)) failures.push(`Samples ${width}px: lifecycle stages escape their card instead of scrolling.`);
                 await page.screenshot({ path: path.join(artifactDir, `samples-${width}-${lang}.png`), fullPage: true });
                 for (const [id, value] of Object.entries({ expected: 'EXPECTED', intake: 'RECEIVED,COLLECTED', accepted: 'ACCEPTED', processing: 'PROCESSING,SUBMITTED_PARTIAL', completed: 'SUBMITTED_FULL,APPROVED', archived: 'ARCHIVED,DISPOSED', rejected: 'RECEIVED_REJECTED' })) {
@@ -138,6 +138,10 @@ async function checkMobileLayout({ chromium, artifactDir }) {
                     assert.deepEqual(await page.evaluate(() => window.__mobileLayoutClicks.at(-1)), { key: 'status', value });
                     assert.ok(await page.getByTestId('qf-' + id).evaluate(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth));
                 }
+                // #574: the held filter chip sets held=true rather than a status.
+                await page.getByTestId('qf-held').click();
+                assert.deepEqual(await page.evaluate(() => window.__mobileLayoutClicks.at(-1)), { key: 'held', value: 'true' });
+                assert.ok(await page.getByTestId('qf-held').evaluate(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth));
                 const stages = page.locator('#samples-header .group');
                 assert.equal(await stages.count(), 6);
                 for (const stage of await stages.all()) await stage.click();
