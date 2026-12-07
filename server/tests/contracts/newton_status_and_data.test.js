@@ -90,37 +90,65 @@ describe('Newton: statuses and data (#548 #559 #564 #565 #566)', () => {
         expect(bells.map(bell => bell.title)).toContain('✓ Work Approved');
     });
 
-    test('#559: on the simple version the report page waits for the auditor before offering release', async () => {
+    // A Simple-lab sample with every listed analysis ordered and only `accepted` of them accepted.
+    async function simpleSample(token, { ordered = ['PH_H2O'], accepted = ordered, status = 'APPROVED' } = {}) {
+        const managerRow = await prisma.user.findUnique({ where: { username: jwt.decode(token).username } });
+        const sampleId = `SMP-NWQ-${crypto.randomUUID()}`;
+        await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: SIMPLE, status,
+            receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE',
+            ...(status === 'APPROVED' && { approvedBy: managerRow.username, approvedAt: new Date() }) } });
+        await prisma.$transaction(tx => tx.sampleOrderRevision.create({ data: { id: `ORDER-NWQ-${crypto.randomUUID()}`, sampleId, version: 1, status: 'ACTIVE',
+            reason: 'Retained publication measurement order context',
+            lines: { create: ordered.map(analysis => ({ id: `LINE-NWQ-${crypto.randomUUID()}`, analysis, workItemId: null, isRequired: true, status: 'ACTIVE' })) } } }));
+        const items = [];
+        for (const analysis of accepted) {
+            items.push(await createWorkItemFixture(prisma, { data: { id: `WI-NWQ-${crypto.randomUUID()}`, sampleId, analysis,
+                methodologyId: analysis === 'PH_H2O' ? 'GLOSOLAN_PH_H2O' : null, status: 'ACCEPTED', result: '7.2', assignedLab: SIMPLE } }));
+            await createExecutionResultFixture(prisma, { attemptStatus: 'ACCEPTED', data: { id: `RES-NWQ-${crypto.randomUUID()}`, sampleId, param: analysis,
+                value: '7.2', numericValue: 7.2, isCurrent: true, isValid: true, flags: '[]' } });
+        }
+        for (const item of items) await require('../helpers/reportedSelectionFixture').selectReviewedFixtureItem(prisma, item.id, token);
+        return sampleId;
+    }
+    async function simpleManager() {
         await ensureTestLab(SIMPLE, 'NWQ');
         const token = await getAuthToken('LAB_MANAGER', SIMPLE);
         const managerRow = await prisma.user.findUnique({ where: { username: jwt.decode(token).username } });
         if (await policyService.get(SIMPLE, 'workflow.mode') !== 'SIMPLE') {
             await policyService.change(managerRow, SIMPLE, { changes: [{ key: 'workflow.mode', value: 'SIMPLE' }], reason: 'Fixture: simple version' });
         }
-        const sampleId = `SMP-NWQ-${crypto.randomUUID()}`;
-        await createSampleFixture(prisma, { data: { id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: SIMPLE, status: 'APPROVED',
-            receptionDate: new Date(), dryingStatus: 'DONE', preparationStatus: 'DONE', approvedBy: managerRow.username, approvedAt: new Date() } });
-        const item = await createWorkItemFixture(prisma, { data: { id: `WI-NWQ-${crypto.randomUUID()}`, sampleId, analysis: 'PH_H2O',
-            methodologyId: 'GLOSOLAN_PH_H2O', status: 'ACCEPTED', result: '7.2', assignedLab: SIMPLE } });
-        await prisma.$transaction(tx => tx.sampleOrderRevision.create({ data: { id: `ORDER-NWQ-${crypto.randomUUID()}`, sampleId, version: 1, status: 'ACTIVE',
-            reason: 'Retained publication measurement order context',
-            lines: { create: { id: `LINE-NWQ-${crypto.randomUUID()}`, analysis: 'PH_H2O', workItemId: null, isRequired: true, status: 'ACTIVE' } } } }));
-        await createExecutionResultFixture(prisma, { attemptStatus: 'ACCEPTED', data: { id: `RES-NWQ-${crypto.randomUUID()}`, sampleId, param: 'PH_H2O',
-            value: '7.2', numericValue: 7.2, isCurrent: true, isValid: true, flags: '[]' } });
         await setFixtureQcRequirement(prisma, token, SIMPLE, 'NOT_REQUIRED');
-        await require('../helpers/reportedSelectionFixture').selectReviewedFixtureItem(prisma, item.id, token);
-        const workspace = async () => (await request(app).get(`/api/samples/${sampleId}/workspace`).set(as(token))).body.capabilities.canReleaseReport;
-        expect(await workspace()).toMatchObject({ allowed: false, code: 'AUDITOR_OK_REQUIRED' });
+        return token;
+    }
+
+    test('#559: on the simple version the report page waits for the auditor before offering release', async () => {
+        const token = await simpleManager();
+        const sampleId = await simpleSample(token);
+        const workspace = async () => (await request(app).get(`/api/samples/${sampleId}/workspace`).set(as(token))).body;
+        const before = await workspace();
+        expect(before.capabilities.canReleaseReport).toMatchObject({ allowed: false, code: 'AUDITOR_OK_REQUIRED' });
+        // The next step no longer offers a release the server would refuse.
+        expect(before.nextAction).toMatchObject({ action: 'AWAIT_AUDITOR', code: 'AUDITOR_OK_REQUIRED' });
 
         const auditor = await getAuthToken('AUDIT_USER', SIMPLE);
         expect((await request(app).post('/api/auditor/release').set(as(auditor)).send({ sampleIds: [sampleId], decision: 'OK' })).body.decided).toEqual([sampleId]);
         const after = await workspace();
-        expect(after.code).toBeUndefined();
-        expect(after.reason || '').not.toMatch(/auditor/i);
-        expect(item.id).toBeTruthy();
+        expect(after.capabilities.canReleaseReport.code).toBeUndefined();
+        expect(after.capabilities.canReleaseReport.reason || '').not.toMatch(/auditor/i);
+        expect(after.nextAction.action).toBe('RELEASE_REPORT');
 
         const source = fs.readFileSync(path.resolve(__dirname, '../../../client/src/pages/SampleDetail.jsx'), 'utf8');
         expect(source).toMatch(/\['AUDITOR_OK_REQUIRED', 'AUDITOR_SAID_NO'\]\.includes\(capabilities\.canReleaseReport\?\.code\)/);
+        expect(source).toMatch(/nextAction\?\.action !== 'AWAIT_AUDITOR'/);
+    });
+
+    test('#559: an unfinished Simple-lab sample reads as unfinished, not as waiting for the auditor', async () => {
+        const token = await simpleManager();
+        const sampleId = await simpleSample(token, { ordered: ['PH_H2O', 'EC'], accepted: ['PH_H2O'], status: 'PROCESSING' });
+        const body = (await request(app).get(`/api/samples/${sampleId}/workspace`).set(as(token))).body;
+        expect(body.capabilities.canReleaseReport.allowed).toBe(false);
+        expect(body.capabilities.canReleaseReport.code).toBeUndefined();
+        expect(['AWAIT_AUDITOR', 'RELEASE_REPORT']).not.toContain(body.nextAction.action);
     });
 
     test('#565 #566: the inspection shows the current try as waiting and a failed check as failed', () => {

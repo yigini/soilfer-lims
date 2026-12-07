@@ -690,7 +690,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                             {/* Prominent Action Bar (Top Right) */}
                             <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
                                 {/* Primary Next Action Button */}
-                                {nextAction?.action !== 'VIEW' && nextAction?.action !== 'VIEW_REPORT' && (
+                                {nextAction?.action !== 'VIEW' && nextAction?.action !== 'VIEW_REPORT' && nextAction?.action !== 'AWAIT_AUDITOR' && (
                                     <button
                                         onClick={() => {
                                             if (nextAction.action === 'RECEIVE') navigate(`/reception?sampleId=${encodeURIComponent(sample.id)}`);
@@ -973,6 +973,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                              counters.submitted > 0 ? 'Manager · Inspect submitted evidence and QC before accepting.' :
                              identity.status === 'EXPECTED' ? 'Reception · Confirm physical specimen condition, label, and requested methods.' :
                              currentReleasedReport ? 'Report v' + (currentReleasedReport.version || 1) + ' is the released record. Subsequent changes require an amendment.' :
+                             nextAction.action === 'AWAIT_AUDITOR' ? (nextAction.code === 'AUDITOR_SAID_NO' ? t('reportRelease.auditorSaidNo') : t('reportRelease.awaitingAuditor')) :
                              (nextAction.action === 'ASSIGN' || (counters.unassigned > 0 && isManager)) ? 'Manager · Assign unassigned analytical tasks to laboratory technicians for testing.' :
                              !hasAssignedWork ? noAssignedWorkReason :
                              'Technician · Record laboratory results and submit package for managerial review.'}
