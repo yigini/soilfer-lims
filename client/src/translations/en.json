@@ -120,6 +120,7 @@
       "IMPORT_INTERNAL_ERROR": "The import could not be completed. Check the result before trying again.",
       "IMPORT_REQUIRED": "A required value is missing.",
       "IMPORT_INVALID_ENUM": "Choose a value from the template’s allowed-values sheet.",
+      "IMPORT_INVALID_ENUM_DETAIL": "“{{value}}” is not on the list. Accepted: {{allowed}}.",
       "IMPORT_INVALID_NUMBER": "Enter a valid non-negative number; received quantity must be greater than zero.",
       "IMPORT_INVALID_DATE": "Use a valid date in YYYY-MM-DD format.",
       "IMPORT_DUPLICATE_IN_FILE": "This entry appears more than once in the file.",
@@ -2545,6 +2546,8 @@
       "LAB_NOT_FOUND": "That laboratory does not exist. Reload the page and choose again.",
       "EQUIPMENT_NAME_REQUIRED": "Give the instrument a name.",
       "EQUIPMENT_TYPE_REQUIRED": "Choose the type of instrument.",
+      "EQUIPMENT_TYPE_INVALID": "Choose an instrument type from the list.",
+      "EQUIPMENT_CRITICALITY_INVALID": "Choose a criticality from the list.",
       "saveFailed": "The instrument was not saved. Check your connection and try again. If it keeps failing, tell your administrator."
     }
   },

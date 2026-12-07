@@ -120,6 +120,7 @@
       "IMPORT_INTERNAL_ERROR": "L’importation n’a pas abouti. Vérifiez le résultat avant de réessayer.",
       "IMPORT_REQUIRED": "Une valeur obligatoire manque.",
       "IMPORT_INVALID_ENUM": "Choisissez une valeur dans la feuille des valeurs permises du modèle.",
+      "IMPORT_INVALID_ENUM_DETAIL": "« {{value}} » n’est pas dans la liste. Valeurs acceptées : {{allowed}}.",
       "IMPORT_INVALID_NUMBER": "Saisissez un nombre positif ou nul ; la quantité reçue doit être supérieure à zéro.",
       "IMPORT_INVALID_DATE": "Utilisez une date valide au format AAAA-MM-JJ (YYYY-MM-DD).",
       "IMPORT_DUPLICATE_IN_FILE": "Cette entrée apparaît plusieurs fois dans le fichier.",
@@ -2545,6 +2546,8 @@
       "LAB_NOT_FOUND": "Ce laboratoire n'existe pas. Rechargez la page et choisissez à nouveau.",
       "EQUIPMENT_NAME_REQUIRED": "Donnez un nom à l'instrument.",
       "EQUIPMENT_TYPE_REQUIRED": "Choisissez le type d'instrument.",
+      "EQUIPMENT_TYPE_INVALID": "Choisissez un type d’instrument dans la liste.",
+      "EQUIPMENT_CRITICALITY_INVALID": "Choisissez une criticité dans la liste.",
       "saveFailed": "L'instrument n'a pas été enregistré. Vérifiez votre connexion et réessayez. Si le problème continue, prévenez votre administrateur."
     }
   },
