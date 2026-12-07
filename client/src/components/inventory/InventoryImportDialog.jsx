@@ -28,6 +28,10 @@ export default function InventoryImportDialog({ onClose, onImported, module: imp
     }, [superAdmin]);
     const invalidate = () => { sequence.current++; setResult(null); setConfirmed(false); setPage(0); setError(''); };
     const errorText = code => t('bulkImport.errors.' + code, t('bulkImport.errors.IMPORT_INTERNAL_ERROR'));
+    // A wrong fixed-list value names what was typed and what the column accepts.
+    const problemText = problem => problem.code === 'IMPORT_INVALID_ENUM' && Array.isArray(problem.allowed)
+        ? t('bulkImport.errors.IMPORT_INVALID_ENUM_DETAIL', { value: problem.value ?? '', allowed: problem.allowed.join(', ') })
+        : errorText(problem.code);
     const load = async file => {
         if (!file) return;
         invalidate(); const request = ++sequence.current; setBusy(true); setSheets([]); setFileName('');
@@ -152,7 +156,7 @@ export default function InventoryImportDialog({ onClose, onImported, module: imp
                         <tbody>{visible.slice(page * 50, page * 50 + 50).map((row, index) => <tr key={row.sheet + '-' + row.rowNumber + '-' + index} className={row.status === 'ERROR' ? 'bg-red-50 text-red-900' : ''}>
                             <td className="p-2">{t('bulkImport.datasets.' + row.sheet)}</td><td className="p-2">{row.rowNumber}</td>
                             <td className="p-2"><details><summary>{row.values.name || row.values.itemName || row.values.shortCode || row.values.itemShortCode || row.values.lotNumber || '—'}</summary><dl>{Object.entries(row.values).map(([key, value]) => <div key={key}><dt className="inline font-semibold">{t('bulkImport.columns.' + key, key)}: </dt><dd className="inline">{String(value)}</dd></div>)}</dl></details></td>
-                            <td className="p-2">{t('bulkImport.status.' + row.status)}</td><td className="p-2">{row.errors.map((problem, i) => <p key={i}>{errorText(problem.code)}{problem.field ? ' · ' + t('bulkImport.columns.' + problem.field, problem.field) : ''}</p>)}</td>
+                            <td className="p-2">{t('bulkImport.status.' + row.status)}</td><td className="p-2">{row.errors.map((problem, i) => <p key={i}>{problemText(problem)}{problem.field ? ' · ' + t('bulkImport.columns.' + problem.field, problem.field) : ''}</p>)}</td>
                         </tr>)}</tbody></table></div>
                     <div className="flex items-center gap-3 text-sm"><button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)}>{t('bulkImport.previous')}</button><span>{t('bulkImport.page', { page: page + 1, total: pageCount })}</span><button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage(value => value + 1)}>{t('bulkImport.next')}</button></div>
                     {result.mode === 'preview' && canCommit && <label className="flex gap-2 items-start text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />{t('bulkImport.confirm')}</label>}

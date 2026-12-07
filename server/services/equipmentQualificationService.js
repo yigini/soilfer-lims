@@ -2,6 +2,7 @@
 
 const prisma = require('../prisma');
 const { randomUUID: uuidv4 } = require('crypto');
+const { readinessCriticality } = require('../config/equipmentVocabulary');
 
 /**
  * Service to manage equipment qualification calculations, schedule policies,
@@ -201,7 +202,7 @@ const readinessAtRead = (asset, options = {}) => {
 const getReadiness = (asset, options = {}) => {
     const state = readinessAtRead(asset, options);
     const unconfigured = () => {
-        const action = options.unconfiguredReadiness?.[asset.criticality];
+        const action = options.unconfiguredReadiness?.[readinessCriticality(asset.criticality)];
         return action === 'BLOCK' ? 'BLOCKED' : action === 'WARN' ? 'WARNING'
             : action === 'ALLOW' ? 'READY' : 'NOT_CONFIGURED';
     };
@@ -217,7 +218,7 @@ async function equipmentView(asset, options = {}) {
     const unconfigured = !qualification || [qualification.calibrationStatus, qualification.verificationStatus]
         .every(status => status === 'NOT_CONFIGURED' || status == null);
     return { ...asset, qualification, readiness, readinessState: readinessAtRead(asset, options),
-        readinessWarnings: unconfigured && unconfiguredReadiness[asset.criticality] === 'WARN'
+        readinessWarnings: unconfigured && unconfiguredReadiness[readinessCriticality(asset.criticality)] === 'WARN'
             ? ['EQUIPMENT_NOT_CONFIGURED_WARNING'] : [] };
 }
 

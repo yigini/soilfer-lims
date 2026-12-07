@@ -5,9 +5,12 @@ const scopeGuard = require('../utils/scopeGuard');
 const { recomputeAndPersist } = require('./equipmentQualificationService');
 const { hasPermission } = require('../config/roles');
 const policyService = require('./policyService');
+const { ASSET_TYPES, CRITICALITIES, normaliseAssetType, normaliseCriticality } = require('../config/equipmentVocabulary');
 const { isRootClient } = require('../utils/prismaClientIdentity');
 const technicianEventTypes = new Set(require('../../shared/technicianEquipmentEventTypes.json'));
 const inputError = (statusCode, inputPayload) => Object.assign(new Error(inputPayload.error), { statusCode, inputPayload });
+const invalidType = () => inputError(400, { code: 'EQUIPMENT_TYPE_INVALID', error: 'Choose an instrument type from the list.', allowed: ASSET_TYPES });
+const invalidCriticality = () => inputError(400, { code: 'EQUIPMENT_CRITICALITY_INVALID', error: 'Choose a service status from the list.', allowed: CRITICALITIES });
 const inTransaction = (db, work) => isRootClient(db) ? db.$transaction(work) : work(db);
 
 async function addEquipment(user, body, { db = prisma } = {}) {
@@ -46,18 +49,22 @@ async function addEquipment(user, body, { db = prisma } = {}) {
     if (typeof assetType !== 'string' || !assetType.trim()) {
         throw inputError(400, { code: 'EQUIPMENT_TYPE_REQUIRED', error: 'Choose the type of instrument.' });
     }
+    const typeCode = normaliseAssetType(assetType);
+    if (!typeCode) throw invalidType();
+    const criticalityCode = criticality == null || criticality === '' ? 'IMPORTANT' : normaliseCriticality(criticality);
+    if (!criticalityCode) throw invalidCriticality();
 
     const asset = await db.equipmentAsset.create({
         data: {
             id: uuidv4(),
             labId: targetLabId,
             name,
-            assetType,
+            assetType: typeCode,
             manufacturer,
             model,
             serialNumber,
             internalAssetTag,
-            criticality: criticality || 'IMPORTANT',
+            criticality: criticalityCode,
             locationId,
             status: 'IN_SERVICE',
             qualification: {
@@ -95,6 +102,19 @@ async function updateEquipment(user, params, body, { db = prisma } = {}) {
     const asset = await db.equipmentAsset.findUnique({ where: { id } });
     if (!asset) throw inputError(404, { error: 'Equipment not found' });
 
+    // Same lists as the Register form and the import. An unchanged older value (for example a type
+    // set before these lists existed) is kept, so editing other details never fails on it.
+    let typeCode = assetType;
+    if (assetType !== undefined && assetType !== asset.assetType) {
+        typeCode = normaliseAssetType(assetType);
+        if (!typeCode) throw invalidType();
+    }
+    let criticalityCode = criticality;
+    if (criticality !== undefined && criticality !== null) {
+        criticalityCode = normaliseCriticality(criticality) || (criticality === asset.criticality ? criticality : null);
+        if (!criticalityCode) throw invalidCriticality();
+    }
+
     // Lab scope check (LG-18, P27)
     if (user.role !== 'SUPER_ADMIN') {
         if (user.labId !== asset.labId) {
@@ -106,12 +126,12 @@ async function updateEquipment(user, params, body, { db = prisma } = {}) {
         where: { id },
         data: {
             name,
-            assetType,
+            assetType: typeCode,
             manufacturer,
             model,
             serialNumber,
             internalAssetTag,
-            criticality,
+            criticality: criticalityCode,
             locationId,
             events: {
                 create: {
