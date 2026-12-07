@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.21.1] - 2026-12-06
+
+### Added
+- Per-lab "Refuse spectra nobody requested" policy (`spectral.refuseUnrequested`, on by default) and the "Not linked" filter in the Spectral Library (#545).
+
+### Fixed
+- Refuse unrequested technician spectra uploads with a manager notice, prompt managers for a reason before keeping unrequested scans, keep unlinked sample scans `PENDING` until linked, and show the real reason when work assignment is refused (#545, closes #542).
+
 ## [1.21.0] - 2026-12-05
 
 ### Added
