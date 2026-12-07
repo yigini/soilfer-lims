@@ -201,6 +201,38 @@ admin_password() {
     docker exec "$CONTAINER" sh -c 'for f in /app/server/prisma/.initial-admin-credentials/*.txt; do [ -f "$f" ] && head -n 1 "$f" && exit 0; done; exit 1' 2>/dev/null || true
 }
 
+# Releases older than the one that ships this installer lack the files it needs.
+check_installer_support() {
+    local dir="$1" missing=""
+    for f in update.sh tools/deploy/lims-backup.sh deploy/nginx.http.conf; do
+        [ -f "$dir/$f" ] || missing="$missing $f"
+    done
+    grep -q 'LIMS_NGINX_CONF' "$dir/docker-compose.nginx.yml" 2>/dev/null || missing="$missing docker-compose.nginx.yml(LIMS_NGINX_CONF)"
+    if [ -n "$missing" ]; then
+        die "Version ${REF:-in $dir} is older than the one-line installer (missing:$missing). Use a newer release with --ref, or the manual steps in docs/INSTALL.md."
+    fi
+}
+
+# Until the LIMS has started for the first time, nothing holds data: if the
+# installer stops before then, it removes only what it created in this run
+# (its own fresh download, or the .env it wrote), so the same command can be
+# run again. From the first start on, nothing is ever removed.
+FRESH_CLONE=""
+FRESH_ENV=""
+cleanup_unstarted() {
+    local rc=$?
+    [ "$rc" -ne 0 ] || return 0
+    if command -v docker >/dev/null 2>&1 && docker volume inspect "${PROJECT}_lims-data" >/dev/null 2>&1; then return 0; fi
+    if [ -n "$FRESH_CLONE" ] && [ -d "$FRESH_CLONE/.git" ]; then
+        cd / && rm -rf -- "$FRESH_CLONE"
+        warn "Removed the unfinished download in $FRESH_CLONE (the LIMS had not started yet). You can run the same command again."
+    elif [ -n "$FRESH_ENV" ] && [ -f "$FRESH_ENV" ]; then
+        rm -f -- "$FRESH_ENV"
+        warn "Removed the unfinished $FRESH_ENV (the LIMS had not started yet). You can run the same command again."
+    fi
+}
+trap cleanup_unstarted EXIT
+
 # Refuses to touch a host that already has a LIMS: no files are changed.
 refuse_existing() {
     local dir="$1" existing_mode
@@ -300,6 +332,8 @@ server_install() {
     [ -n "$REF" ] || REF="main"
     git clone --quiet --branch "$REF" "$REPO" "$SERVER_DIR" 2>/dev/null \
         || die "Could not download $REPO ($REF)."
+    FRESH_CLONE="$SERVER_DIR"
+    check_installer_support "$SERVER_DIR"
     ok "Version $REF"
     cd "$SERVER_DIR"
 
@@ -314,21 +348,25 @@ server_install() {
     ok ".env written with random secrets (readable by root only); proxy set up for $host"
 
     step "Building the LIMS (this takes a few minutes)"
-    docker compose build lims
-    docker compose create >/dev/null
-    local subnet
-    subnet="$(docker network inspect "${PROJECT}_default" --format '{{range .IPAM.Config}}{{println .Subnet}}{{end}}' | grep -v ':' | head -1)"
-    [ -n "$subnet" ] || die "Could not read the Docker network range."
-    set_env .env TRUST_PROXY "loopback,$subnet"
-    ok "Proxy trust limited to loopback and the LIMS network ($subnet)"
+    docker compose build lims || die "The build failed (see the messages above). Nothing had started yet."
 
     step "Starting"
+    # From here on the database exists: nothing is removed if a step fails.
+    FRESH_CLONE=""
     # 'up' waits for the health check before starting the proxy; on a slow first
     # start it may give up early, so wait here and then start the proxy again.
+    # The proxy only receives traffic once the LIMS is healthy.
     docker compose up -d || true
     wait_healthy || show_start_failure
-    docker compose up -d >/dev/null 2>&1 || die "The LIMS is healthy but the proxy did not start: docker compose logs nginx"
     ok "LIMS is healthy"
+    local subnet
+    subnet="$(docker network inspect "${PROJECT}_default" --format '{{range .IPAM.Config}}{{println .Subnet}}{{end}}' | grep -v ':' | head -1)"
+    [ -n "$subnet" ] || die "Could not read the Docker network range. Set TRUST_PROXY in $SERVER_DIR/.env by hand (docs/http-deployment-settings.md)."
+    set_env .env TRUST_PROXY "loopback,$subnet"
+    docker compose up -d >/dev/null 2>&1 || true
+    wait_healthy || show_start_failure
+    docker compose up -d >/dev/null 2>&1 || die "The LIMS is healthy but the proxy did not start: docker compose logs nginx"
+    ok "Proxy trust limited to loopback and the LIMS network ($subnet)"
     if curl -fsS --max-time 20 "$scheme://$host/api/health" >/dev/null 2>&1; then
         ok "$scheme://$host answers"
     else
@@ -448,18 +486,22 @@ local_install() {
         [ -n "$REF" ] || REF="$(newest_release_tag)"
         [ -n "$REF" ] || REF="main"
         git clone --quiet --branch "$REF" "$REPO" "$DIR" || die "Could not download $REPO ($REF)."
+        FRESH_CLONE="$DIR"
+        check_installer_support "$DIR"
         ok "Version $REF"
     fi
     here="$DIR"
     cd "$here"
 
     step "Writing the private configuration (.env)"
+    [ -n "$FRESH_CLONE" ] || FRESH_ENV="$here/.env"
     write_env "$here" "http://localhost:3000" ""
     ok ".env written with random secrets (owner-only)"
 
     step "Building the LIMS (this takes a few minutes)"
-    docker compose build lims
+    docker compose build lims || die "The build failed (see the messages above). Nothing had started yet."
     step "Starting"
+    FRESH_CLONE=""; FRESH_ENV=""
     docker compose up -d || true
     wait_healthy || show_start_failure
     if curl -fsS --max-time 20 http://localhost:3000/api/health >/dev/null 2>&1; then ok "http://localhost:3000 answers"
@@ -506,8 +548,10 @@ remote_run() {
 
     step "Connecting to $user_host (port $port)"
     ssh "${ssh_opts[@]}" "$user_host" true || die "Could not connect with SSH."
-    ssh "${ssh_opts[@]}" "$user_host" 'umask 077; cat > /tmp/soilfer-lims-install.sh' < "${BASH_SOURCE[0]}" \
+    local remote_file
+    remote_file="$(ssh "${ssh_opts[@]}" "$user_host" 'umask 077; f=$(mktemp /tmp/soilfer-lims-install.XXXXXXXX) && cat > "$f" && printf "%s" "$f"' < "${BASH_SOURCE[0]}")" \
         || die "Could not copy the installer to the server."
+    printf '%s' "$remote_file" | grep -Eq '^/tmp/soilfer-lims-install\.[A-Za-z0-9]{8}$' || die "Could not copy the installer to the server."
     ok "Connected"
 
     local args=(--on-server --ssh-ports "$port" --repo "$REPO" --yes)
@@ -520,10 +564,10 @@ remote_run() {
     fi
     [ -z "$REF" ] || args+=(--ref "$REF")
     # Every value was validated above, so plain quoting is safe here.
-    local remote_cmd="bash /tmp/soilfer-lims-install.sh"
+    local remote_cmd="bash $remote_file"
     local a; for a in "${args[@]}"; do remote_cmd+=" '$a'"; done
     local rc=0
-    ssh -t "${ssh_opts[@]}" "$user_host" "if [ \"\$(id -u)\" -eq 0 ]; then $remote_cmd; else sudo $remote_cmd; fi; rc=\$?; rm -f /tmp/soilfer-lims-install.sh; exit \$rc" || rc=$?
+    ssh -t "${ssh_opts[@]}" "$user_host" "if [ \"\$(id -u)\" -eq 0 ]; then $remote_cmd; else sudo $remote_cmd; fi; rc=\$?; rm -f $remote_file; exit \$rc" || rc=$?
     [ "$rc" -eq 0 ] || die "The server step stopped (exit $rc). Read the message above; the installer never deletes existing data."
 
     if [ "$UPDATE" -eq 0 ] && [ "$NO_TLS" -eq 0 ] && command -v curl >/dev/null 2>&1; then

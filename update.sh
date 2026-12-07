@@ -60,9 +60,8 @@ wait_healthy() {
     done
     return 1
 }
-app_version() {
-    docker exec "$CONTAINER" node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(h=>console.log(h.version||'?')).catch(()=>console.log('?'))" 2>/dev/null || echo "?"
-}
+# Public health hides the version by default, so name versions from git.
+app_version() { git describe --tags --always 2>/dev/null || git rev-parse --short HEAD; }
 
 step "Checking the installation"
 [ -z "$(git status --porcelain --untracked-files=no)" ] \
@@ -70,7 +69,7 @@ step "Checking the installation"
 wait_healthy || die "The LIMS is not healthy right now. Nothing was updated: fix it first (docker compose logs lims)."
 OLD_COMMIT="$(git rev-parse HEAD)"
 OLD_VERSION="$(app_version)"
-ok "Running version $OLD_VERSION ($(git describe --tags --always))"
+ok "Running version $OLD_VERSION"
 
 step "Finding the new version"
 git fetch --quiet --tags --force origin
@@ -100,7 +99,7 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 && docker tag "$IMAGE" soilfer-lim
 if [ -n "$BRANCH" ] && [ "$REF" = "$BRANCH" ]; then git merge --quiet --ff-only "$TARGET"
 else git checkout --quiet "$TARGET"; fi
 if ! docker compose build lims; then
-    git checkout --quiet "${BRANCH:-$OLD_COMMIT}"; [ -z "$BRANCH" ] || git reset --quiet --keep "$OLD_COMMIT"
+    if [ -n "$BRANCH" ]; then git checkout --quiet "$BRANCH" && git reset --quiet --keep "$OLD_COMMIT"; else git checkout --quiet "$OLD_COMMIT"; fi
     die "The build failed. The running LIMS was not touched and the files are back at the previous version."
 fi
 
@@ -117,7 +116,7 @@ fi
 warn "The new version did not become healthy. Rolling back to $OLD_VERSION."
 docker logs --tail 40 "$CONTAINER" 2>&1 | grep -v -i -E 'password|secret' >&2 || true
 docker compose stop >/dev/null 2>&1 || true
-if [ -n "$BRANCH" ]; then git reset --quiet --keep "$OLD_COMMIT"; else git checkout --quiet "$OLD_COMMIT"; fi
+if [ -n "$BRANCH" ]; then git checkout --quiet "$BRANCH" && git reset --quiet --keep "$OLD_COMMIT"; else git checkout --quiet "$OLD_COMMIT"; fi
 docker image inspect soilfer-lims:rollback >/dev/null 2>&1 || die "No previous image to roll back to. Backup: $BACKUP_PATH (restore with docs/UPGRADING.md)."
 docker tag soilfer-lims:rollback "$IMAGE"
 # The backup is also inside the backups volume, so the previous image can restore it in place.
