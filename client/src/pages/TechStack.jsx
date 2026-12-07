@@ -83,6 +83,16 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.22.0',
+        date: 'December 7, 2026',
+        tag: 'One-line server install/update scripts and held samples in Samples list',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Added one-line install and update scripts (install.sh, update.sh and lims-backup.sh) for new servers.',
+            'Held samples are now highlighted in the Samples list with a badge, a quick filter chip and a count.'
+        ]
+    },
+    {
         version: 'v1.21.3',
         date: 'December 7, 2026',
         tag: 'Simple-mode, certificate, status and display bug fixes',

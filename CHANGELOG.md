@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.22.0] - 2026-12-07
+
+### Added
+- #576 (#534): one-line install and update scripts for new servers.
+- #577 (#574): held samples shown in the Samples list with a badge, a filter and a count.
+
 ## [1.21.3] - 2026-12-07
 
 ### Fixed
