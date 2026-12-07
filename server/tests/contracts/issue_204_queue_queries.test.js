@@ -36,7 +36,7 @@ function fixture(count) {
 // #524 adds `closedRecord` to every queue row after the frozen main source;
 // compare the rest of each row unchanged.
 const withoutLaterFields = body => body?.groups ? { ...body, groups: body.groups.map(group => ({ ...group,
-    items: group.items.map(({ closedRecord: _closedRecord, ...row }) => row) })) } : body;
+    items: group.items.map(({ closedRecord: _closedRecord, gatesNotRecorded: _gatesNotRecorded, ...row }) => row) })) } : body;
 
 async function withReaders(f, exercise) {
     mockDatabase = f.db;
