@@ -1849,6 +1849,10 @@
     "evidenceNeedsVerification": "A evidência necessita de verificação",
     "openWorksheet": "Abrir folha de trabalho",
     "viewWorkAndResults": "Ver trabalho e resultados",
+    "fieldMetadataTitle": "Metadados de coleta e coordenadas",
+    "fieldMetadataSubtitle": "Origem dos dados e mapa de localização GPS",
+    "showFieldMetadata": "Ver todos os dados de campo",
+    "hideFieldMetadata": "Ocultar detalhes",
     "simple": {
       "passHint": "Responsável · Passe o trabalho para a bancada partilhada. Um analista pega-o, introduz os resultados e envia-os para a sua revisão. A secagem e a moagem não são registadas.",
       "openSharedWorkbench": "Abrir a bancada partilhada",

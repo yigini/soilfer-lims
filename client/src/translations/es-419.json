@@ -1849,6 +1849,10 @@
     "evidenceNeedsVerification": "La evidencia requiere verificación",
     "openWorksheet": "Abrir hoja de trabajo",
     "viewWorkAndResults": "Ver trabajo y resultados",
+    "fieldMetadataTitle": "Metadatos de recolección y coordenadas",
+    "fieldMetadataSubtitle": "Procedencia de los datos y mapa de ubicación GPS",
+    "showFieldMetadata": "Ver todos los datos de campo",
+    "hideFieldMetadata": "Ocultar detalles",
     "simple": {
       "passHint": "Responsable · Pase el trabajo al banco compartido. Un analista lo toma, introduce los resultados y se los envía para revisión. El secado y la molienda no se registran.",
       "openSharedWorkbench": "Abrir el banco compartido",

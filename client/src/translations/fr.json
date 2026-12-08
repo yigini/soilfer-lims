@@ -1849,6 +1849,10 @@
     "evidenceNeedsVerification": "La preuve nécessite une vérification",
     "openWorksheet": "Ouvrir la feuille de travail",
     "viewWorkAndResults": "Voir le travail et les résultats",
+    "fieldMetadataTitle": "Métadonnées de collecte et coordonnées",
+    "fieldMetadataSubtitle": "Provenance des données et carte de localisation GPS",
+    "showFieldMetadata": "Voir toutes les données de terrain",
+    "hideFieldMetadata": "Masquer les détails",
     "simple": {
       "passHint": "Responsable · Passez le travail au poste partagé. Un analyste le prend, saisit les résultats et vous les envoie pour vérification. Le séchage et le broyage ne sont pas enregistrés.",
       "openSharedWorkbench": "Ouvrir le poste partagé",

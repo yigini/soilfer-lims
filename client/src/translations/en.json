@@ -1849,6 +1849,10 @@
     "evidenceNeedsVerification": "Evidence needs verification",
     "openWorksheet": "Open worksheet",
     "viewWorkAndResults": "View work & results",
+    "fieldMetadataTitle": "Field Collection Metadata & Coordinates",
+    "fieldMetadataSubtitle": "Source provenance and GPS location map",
+    "showFieldMetadata": "View full field data",
+    "hideFieldMetadata": "Hide details",
     "simple": {
       "passHint": "Manager · Pass the work to the shared workbench. An analyst takes it, enters the results and sends them for your review. Drying and grinding are not recorded.",
       "openSharedWorkbench": "Open the shared workbench",

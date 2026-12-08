@@ -1491,14 +1491,14 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                         <div className="bg-sf-surface rounded-2xl p-6 border border-sf-divider shadow-sm space-y-4">
                             <div className="flex justify-between items-center">
                                 <div>
-                                    <h3 className="font-bold text-sf-text text-sm">Field Collection Metadata & Coordinates</h3>
-                                    <p className="text-xs text-sf-muted">Source provenance and GPS location map</p>
+                                    <h3 className="font-bold text-sf-text text-sm">{t('sampleDetail.fieldMetadataTitle')}</h3>
+                                    <p className="text-xs text-sf-muted">{t('sampleDetail.fieldMetadataSubtitle')}</p>
                                 </div>
                                 <button
                                     onClick={() => setShowFieldMetadata(!showFieldMetadata)}
                                     className="px-3 py-1.5 rounded-lg text-xs font-bold border border-sf-divider hover:bg-sf-raised text-sf-text transition-colors"
                                 >
-                                    {showFieldMetadata ? 'Hide details' : 'View full field data'}
+                                    {showFieldMetadata ? t('sampleDetail.hideFieldMetadata') : t('sampleDetail.showFieldMetadata')}
                                 </button>
                             </div>
 
