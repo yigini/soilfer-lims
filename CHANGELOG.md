@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.23.0] - 2026-12-08
+
+### Added
+- #581 (#580): check Kobo records before reception. Every Kobo record gets its own row with ID checks (same ID twice, wrong suffix for the depth, ID not matching the site, missing bag ID or bag photo, bad format). There is a new Reception > Check Kobo records page with the bag photo, and the site ID is shown under the sample ID. Each project sets its ID rules in its settings.
+- #582 (#580): reception fixes a flagged record from that page: correct the ID, mark the bag as submitted twice, mark the record as not sampled, or confirm that the ID is right. A reason is needed, every fix is written to the audit log, and corrections can be downloaded as a CSV.
+
+### Changed
+- On projects using the SoilFER template, bags whose Kobo record still needs checking cannot be received (arrival or acceptance) until the record is fixed or confirmed in Reception > Check Kobo records. This is on from the first day. A project can switch it off in its settings under "Sample IDs from Kobo".
+
+### Fixed
+- #581 (#580): the field data card on the sample page is translated (it was English only).
+
 ## [1.22.0] - 2026-12-07
 
 ### Added
