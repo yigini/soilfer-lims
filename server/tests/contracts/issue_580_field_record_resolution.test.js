@@ -227,7 +227,10 @@ describe('#580 resolving flagged Kobo records', () => {
         await expect(prisma.$transaction(tx => intake.receiveSample(tx, { sampleId: sample.id, body: {}, user: reception })))
             .rejects.toMatchObject({ statusCode: 409, code: 'FIELD_RECORD_NEEDS_CHECKING' });
         // A bag received before the rule was switched on is still gated for acceptance, and shows in the check view.
-        await prisma.sample.update({ where: { id: sample.id }, data: { status: 'RECEIVED' } });
+        const rulesWith = blockReception => JSON.stringify({ sample: { fieldIds: { suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, blockReception } } });
+        await prisma.project.update({ where: { id: project.id }, data: { policyConfig: rulesWith(false) } });
+        await prisma.$transaction(tx => intake.receiveSample(tx, { sampleId: sample.id, body: {}, user: reception }));
+        await prisma.project.update({ where: { id: project.id }, data: { policyConfig: rulesWith(true) } });
         const now = await prisma.sample.findUnique({ where: { id: sample.id } });
         await expect(resolution.assertReceivable(prisma, now)).rejects.toMatchObject({ code: 'FIELD_RECORD_NEEDS_CHECKING' });
         expect((await fieldCheck()).rows.find(r => r.sampleId === sample.id)).toMatchObject({ needsChecking: true });
