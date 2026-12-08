@@ -68,6 +68,11 @@ function recordsFromSample(sample) {
     const server = meta.sourceServerUrl, form = meta.sourceFormId;
     const depth = text(meta.depth) || 'D1';
     const primaryKey = occurrenceKey(server, form, meta.kobo_id, depth);
+    // #580 step 3: records kept inside this sample were entered with the ID the sample had
+    // before any correction in the LIMS.
+    const corrections = Array.isArray(meta.fieldIdCorrections) ? meta.fieldIdCorrections : [];
+    const enteredId = corrections.find(c => c && !c.separatedFrom)?.from || sample.originalId;
+    const confirmedOf = entry => (entry?.fieldCheckConfirmed && Array.isArray(entry.fieldCheckConfirmed.flags) ? entry.fieldCheckConfirmed.flags : []);
     const base = {
         sourceServerUrl: text(server),
         sourceFormId: text(form),
@@ -82,6 +87,8 @@ function recordsFromSample(sample) {
         hidden: false,
         sampleId: sample.id,
         fieldSampleId: sample.originalId,
+        correctedFrom: corrections.length ? text(corrections[0].from) : null,
+        confirmedFlags: confirmedOf(meta),
         siteId: text(meta.site_id),
         depth,
         koboId: String(meta.kobo_id),
@@ -108,7 +115,9 @@ function recordsFromSample(sample) {
             hidden: true,
             hiddenReason: 'SAME_ID_IN_SUBMISSION',
             sampleId: null,
-            fieldSampleId: sample.originalId,
+            fieldSampleId: enteredId,
+            correctedFrom: null,
+            confirmedFlags: confirmedOf(dup),
             siteId: text(dup.site_id) ?? text(meta.site_id),
             depth: text(dup.depth) || 'D2',
             koboId: String(koboId),
@@ -137,7 +146,9 @@ function recordsFromSample(sample) {
             hidden: true,
             hiddenReason: 'ID_USED_BY_ANOTHER_SUBMISSION',
             sampleId: null,
-            fieldSampleId: sample.originalId,
+            fieldSampleId: enteredId,
+            correctedFrom: null,
+            confirmedFlags: confirmedOf(conflict),
             siteId: text(conflict.site_id),
             depth: text(conflict.depth) || 'D1',
             koboId: String(conflict.kobo_id),
@@ -217,7 +228,9 @@ function checkRecords(records, rules) {
 
         const suffix = rules?.suffixes?.[norm(record.depth)];
         const proposal = record.siteId && suffix ? `${record.siteId}${suffix}` : null;
-        const orderedFlags = FLAG_ORDER.filter(flag => flags.has(flag));
+        // Flags a person confirmed as a false alarm stay recorded but no longer need checking.
+        const confirmed = new Set(record.confirmedFlags || []);
+        const orderedFlags = FLAG_ORDER.filter(flag => flags.has(flag) && !confirmed.has(flag));
         return {
             ...record,
             flags: orderedFlags,

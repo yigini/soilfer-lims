@@ -22,6 +22,8 @@ router.get('/form-fields/:labId', checkPermission('MANAGE_ANALYSES'), koboContro
 
 // #580: Kobo field records with ID checks, for reception and managers.
 router.get('/field-check', checkPermission('RECEIVE_SAMPLE', { alternativePermission: 'MANAGE_ANALYSES' }), koboController.getFieldCheck);
+router.get('/field-check/corrections.csv', checkPermission('RECEIVE_SAMPLE', { alternativePermission: 'MANAGE_ANALYSES' }), koboController.getFieldCorrectionsCsv);
+router.post('/field-check/resolve', checkPermission('RECEIVE_SAMPLE'), koboController.resolveFieldRecord);
 
 // Sync endpoints (managers only)
 router.post('/sync-sample/:sampleId', checkPermission('MANAGE_ANALYSES'), koboController.syncSample);

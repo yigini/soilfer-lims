@@ -2401,6 +2401,7 @@
     },
     "draft": "Brouillon",
     "fieldIds": {
+      "blockReception": "Les sacs dont la fiche Kobo est à vérifier ne peuvent pas être reçus avant correction",
       "title": "Identifiants d'échantillon venant de Kobo",
       "help": "Sert à signaler les identifiants d'échantillon qui semblent faux avant la réception. Sans règles propres, les projets SoilFER attendent <site>-T pour D1 et <site>-S pour D2.",
       "custom": "Utiliser nos propres règles pour ce projet",
@@ -6775,6 +6776,22 @@
     "CLOSED": "Cet échantillon est clos ou rejeté."
   },
   "fieldCheck": {
+    "correctedFrom": "Corrigé depuis {id}",
+    "exportCorrections": "Corrections (CSV)",
+    "resolve": {
+      "title": "Corriger cette fiche",
+      "correct": "Corriger l'identifiant d'après l'étiquette",
+      "duplicate": "Même sac soumis deux fois",
+      "cancel": "Non prélevé / n'arrivera pas",
+      "confirm": "L'identifiant est correct (fausse alerte)",
+      "newId": "Identifiant sur l'étiquette",
+      "duplicateOf": "C'est le même sac que",
+      "reason": "Motif",
+      "photoChecked": "J'ai vérifié l'étiquette sur la photo des sacs",
+      "failed": "La fiche n'a pas pu être enregistrée. Actualisez et réessayez.",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer"
+    },
     "bagPhotoYes": "Oui, ouvrir la ligne",
     "lab": "Laboratoire",
     "chooseLab": "Choisir un laboratoire",

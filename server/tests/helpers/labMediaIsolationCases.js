@@ -33,6 +33,8 @@ add('GET /api/kobo/config/:labId', '/api/kobo/config/{labA}');
 add('PUT /api/kobo/config/:labId', '/api/kobo/config/{labA}', { projectCode: '{projectA}', formId: 'synthetic-form', koboServerUrl: 'https://example.invalid', apiToken: 'synthetic-test-only' });
 add('GET /api/kobo/form-fields/:labId', '/api/kobo/form-fields/{labA}');
 cases.push({ key: 'GET /api/kobo/field-check', path: '/api/kobo/field-check', query: { projectCode: '{projectA}', labId: '{labA}' }, mustDeny: true });
+cases.push({ key: 'GET /api/kobo/field-check/corrections.csv', path: '/api/kobo/field-check/corrections.csv', query: { projectCode: '{projectA}', labId: '{labA}' }, mustDeny: true });
+cases.push({ key: 'POST /api/kobo/field-check/resolve', path: '/api/kobo/field-check/resolve', body: { projectCode: '{projectA}', recordId: 'fr_synthetic', action: 'CONFIRM', reason: 'Synthetic check' }, mustDeny: true });
 add('POST /api/kobo/sync/:labId', '/api/kobo/sync/{labA}', {});
 add('POST /api/kobo/sync-sample/:sampleId', '/api/kobo/sync-sample/{sampleA}', {});
 add('POST /api/kobo/sync-all', '/api/kobo/sync-all', {});

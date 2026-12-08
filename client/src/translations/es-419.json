@@ -2401,6 +2401,7 @@
     },
     "draft": "Borrador",
     "fieldIds": {
+      "blockReception": "Las bolsas con un registro de Kobo por revisar no se pueden recibir hasta corregirlo",
       "title": "ID de muestra desde Kobo",
       "help": "Sirve para marcar los ID de muestra que parecen incorrectos antes de la recepción. Sin reglas propias, los proyectos SoilFER esperan <site>-T para D1 y <site>-S para D2.",
       "custom": "Usar nuestras propias reglas en este proyecto",
@@ -6775,6 +6776,22 @@
     "CLOSED": "Esta muestra está cerrada o rechazada."
   },
   "fieldCheck": {
+    "correctedFrom": "Corregido desde {id}",
+    "exportCorrections": "Correcciones (CSV)",
+    "resolve": {
+      "title": "Corregir este registro",
+      "correct": "Corregir el ID según la etiqueta",
+      "duplicate": "La misma bolsa enviada dos veces",
+      "cancel": "No muestreado / no llegará",
+      "confirm": "El ID es correcto (falsa alarma)",
+      "newId": "ID en la etiqueta",
+      "duplicateOf": "Es la misma bolsa que",
+      "reason": "Motivo",
+      "photoChecked": "Revisé la etiqueta en la foto de las bolsas",
+      "failed": "No se pudo guardar el registro. Actualice e intente de nuevo.",
+      "saving": "Guardando…",
+      "save": "Guardar"
+    },
     "bagPhotoYes": "Sí, abrir la fila",
     "lab": "Laboratorio",
     "chooseLab": "Elegir un laboratorio",
