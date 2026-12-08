@@ -26,8 +26,9 @@ function parse(raw) {
     return settings;
 }
 
-const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false });
-const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true });
+// blockReception: a bag whose Kobo record still needs checking cannot be received (#580 step 3).
+const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false });
+const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true });
 
 /** Validate and normalise saved rules. Returns null when value is null (= use template defaults). */
 function normalizeFieldIdRules(value) {
@@ -60,7 +61,8 @@ function normalizeFieldIdRules(value) {
         suffixes,
         requireSitePrefix: Boolean(value.requireSitePrefix),
         pattern,
-        requireBagPhoto: Boolean(value.requireBagPhoto)
+        requireBagPhoto: Boolean(value.requireBagPhoto),
+        blockReception: Boolean(value.blockReception)
     };
 }
 

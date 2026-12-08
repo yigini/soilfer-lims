@@ -87,6 +87,12 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
                 });
             }
 
+            // #580 step 3: a bag whose Kobo record still needs checking (wrong or repeated ID)
+            // is received only after the record is resolved, when the project asks for it.
+            if (!body.isDraft && !['REJECT', 'REJECTED'].includes(body.decision)) {
+                await require('./fieldRecordResolutionService').assertIntakeAllowed(prisma, sample);
+            }
+
             // Authoritative: Existing sample's persisted project governs admission policy
             const persistedProjectId = sample.projectId || sample.projectCode;
             if (persistedProjectId) {

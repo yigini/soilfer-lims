@@ -2401,6 +2401,7 @@
     },
     "draft": "Draft",
     "fieldIds": {
+      "blockReception": "Bags with a Kobo record to check cannot be received until it is fixed",
       "title": "Sample IDs from Kobo",
       "help": "Used to flag sample IDs that look wrong before reception. Without your own rules, SoilFER projects expect <site>-T for D1 and <site>-S for D2.",
       "custom": "Use our own rules for this project",
@@ -6775,6 +6776,22 @@
     "CLOSED": "This sample is closed or rejected."
   },
   "fieldCheck": {
+    "correctedFrom": "Corrected from {id}",
+    "exportCorrections": "Corrections (CSV)",
+    "resolve": {
+      "title": "Fix this record",
+      "correct": "Correct the ID to the one on the sticker",
+      "duplicate": "Same bag submitted twice",
+      "cancel": "Not sampled / not arriving",
+      "confirm": "The ID is right (false alarm)",
+      "newId": "ID on the sticker",
+      "duplicateOf": "It is the same bag as",
+      "reason": "Reason",
+      "photoChecked": "I checked the sticker in the bag photo",
+      "failed": "The record could not be saved. Refresh and try again.",
+      "saving": "Saving…",
+      "save": "Save"
+    },
     "bagPhotoYes": "Yes, open the row",
     "lab": "Laboratory",
     "chooseLab": "Choose a laboratory",

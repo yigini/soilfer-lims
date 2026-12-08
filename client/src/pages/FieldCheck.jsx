@@ -56,7 +56,79 @@ const BagPhotoMark = ({ row, t }) => (row.photos || []).some(p => p.category ===
     ? <span className="inline-flex items-center gap-1 text-xs text-sf-text"><Camera size={13}/>{t('fieldCheck.bagPhotoYes', 'Yes, open the row')}</span>
     : <span className="text-xs text-[var(--sf-warning)]">{t('fieldCheck.noBagPhoto', 'No bag photo')}</span>;
 
-const SidePanel = ({ row, rows, onClose, t }) => {
+// #580 step 3: resolve the record, always with a reason. Nothing is deleted.
+const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
+    const related = rows.filter(other => other.id !== row.id && String(other.fieldSampleId).toUpperCase() === String(row.fieldSampleId).toUpperCase());
+    const [action, setAction] = useState(row.suggestedId ? 'CORRECT_ID' : '');
+    const [newId, setNewId] = useState(row.suggestedId || '');
+    const [reason, setReason] = useState('');
+    const [checkedPhoto, setCheckedPhoto] = useState(false);
+    const [duplicateOf, setDuplicateOf] = useState(related[0]?.fieldSampleId || '');
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState('');
+    const bag = (row.photos || []).find(p => p.category === 'sample');
+    const choices = [
+        ['CORRECT_ID', t('fieldCheck.resolve.correct', 'Correct the ID to the one on the sticker')],
+        ['MARK_DUPLICATE', t('fieldCheck.resolve.duplicate', 'Same bag submitted twice')],
+        ['CANCEL', t('fieldCheck.resolve.cancel', 'Not sampled / not arriving')],
+        ...(row.flags.length ? [['CONFIRM', t('fieldCheck.resolve.confirm', 'The ID is right (false alarm)')]] : [])
+    ];
+    const submit = async event => {
+        event.preventDefault();
+        setSaving(true); setMessage('');
+        try {
+            await axios.post('/api/kobo/field-check/resolve', { projectCode, recordId: row.id, action, reason,
+                ...(action === 'CORRECT_ID' && { newId: newId.trim() }),
+                ...(action === 'MARK_DUPLICATE' && duplicateOf && { duplicateOf }),
+                ...(checkedPhoto && bag && { photo: bag.filename || 'bag photo' }) });
+            onResolved();
+        } catch (error) {
+            setMessage(error.response?.data?.message || t('fieldCheck.resolve.failed', 'The record could not be saved. Refresh and try again.'));
+        } finally { setSaving(false); }
+    };
+    return (
+        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-sf-divider p-4" data-testid="field-check-resolve">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted">{t('fieldCheck.resolve.title', 'Fix this record')}</h3>
+            <fieldset className="space-y-1.5">
+                <legend className="sr-only">{t('fieldCheck.resolve.title', 'Fix this record')}</legend>
+                {choices.map(([value, label]) => (
+                    <label key={value} className="flex items-center gap-2 text-sm">
+                        <input type="radio" name="field-check-action" value={value} checked={action === value} onChange={() => setAction(value)}/>{label}
+                    </label>
+                ))}
+            </fieldset>
+            {action === 'CORRECT_ID' && (
+                <label className="block text-sm">{t('fieldCheck.resolve.newId', 'ID on the sticker')}
+                    <input value={newId} onChange={e => setNewId(e.target.value)} maxLength={100} required
+                        className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2 font-mono"/>
+                </label>
+            )}
+            {action === 'MARK_DUPLICATE' && related.length > 0 && (
+                <label className="block text-sm">{t('fieldCheck.resolve.duplicateOf', 'It is the same bag as')}
+                    <select value={duplicateOf} onChange={e => setDuplicateOf(e.target.value)} className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2">
+                        {related.map(other => <option key={other.id} value={other.fieldSampleId}>{other.fieldSampleId} · {other.siteId} · {other.depth}</option>)}
+                    </select>
+                </label>
+            )}
+            <label className="block text-sm">{t('fieldCheck.resolve.reason', 'Reason')}
+                <textarea value={reason} onChange={e => setReason(e.target.value)} required minLength={3} maxLength={500} rows={2}
+                    className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2"/>
+            </label>
+            {bag && (
+                <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={checkedPhoto} onChange={e => setCheckedPhoto(e.target.checked)}/>
+                    {t('fieldCheck.resolve.photoChecked', 'I checked the sticker in the bag photo')}
+                </label>
+            )}
+            {message && <p className="text-sm text-[var(--sf-danger)]" role="alert">{message}</p>}
+            <button type="submit" className="btn-primary text-sm" disabled={!action || saving || reason.trim().length < 3}>
+                {saving ? t('fieldCheck.resolve.saving', 'Saving…') : t('fieldCheck.resolve.save', 'Save')}
+            </button>
+        </form>
+    );
+};
+
+const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
     const proxyUrl = useKoboMediaUrls({ id: row.hostSampleId, metadata: row.hostSampleId });
     const photos = sortedPhotos(row.photos);
     const norm = value => String(value || '').trim().toUpperCase();
@@ -80,6 +152,7 @@ const SidePanel = ({ row, rows, onClose, t }) => {
                 <div>{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</div>
                 {row.hidden && <p className="text-sm text-[var(--sf-warning)]">{t('fieldCheck.hiddenHelp', 'This record has no sample of its own yet: its ID was already used by another record. Check the sticker in the bag photo.')}</p>}
                 {row.suggestedId && <p className="text-sm">{t('fieldCheck.suggested', 'Suggested ID from site and depth:')} <strong className="font-mono">{row.suggestedId}</strong></p>}
+                {row.correctedFrom && <p className="text-sm text-sf-muted">{t('fieldCheck.correctedFrom', { id: row.correctedFrom }, `Corrected from ${row.correctedFrom}`)}</p>}
 
                 <section>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted mb-2">{t('fieldCheck.photos', 'Photos')}</h3>
@@ -117,6 +190,7 @@ const SidePanel = ({ row, rows, onClose, t }) => {
                     </Link>
                 </div>
 
+                {(row.flags.length > 0 || row.hidden) && <ResolveForm key={row.id} row={row} rows={rows} projectCode={projectCode} onResolved={onResolved} t={t}/>}
                 {related.length > 0 && (
                     <section>
                         <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted mb-2">{t('fieldCheck.related', 'Other records with the same site or ID')}</h3>
@@ -222,6 +296,16 @@ export default function FieldCheck() {
                         <input type="checkbox" checked={onlyNeedsChecking} onChange={e => setOnlyNeedsChecking(e.target.checked)}/>
                         {t('fieldCheck.onlyNeedsChecking', 'Needs checking only')}
                     </label>
+                    {projectCode && (!needsLabPicker || labId) && (
+                        <a href={`/api/kobo/field-check/corrections.csv?${new URLSearchParams({ projectCode, ...(labId ? { labId } : {}) })}`}
+                            onClick={async e => {
+                                e.preventDefault();
+                                const res = await axios.get(e.currentTarget.getAttribute('href'), { responseType: 'blob' });
+                                const url = URL.createObjectURL(res.data), link = document.createElement('a');
+                                link.href = url; link.download = `kobo-corrections-${projectCode}.csv`; link.click(); URL.revokeObjectURL(url);
+                            }}
+                            className="btn-secondary text-sm" data-testid="field-check-csv">{t('fieldCheck.exportCorrections', 'Corrections (CSV)')}</a>
+                    )}
                     <button onClick={() => setReloadKey(k => k + 1)} className="btn-secondary text-sm inline-flex items-center gap-1" disabled={!projectCode || loading}>
                         <RefreshCw size={14} className={loading ? 'animate-spin' : ''}/>{t('fieldCheck.refresh', 'Refresh')}
                     </button>
@@ -277,6 +361,7 @@ export default function FieldCheck() {
                                             {row.sameIdCount > 1 && <div className="text-xs font-semibold text-[var(--sf-warning)] flex items-center gap-1"><AlertTriangle size={11}/>{t('fieldCheck.enteredTwice', { count: row.sameIdCount }, `ID entered twice in Kobo (${row.sameIdCount})`)}</div>}
                                             {row.hidden && <div className="text-xs text-sf-muted">{t('fieldCheck.hidden', 'No sample yet')}</div>}
                                             {row.suggestedId && <div className="text-xs">{t('fieldCheck.suggestedShort', 'Suggested:')} <span className="font-mono">{row.suggestedId}</span></div>}
+                                            {row.correctedFrom && <div className="text-xs text-sf-muted">{t('fieldCheck.correctedFrom', { id: row.correctedFrom }, `Corrected from ${row.correctedFrom}`)}</div>}
                                         </td>
                                         <td className="px-4 py-3 align-top">{row.depth}</td>
                                         <td className="px-4 py-3 align-top">{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</td>
@@ -292,7 +377,8 @@ export default function FieldCheck() {
                 </div>
             )}
 
-            {selected && <SidePanel row={selected} rows={data?.rows || []} onClose={() => setSelectedId(null)} t={t}/>}
+            {selected && <SidePanel row={selected} rows={data?.rows || []} projectCode={projectCode} t={t}
+                onClose={() => setSelectedId(null)} onResolved={() => { setSelectedId(null); setReloadKey(k => k + 1); }}/>}
         </div>
     );
 }

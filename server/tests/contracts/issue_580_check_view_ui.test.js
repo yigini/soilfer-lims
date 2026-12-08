@@ -39,4 +39,17 @@ describe('#580 check before reception: client wiring', () => {
         expect(src).toMatch(/setActiveTab\('request'\);\s*\n\s*setShowFieldMetadataState\(true\);/);
         expect(src).toMatch(/localStorage\.setItem\('sampleDetail\.showFieldMetadata'/);
     });
+
+    test('step 3: a record is fixed from the side panel with a reason, and corrections export as CSV', () => {
+        const src = read('pages/FieldCheck.jsx');
+        expect(src).toMatch(/axios\.post\('\/api\/kobo\/field-check\/resolve'/);
+        expect(src).toMatch(/data-testid="field-check-resolve"/);
+        for (const action of ['CORRECT_ID', 'MARK_DUPLICATE', 'CANCEL', 'CONFIRM']) expect(src).toContain(`'${action}'`);
+        expect(src).toMatch(/data-testid="field-check-csv"/);
+        expect(src).toMatch(/responseType: 'blob'/);
+    });
+
+    test('step 3: each project can block reception of bags with a record to check', () => {
+        expect(read('components/projects/ProjectActionsModal.jsx')).toMatch(/blockReception: value\.blockReception/);
+    });
 });

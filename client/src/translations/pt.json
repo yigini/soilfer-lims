@@ -2401,6 +2401,7 @@
     },
     "draft": "Rascunho",
     "fieldIds": {
+      "blockReception": "Os sacos com um registo do Kobo por verificar não podem ser recebidos até ser corrigido",
       "title": "IDs de amostra vindos do Kobo",
       "help": "Serve para assinalar IDs de amostra que parecem errados antes da receção. Sem regras próprias, os projetos SoilFER esperam <site>-T para D1 e <site>-S para D2.",
       "custom": "Usar as nossas próprias regras neste projeto",
@@ -6775,6 +6776,22 @@
     "CLOSED": "Esta amostra está fechada ou rejeitada."
   },
   "fieldCheck": {
+    "correctedFrom": "Corrigido a partir de {id}",
+    "exportCorrections": "Correções (CSV)",
+    "resolve": {
+      "title": "Corrigir este registo",
+      "correct": "Corrigir o ID para o da etiqueta",
+      "duplicate": "O mesmo saco submetido duas vezes",
+      "cancel": "Não amostrado / não vai chegar",
+      "confirm": "O ID está certo (falso alarme)",
+      "newId": "ID na etiqueta",
+      "duplicateOf": "É o mesmo saco que",
+      "reason": "Motivo",
+      "photoChecked": "Verifiquei a etiqueta na foto dos sacos",
+      "failed": "Não foi possível guardar o registo. Atualize e tente de novo.",
+      "saving": "A guardar…",
+      "save": "Guardar"
+    },
     "bagPhotoYes": "Sim, abrir a linha",
     "lab": "Laboratório",
     "chooseLab": "Escolher um laboratório",

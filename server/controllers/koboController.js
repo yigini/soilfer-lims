@@ -660,6 +660,14 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         return { commitLab, commitConfig, currentProject };
     }
 
+    // #580 step 3: field records already resolved in the LIMS (ID corrected, duplicate,
+    // cancelled) keep that resolution; a repeated sync of the same submission adds nothing.
+    const resolvedFieldRecords = await require('../services/fieldRecordResolutionService').resolvedOccurrenceKeys(prisma);
+    // Audit 7517922774: a record still held hidden on a sample (same ID twice in a submission, or a
+    // conflicting submission) is already known. A re-read must not create a second copy of it as a
+    // new sample once the ID it clashed with is corrected; reception resolves it from the check view.
+    const heldHiddenFieldRecords = await require('../services/fieldRecordResolutionService').hiddenOccurrenceKeys(prisma, projectCode);
+
     submissionsLoop: for (const submission of submissions) {
         // Transform submission to samples (could be 1 or 2 per submission)
         const rawSamples = koboService.transformSubmission(submission, fieldMapping, currentConfig.labId);
@@ -704,6 +712,11 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
             const normalizedId = sampleData.original_id?.trim().toUpperCase();
 
             if (!normalizedId) {
+                skippedCount++;
+                continue;
+            }
+
+            if (resolvedFieldRecords.has(`${currentConfig.koboServerUrl || ''}:${currentConfig.formId || ''}:${submission._id}:${sampleData.depth || 'D1'}`)) {
                 skippedCount++;
                 continue;
             }
@@ -815,6 +828,12 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                 // Same lab & project, EXPECTED status: cross-submission duplicate
                 skippedCount++;
                 crossSubDuplicates.push({ sampleData, existingEntry });
+                continue;
+            }
+
+            if (heldHiddenFieldRecords.has(`${currentConfig.koboServerUrl || ''}:${currentConfig.formId || ''}:${submission._id}:${sampleData.depth || 'D1'}`)) {
+                skippedCount++;
+                skippedReasons.push({ originalId: sampleData.original_id, reason: 'FIELD_RECORD_HELD_FOR_CHECK' });
                 continue;
             }
 
@@ -1802,6 +1821,46 @@ exports.getFieldCheck = async (req, res) => {
     } catch (error) {
         console.error('[KOBO] Field check error:', error.message);
         res.status(error.statusCode || 500).json({ error: error.code || 'FIELD_CHECK_FAILED', message: error.statusCode ? error.message : 'Field check failed' });
+    }
+};
+
+/**
+ * POST /api/kobo/field-check/resolve  { projectCode, recordId, action, newId?, reason, photo?, duplicateOf? }
+ * #580 step 3: correct the ID, mark a duplicate submission, cancel, or confirm a flagged record.
+ */
+exports.resolveFieldRecord = async (req, res) => {
+    try {
+        const result = await require('../services/fieldRecordResolutionService').resolveRecord(prisma, req.user, req.body || {});
+        res.json(result);
+    } catch (error) {
+        const status = error.statusCode || error.status || 500;
+        if (status >= 500) console.error('[KOBO] Field record resolve error:', error.message);
+        res.status(status).json({ error: error.code || 'FIELD_RECORD_RESOLVE_FAILED', code: error.code, message: status >= 500 ? 'The record could not be resolved.' : error.message });
+    }
+};
+
+/**
+ * GET /api/kobo/field-check/corrections.csv?projectCode=
+ * #580 step 3: the corrections made in the LIMS, to send back to the field team.
+ */
+exports.getFieldCorrectionsCsv = async (req, res) => {
+    try {
+        const projectCode = String(req.query?.projectCode || '').trim();
+        const project = projectCode && await prisma.project.findFirst({ where: { code: projectCode }, include: { projectLabs: true } });
+        if (!project || !projectPolicyService.canReadProject(req.user, project, { memberLabIds: project.projectLabs.map(l => l.labId) })) {
+            return res.status(404).json({ error: 'NOT_FOUND', message: 'Project not found' });
+        }
+        const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(req.user?.role);
+        const labId = isGlobal ? null : (req.user?.labId || String(req.query?.labId || '').trim() || null);
+        if (!isGlobal && !labId) return res.status(403).json({ error: 'TARGET_OUTSIDE_SCOPE', message: 'Choose a laboratory.' });
+        if (labId && !(await assertLabAccess(req.user, labId))) return res.status(403).json({ error: 'TARGET_OUTSIDE_SCOPE', message: 'Target laboratory outside authorized scope' });
+        const csv = await require('../services/fieldRecordResolutionService').correctionsCsv(prisma, { projectCode: project.code, labId });
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="kobo-corrections-${project.code.replace(/[^A-Za-z0-9_-]/g, '_')}.csv"`);
+        res.send(csv);
+    } catch (error) {
+        console.error('[KOBO] Corrections export error:', error.message);
+        res.status(500).json({ error: 'EXPORT_FAILED', message: 'The corrections could not be exported.' });
     }
 };
 
