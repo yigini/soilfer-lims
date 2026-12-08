@@ -2399,6 +2399,15 @@
       "searchAriaLabel": "Search project samples by field or laboratory ID"
     },
     "draft": "Draft",
+    "fieldIds": {
+      "title": "Sample IDs from Kobo",
+      "help": "Used to flag sample IDs that look wrong before reception. Without your own rules, SoilFER projects expect <site>-T for D1 and <site>-S for D2.",
+      "custom": "Use our own rules for this project",
+      "suffix": "{layer} ends with",
+      "sitePrefix": "The sample ID starts with the site code",
+      "bagPhoto": "Each site has a photo of the sample bags",
+      "pattern": "Pattern (optional, for advanced users)"
+    },
     "layerDepths": {
       "title": "Sampling depth for Kobo layers (cm)",
       "help": "Used at reception when the Kobo form records only the layer (D1, D2) and no depth in cm. Staff can still change it per sample. Leave empty to enter depth by hand.",

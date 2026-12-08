@@ -2399,6 +2399,15 @@
       "searchAriaLabel": "Pesquisar amostras do projeto por ID de campo ou laboratório"
     },
     "draft": "Rascunho",
+    "fieldIds": {
+      "title": "IDs de amostra vindos do Kobo",
+      "help": "Serve para assinalar IDs de amostra que parecem errados antes da receção. Sem regras próprias, os projetos SoilFER esperam <site>-T para D1 e <site>-S para D2.",
+      "custom": "Usar as nossas próprias regras neste projeto",
+      "suffix": "{layer} termina em",
+      "sitePrefix": "O ID da amostra começa pelo código do local",
+      "bagPhoto": "Cada local tem uma foto dos sacos de amostra",
+      "pattern": "Padrão (opcional, para utilizadores avançados)"
+    },
     "layerDepths": {
       "title": "Profundidade de amostragem das camadas Kobo (cm)",
       "help": "Usada na receção quando o formulário Kobo regista apenas a camada (D1, D2) sem profundidade em cm. A equipa pode alterá-la em cada amostra. Deixe vazio para introduzir a profundidade à mão.",

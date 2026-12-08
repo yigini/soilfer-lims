@@ -2399,6 +2399,15 @@
       "searchAriaLabel": "Buscar muestras del proyecto por ID de campo o laboratorio"
     },
     "draft": "Borrador",
+    "fieldIds": {
+      "title": "ID de muestra desde Kobo",
+      "help": "Sirve para marcar los ID de muestra que parecen incorrectos antes de la recepción. Sin reglas propias, los proyectos SoilFER esperan <site>-T para D1 y <site>-S para D2.",
+      "custom": "Usar nuestras propias reglas en este proyecto",
+      "suffix": "{layer} termina en",
+      "sitePrefix": "El ID de muestra empieza por el código del sitio",
+      "bagPhoto": "Cada sitio tiene una foto de las bolsas de muestra",
+      "pattern": "Patrón (opcional, para usuarios avanzados)"
+    },
     "layerDepths": {
       "title": "Profundidad de muestreo de las capas Kobo (cm)",
       "help": "Se usa en la recepción cuando el formulario Kobo solo registra la capa (D1, D2) sin profundidad en cm. El personal puede cambiarla en cada muestra. Deje vacío para ingresar la profundidad a mano.",

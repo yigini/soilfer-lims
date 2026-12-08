@@ -2399,6 +2399,15 @@
       "searchAriaLabel": "Rechercher des échantillons du projet par identifiant de terrain ou de laboratoire"
     },
     "draft": "Brouillon",
+    "fieldIds": {
+      "title": "Identifiants d'échantillon venant de Kobo",
+      "help": "Sert à signaler les identifiants d'échantillon qui semblent faux avant la réception. Sans règles propres, les projets SoilFER attendent <site>-T pour D1 et <site>-S pour D2.",
+      "custom": "Utiliser nos propres règles pour ce projet",
+      "suffix": "{layer} se termine par",
+      "sitePrefix": "L'identifiant commence par le code du site",
+      "bagPhoto": "Chaque site a une photo des sacs d'échantillons",
+      "pattern": "Modèle (facultatif, pour utilisateurs avancés)"
+    },
     "layerDepths": {
       "title": "Profondeur d’échantillonnage des couches Kobo (cm)",
       "help": "Utilisée à la réception lorsque le formulaire Kobo n’indique que la couche (D1, D2) sans profondeur en cm. Le personnel peut toujours la modifier pour chaque échantillon. Laissez vide pour saisir la profondeur à la main.",

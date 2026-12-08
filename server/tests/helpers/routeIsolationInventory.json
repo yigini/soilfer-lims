@@ -344,6 +344,10 @@
     "registration": 1
   },
   {
+    "key": "GET /api/kobo/field-check",
+    "registration": 1
+  },
+  {
     "key": "GET /api/kobo/form-fields/:labId",
     "registration": 1
   },

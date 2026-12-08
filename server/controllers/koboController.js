@@ -1366,6 +1366,15 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
 
     console.log(`[KOBO] Sync complete for ${currentConfig.labId}: ${newCount} new, ${skippedCount} skipped`);
 
+    // #580: count the field records that need checking before reception, by kind.
+    // A failure here must never fail the sync itself.
+    let fieldCheck;
+    try {
+        if (projectCode) fieldCheck = (await require('../services/fieldRecordCheckService').checkProject(prisma, { projectCode, labId: currentConfig.labId })).summary;
+    } catch (error) {
+        console.warn('[KOBO] Field record check skipped:', error.message);
+    }
+
     return {
         newSamples: newCount,
         skipped: skippedCount,
@@ -1374,7 +1383,8 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         unrecognizedFieldNames: unrecognized.length > 0 ? unrecognizedFieldNames : undefined,
         lastSubmissionId: lastCommittedSubmissionId || currentConfig.lastSubmissionId,
         skippedReasons: skippedReasons.length > 0 ? skippedReasons : undefined,
-        collisionOwners: collisionOwners.size ? [...collisionOwners.values()].sort((a, b) => b.count - a.count) : undefined
+        collisionOwners: collisionOwners.size ? [...collisionOwners.values()].sort((a, b) => b.count - a.count) : undefined,
+        fieldCheck
     };
 }
 
@@ -1765,6 +1775,36 @@ exports.proxyMedia = async (req, res) => {
 };
 
 // Expose internal functions for cross-controller use (auto-sync on project creation)
+/**
+ * GET /api/kobo/field-check?projectCode=&labId=&needsChecking=true
+ * #580: every Kobo field record of a project as its own row, with ID flags.
+ */
+exports.getFieldCheck = async (req, res) => {
+    try {
+        const projectCode = String(req.query?.projectCode || '').trim();
+        if (!projectCode) return res.status(400).json({ error: 'PROJECT_REQUIRED', message: 'Choose a project.' });
+        const project = await prisma.project.findFirst({ where: { code: projectCode }, include: { projectLabs: true } });
+        const memberLabIds = (project?.projectLabs || []).map(link => link.labId);
+        if (!project || !projectPolicyService.canReadProject(req.user, project, { memberLabIds })) {
+            return res.status(404).json({ error: 'NOT_FOUND', message: 'Project not found' });
+        }
+        const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(req.user?.role);
+        let labId = String(req.query?.labId || '').trim() || null;
+        if (!isGlobal && !['MASTER_USER', 'COUNTRY_ADMIN'].includes(req.user?.role)) labId = req.user?.labId || null;
+        if (!isGlobal && !labId) return res.status(403).json({ error: 'TARGET_OUTSIDE_SCOPE', message: 'Choose a laboratory.' });
+        if (labId && !(await assertLabAccess(req.user, labId))) {
+            return res.status(403).json({ error: 'TARGET_OUTSIDE_SCOPE', message: 'Target laboratory outside authorized scope' });
+        }
+        const result = await require('../services/fieldRecordCheckService').checkProject(prisma, { projectCode: project.code, labId, project });
+        const onlyNeedsChecking = ['1', 'true', 'yes'].includes(String(req.query?.needsChecking || '').toLowerCase());
+        const rows = onlyNeedsChecking ? result.rows.filter(row => row.needsChecking) : result.rows;
+        res.json({ ...result, rows });
+    } catch (error) {
+        console.error('[KOBO] Field check error:', error.message);
+        res.status(error.statusCode || 500).json({ error: error.code || 'FIELD_CHECK_FAILED', message: error.statusCode ? error.message : 'Field check failed' });
+    }
+};
+
 exports._syncLabSubmissions = syncLabSubmissions;
 exports.publicSyncResult = publicSyncResult;
 function isValidJson(value) { try { const parsed = JSON.parse(value); return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed); } catch { return false; } }
