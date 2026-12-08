@@ -59,7 +59,11 @@ function attachmentRef(attachment) {
 function storedAttachments(sample) {
     const metadata = object(sample.metadata), field = object(sample.fieldMetadata);
     const fieldAttachments = Array.isArray(field.attachments) ? field.attachments : object(field.attachments).value;
-    const rows = [fieldAttachments, metadata.attachments, metadata._attachments]
+    // #580: field records kept inside this sample (same ID on topsoil and subsoil,
+    // or the same ID from another submission of the same form) keep their own photos.
+    const hidden = [metadata.intraSubDuplicates, metadata.conflictingSubmissions].filter(Array.isArray).flat()
+        .filter(row => row && typeof row === 'object').map(row => row.attachments);
+    const rows = [fieldAttachments, metadata.attachments, metadata._attachments, ...hidden]
         .filter(Array.isArray).flat().filter(row => row && typeof row === 'object' && !Array.isArray(row));
     return [...new Map(rows.map(row => [attachmentRef(row), row])).entries()];
 }

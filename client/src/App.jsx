@@ -41,6 +41,7 @@ const ProjectWorkspace = React.lazy(() => import('./pages/ProjectWorkspace'));
 const Inventory = React.lazy(() => import('./pages/Inventory'));
 const Equipment = React.lazy(() => import('./pages/Equipment'));
 const Reception = React.lazy(() => import('./pages/Reception'));
+const FieldCheck = React.lazy(() => import('./pages/FieldCheck'));
 const SpectralLibrary = React.lazy(() => import('./pages/SpectralLibrary'));
 const ResultReports = React.lazy(() => import('./pages/ResultReports'));
 const PublicReport = React.lazy(() => import('./pages/PublicReport'));
@@ -331,6 +332,7 @@ function App() {
                 <Route path="/workbench" element={<RequireAuth permission="ENTER_RESULTS"><TechWorkbench /></RequireAuth>} />
                 <Route path="/manager-queue" element={<RequireAuth permission="APPROVE_RESULTS"><ManagerQueue /></RequireAuth>} />
                 <Route path="/reception" element={<RequireAuth permission="RECEIVE_SAMPLE"><Reception /></RequireAuth>} />
+                <Route path="/reception/field-check" element={<RequireAuth permission="RECEIVE_SAMPLE"><FieldCheck /></RequireAuth>} />
 
                 <Route path="/inventory" element={<RequireAuth permission="VIEW_INVENTORY"><Inventory /></RequireAuth>} />
                 <Route path="/equipment" element={<RequireAuth permission="VIEW_EQUIPMENT"><Equipment /></RequireAuth>} />

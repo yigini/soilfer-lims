@@ -1849,6 +1849,11 @@
     "evidenceNeedsVerification": "La preuve nécessite une vérification",
     "openWorksheet": "Ouvrir la feuille de travail",
     "viewWorkAndResults": "Voir le travail et les résultats",
+    "siteLabel": "Site :",
+    "fieldMetadataTitle": "Métadonnées de collecte et coordonnées",
+    "fieldMetadataSubtitle": "Provenance des données et carte de localisation GPS",
+    "showFieldMetadata": "Voir toutes les données de terrain",
+    "hideFieldMetadata": "Masquer les détails",
     "simple": {
       "passHint": "Responsable · Passez le travail au poste partagé. Un analyste le prend, saisit les résultats et vous les envoie pour vérification. Le séchage et le broyage ne sont pas enregistrés.",
       "openSharedWorkbench": "Ouvrir le poste partagé",
@@ -2395,6 +2400,15 @@
       "searchAriaLabel": "Rechercher des échantillons du projet par identifiant de terrain ou de laboratoire"
     },
     "draft": "Brouillon",
+    "fieldIds": {
+      "title": "Identifiants d'échantillon venant de Kobo",
+      "help": "Sert à signaler les identifiants d'échantillon qui semblent faux avant la réception. Sans règles propres, les projets SoilFER attendent <site>-T pour D1 et <site>-S pour D2.",
+      "custom": "Utiliser nos propres règles pour ce projet",
+      "suffix": "{layer} se termine par",
+      "sitePrefix": "L'identifiant commence par le code du site",
+      "bagPhoto": "Chaque site a une photo des sacs d'échantillons",
+      "pattern": "Modèle (facultatif, pour utilisateurs avancés)"
+    },
     "layerDepths": {
       "title": "Profondeur d’échantillonnage des couches Kobo (cm)",
       "help": "Utilisée à la réception lorsque le formulaire Kobo n’indique que la couche (D1, D2) sans profondeur en cm. Le personnel peut toujours la modifier pour chaque échantillon. Laissez vide pour saisir la profondeur à la main.",
@@ -6759,5 +6773,70 @@
     "APPROVED": "Cet échantillon est déjà approuvé ; utilisez un amendement.",
     "SUBMITTED_FULL": "Tout le travail sur cet échantillon est déjà soumis. Ajoutez l'analyse à l'échantillon pour le rouvrir.",
     "CLOSED": "Cet échantillon est clos ou rejeté."
+  },
+  "fieldCheck": {
+    "bagPhotoYes": "Oui, ouvrir la ligne",
+    "lab": "Laboratoire",
+    "chooseLab": "Choisir un laboratoire",
+    "pickLab": "Choisissez le laboratoire dont vous voulez vérifier les fiches Kobo.",
+    "title": "Vérifier les fiches Kobo avant la réception",
+    "intro": "Chaque ligne est un sac saisi dans Kobo. Les lignes avec un avertissement ont un identifiant qui semble faux. Comparez l'identifiant avec l'étiquette sur la photo des sacs avant leur arrivée.",
+    "linkFromReception": "Vérifier les fiches Kobo avant l'arrivée des sacs →",
+    "backToReception": "Réception",
+    "project": "Projet",
+    "chooseProject": "Choisir un projet",
+    "pickProject": "Choisissez un projet pour voir ses fiches Kobo.",
+    "onlyNeedsChecking": "À vérifier seulement",
+    "refresh": "Actualiser",
+    "loadFailed": "Les fiches de terrain n'ont pas pu être chargées.",
+    "filterByKind": "Filtrer par type de problème",
+    "needsCheckingCount": "{count} à vérifier sur {total}",
+    "allClear": "Rien à vérifier. Chaque fiche Kobo a un identifiant correct.",
+    "noSite": "Sans site",
+    "site": "Site : {site}",
+    "enteredTwice": "Identifiant saisi deux fois dans Kobo ({count})",
+    "hidden": "Pas encore d'échantillon",
+    "hiddenHelp": "Cette fiche n'a pas encore son propre échantillon : son identifiant était déjà utilisé par une autre fiche. Vérifiez l'étiquette sur la photo des sacs.",
+    "suggested": "Identifiant proposé d'après le site et la profondeur :",
+    "suggestedShort": "Proposé :",
+    "bagPhoto": "Photo des sacs",
+    "noBagPhoto": "Pas de photo des sacs",
+    "photos": "Photos",
+    "noPhotos": "Aucune photo dans cette soumission.",
+    "panelTitle": "Fiche de terrain",
+    "kobo": "Soumission Kobo",
+    "openKobo": "Ouvrir les données du formulaire dans Kobo",
+    "openSample": "Ouvrir l'échantillon",
+    "openHost": "Ouvrir l'échantillon {id} (qui contient cette fiche)",
+    "related": "Autres fiches avec le même site ou identifiant",
+    "col": {
+      "sampleId": "Identifiant / site",
+      "depth": "Profondeur",
+      "problems": "Problèmes",
+      "surveyor": "Enquêteur",
+      "date": "Date",
+      "coordinates": "Coordonnées",
+      "status": "Statut"
+    },
+    "flags": {
+      "DUPLICATE_SITE": "Site saisi deux fois",
+      "SAME_ID_TOP_SUB": "Même identifiant en surface et en profondeur",
+      "DUPLICATE_ID": "Identifiant utilisé dans une autre soumission",
+      "ID_SITE_MISMATCH": "L'identifiant ne correspond pas au site",
+      "SUFFIX_DEPTH_MISMATCH": "Le suffixe ne correspond pas à la profondeur",
+      "NO_BAG_ID": "Pas d'identifiant de sac (créé par le LIMS)",
+      "BAD_ID_FORMAT": "Format d'identifiant incorrect",
+      "NO_BAG_PHOTO": "Pas de photo des sacs"
+    },
+    "photo": {
+      "sample": "Sacs d'échantillons",
+      "soil": "Sol",
+      "north": "Nord",
+      "east": "Est",
+      "south": "Sud",
+      "west": "Ouest",
+      "site_photo": "Site",
+      "other": "Autre"
+    }
   }
 }

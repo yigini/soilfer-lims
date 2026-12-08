@@ -203,7 +203,22 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
     const [custodyAction, setCustodyAction] = useState('MOVED');
     const closeStorageModal = useCallback(() => setStorageModalOpen(false), []);
     const [inspectedItem, setInspectedItem] = useState(null);
-    const [showFieldMetadata, setShowFieldMetadata] = useState(false);
+    // #580: field data is shown by default for samples not yet received; for others the
+    // user's last choice is remembered.
+    const [showFieldMetadata, setShowFieldMetadataState] = useState(() => {
+        try { return window.localStorage.getItem('sampleDetail.showFieldMetadata') === '1'; } catch { return false; }
+    });
+    const setShowFieldMetadata = useCallback(value => {
+        setShowFieldMetadataState(value);
+        try { window.localStorage.setItem('sampleDetail.showFieldMetadata', value ? '1' : '0'); } catch { /* storage unavailable */ }
+    }, []);
+    const expectedOpenedFor = useRef(null);
+    useEffect(() => {
+        if (!sample?.id || sample.status !== 'EXPECTED' || expectedOpenedFor.current === sample.id) return;
+        expectedOpenedFor.current = sample.id;
+        if (!new URLSearchParams(location.search).get('tab')) setActiveTab('request');
+        setShowFieldMetadataState(true);
+    }, [sample?.id, sample?.status, location.search]);
     const [moreActionsOpen, setMoreActionsOpen] = useState(false);
     const moreActionsRef = useRef(null);
 
@@ -574,6 +589,16 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         }
     };
 
+    // #580: the sampling point (site) right under the sample ID, so the two can be compared.
+    const siteCode = (() => {
+        if (identity?.profileReference?.code) return identity.profileReference.code;
+        try {
+            const fm = typeof sample?.fieldMetadata === 'string' ? JSON.parse(sample.fieldMetadata) : sample?.fieldMetadata;
+            const site = fm?.site_id?.value ?? fm?.site_id;
+            return typeof site === 'string' || typeof site === 'number' ? String(site) : (sample?.siteName || null);
+        } catch { return sample?.siteName || null; }
+    })();
+
     const counters = workspace?.counters || {
         ordered: workItems.filter(w => !w.isGate && w.category !== 'Operational Gates').length,
         recorded: workItems.filter(w => ['COMPLETED', 'SUBMITTED', 'ACCEPTED'].includes(w.status)).length,
@@ -679,6 +704,12 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                         </span>
                                     )}
                                 </div>
+                                {siteCode && (
+                                    <p className="text-sm text-sf-text flex items-center gap-1" data-testid="sample-header-site">
+                                        <span className="text-sf-muted">{t('sampleDetail.siteLabel', 'Site:')}</span>
+                                        <strong className="font-mono">{siteCode}</strong>
+                                    </p>
+                                )}
                                 <p className="text-xs text-sf-muted font-mono">
                                     Canonical UUID: <span className="text-sf-text">{identity.id}</span>
                                     {identity.fieldId && identity.fieldId !== identity.labSampleCode && (
@@ -1491,14 +1522,14 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                         <div className="bg-sf-surface rounded-2xl p-6 border border-sf-divider shadow-sm space-y-4">
                             <div className="flex justify-between items-center">
                                 <div>
-                                    <h3 className="font-bold text-sf-text text-sm">Field Collection Metadata & Coordinates</h3>
-                                    <p className="text-xs text-sf-muted">Source provenance and GPS location map</p>
+                                    <h3 className="font-bold text-sf-text text-sm">{t('sampleDetail.fieldMetadataTitle')}</h3>
+                                    <p className="text-xs text-sf-muted">{t('sampleDetail.fieldMetadataSubtitle')}</p>
                                 </div>
                                 <button
                                     onClick={() => setShowFieldMetadata(!showFieldMetadata)}
                                     className="px-3 py-1.5 rounded-lg text-xs font-bold border border-sf-divider hover:bg-sf-raised text-sf-text transition-colors"
                                 >
-                                    {showFieldMetadata ? 'Hide details' : 'View full field data'}
+                                    {showFieldMetadata ? t('sampleDetail.hideFieldMetadata') : t('sampleDetail.showFieldMetadata')}
                                 </button>
                             </div>
 

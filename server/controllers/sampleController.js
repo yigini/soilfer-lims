@@ -128,6 +128,16 @@ function expectedDepthLayer(sample) {
     return raw === null || raw === undefined || String(raw).trim() === '' ? null : String(raw).trim();
 }
 
+function expectedSiteId(sample) {
+    try {
+        const fm = typeof sample.fieldMetadata === 'string' ? JSON.parse(sample.fieldMetadata) : sample.fieldMetadata;
+        const site = fm?.site_id?.value ?? fm?.site_id;
+        if (typeof site === 'string' || typeof site === 'number') return String(site);
+        const meta = typeof sample.metadata === 'string' ? JSON.parse(sample.metadata) : sample.metadata;
+        return typeof meta?.site_id === 'string' ? meta.site_id : null;
+    } catch { return null; }
+}
+
 exports.searchExpectedSamples = async (req, res) => {
     const { q, projectId, limit = 10 } = req.query;
     // Optional exact list (e.g. pasted from a courier sheet): ?ids=A,B,C (at most 500).
@@ -218,6 +228,8 @@ exports.searchExpectedSamples = async (req, res) => {
                 location: resolved.locationDescription,
                 // Layer code (Kobo D1/D2) and any recorded depth, so reception can pre-fill the depth.
                 depthLayer: expectedDepthLayer(s),
+                // #580: the site, so reception can compare it with the sample ID and the bag label.
+                siteId: expectedSiteId(s),
                 depthTopCm: s.depthTopCm ?? null,
                 depthBottomCm: s.depthBottomCm ?? null
             };

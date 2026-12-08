@@ -698,6 +698,18 @@ exports.updateProject = async (req, res) => {
                 }
             }
 
+            // #580: the rules for the sample IDs field teams enter in Kobo. null = template defaults.
+            let fieldIdChange;
+            if (updates.fieldIdRules !== undefined) {
+                const fieldIdService = require('../services/projectFieldIdService');
+                const baseConfig = data.policyConfig ?? currentProject.policyConfig;
+                const policyConfig = fieldIdService.withFieldIdRules(baseConfig, updates.fieldIdRules);
+                if (policyConfig !== baseConfig) {
+                    data.policyConfig = policyConfig;
+                    fieldIdChange = { old: fieldIdService.savedFieldIdRules(currentProject.policyConfig), new: fieldIdService.savedFieldIdRules(policyConfig) };
+                }
+            }
+
             // #478: the client's certificate language. null goes back to the lab's language.
             let reportLanguageChange;
             if (updates.reportLanguage !== undefined) {
@@ -720,10 +732,11 @@ exports.updateProject = async (req, res) => {
                 entity: 'PROJECT',
                 entityId: project.id,
                 action: 'PROJECT_UPDATED',
-                details: retentionChange || layerDepthChange || reportLanguageChange ? JSON.stringify({ summary: `Updated fields: ${Object.keys(data).join(', ')}`,
+                details: retentionChange || layerDepthChange || reportLanguageChange || fieldIdChange ? JSON.stringify({ summary: `Updated fields: ${Object.keys(data).join(', ')}`,
                     ...(retentionChange ? { retentionDaysAfterReport: retentionChange } : {}),
                     ...(layerDepthChange ? { layerDepths: layerDepthChange } : {}),
-                    ...(reportLanguageChange ? { reportLanguage: reportLanguageChange } : {}) }) : `Updated fields: ${Object.keys(data).join(', ')}`,
+                    ...(reportLanguageChange ? { reportLanguage: reportLanguageChange } : {}),
+                    ...(fieldIdChange ? { fieldIdRules: fieldIdChange } : {}) }) : `Updated fields: ${Object.keys(data).join(', ')}`,
                 performedBy: req.user.username,
                 timestamp: new Date()
             };
@@ -803,6 +816,7 @@ exports.updateProject = async (req, res) => {
         if (err.code === 'PROJECT_RETENTION_INVALID') return res.status(err.statusCode || 400).json({ code: err.code, error: err.message });
         if (err.code === 'PROJECT_REPORT_LANGUAGE_INVALID') return res.status(400).json({ code: err.code, error: err.message });
         if (err.code === 'PROJECT_LAYER_DEPTHS_INVALID') return res.status(400).json({ code: err.code, error: err.message, message: err.message });
+        if (err.code === 'PROJECT_FIELD_ID_RULES_INVALID') return res.status(400).json({ code: err.code, error: err.message, message: err.message });
         if (err.statusCode === 409 || err.code === 'STALE_REVISION') {
             return res.status(409).json({
                 error: 'STALE_REVISION',

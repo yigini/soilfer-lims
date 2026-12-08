@@ -1,0 +1,274 @@
+'use strict';
+
+// #580: one row per Kobo field record (submission x depth), with a flag for every
+// ID mistake found. The Kobo sync keeps one Sample per sample ID; records that
+// repeat an ID are kept inside that sample's metadata (intraSubDuplicates and
+// conflictingSubmissions). This service reads them back out so every record is
+// its own row again, without changing the sync or the stored samples.
+
+const { createHash } = require('node:crypto');
+const { fieldIdRulesFor } = require('./projectFieldIdService');
+
+const FLAGS = Object.freeze({
+    DUPLICATE_SITE: 'DUPLICATE_SITE',           // the same site in more than one submission
+    SAME_ID_TOP_SUB: 'SAME_ID_TOP_SUB',         // D1 and D2 of one submission have the same ID
+    DUPLICATE_ID: 'DUPLICATE_ID',               // the same ID in more than one submission
+    ID_SITE_MISMATCH: 'ID_SITE_MISMATCH',       // the ID does not start with its site code
+    SUFFIX_DEPTH_MISMATCH: 'SUFFIX_DEPTH_MISMATCH', // e.g. D1 ending in the D2 suffix
+    NO_BAG_ID: 'NO_BAG_ID',                     // the LIMS made the ID up (<site>_D1 / _D2)
+    BAD_ID_FORMAT: 'BAD_ID_FORMAT',             // the ID does not follow the project pattern
+    NO_BAG_PHOTO: 'NO_BAG_PHOTO'                // the submission has no sample/bag photo
+});
+const FLAG_ORDER = Object.values(FLAGS);
+const PAGE = 300;
+
+const norm = value => (value == null ? '' : String(value).trim().toUpperCase());
+const text = value => (value == null || value === '' ? null : String(value));
+const num = value => (value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value));
+
+function parseMeta(raw) {
+    if (!raw) return null;
+    try {
+        const meta = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        return meta && typeof meta === 'object' && !Array.isArray(meta) ? meta : null;
+    } catch { return null; }
+}
+
+function photosOf(attachments) {
+    if (!Array.isArray(attachments)) return [];
+    return attachments
+        .filter(a => a && typeof a === 'object')
+        .map(a => ({
+            category: a.category || 'other',
+            filename: text(a.filename),
+            mimetype: text(a.mimetype),
+            // Sources only; the browser gets images through the sealed /api/kobo/media proxy.
+            download_url: text(a.download_url),
+            download_small: text(a.download_small || a.download_small_url),
+            download_medium: text(a.download_medium || a.download_medium_url),
+            download_large: text(a.download_large || a.download_large_url)
+        }));
+}
+
+function occurrenceKey(server, form, koboId, depth) {
+    return `${server || ''}:${form || ''}:${koboId}:${depth || 'D1'}`;
+}
+
+function rowId(key) {
+    return 'fr_' + createHash('sha256').update(key).digest('hex').slice(0, 20);
+}
+
+/**
+ * All Kobo field records kept on one stored sample: its own record first, then
+ * the records hidden inside it. Returns [] for samples that did not come from Kobo.
+ */
+function recordsFromSample(sample) {
+    const meta = parseMeta(sample?.metadata);
+    if (!meta || meta.kobo_id === undefined || meta.kobo_id === null) return [];
+    const server = meta.sourceServerUrl, form = meta.sourceFormId;
+    const depth = text(meta.depth) || 'D1';
+    const primaryKey = occurrenceKey(server, form, meta.kobo_id, depth);
+    const base = {
+        sourceServerUrl: text(server),
+        sourceFormId: text(form),
+        hostSampleId: sample.id,
+        hostOriginalId: sample.originalId,
+        sampleStatus: sample.status || null
+    };
+    const records = [{
+        ...base,
+        id: rowId(primaryKey),
+        key: primaryKey,
+        hidden: false,
+        sampleId: sample.id,
+        fieldSampleId: sample.originalId,
+        siteId: text(meta.site_id),
+        depth,
+        koboId: String(meta.kobo_id),
+        koboUuid: text(meta.kobo_uuid),
+        submittedAt: text(meta.submission_time),
+        surveyor: text(meta.surveyor),
+        latitude: num(meta.lat),
+        longitude: num(meta.lng),
+        collectedAt: text(meta.collected_at),
+        photos: photosOf(meta.attachments)
+    }];
+    const seen = new Set([primaryKey]);
+
+    for (const dup of Array.isArray(meta.intraSubDuplicates) ? meta.intraSubDuplicates : []) {
+        if (!dup || typeof dup !== 'object') continue;
+        const koboId = dup.kobo_submission_id ?? meta.kobo_id;
+        const key = occurrenceKey(dup.sourceServerUrl ?? server, dup.sourceFormId ?? form, koboId, text(dup.depth) || 'D2');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        records.push({
+            ...base,
+            id: rowId(key),
+            key,
+            hidden: true,
+            hiddenReason: 'SAME_ID_IN_SUBMISSION',
+            sampleId: null,
+            fieldSampleId: sample.originalId,
+            siteId: text(dup.site_id) ?? text(meta.site_id),
+            depth: text(dup.depth) || 'D2',
+            koboId: String(koboId),
+            koboUuid: text(dup.kobo_uuid) ?? text(meta.kobo_uuid),
+            submittedAt: text(meta.submission_time),
+            surveyor: text(meta.surveyor),
+            latitude: num(dup.lat),
+            longitude: num(dup.lng),
+            collectedAt: text(dup.collected_at),
+            photos: photosOf(dup.attachments)
+        });
+    }
+
+    for (const conflict of Array.isArray(meta.conflictingSubmissions) ? meta.conflictingSubmissions : []) {
+        if (!conflict || typeof conflict !== 'object') continue;
+        // A revised copy of the sample's own submission is not another bag.
+        if (conflict.reason === 'PRIMARY_OCCURRENCE_REVISED_EVIDENCE') continue;
+        const key = conflict.occurrenceKey || occurrenceKey(conflict.sourceServerUrl, conflict.sourceFormId, conflict.kobo_id, text(conflict.depth) || 'D1');
+        if (seen.has(key)) continue;
+        if (String(conflict.kobo_id) === String(meta.kobo_id) && (text(conflict.depth) || 'D1') === depth) continue;
+        seen.add(key);
+        records.push({
+            ...base,
+            id: rowId(key),
+            key,
+            hidden: true,
+            hiddenReason: 'ID_USED_BY_ANOTHER_SUBMISSION',
+            sampleId: null,
+            fieldSampleId: sample.originalId,
+            siteId: text(conflict.site_id),
+            depth: text(conflict.depth) || 'D1',
+            koboId: String(conflict.kobo_id),
+            koboUuid: text(conflict.kobo_uuid),
+            submittedAt: text(conflict.submission_time),
+            surveyor: text(conflict.surveyor),
+            latitude: num(conflict.lat),
+            longitude: num(conflict.lng),
+            collectedAt: text(conflict.collected_at),
+            photos: photosOf(conflict.attachments)
+        });
+    }
+    return records;
+}
+
+function suffixInfo(id, depth, suffixes) {
+    const entries = Object.entries(suffixes || {});
+    if (!entries.length) return { configured: false };
+    const upper = norm(id);
+    const own = suffixes[norm(depth)];
+    const matched = entries
+        .filter(([, suffix]) => upper.endsWith(norm(suffix)))
+        .sort((a, b) => b[1].length - a[1].length)[0];
+    return {
+        configured: true,
+        expected: own || null,
+        matchedLayer: matched ? matched[0] : null,
+        stem: matched ? upper.slice(0, upper.length - norm(matched[1]).length) : null
+    };
+}
+
+function isMadeUpId(record) {
+    const id = norm(record.fieldSampleId);
+    if (!/_D\d+$/.test(id)) return false;
+    return !record.siteId || id === `${norm(record.siteId)}_${norm(record.depth)}` || id.startsWith(norm(record.siteId) + '_D');
+}
+
+/** Flag every record. Duplicates are found across all the records passed in. */
+function checkRecords(records, rules) {
+    const bySite = new Map(), byId = new Map(), bySubmission = new Map();
+    const add = (map, key, record) => { if (!key) return; if (!map.has(key)) map.set(key, []); map.get(key).push(record); };
+    for (const record of records) {
+        add(bySite, norm(record.siteId), record);
+        add(byId, norm(record.fieldSampleId), record);
+        add(bySubmission, record.key.slice(0, record.key.lastIndexOf(':')), record);
+    }
+    const submissions = list => new Set(list.map(r => r.key.slice(0, r.key.lastIndexOf(':')))).size;
+    let pattern = null;
+    if (rules?.pattern) { try { pattern = new RegExp(rules.pattern); } catch { pattern = null; } }
+
+    return records.map(record => {
+        const flags = new Set();
+        const siteGroup = bySite.get(norm(record.siteId)) || [];
+        const idGroup = byId.get(norm(record.fieldSampleId)) || [];
+        const subGroup = bySubmission.get(record.key.slice(0, record.key.lastIndexOf(':'))) || [];
+        if (record.siteId && submissions(siteGroup) > 1) flags.add(FLAGS.DUPLICATE_SITE);
+        if (subGroup.some(other => other !== record && norm(other.fieldSampleId) === norm(record.fieldSampleId))) flags.add(FLAGS.SAME_ID_TOP_SUB);
+        if (submissions(idGroup) > 1) flags.add(FLAGS.DUPLICATE_ID);
+
+        const madeUp = isMadeUpId(record);
+        if (madeUp) flags.add(FLAGS.NO_BAG_ID);
+        else {
+            const info = suffixInfo(record.fieldSampleId, record.depth, rules?.suffixes);
+            if (info.configured && info.expected) {
+                if (!info.matchedLayer) flags.add(FLAGS.BAD_ID_FORMAT);
+                else if (info.matchedLayer !== norm(record.depth)) flags.add(FLAGS.SUFFIX_DEPTH_MISMATCH);
+            }
+            if (rules?.requireSitePrefix && record.siteId) {
+                const stem = info.configured && info.stem !== null ? info.stem : null;
+                const matches = stem !== null ? stem === norm(record.siteId) : norm(record.fieldSampleId).startsWith(norm(record.siteId));
+                if (!matches) flags.add(FLAGS.ID_SITE_MISMATCH);
+            }
+            const idText = String(record.fieldSampleId || '');
+            if (pattern && (idText.length > 120 || !pattern.test(idText))) flags.add(FLAGS.BAD_ID_FORMAT);
+        }
+        if (rules?.requireBagPhoto && !record.photos.some(p => p.category === 'sample')) flags.add(FLAGS.NO_BAG_PHOTO);
+
+        const suffix = rules?.suffixes?.[norm(record.depth)];
+        const proposal = record.siteId && suffix ? `${record.siteId}${suffix}` : null;
+        const orderedFlags = FLAG_ORDER.filter(flag => flags.has(flag));
+        return {
+            ...record,
+            flags: orderedFlags,
+            suggestedId: proposal && norm(proposal) !== norm(record.fieldSampleId) ? proposal : null,
+            sameIdCount: idGroup.length,
+            needsChecking: orderedFlags.length > 0 && (record.hidden || record.sampleStatus === 'EXPECTED')
+        };
+    });
+}
+
+function summarize(rows) {
+    const byFlag = Object.fromEntries(FLAG_ORDER.map(flag => [flag, 0]));
+    let flaggedRecords = 0, needsChecking = 0, hiddenRecords = 0;
+    for (const row of rows) {
+        if (row.hidden) hiddenRecords++;
+        if (row.flags.length) flaggedRecords++;
+        if (row.needsChecking) needsChecking++;
+        for (const flag of row.flags) byFlag[flag]++;
+    }
+    return { totalRecords: rows.length, flaggedRecords, needsChecking, hiddenRecords, byFlag };
+}
+
+/** Read the project's Kobo samples page by page and keep only the small record rows. */
+async function loadRecords(prisma, { projectCode, labId }) {
+    const where = { projectCode, status: { not: 'CANCELLED' } };
+    if (labId) where.assignedLab = labId;
+    const records = [];
+    let cursor;
+    for (;;) {
+        const page = await prisma.sample.findMany({
+            where,
+            select: { id: true, originalId: true, status: true, metadata: true },
+            orderBy: { id: 'asc' },
+            take: PAGE,
+            ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {})
+        });
+        for (const sample of page) records.push(...recordsFromSample(sample));
+        if (page.length < PAGE) break;
+        cursor = page[page.length - 1].id;
+    }
+    return records;
+}
+
+/** Every Kobo field record of a project (optionally one lab), flagged with the project's ID rules. */
+async function checkProject(prisma, { projectCode, labId, project } = {}) {
+    if (!projectCode) throw Object.assign(new Error('projectCode is required'), { statusCode: 400, code: 'PROJECT_REQUIRED' });
+    const proj = project || await prisma.project.findFirst({ where: { code: projectCode } });
+    const rules = fieldIdRulesFor(proj);
+    const rows = checkRecords(await loadRecords(prisma, { projectCode, labId }), rules);
+    rows.sort((a, b) => norm(a.siteId).localeCompare(norm(b.siteId)) || norm(a.depth).localeCompare(norm(b.depth)) || a.key.localeCompare(b.key));
+    return { projectCode, labId: labId || null, rules, summary: summarize(rows), rows };
+}
+
+module.exports = { FLAGS, FLAG_ORDER, recordsFromSample, checkRecords, summarize, checkProject };

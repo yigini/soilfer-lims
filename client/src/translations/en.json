@@ -1849,6 +1849,11 @@
     "evidenceNeedsVerification": "Evidence needs verification",
     "openWorksheet": "Open worksheet",
     "viewWorkAndResults": "View work & results",
+    "siteLabel": "Site:",
+    "fieldMetadataTitle": "Field Collection Metadata & Coordinates",
+    "fieldMetadataSubtitle": "Source provenance and GPS location map",
+    "showFieldMetadata": "View full field data",
+    "hideFieldMetadata": "Hide details",
     "simple": {
       "passHint": "Manager · Pass the work to the shared workbench. An analyst takes it, enters the results and sends them for your review. Drying and grinding are not recorded.",
       "openSharedWorkbench": "Open the shared workbench",
@@ -2395,6 +2400,15 @@
       "searchAriaLabel": "Search project samples by field or laboratory ID"
     },
     "draft": "Draft",
+    "fieldIds": {
+      "title": "Sample IDs from Kobo",
+      "help": "Used to flag sample IDs that look wrong before reception. Without your own rules, SoilFER projects expect <site>-T for D1 and <site>-S for D2.",
+      "custom": "Use our own rules for this project",
+      "suffix": "{layer} ends with",
+      "sitePrefix": "The sample ID starts with the site code",
+      "bagPhoto": "Each site has a photo of the sample bags",
+      "pattern": "Pattern (optional, for advanced users)"
+    },
     "layerDepths": {
       "title": "Sampling depth for Kobo layers (cm)",
       "help": "Used at reception when the Kobo form records only the layer (D1, D2) and no depth in cm. Staff can still change it per sample. Leave empty to enter depth by hand.",
@@ -6759,5 +6773,70 @@
     "APPROVED": "This sample is already approved; use an amendment.",
     "SUBMITTED_FULL": "All work on this sample is already submitted. Add the analysis to the sample to reopen it.",
     "CLOSED": "This sample is closed or rejected."
+  },
+  "fieldCheck": {
+    "bagPhotoYes": "Yes, open the row",
+    "lab": "Laboratory",
+    "chooseLab": "Choose a laboratory",
+    "pickLab": "Choose the laboratory whose Kobo records you want to check.",
+    "title": "Check Kobo records before reception",
+    "intro": "Each row is one bag recorded in Kobo. Rows with a warning have an ID that looks wrong. Compare the ID with the sticker in the bag photo before the bags arrive.",
+    "linkFromReception": "Check Kobo records before the bags arrive →",
+    "backToReception": "Reception",
+    "project": "Project",
+    "chooseProject": "Choose a project",
+    "pickProject": "Choose a project to see its Kobo records.",
+    "onlyNeedsChecking": "Needs checking only",
+    "refresh": "Refresh",
+    "loadFailed": "The field records could not be loaded.",
+    "filterByKind": "Filter by kind of problem",
+    "needsCheckingCount": "{count} to check of {total}",
+    "allClear": "Nothing to check. Every Kobo record has a clean ID.",
+    "noSite": "No site",
+    "site": "Site: {site}",
+    "enteredTwice": "ID entered twice in Kobo ({count})",
+    "hidden": "No sample yet",
+    "hiddenHelp": "This record has no sample of its own yet: its ID was already used by another record. Check the sticker in the bag photo.",
+    "suggested": "Suggested ID from site and depth:",
+    "suggestedShort": "Suggested:",
+    "bagPhoto": "Bag photo",
+    "noBagPhoto": "No bag photo",
+    "photos": "Photos",
+    "noPhotos": "No photos in this submission.",
+    "panelTitle": "Field record",
+    "kobo": "Kobo submission",
+    "openKobo": "Open the form data in Kobo",
+    "openSample": "Open the sample",
+    "openHost": "Open sample {id} (holds this record)",
+    "related": "Other records with the same site or ID",
+    "col": {
+      "sampleId": "Sample ID / site",
+      "depth": "Depth",
+      "problems": "Problems",
+      "surveyor": "Surveyor",
+      "date": "Date",
+      "coordinates": "Coordinates",
+      "status": "Status"
+    },
+    "flags": {
+      "DUPLICATE_SITE": "Site recorded twice",
+      "SAME_ID_TOP_SUB": "Same ID for topsoil and subsoil",
+      "DUPLICATE_ID": "ID used in another submission",
+      "ID_SITE_MISMATCH": "ID does not match site",
+      "SUFFIX_DEPTH_MISMATCH": "Suffix does not match depth",
+      "NO_BAG_ID": "No bag ID (made up by the LIMS)",
+      "BAD_ID_FORMAT": "Wrong ID format",
+      "NO_BAG_PHOTO": "No bag photo"
+    },
+    "photo": {
+      "sample": "Sample bags",
+      "soil": "Soil",
+      "north": "North",
+      "east": "East",
+      "south": "South",
+      "west": "West",
+      "site_photo": "Site",
+      "other": "Other"
+    }
   }
 }

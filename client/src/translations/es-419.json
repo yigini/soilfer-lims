@@ -1849,6 +1849,11 @@
     "evidenceNeedsVerification": "La evidencia requiere verificación",
     "openWorksheet": "Abrir hoja de trabajo",
     "viewWorkAndResults": "Ver trabajo y resultados",
+    "siteLabel": "Sitio:",
+    "fieldMetadataTitle": "Metadatos de recolección y coordenadas",
+    "fieldMetadataSubtitle": "Procedencia de los datos y mapa de ubicación GPS",
+    "showFieldMetadata": "Ver todos los datos de campo",
+    "hideFieldMetadata": "Ocultar detalles",
     "simple": {
       "passHint": "Responsable · Pase el trabajo al banco compartido. Un analista lo toma, introduce los resultados y se los envía para revisión. El secado y la molienda no se registran.",
       "openSharedWorkbench": "Abrir el banco compartido",
@@ -2395,6 +2400,15 @@
       "searchAriaLabel": "Buscar muestras del proyecto por ID de campo o laboratorio"
     },
     "draft": "Borrador",
+    "fieldIds": {
+      "title": "ID de muestra desde Kobo",
+      "help": "Sirve para marcar los ID de muestra que parecen incorrectos antes de la recepción. Sin reglas propias, los proyectos SoilFER esperan <site>-T para D1 y <site>-S para D2.",
+      "custom": "Usar nuestras propias reglas en este proyecto",
+      "suffix": "{layer} termina en",
+      "sitePrefix": "El ID de muestra empieza por el código del sitio",
+      "bagPhoto": "Cada sitio tiene una foto de las bolsas de muestra",
+      "pattern": "Patrón (opcional, para usuarios avanzados)"
+    },
     "layerDepths": {
       "title": "Profundidad de muestreo de las capas Kobo (cm)",
       "help": "Se usa en la recepción cuando el formulario Kobo solo registra la capa (D1, D2) sin profundidad en cm. El personal puede cambiarla en cada muestra. Deje vacío para ingresar la profundidad a mano.",
@@ -6759,5 +6773,70 @@
     "APPROVED": "Esta muestra ya está aprobada; use una enmienda.",
     "SUBMITTED_FULL": "Todo el trabajo de esta muestra ya está enviado. Agregue el análisis a la muestra para reabrirla.",
     "CLOSED": "Esta muestra está cerrada o rechazada."
+  },
+  "fieldCheck": {
+    "bagPhotoYes": "Sí, abrir la fila",
+    "lab": "Laboratorio",
+    "chooseLab": "Elegir un laboratorio",
+    "pickLab": "Elija el laboratorio cuyos registros de Kobo quiere revisar.",
+    "title": "Revisar registros de Kobo antes de la recepción",
+    "intro": "Cada fila es una bolsa registrada en Kobo. Las filas con aviso tienen un ID que parece incorrecto. Compare el ID con la etiqueta en la foto de las bolsas antes de que lleguen.",
+    "linkFromReception": "Revisar registros de Kobo antes de que lleguen las bolsas →",
+    "backToReception": "Recepción",
+    "project": "Proyecto",
+    "chooseProject": "Elegir un proyecto",
+    "pickProject": "Elija un proyecto para ver sus registros de Kobo.",
+    "onlyNeedsChecking": "Solo los que hay que revisar",
+    "refresh": "Actualizar",
+    "loadFailed": "No se pudieron cargar los registros de campo.",
+    "filterByKind": "Filtrar por tipo de problema",
+    "needsCheckingCount": "{count} por revisar de {total}",
+    "allClear": "Nada que revisar. Todos los registros de Kobo tienen un ID correcto.",
+    "noSite": "Sin sitio",
+    "site": "Sitio: {site}",
+    "enteredTwice": "ID ingresado dos veces en Kobo ({count})",
+    "hidden": "Aún sin muestra",
+    "hiddenHelp": "Este registro aún no tiene muestra propia: su ID ya lo usaba otro registro. Revise la etiqueta en la foto de las bolsas.",
+    "suggested": "ID sugerido según sitio y profundidad:",
+    "suggestedShort": "Sugerido:",
+    "bagPhoto": "Foto de las bolsas",
+    "noBagPhoto": "Sin foto de las bolsas",
+    "photos": "Fotos",
+    "noPhotos": "No hay fotos en este envío.",
+    "panelTitle": "Registro de campo",
+    "kobo": "Envío de Kobo",
+    "openKobo": "Abrir los datos del formulario en Kobo",
+    "openSample": "Abrir la muestra",
+    "openHost": "Abrir la muestra {id} (que contiene este registro)",
+    "related": "Otros registros con el mismo sitio o ID",
+    "col": {
+      "sampleId": "ID de muestra / sitio",
+      "depth": "Profundidad",
+      "problems": "Problemas",
+      "surveyor": "Encuestador",
+      "date": "Fecha",
+      "coordinates": "Coordenadas",
+      "status": "Estado"
+    },
+    "flags": {
+      "DUPLICATE_SITE": "Sitio registrado dos veces",
+      "SAME_ID_TOP_SUB": "Mismo ID para suelo superficial y subsuelo",
+      "DUPLICATE_ID": "ID usado en otro envío",
+      "ID_SITE_MISMATCH": "El ID no coincide con el sitio",
+      "SUFFIX_DEPTH_MISMATCH": "El sufijo no coincide con la profundidad",
+      "NO_BAG_ID": "Sin ID de bolsa (creado por el LIMS)",
+      "BAD_ID_FORMAT": "Formato de ID incorrecto",
+      "NO_BAG_PHOTO": "Sin foto de las bolsas"
+    },
+    "photo": {
+      "sample": "Bolsas de muestra",
+      "soil": "Suelo",
+      "north": "Norte",
+      "east": "Este",
+      "south": "Sur",
+      "west": "Oeste",
+      "site_photo": "Sitio",
+      "other": "Otra"
+    }
   }
 }

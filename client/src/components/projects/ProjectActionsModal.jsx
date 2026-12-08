@@ -49,6 +49,16 @@ export default function ProjectActionsModal({
         return Object.fromEntries(['D1', 'D2'].map(layer => [layer, { topCm: saved[layer]?.topCm ?? '', bottomCm: saved[layer]?.bottomCm ?? '' }]));
     };
     const [editLayerDepths, setEditLayerDepths] = useState(() => layerDepthSetting(project));
+    // #580: this project's rules for the sample IDs field teams enter in Kobo (empty = template defaults).
+    const fieldIdSetting = value => {
+        let saved = null;
+        try { saved = JSON.parse(value?.policyConfig || '{}').sample?.fieldIds || null; } catch { saved = null; }
+        return { custom: Boolean(saved), d1: saved?.suffixes?.D1 || '', d2: saved?.suffixes?.D2 || '', requireSitePrefix: Boolean(saved?.requireSitePrefix),
+            requireBagPhoto: Boolean(saved?.requireBagPhoto), pattern: saved?.pattern || '' };
+    };
+    const [editFieldIds, setEditFieldIds] = useState(() => fieldIdSetting(project));
+    const fieldIdPayload = value => value.custom ? { suffixes: { D1: value.d1.trim(), D2: value.d2.trim() }, requireSitePrefix: value.requireSitePrefix,
+        requireBagPhoto: value.requireBagPhoto, pattern: value.pattern.trim() || null } : null;
     // #478: the language this client's certificates are written in ('' = the lab's language).
     const reportLanguageSetting = value => { try { return JSON.parse(value?.policyConfig || '{}').report?.language || ''; } catch { return ''; } };
     const [editReportLanguage, setEditReportLanguage] = useState(() => reportLanguageSetting(project));
@@ -98,6 +108,7 @@ export default function ProjectActionsModal({
             setEditBundle(initialBundle || project?.defaultAnalysisBundle || '');
             setEditRetention(retentionSetting(project));
             setEditLayerDepths(layerDepthSetting(project));
+            setEditFieldIds(fieldIdSetting(project));
             setEditReportLanguage(reportLanguageSetting(project));
             setEditStatus(project?.status || 'ACTIVE');
             setErrorMessage('');
@@ -286,6 +297,7 @@ export default function ProjectActionsModal({
             ...(retentionDays !== (previousRetention === '' ? null : previousRetention) ? { retentionDaysAfterReport: retentionDays } : {}),
             ...(JSON.stringify(editLayerDepths) !== JSON.stringify(layerDepthSetting(project)) ? { layerDepths: editLayerDepths } : {}),
             ...(editReportLanguage !== reportLanguageSetting(project) ? { reportLanguage: editReportLanguage || null } : {}),
+            ...(JSON.stringify(editFieldIds) !== JSON.stringify(fieldIdSetting(project)) ? { fieldIdRules: fieldIdPayload(editFieldIds) } : {}),
             status: editStatus
         };
 
@@ -883,6 +895,40 @@ export default function ProjectActionsModal({
                                     <span className="text-sf-muted">cm</span>
                                 </div>
                             ))}
+                        </fieldset>
+                        <fieldset className="text-xs" data-testid="project-field-id-rules">
+                            <legend className="font-semibold">{t('projects.fieldIds.title', 'Sample IDs from Kobo')}</legend>
+                            <p className="text-sf-muted mb-2">{t('projects.fieldIds.help', 'Used to flag sample IDs that look wrong before reception. Without your own rules, SoilFER projects expect <site>-T for D1 and <site>-S for D2.')}</p>
+                            <label className="flex items-center gap-2 mb-1.5">
+                                <input type="checkbox" checked={editFieldIds.custom} onChange={e => setEditFieldIds(prev => ({ ...prev, custom: e.target.checked }))}/>
+                                {t('projects.fieldIds.custom', 'Use our own rules for this project')}
+                            </label>
+                            {editFieldIds.custom && (
+                                <div className="space-y-1.5 pl-5">
+                                    {[['d1', 'D1'], ['d2', 'D2']].map(([key, layer]) => (
+                                        <label key={key} className="flex items-center gap-2">
+                                            <span className="w-28">{t('projects.fieldIds.suffix', { layer }, `${layer} ends with`)}</span>
+                                            <input type="text" maxLength={20} value={editFieldIds[key]} placeholder={layer === 'D1' ? '-T' : '-S'}
+                                                onChange={e => setEditFieldIds(prev => ({ ...prev, [key]: e.target.value }))}
+                                                className="w-24 rounded-xl border border-sf-border bg-sf-inset px-3 py-2"/>
+                                        </label>
+                                    ))}
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={editFieldIds.requireSitePrefix} onChange={e => setEditFieldIds(prev => ({ ...prev, requireSitePrefix: e.target.checked }))}/>
+                                        {t('projects.fieldIds.sitePrefix', 'The sample ID starts with the site code')}
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={editFieldIds.requireBagPhoto} onChange={e => setEditFieldIds(prev => ({ ...prev, requireBagPhoto: e.target.checked }))}/>
+                                        {t('projects.fieldIds.bagPhoto', 'Each site has a photo of the sample bags')}
+                                    </label>
+                                    <label className="block">
+                                        {t('projects.fieldIds.pattern', 'Pattern (optional, for advanced users)')}
+                                        <input type="text" maxLength={200} value={editFieldIds.pattern} placeholder="^[A-Z]{3}[0-9]{4}-"
+                                            onChange={e => setEditFieldIds(prev => ({ ...prev, pattern: e.target.value }))}
+                                            className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2 font-mono"/>
+                                    </label>
+                                </div>
+                            )}
                         </fieldset>
                         <div>
                             <label className="block text-xs font-semibold text-sf-text mb-1">

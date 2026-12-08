@@ -32,6 +32,7 @@ add('GET /api/kobo/configs', '/api/kobo/configs', null, { labId: '{labA}' });
 add('GET /api/kobo/config/:labId', '/api/kobo/config/{labA}');
 add('PUT /api/kobo/config/:labId', '/api/kobo/config/{labA}', { projectCode: '{projectA}', formId: 'synthetic-form', koboServerUrl: 'https://example.invalid', apiToken: 'synthetic-test-only' });
 add('GET /api/kobo/form-fields/:labId', '/api/kobo/form-fields/{labA}');
+cases.push({ key: 'GET /api/kobo/field-check', path: '/api/kobo/field-check', query: { projectCode: '{projectA}', labId: '{labA}' }, mustDeny: true });
 add('POST /api/kobo/sync/:labId', '/api/kobo/sync/{labA}', {});
 add('POST /api/kobo/sync-sample/:sampleId', '/api/kobo/sync-sample/{sampleA}', {});
 add('POST /api/kobo/sync-all', '/api/kobo/sync-all', {});
