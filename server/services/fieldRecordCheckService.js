@@ -210,7 +210,8 @@ function checkRecords(records, rules) {
                 const matches = stem !== null ? stem === norm(record.siteId) : norm(record.fieldSampleId).startsWith(norm(record.siteId));
                 if (!matches) flags.add(FLAGS.ID_SITE_MISMATCH);
             }
-            if (pattern && !pattern.test(String(record.fieldSampleId || ''))) flags.add(FLAGS.BAD_ID_FORMAT);
+            const idText = String(record.fieldSampleId || '');
+            if (pattern && (idText.length > 120 || !pattern.test(idText))) flags.add(FLAGS.BAD_ID_FORMAT);
         }
         if (rules?.requireBagPhoto && !record.photos.some(p => p.category === 'sample')) flags.add(FLAGS.NO_BAG_PHOTO);
 

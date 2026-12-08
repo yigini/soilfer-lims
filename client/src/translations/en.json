@@ -6775,6 +6775,10 @@
     "CLOSED": "This sample is closed or rejected."
   },
   "fieldCheck": {
+    "bagPhotoYes": "Yes, open the row",
+    "lab": "Laboratory",
+    "chooseLab": "Choose a laboratory",
+    "pickLab": "Choose the laboratory whose Kobo records you want to check.",
     "title": "Check Kobo records before reception",
     "intro": "Each row is one bag recorded in Kobo. Rows with a warning have an ID that looks wrong. Compare the ID with the sticker in the bag photo before the bags arrive.",
     "linkFromReception": "Check Kobo records before the bags arrive →",

@@ -6775,6 +6775,10 @@
     "CLOSED": "Esta amostra está fechada ou rejeitada."
   },
   "fieldCheck": {
+    "bagPhotoYes": "Sim, abrir a linha",
+    "lab": "Laboratório",
+    "chooseLab": "Escolher um laboratório",
+    "pickLab": "Escolha o laboratório cujos registos do Kobo quer verificar.",
     "title": "Verificar registos do Kobo antes da receção",
     "intro": "Cada linha é um saco registado no Kobo. As linhas com aviso têm um ID que parece errado. Compare o ID com a etiqueta na foto dos sacos antes de os sacos chegarem.",
     "linkFromReception": "Verificar registos do Kobo antes de os sacos chegarem →",

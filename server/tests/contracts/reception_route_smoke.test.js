@@ -148,6 +148,7 @@ describe('Reception Route Smoke & Static Asset Verification (#113, #114, #117)',
             require: (mod) => {
                 if (mod === 'react') return React;
                 if (mod === 'react-router-dom') return {
+                    Link: ({ to, children, ...props }) => React.createElement('a', { href: to, ...props }, children),
                     useLocation: () => ({ search: '?mode=WALK_IN', pathname: '/reception' })
                 };
                 if (mod.includes('AnalysisCatalogueContext')) return { useAnalysisNames: () => (n) => n };

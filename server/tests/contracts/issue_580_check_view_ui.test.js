@@ -6,15 +6,25 @@ const read = file => fs.readFileSync(path.resolve(__dirname, '../../../client/sr
 describe('#580 check before reception: client wiring', () => {
     test('the check view has its own reception route and is linked from Reception', () => {
         expect(read('App.jsx')).toMatch(/path="\/reception\/field-check" element={<RequireAuth permission="RECEIVE_SAMPLE"><FieldCheck \/>/);
-        expect(read("pages/Reception.jsx")).toMatch(/href="\/reception\/field-check"/);
+        expect(read("pages/Reception.jsx")).toMatch(/<Link to="\/reception\/field-check"/);
     });
 
     test('the check view lists flagged rows by site, with photos through the media proxy and a side panel', () => {
         const src = read('pages/FieldCheck.jsx');
         expect(src).toMatch(/\/api\/kobo\/field-check/);
-        expect(src).toMatch(/useKoboMediaUrls\(\{ id: row\.hostSampleId/);
+        // Audit 7516002640: never one media request per row. Only the side panel (one selected row) asks.
+        expect(src.match(/useKoboMediaUrls\(/g)).toHaveLength(1);
+        const panel = src.slice(src.indexOf('const SidePanel = '), src.indexOf('export default function FieldCheck'));
+        expect(panel).toMatch(/useKoboMediaUrls\(\{ id: row\.hostSampleId/);
+        expect(src).toMatch(/\{selected && <SidePanel /);
         expect(src).toMatch(/data-testid="field-check-panel"/);
         expect(src).not.toMatch(/src=\{(photo|bag)\.download/);
+    });
+
+    test('national users without a home lab choose the lab', () => {
+        const src = read('pages/FieldCheck.jsx');
+        expect(src).toMatch(/const needsLabPicker = !isGlobal && !user\?\.labId;/);
+        expect(src).toMatch(/data-testid="field-check-lab"/);
     });
 
     test('the site is shown under the sample ID on the sample page, the Samples list and the reception search', () => {

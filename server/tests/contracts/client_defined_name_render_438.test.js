@@ -46,7 +46,7 @@ async function mount(file, { sample, workspace, search = '' } = {}) {
                 if (name.includes('DialogContext')) return { useDialog: () => ({ showDialog: forwardDialog }) };
                 if (name.includes('NotificationContext')) return { useNotifications: () => ({ subscribeToEvent }) };
                 if (name.includes('AnalysisCatalogueContext')) return { useAnalysisNames: () => code => code };
-                if (name === 'react-router-dom') return { useParams: () => ({ id: sample?.id }), useNavigate: () => navigate,
+                if (name === 'react-router-dom') return { Link: ({ to, children, ...props }) => React.createElement('a', { href: to, ...props }, children), useParams: () => ({ id: sample?.id }), useNavigate: () => navigate,
                     useLocation: () => ({ pathname: '/test', search }) };
                 if (name.includes('useIntakeRules')) return { __esModule: true, default: () => ({ rules: intakeRules, loading: false, error: null }), intakeRulesErrorText: () => '' };
                 if (name.includes('useUploadMediaUrls')) return () => () => undefined;

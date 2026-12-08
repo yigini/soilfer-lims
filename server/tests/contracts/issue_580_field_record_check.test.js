@@ -142,6 +142,8 @@ describe('#580 Kobo field record check', () => {
             expect(() => fieldIds.normalizeFieldIdRules({ pattern: '([' })).toThrow(/regular expression/);
             expect(() => fieldIds.normalizeFieldIdRules({ suffixes: { '1bad': '-T' } })).toThrow(/layer code/);
             expect(() => fieldIds.normalizeFieldIdRules('x')).toThrow();
+            for (const risky of ['(a+)+$', '^(\\w+)*x', '(a|b)\\1', '(?=a)b']) expect(() => fieldIds.normalizeFieldIdRules({ pattern: risky })).toThrow(/too complex/);
+            expect(fieldIds.normalizeFieldIdRules({ pattern: '^GHA\\d{4}-\\d-\\d[A-Z]-[TS]$' }).pattern).toBe('^GHA\\d{4}-\\d-\\d[A-Z]-[TS]$');
         });
     });
 });

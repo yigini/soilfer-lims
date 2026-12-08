@@ -50,15 +50,11 @@ function koboFormLink(row) {
     } catch { return null; }
 }
 
-const BagThumb = ({ row, t }) => {
-    const proxyUrl = useKoboMediaUrls({ id: row.hostSampleId, metadata: row.hostSampleId });
-    const bag = (row.photos || []).find(p => p.category === 'sample');
-    if (!bag) return <span className="text-xs text-sf-muted">{t('fieldCheck.noBagPhoto', 'No bag photo')}</span>;
-    const src = proxyUrl(bag.download_small, bag.download_medium, bag.download_url);
-    return src
-        ? <img src={src} alt={t('fieldCheck.bagPhoto', 'Bag photo')} className="w-16 h-16 object-cover rounded-lg border border-sf-divider" loading="lazy"/>
-        : <span className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-sf-inset text-sf-muted"><Camera size={18}/></span>;
-};
+// Only the side panel asks for media access, one sample at a time: a list of many rows
+// must never send one media request per row (#580 audit: per-user API rate limit).
+const BagPhotoMark = ({ row, t }) => (row.photos || []).some(p => p.category === 'sample')
+    ? <span className="inline-flex items-center gap-1 text-xs text-sf-text"><Camera size={13}/>{t('fieldCheck.bagPhotoYes', 'Yes, open the row')}</span>
+    : <span className="text-xs text-[var(--sf-warning)]">{t('fieldCheck.noBagPhoto', 'No bag photo')}</span>;
 
 const SidePanel = ({ row, rows, onClose, t }) => {
     const proxyUrl = useKoboMediaUrls({ id: row.hostSampleId, metadata: row.hostSampleId });
@@ -152,6 +148,11 @@ export default function FieldCheck() {
     const [error, setError] = useState('');
     const [selectedId, setSelectedId] = useState(null);
     const [reloadKey, setReloadKey] = useState(0);
+    const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(user?.role);
+    // National users without a home lab choose the lab to check.
+    const needsLabPicker = !isGlobal && !user?.labId;
+    const [labs, setLabs] = useState([]);
+    const labId = needsLabPicker ? (params.get('lab') || '') : (isGlobal ? '' : user?.labId);
 
     useEffect(() => {
         axios.get('/api/projects').then(res => {
@@ -162,16 +163,21 @@ export default function FieldCheck() {
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        if (!projectCode) { setData(null); return undefined; }
+        if (!needsLabPicker) return;
+        axios.get('/api/labs').then(res => setLabs(Array.isArray(res.data) ? res.data : res.data?.data || [])).catch(() => setLabs([]));
+    }, [needsLabPicker]);
+
+    useEffect(() => {
+        if (!projectCode || (needsLabPicker && !labId)) { setData(null); return undefined; }
         let cancelled = false;
         setLoading(true); setError('');
-        const query = { projectCode, ...(['SUPER_ADMIN', 'ADMIN'].includes(user?.role) ? {} : { labId: user?.labId }) };
+        const query = { projectCode, ...(labId ? { labId } : {}) };
         axios.get('/api/kobo/field-check', { params: query })
             .then(res => { if (!cancelled) setData(res.data); })
             .catch(err => { if (!cancelled) { setData(null); setError(err.response?.data?.message || t('fieldCheck.loadFailed', 'The field records could not be loaded.')); } })
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
-    }, [projectCode, user?.role, user?.labId, reloadKey, t]);
+    }, [projectCode, labId, needsLabPicker, reloadKey, t]);
 
     const rows = useMemo(() => (data?.rows || []).filter(row =>
         (!onlyNeedsChecking || row.needsChecking) && (!flagFilter || row.flags.includes(flagFilter))), [data, onlyNeedsChecking, flagFilter]);
@@ -204,6 +210,14 @@ export default function FieldCheck() {
                             {projects.map(project => <option key={project.id} value={project.code}>{project.code}{project.name && project.name !== project.code ? ` · ${project.name}` : ''}</option>)}
                         </select>
                     </label>
+                    {needsLabPicker && (
+                        <select value={labId} aria-label={t('fieldCheck.lab', 'Laboratory')} data-testid="field-check-lab"
+                            onChange={e => setParams(prev => { const next = new URLSearchParams(prev); if (e.target.value) next.set('lab', e.target.value); else next.delete('lab'); return next; })}
+                            className="rounded-xl border border-sf-border bg-sf-inset px-3 py-2 text-sm">
+                            <option value="">{t('fieldCheck.chooseLab', 'Choose a laboratory')}</option>
+                            {labs.map(lab => <option key={lab.id} value={lab.id}>{lab.name || lab.code || lab.id}</option>)}
+                        </select>
+                    )}
                     <label className="flex items-center gap-2 text-sm">
                         <input type="checkbox" checked={onlyNeedsChecking} onChange={e => setOnlyNeedsChecking(e.target.checked)}/>
                         {t('fieldCheck.onlyNeedsChecking', 'Needs checking only')}
@@ -216,6 +230,7 @@ export default function FieldCheck() {
 
             {error && <div className="mb-4 p-3 rounded-xl bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] text-sm">{error}</div>}
             {!projectCode && <p className="text-sf-muted">{t('fieldCheck.pickProject', 'Choose a project to see its Kobo records.')}</p>}
+            {projectCode && needsLabPicker && !labId && <p className="text-sf-muted">{t('fieldCheck.pickLab', 'Choose the laboratory whose Kobo records you want to check.')}</p>}
 
             {summary && (
                 <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label={t('fieldCheck.filterByKind', 'Filter by kind of problem')}>
@@ -268,7 +283,7 @@ export default function FieldCheck() {
                                         <td className="px-4 py-3 align-top">{row.surveyor || '—'}</td>
                                         <td className="px-4 py-3 align-top whitespace-nowrap">{day(row.collectedAt || row.submittedAt) || '—'}</td>
                                         <td className="px-4 py-3 align-top font-mono text-xs whitespace-nowrap">{row.latitude != null && row.longitude != null ? `${row.latitude.toFixed(4)}, ${row.longitude.toFixed(4)}` : '—'}</td>
-                                        <td className="px-4 py-3 align-top"><BagThumb row={row} t={t}/></td>
+                                        <td className="px-4 py-3 align-top"><BagPhotoMark row={row} t={t}/></td>
                                     </tr>
                                 ))}
                             </tbody>

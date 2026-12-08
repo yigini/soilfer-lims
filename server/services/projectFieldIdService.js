@@ -50,6 +50,11 @@ function normalizeFieldIdRules(value) {
     if (pattern.length > MAX_PATTERN) throw fail('The ID pattern is too long.');
     if (pattern) {
         try { new RegExp(pattern); } catch { throw fail('The ID pattern is not a valid regular expression.'); }
+        // The pattern runs on every Kobo record at each sync and page load: refuse shapes that can
+        // backtrack badly (a repeated group that itself repeats, or back-references).
+        if (/\([^()]*[*+}][^()]*\)\s*[*+{?]/.test(pattern) || /\\[1-9]|\\k</.test(pattern) || /\(\?<?[=!]/.test(pattern)) {
+            throw fail('The ID pattern is too complex. Use a simple pattern without repeated groups.');
+        }
     } else pattern = null;
     return {
         suffixes,

@@ -6775,6 +6775,10 @@
     "CLOSED": "Cet échantillon est clos ou rejeté."
   },
   "fieldCheck": {
+    "bagPhotoYes": "Oui, ouvrir la ligne",
+    "lab": "Laboratoire",
+    "chooseLab": "Choisir un laboratoire",
+    "pickLab": "Choisissez le laboratoire dont vous voulez vérifier les fiches Kobo.",
     "title": "Vérifier les fiches Kobo avant la réception",
     "intro": "Chaque ligne est un sac saisi dans Kobo. Les lignes avec un avertissement ont un identifiant qui semble faux. Comparez l'identifiant avec l'étiquette sur la photo des sacs avant leur arrivée.",
     "linkFromReception": "Vérifier les fiches Kobo avant l'arrivée des sacs →",

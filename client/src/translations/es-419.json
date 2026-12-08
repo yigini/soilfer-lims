@@ -6775,6 +6775,10 @@
     "CLOSED": "Esta muestra está cerrada o rechazada."
   },
   "fieldCheck": {
+    "bagPhotoYes": "Sí, abrir la fila",
+    "lab": "Laboratorio",
+    "chooseLab": "Elegir un laboratorio",
+    "pickLab": "Elija el laboratorio cuyos registros de Kobo quiere revisar.",
     "title": "Revisar registros de Kobo antes de la recepción",
     "intro": "Cada fila es una bolsa registrada en Kobo. Las filas con aviso tienen un ID que parece incorrecto. Compare el ID con la etiqueta en la foto de las bolsas antes de que lleguen.",
     "linkFromReception": "Revisar registros de Kobo antes de que lleguen las bolsas →",

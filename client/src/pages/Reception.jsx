@@ -1,6 +1,6 @@
 import { useAnalysisNames } from '../context/AnalysisCatalogueContext';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import useUploadMediaUrls from '../hooks/useUploadMediaUrls';
 import { useDialog } from '../context/DialogContext';
@@ -1490,9 +1490,9 @@ const Reception = () => {
                 <div className="text-center mb-6 md:mb-10">
                     <h1 className="text-2xl md:text-4xl font-bold text-sf-text mb-2">{t('receptionConsole.consoleTitle', 'Reception Console')}</h1>
                     <p className="text-sf-muted">{t('receptionConsole.selectMode', 'Select intake mode or resume a draft')}</p>
-                    <a href="/reception/field-check" className="inline-block mt-2 text-sm font-semibold text-[var(--sf-blue)] hover:underline" data-testid="field-check-link">
+                    <Link to="/reception/field-check" className="inline-block mt-2 text-sm font-semibold text-[var(--sf-blue)] hover:underline" data-testid="field-check-link">
                         {t('fieldCheck.linkFromReception', 'Check Kobo records before the bags arrive →')}
-                    </a>
+                    </Link>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
