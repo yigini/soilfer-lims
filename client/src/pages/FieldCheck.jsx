@@ -1,0 +1,283 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertTriangle, Camera, CheckCircle, ExternalLink, MapPin, RefreshCw, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import useKoboMediaUrls from '../hooks/useKoboMediaUrls';
+
+// #580: check the expected samples that came from Kobo before reception.
+// Every field record (submission x depth) is its own row, hidden duplicates included.
+
+const FIELD_CHECK_FLAGS = ['DUPLICATE_SITE', 'SAME_ID_TOP_SUB', 'DUPLICATE_ID', 'ID_SITE_MISMATCH',
+    'SUFFIX_DEPTH_MISMATCH', 'NO_BAG_ID', 'BAD_ID_FORMAT', 'NO_BAG_PHOTO'];
+
+const FLAG_TEXT = {
+    DUPLICATE_SITE: 'Site recorded twice',
+    SAME_ID_TOP_SUB: 'Same ID for topsoil and subsoil',
+    DUPLICATE_ID: 'ID used in another submission',
+    ID_SITE_MISMATCH: 'ID does not match site',
+    SUFFIX_DEPTH_MISMATCH: 'Suffix does not match depth',
+    NO_BAG_ID: 'No bag ID (made up by the LIMS)',
+    BAD_ID_FORMAT: 'Wrong ID format',
+    NO_BAG_PHOTO: 'No bag photo'
+};
+
+const PHOTO_ORDER = ['sample', 'soil', 'north', 'east', 'south', 'west', 'site_photo', 'other'];
+const HIDDEN_PHOTO = ['participant_signature', 'surveyor_signature', 'signature'];
+
+function sortedPhotos(photos) {
+    return (photos || [])
+        .filter(p => !HIDDEN_PHOTO.includes(p.category) && (!p.mimetype || p.mimetype.startsWith('image')))
+        .sort((a, b) => PHOTO_ORDER.indexOf(a.category || 'other') - PHOTO_ORDER.indexOf(b.category || 'other'));
+}
+
+const FlagBadge = ({ flag, t }) => (
+    <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--sf-warning-bg)] text-[var(--sf-warning)] border border-[var(--sf-warning)]/30 mr-1 mb-1">
+        {t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag] || flag)}
+    </span>
+);
+
+// Dates from Kobo are often full timestamps; the day is enough to compare records.
+const day = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) ? value.slice(0, 10) : value || null);
+
+function koboFormLink(row) {
+    if (!row?.sourceServerUrl || !row?.sourceFormId) return null;
+    try {
+        const base = new URL(row.sourceServerUrl);
+        if (base.protocol !== 'https:') return null;
+        return `${base.origin}/#/forms/${encodeURIComponent(row.sourceFormId)}/data/table`;
+    } catch { return null; }
+}
+
+const BagThumb = ({ row, t }) => {
+    const proxyUrl = useKoboMediaUrls({ id: row.hostSampleId, metadata: row.hostSampleId });
+    const bag = (row.photos || []).find(p => p.category === 'sample');
+    if (!bag) return <span className="text-xs text-sf-muted">{t('fieldCheck.noBagPhoto', 'No bag photo')}</span>;
+    const src = proxyUrl(bag.download_small, bag.download_medium, bag.download_url);
+    return src
+        ? <img src={src} alt={t('fieldCheck.bagPhoto', 'Bag photo')} className="w-16 h-16 object-cover rounded-lg border border-sf-divider" loading="lazy"/>
+        : <span className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-sf-inset text-sf-muted"><Camera size={18}/></span>;
+};
+
+const SidePanel = ({ row, rows, onClose, t }) => {
+    const proxyUrl = useKoboMediaUrls({ id: row.hostSampleId, metadata: row.hostSampleId });
+    const photos = sortedPhotos(row.photos);
+    const norm = value => String(value || '').trim().toUpperCase();
+    const related = rows.filter(other => other.id !== row.id &&
+        ((row.siteId && norm(other.siteId) === norm(row.siteId)) || norm(other.fieldSampleId) === norm(row.fieldSampleId)));
+    const formLink = koboFormLink(row);
+    const field = (label, value) => (
+        <div><dt className="text-[11px] uppercase tracking-wider text-sf-muted">{label}</dt><dd className="text-sm text-sf-text break-words">{value ?? '—'}</dd></div>
+    );
+    return (
+        <aside className="fixed inset-y-0 right-0 w-full max-w-xl bg-sf-surface border-l border-sf-divider shadow-2xl z-40 overflow-y-auto" role="dialog" aria-modal="false"
+            aria-label={t('fieldCheck.panelTitle', 'Field record')} data-testid="field-check-panel">
+            <div className="sticky top-0 bg-sf-surface border-b border-sf-divider p-4 flex items-start justify-between gap-3">
+                <div>
+                    <div className="font-mono font-bold text-lg text-sf-text">{row.fieldSampleId}</div>
+                    <div className="text-sm text-sf-muted flex items-center gap-1"><MapPin size={12}/>{t('fieldCheck.site', { site: row.siteId || '—' }, `Site: ${row.siteId || '—'}`)} · {row.depth}</div>
+                </div>
+                <button onClick={onClose} className="p-2 rounded-lg hover:bg-sf-raised" aria-label={t('common.close', 'Close')}><X size={18}/></button>
+            </div>
+            <div className="p-4 space-y-5">
+                <div>{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</div>
+                {row.hidden && <p className="text-sm text-[var(--sf-warning)]">{t('fieldCheck.hiddenHelp', 'This record has no sample of its own yet: its ID was already used by another record. Check the sticker in the bag photo.')}</p>}
+                {row.suggestedId && <p className="text-sm">{t('fieldCheck.suggested', 'Suggested ID from site and depth:')} <strong className="font-mono">{row.suggestedId}</strong></p>}
+
+                <section>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted mb-2">{t('fieldCheck.photos', 'Photos')}</h3>
+                    {photos.length === 0 && <p className="text-sm text-sf-muted">{t('fieldCheck.noPhotos', 'No photos in this submission.')}</p>}
+                    <div className="grid grid-cols-2 gap-2">
+                        {photos.map((photo, index) => {
+                            const large = index === 0 && photo.category === 'sample';
+                            const src = large
+                                ? proxyUrl(photo.download_large, photo.download_medium, photo.download_url)
+                                : proxyUrl(photo.download_small, photo.download_medium, photo.download_url);
+                            return (
+                                <figure key={`${photo.filename}-${index}`} className={large ? 'col-span-2' : ''}>
+                                    {src
+                                        ? <a href={proxyUrl(photo.download_large, photo.download_url) || src} target="_blank" rel="noreferrer"><img src={src} alt={photo.category} className="w-full rounded-lg border border-sf-divider object-contain bg-sf-inset"/></a>
+                                        : <div className="aspect-video rounded-lg bg-sf-inset flex items-center justify-center text-sf-muted"><Camera size={20}/></div>}
+                                    <figcaption className="text-[11px] text-sf-muted mt-0.5">{t(`fieldCheck.photo.${photo.category}`, photo.category)}</figcaption>
+                                </figure>
+                            );
+                        })}
+                    </div>
+                </section>
+
+                <dl className="grid grid-cols-2 gap-3">
+                    {field(t('fieldCheck.col.depth', 'Depth'), row.depth)}
+                    {field(t('fieldCheck.col.coordinates', 'Coordinates'), row.latitude != null && row.longitude != null ? `${row.latitude.toFixed(5)}, ${row.longitude.toFixed(5)}` : null)}
+                    {field(t('fieldCheck.col.surveyor', 'Surveyor'), row.surveyor)}
+                    {field(t('fieldCheck.col.date', 'Date'), day(row.collectedAt || row.submittedAt))}
+                    {field(t('fieldCheck.kobo', 'Kobo submission'), row.koboId)}
+                    {field(t('fieldCheck.col.status', 'Status'), row.hidden ? t('fieldCheck.hidden', 'No sample yet') : row.sampleStatus)}
+                </dl>
+                <div className="flex flex-wrap gap-3 text-sm">
+                    {formLink && <a href={formLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--sf-blue)] hover:underline"><ExternalLink size={13}/>{t('fieldCheck.openKobo', 'Open the form data in Kobo')}</a>}
+                    <Link to={`/samples/${encodeURIComponent(row.sampleId || row.hostSampleId)}`} className="inline-flex items-center gap-1 text-[var(--sf-blue)] hover:underline">
+                        {row.sampleId ? t('fieldCheck.openSample', 'Open the sample') : t('fieldCheck.openHost', { id: row.hostOriginalId }, `Open sample ${row.hostOriginalId} (holds this record)`)}
+                    </Link>
+                </div>
+
+                {related.length > 0 && (
+                    <section>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted mb-2">{t('fieldCheck.related', 'Other records with the same site or ID')}</h3>
+                        <ul className="space-y-1">
+                            {related.map(other => (
+                                <li key={other.id} className="text-sm flex flex-wrap items-center gap-2">
+                                    <span className="font-mono font-semibold">{other.fieldSampleId}</span>
+                                    <span className="text-sf-muted">{other.siteId} · {other.depth} · {t('fieldCheck.kobo', 'Kobo submission')} {other.koboId}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+            </div>
+        </aside>
+    );
+};
+
+export default function FieldCheck() {
+    const { t } = useLanguage();
+    const { user } = useAuth() || {};
+    const [params, setParams] = useSearchParams();
+    const [projects, setProjects] = useState([]);
+    const projectCode = params.get('project') || '';
+    const [onlyNeedsChecking, setOnlyNeedsChecking] = useState(params.get('all') !== '1');
+    const [flagFilter, setFlagFilter] = useState('');
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [selectedId, setSelectedId] = useState(null);
+    const [reloadKey, setReloadKey] = useState(0);
+
+    useEffect(() => {
+        axios.get('/api/projects').then(res => {
+            const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+            setProjects(list);
+            if (!projectCode && list.length === 1) setParams(prev => { const next = new URLSearchParams(prev); next.set('project', list[0].code); return next; }, { replace: true });
+        }).catch(() => setProjects([]));
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (!projectCode) { setData(null); return undefined; }
+        let cancelled = false;
+        setLoading(true); setError('');
+        const query = { projectCode, ...(['SUPER_ADMIN', 'ADMIN'].includes(user?.role) ? {} : { labId: user?.labId }) };
+        axios.get('/api/kobo/field-check', { params: query })
+            .then(res => { if (!cancelled) setData(res.data); })
+            .catch(err => { if (!cancelled) { setData(null); setError(err.response?.data?.message || t('fieldCheck.loadFailed', 'The field records could not be loaded.')); } })
+            .finally(() => { if (!cancelled) setLoading(false); });
+        return () => { cancelled = true; };
+    }, [projectCode, user?.role, user?.labId, reloadKey, t]);
+
+    const rows = useMemo(() => (data?.rows || []).filter(row =>
+        (!onlyNeedsChecking || row.needsChecking) && (!flagFilter || row.flags.includes(flagFilter))), [data, onlyNeedsChecking, flagFilter]);
+    const groups = useMemo(() => {
+        const map = new Map();
+        for (const row of rows) {
+            const key = row.siteId || t('fieldCheck.noSite', 'No site');
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(row);
+        }
+        return [...map.entries()];
+    }, [rows, t]);
+    const selected = (data?.rows || []).find(row => row.id === selectedId) || null;
+    const summary = data?.summary;
+
+    return (
+        <div className="max-w-7xl mx-auto p-4 md:p-8" data-testid="field-check-page">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+                <div>
+                    <Link to="/reception" className="text-sm text-[var(--sf-blue)] hover:underline">← {t('fieldCheck.backToReception', 'Reception')}</Link>
+                    <h1 className="text-2xl md:text-3xl font-bold text-sf-text">{t('fieldCheck.title', 'Check Kobo records before reception')}</h1>
+                    <p className="text-sm text-sf-muted max-w-3xl">{t('fieldCheck.intro', 'Each row is one bag recorded in Kobo. Rows with a warning have an ID that looks wrong. Compare the ID with the sticker in the bag photo before the bags arrive.')}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    <label className="text-sm">
+                        <span className="sr-only">{t('fieldCheck.project', 'Project')}</span>
+                        <select value={projectCode} onChange={e => setParams(prev => { const next = new URLSearchParams(prev); if (e.target.value) next.set('project', e.target.value); else next.delete('project'); return next; })}
+                            className="rounded-xl border border-sf-border bg-sf-inset px-3 py-2" aria-label={t('fieldCheck.project', 'Project')}>
+                            <option value="">{t('fieldCheck.chooseProject', 'Choose a project')}</option>
+                            {projects.map(project => <option key={project.id} value={project.code}>{project.code}{project.name && project.name !== project.code ? ` · ${project.name}` : ''}</option>)}
+                        </select>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={onlyNeedsChecking} onChange={e => setOnlyNeedsChecking(e.target.checked)}/>
+                        {t('fieldCheck.onlyNeedsChecking', 'Needs checking only')}
+                    </label>
+                    <button onClick={() => setReloadKey(k => k + 1)} className="btn-secondary text-sm inline-flex items-center gap-1" disabled={!projectCode || loading}>
+                        <RefreshCw size={14} className={loading ? 'animate-spin' : ''}/>{t('fieldCheck.refresh', 'Refresh')}
+                    </button>
+                </div>
+            </div>
+
+            {error && <div className="mb-4 p-3 rounded-xl bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] text-sm">{error}</div>}
+            {!projectCode && <p className="text-sf-muted">{t('fieldCheck.pickProject', 'Choose a project to see its Kobo records.')}</p>}
+
+            {summary && (
+                <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label={t('fieldCheck.filterByKind', 'Filter by kind of problem')}>
+                    <button onClick={() => setFlagFilter('')} aria-pressed={!flagFilter}
+                        className={`px-3 py-1.5 rounded-full text-sm border ${!flagFilter ? 'bg-sf-text text-sf-surface border-sf-text' : 'border-sf-divider'}`}>
+                        {t('fieldCheck.needsCheckingCount', { count: summary.needsChecking, total: summary.totalRecords }, `${summary.needsChecking} to check of ${summary.totalRecords}`)}
+                    </button>
+                    {FIELD_CHECK_FLAGS.filter(flag => summary.byFlag?.[flag]).map(flag => (
+                        <button key={flag} onClick={() => setFlagFilter(flagFilter === flag ? '' : flag)} aria-pressed={flagFilter === flag}
+                            className={`px-3 py-1.5 rounded-full text-sm border ${flagFilter === flag ? 'bg-[var(--sf-warning)] text-white border-[var(--sf-warning)]' : 'border-sf-divider'}`}>
+                            {t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag])} ({summary.byFlag[flag]})
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {data && rows.length === 0 && (
+                <div className="p-6 rounded-2xl bg-[var(--sf-success-bg)] text-[var(--sf-success)] flex items-center gap-2"><CheckCircle size={18}/>{t('fieldCheck.allClear', 'Nothing to check. Every Kobo record has a clean ID.')}</div>
+            )}
+
+            {groups.length > 0 && (
+                <div className="overflow-x-auto rounded-2xl border border-sf-divider bg-sf-surface">
+                    <table className="w-full text-sm">
+                        <thead className="bg-sf-inset text-left text-[11px] uppercase tracking-wider text-sf-muted">
+                            <tr>
+                                <th className="px-4 py-3">{t('fieldCheck.col.sampleId', 'Sample ID / site')}</th>
+                                <th className="px-4 py-3">{t('fieldCheck.col.depth', 'Depth')}</th>
+                                <th className="px-4 py-3">{t('fieldCheck.col.problems', 'Problems')}</th>
+                                <th className="px-4 py-3">{t('fieldCheck.col.surveyor', 'Surveyor')}</th>
+                                <th className="px-4 py-3">{t('fieldCheck.col.date', 'Date')}</th>
+                                <th className="px-4 py-3">{t('fieldCheck.col.coordinates', 'Coordinates')}</th>
+                                <th className="px-4 py-3">{t('fieldCheck.bagPhoto', 'Bag photo')}</th>
+                            </tr>
+                        </thead>
+                        {groups.map(([site, siteRows]) => (
+                            <tbody key={site} className="border-t border-sf-divider">
+                                <tr className="bg-sf-canvas"><th colSpan={7} className="px-4 py-2 text-left font-semibold text-sf-text"><MapPin size={12} className="inline mr-1"/>{site}</th></tr>
+                                {siteRows.map(row => (
+                                    <tr key={row.id} onClick={() => setSelectedId(row.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedId(row.id); } }}
+                                        tabIndex={0} className={`cursor-pointer hover:bg-sf-raised ${selectedId === row.id ? 'bg-sf-raised' : ''}`} data-testid="field-check-row">
+                                        <td className="px-4 py-3 align-top">
+                                            <div className="font-mono font-bold text-sf-text">{row.fieldSampleId}</div>
+                                            <div className="text-xs text-sf-muted">{t('fieldCheck.site', { site: row.siteId || '—' }, `Site: ${row.siteId || '—'}`)}</div>
+                                            {row.sameIdCount > 1 && <div className="text-xs font-semibold text-[var(--sf-warning)] flex items-center gap-1"><AlertTriangle size={11}/>{t('fieldCheck.enteredTwice', { count: row.sameIdCount }, `ID entered twice in Kobo (${row.sameIdCount})`)}</div>}
+                                            {row.hidden && <div className="text-xs text-sf-muted">{t('fieldCheck.hidden', 'No sample yet')}</div>}
+                                            {row.suggestedId && <div className="text-xs">{t('fieldCheck.suggestedShort', 'Suggested:')} <span className="font-mono">{row.suggestedId}</span></div>}
+                                        </td>
+                                        <td className="px-4 py-3 align-top">{row.depth}</td>
+                                        <td className="px-4 py-3 align-top">{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</td>
+                                        <td className="px-4 py-3 align-top">{row.surveyor || '—'}</td>
+                                        <td className="px-4 py-3 align-top whitespace-nowrap">{day(row.collectedAt || row.submittedAt) || '—'}</td>
+                                        <td className="px-4 py-3 align-top font-mono text-xs whitespace-nowrap">{row.latitude != null && row.longitude != null ? `${row.latitude.toFixed(4)}, ${row.longitude.toFixed(4)}` : '—'}</td>
+                                        <td className="px-4 py-3 align-top"><BagThumb row={row} t={t}/></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        ))}
+                    </table>
+                </div>
+            )}
+
+            {selected && <SidePanel row={selected} rows={data?.rows || []} onClose={() => setSelectedId(null)} t={t}/>}
+        </div>
+    );
+}

@@ -445,6 +445,9 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                                         ? (sample.originalId || 'PENDING')
                                                         : (sample.labId || sample.siteId || sample.originalId || 'PENDING')}
                                                 </span>
+                                                {sample.status === 'EXPECTED' && sample.siteId && (
+                                                    <span className="text-xs text-sf-text flex items-center gap-1" data-testid="expected-row-site"><MapPin size={10} className="text-sf-muted" />{t('sampleDetail.siteLabel', 'Site:')} <span className="font-mono">{sample.siteId}</span></span>
+                                                )}
                                                 {sample.held && <span className="text-xs font-semibold text-[var(--sf-warning)]">{t('sampleHolds.badge')}</span>}
                                                 <span className="text-xs text-sf-muted flex items-center gap-1">
                                                     {sample.status === 'EXPECTED'

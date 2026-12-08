@@ -31,6 +31,7 @@ const koboRoutes = require('../../routes/koboRoutes');
 const app = express();
 app.use(express.json());
 app.use('/api/kobo', koboRoutes);
+app.use('/api/samples', require('../../middleware/authMiddleware').verifyToken, require('../../routes/sampleRoutes'));
 
 jest.mock('../../services/koboService', () => ({
     fetchSubmissions: jest.fn(),
@@ -90,6 +91,38 @@ describe('#580 field check route and sync report', () => {
         expect(res.body.rows).toHaveLength(2);
         const hidden = res.body.rows.find(row => row.hidden);
         expect(hidden).toMatchObject({ depth: 'D2', fieldSampleId: site + '-T', suggestedId: site + '-S', sampleId: null });
+    });
+
+    test('a record hidden by a repeated ID keeps its own photos, served through the media proxy', async () => {
+        const site1 = 'GHA0190-1-' + SUFFIX, site2 = 'GHA0190-2-' + SUFFIX, id = site1 + '-T';
+        const photo = n => ({ question_xpath: 'group/photo_sample', filename: `bags${n}.jpg`, mimetype: 'image/jpeg',
+            download_url: `https://kf.fixture.test/api/v2/assets/form_${SUFFIX}/data/${n}/attachments/${n}9/` });
+        koboService.fetchSubmissions.mockResolvedValueOnce([
+            { _id: 58101, _uuid: 'u-58101', _submission_time: '2026-12-02T10:00:00', _attachments: [photo(58101)] },
+            { _id: 58102, _uuid: 'u-58102', _submission_time: '2026-12-02T11:00:00', _attachments: [photo(58102)] }
+        ]);
+        koboService.transformSubmission
+            .mockReturnValueOnce([{ original_id: id, depth: 'D1', site_id: site1, lat: 10, lng: -1, collected_at: '2026-12-02', kobo_submission_id: 58101 }])
+            .mockReturnValueOnce([{ original_id: id, depth: 'D1', site_id: site2, lat: 11, lng: -2, collected_at: '2026-12-02', kobo_submission_id: 58102 }]);
+        await koboController._syncLabSubmissions(config, 'TEST_SYNC');
+
+        const res = await request(app).get('/api/kobo/field-check').query({ projectCode: project.code }).set('Authorization', token(reception));
+        const hidden = res.body.rows.find(row => row.hidden && row.siteId === site2);
+        expect(hidden).toMatchObject({ fieldSampleId: id, koboId: '58102', suggestedId: site2 + '-T' });
+        expect(hidden.flags).toEqual(['DUPLICATE_ID', 'ID_SITE_MISMATCH']);
+        expect(hidden.photos.map(p => p.download_url)).toEqual([photo(58102).download_url]);
+
+        const host = await prisma.sample.findUnique({ where: { originalId: id } });
+        const media = await request(app).get(`/api/kobo/media/samples/${host.id}`).set('Authorization', token(reception));
+        expect(media.status).toBe(200);
+        expect(media.body.urls.map(row => row.sourceUrl).sort()).toEqual([photo(58101).download_url, photo(58102).download_url].sort());
+        expect((await request(app).get(`/api/kobo/media/samples/${host.id}`).set('Authorization', token(outsider))).status).toBe(403);
+    });
+
+    test('the expected-sample search at reception shows the site next to the ID', async () => {
+        const res = await request(app).get('/api/samples/expected').query({ q: 'GHA0288-' + SUFFIX, projectId: project.code }).set('Authorization', token(reception));
+        expect(res.status).toBe(200);
+        expect(res.body.find(row => row.originalId === 'GHA0288-' + SUFFIX + '-T')).toMatchObject({ siteId: 'GHA0288-' + SUFFIX });
     });
 
     test('a user from another lab cannot read the project records', async () => {

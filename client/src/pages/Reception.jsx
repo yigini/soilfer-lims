@@ -1490,6 +1490,9 @@ const Reception = () => {
                 <div className="text-center mb-6 md:mb-10">
                     <h1 className="text-2xl md:text-4xl font-bold text-sf-text mb-2">{t('receptionConsole.consoleTitle', 'Reception Console')}</h1>
                     <p className="text-sf-muted">{t('receptionConsole.selectMode', 'Select intake mode or resume a draft')}</p>
+                    <a href="/reception/field-check" className="inline-block mt-2 text-sm font-semibold text-[var(--sf-blue)] hover:underline" data-testid="field-check-link">
+                        {t('fieldCheck.linkFromReception', 'Check Kobo records before the bags arrive →')}
+                    </a>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
@@ -1774,6 +1777,7 @@ const Reception = () => {
                                         >
                                             <div>
                                                 <div className="font-mono font-bold text-sf-text">{sample.originalId}</div>
+                                                {sample.siteId && <div className="text-xs text-sf-text" data-testid="expected-search-site">{t('sampleDetail.siteLabel', 'Site:')} <span className="font-mono">{sample.siteId}</span></div>}
                                                 <div className="text-xs text-sf-muted">
                                                     {sample.projectCode} • {sample.location || sample.country || 'Unknown Location'}
                                                 </div>

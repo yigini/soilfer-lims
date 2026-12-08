@@ -38,7 +38,16 @@ function photosOf(attachments) {
     if (!Array.isArray(attachments)) return [];
     return attachments
         .filter(a => a && typeof a === 'object')
-        .map(a => ({ category: a.category || 'other', filename: text(a.filename) }));
+        .map(a => ({
+            category: a.category || 'other',
+            filename: text(a.filename),
+            mimetype: text(a.mimetype),
+            // Sources only; the browser gets images through the sealed /api/kobo/media proxy.
+            download_url: text(a.download_url),
+            download_small: text(a.download_small || a.download_small_url),
+            download_medium: text(a.download_medium || a.download_medium_url),
+            download_large: text(a.download_large || a.download_large_url)
+        }));
 }
 
 function occurrenceKey(server, form, koboId, depth) {
@@ -60,6 +69,8 @@ function recordsFromSample(sample) {
     const depth = text(meta.depth) || 'D1';
     const primaryKey = occurrenceKey(server, form, meta.kobo_id, depth);
     const base = {
+        sourceServerUrl: text(server),
+        sourceFormId: text(form),
         hostSampleId: sample.id,
         hostOriginalId: sample.originalId,
         sampleStatus: sample.status || null

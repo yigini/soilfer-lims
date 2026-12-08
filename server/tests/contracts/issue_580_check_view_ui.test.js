@@ -1,0 +1,32 @@
+'use strict';
+// #580 step 2: the check view, the site under the sample ID, and field data open for expected samples.
+const fs = require('node:fs'), path = require('node:path');
+const read = file => fs.readFileSync(path.resolve(__dirname, '../../../client/src', file), 'utf8');
+
+describe('#580 check before reception: client wiring', () => {
+    test('the check view has its own reception route and is linked from Reception', () => {
+        expect(read('App.jsx')).toMatch(/path="\/reception\/field-check" element={<RequireAuth permission="RECEIVE_SAMPLE"><FieldCheck \/>/);
+        expect(read("pages/Reception.jsx")).toMatch(/href="\/reception\/field-check"/);
+    });
+
+    test('the check view lists flagged rows by site, with photos through the media proxy and a side panel', () => {
+        const src = read('pages/FieldCheck.jsx');
+        expect(src).toMatch(/\/api\/kobo\/field-check/);
+        expect(src).toMatch(/useKoboMediaUrls\(\{ id: row\.hostSampleId/);
+        expect(src).toMatch(/data-testid="field-check-panel"/);
+        expect(src).not.toMatch(/src=\{(photo|bag)\.download/);
+    });
+
+    test('the site is shown under the sample ID on the sample page, the Samples list and the reception search', () => {
+        expect(read('pages/SampleDetail.jsx')).toMatch(/data-testid="sample-header-site"/);
+        expect(read('components/samples/SamplesTable.jsx')).toMatch(/data-testid="expected-row-site"/);
+        expect(read('pages/Reception.jsx')).toMatch(/data-testid="expected-search-site"/);
+    });
+
+    test('an expected sample opens on Sample & request with the field data shown', () => {
+        const src = read('pages/SampleDetail.jsx');
+        expect(src).toMatch(/sample\.status !== 'EXPECTED'/);
+        expect(src).toMatch(/setActiveTab\('request'\);\s*\n\s*setShowFieldMetadataState\(true\);/);
+        expect(src).toMatch(/localStorage\.setItem\('sampleDetail\.showFieldMetadata'/);
+    });
+});
