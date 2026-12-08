@@ -236,7 +236,8 @@ function checkRecords(records, rules) {
             flags: orderedFlags,
             suggestedId: proposal && norm(proposal) !== norm(record.fieldSampleId) ? proposal : null,
             sameIdCount: idGroup.length,
-            needsChecking: orderedFlags.length > 0 && (record.hidden || record.sampleStatus === 'EXPECTED')
+            // A hidden record is not a sample yet: it always needs a decision, even once its clash is gone.
+            needsChecking: record.hidden || (orderedFlags.length > 0 && ['EXPECTED', 'RECEIVED'].includes(record.sampleStatus))
         };
     });
 }

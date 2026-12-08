@@ -183,4 +183,53 @@ describe('#580 resolving flagged Kobo records', () => {
         expect((await prisma.sample.findUnique({ where: { id: row.sampleId } })).status).toBe('CANCELLED');
         expect((await fieldCheck()).rows.find(r => r.siteId === site(7))).toBeUndefined();
     });
+
+    // Audit 7517922774, blocker 2: both depths entered as -S, reception corrects D1 to -T first.
+    test('correcting a primary ID while its other-depth twin is hidden never gives two rows for one record', async () => {
+        const both = () => [[rec(8, site(8) + '-S', 'D1', site(8)), rec(8, site(8) + '-S', 'D2', site(8))]];
+        await sync([sub(8)], both());
+        const primary = (await fieldCheck()).rows.find(r => r.siteId === site(8) && !r.hidden);
+        expect((await resolve({ recordId: primary.id, action: 'CORRECT_ID', newId: site(8) + '-T', reason: 'Bag photo shows -T' })).status).toBe(200);
+        await sync([sub(8)], both());
+        const rows = (await fieldCheck()).rows.filter(r => r.siteId === site(8));
+        expect(new Set(rows.map(r => r.id)).size).toBe(rows.length);
+        expect(await prisma.sample.findUnique({ where: { originalId: site(8) + '-S' } })).toBeNull();
+        // The twin is still there, hidden, for reception to correct; that then creates its own sample.
+        const twin = rows.find(r => r.hidden);
+        expect(twin).toMatchObject({ depth: 'D2', needsChecking: true });
+        expect((await resolve({ recordId: twin.id, action: 'CORRECT_ID', newId: site(8) + '-S', reason: 'Subsoil bag is -S' })).status).toBe(200);
+        await sync([sub(8)], both());
+        const after = (await fieldCheck()).rows.filter(r => r.siteId === site(8));
+        expect(after.map(r => [r.fieldSampleId, r.hidden]).sort()).toEqual([[site(8) + '-S', false], [site(8) + '-T', false]]);
+    });
+
+    test('resolve refuses a record id that names more than one row', async () => {
+        const check = require('../../services/fieldRecordCheckService');
+        const real = check.checkProject;
+        const spy = jest.spyOn(check, 'checkProject').mockImplementation(async (...args) => {
+            const out = await real(...args);
+            const row = out.rows.find(r => r.siteId === site(8));
+            return { ...out, rows: [...out.rows, { ...row }] };
+        });
+        try {
+            const row = (await fieldCheck()).rows.find(r => r.siteId === site(8));
+            const res = await resolve({ recordId: row.id, action: 'CONFIRM', reason: 'Checked twice' });
+            expect(res.status).toBe(409);
+            expect(res.body.code).toBe('FIELD_RECORD_AMBIGUOUS');
+        } finally { spy.mockRestore(); }
+    });
+
+    // Audit 7517922774, blocker 1: recording arrival first must not lift the block.
+    test('arrival of a flagged bag is refused, and a received bag with flags cannot be accepted', async () => {
+        await sync([sub(12)], [[rec(12, site(12) + '-X', 'D1', site(12))]]);
+        const sample = await prisma.sample.findUnique({ where: { originalId: site(12) + '-X' } });
+        const intake = require('../../services/intakeService');
+        await expect(prisma.$transaction(tx => intake.receiveSample(tx, { sampleId: sample.id, body: {}, user: reception })))
+            .rejects.toMatchObject({ statusCode: 409, code: 'FIELD_RECORD_NEEDS_CHECKING' });
+        // A bag received before the rule was switched on is still gated for acceptance, and shows in the check view.
+        await prisma.sample.update({ where: { id: sample.id }, data: { status: 'RECEIVED' } });
+        const now = await prisma.sample.findUnique({ where: { id: sample.id } });
+        await expect(resolution.assertReceivable(prisma, now)).rejects.toMatchObject({ code: 'FIELD_RECORD_NEEDS_CHECKING' });
+        expect((await fieldCheck()).rows.find(r => r.sampleId === sample.id)).toMatchObject({ needsChecking: true });
+    });
 });

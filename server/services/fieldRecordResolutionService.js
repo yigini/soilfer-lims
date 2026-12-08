@@ -39,6 +39,13 @@ async function resolvedOccurrenceKeys(db) {
     return keys;
 }
 
+/** Occurrence keys of field records held hidden on a sample of the project (not the samples' own records). */
+async function hiddenOccurrenceKeys(db, projectCode) {
+    if (!projectCode) return new Set();
+    const { rows } = await check.checkProject(db, { projectCode });
+    return new Set(rows.filter(r => r.hidden).map(r => r.key));
+}
+
 /** Throws when a sample's own Kobo record still needs checking and the project blocks reception for it. */
 async function assertReceivable(db, sample) {
     const meta = parse(sample?.metadata);
@@ -47,8 +54,10 @@ async function assertReceivable(db, sample) {
     const rules = require('./projectFieldIdService').fieldIdRulesFor(project);
     if (!rules.blockReception) return;
     const result = await check.checkProject(db, { projectCode: sample.projectCode, labId: sample.assignedLab || null, project });
-    const row = result.rows.find(r => r.sampleId === sample.id);
-    if (row?.needsChecking) {
+    // Audit 7517922774: look at the sample's own unconfirmed flags whatever its status, so
+    // recording arrival first (EXPECTED -> RECEIVED) does not lift the block for acceptance.
+    const row = result.rows.find(r => r.sampleId === sample.id && !r.hidden);
+    if (row && row.flags.length > 0) {
         throw fail(409, 'FIELD_RECORD_NEEDS_CHECKING',
             `Sample '${sample.originalId}' has a Kobo record that needs checking (${row.flags.join(', ')}). ` +
             'Resolve it in Reception > Check Kobo records before receiving the bag.');
@@ -112,7 +121,10 @@ async function resolveRecord(prisma, actor, { projectCode, recordId, action, new
 
     return prisma.$transaction(async tx => {
         const { rows } = await check.checkProject(tx, { projectCode: project.code, labId, project });
-        const row = rows.find(r => r.id === recordId);
+        const matches = rows.filter(r => r.id === recordId);
+        // Audit 7517922774: never act on a record id that names more than one row.
+        if (matches.length > 1) throw fail(409, 'FIELD_RECORD_AMBIGUOUS', 'This field record appears more than once. Ask an administrator to review it before changing it.');
+        const row = matches[0];
         if (!row) throw fail(404, 'FIELD_RECORD_NOT_FOUND', 'This field record changed or was already resolved. Refresh the list.');
         const host = await tx.sample.findUnique({ where: { id: row.hostSampleId } });
         if (!host) throw fail(404, 'FIELD_RECORD_NOT_FOUND', 'Refresh the list.');
@@ -220,4 +232,15 @@ async function correctionsCsv(prisma, { projectCode, labId }) {
     return lines.join('\n') + '\n';
 }
 
-module.exports = { ACTIONS, AUDIT_ACTION, resolveRecord, resolvedOccurrenceKeys, assertReceivable, correctionsCsv };
+// Intake paths (arrival only, and arrival + acceptance) share this gate and its 409 shape.
+async function assertIntakeAllowed(db, sample) {
+    try {
+        await assertReceivable(db, sample);
+    } catch (error) {
+        if (error.code !== 'FIELD_RECORD_NEEDS_CHECKING') throw error;
+        const { IntakeError } = require('./intakeErrors');
+        throw new IntakeError(409, { error: 'FIELD_RECORD_NEEDS_CHECKING', code: error.code, message: error.message, checkUrl: '/reception/field-check' });
+    }
+}
+
+module.exports = { ACTIONS, AUDIT_ACTION, resolveRecord, resolvedOccurrenceKeys, hiddenOccurrenceKeys, assertReceivable, assertIntakeAllowed, correctionsCsv };

@@ -100,10 +100,12 @@ describe('#580 Kobo field record check', () => {
         expect(summary.byFlag[FLAGS.NO_BAG_ID]).toBe(1);
     });
 
-    test('received samples keep their flags but are not in "needs checking"', () => {
-        const rows = rowsFor([sample('m', 'GHA0310-1-1C-T', { kobo_id: 30, site_id: 'GHA0301-1-1C', depth: 'D1' }, 'RECEIVED')]);
-        expect(rows[0].flags).toEqual([FLAGS.ID_SITE_MISMATCH]);
-        expect(rows[0].needsChecking).toBe(false);
+    test('accepted samples keep their flags but are not in "needs checking"; received ones still are (audit 7517922774)', () => {
+        const meta = { kobo_id: 30, site_id: 'GHA0301-1-1C', depth: 'D1' };
+        const accepted = rowsFor([sample('m', 'GHA0310-1-1C-T', meta, 'ACCEPTED')]);
+        expect(accepted[0].flags).toEqual([FLAGS.ID_SITE_MISMATCH]);
+        expect(accepted[0].needsChecking).toBe(false);
+        expect(rowsFor([sample('m', 'GHA0310-1-1C-T', meta, 'RECEIVED')])[0].needsChecking).toBe(true);
     });
 
     test('row ids are stable across reads', () => {

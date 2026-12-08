@@ -23,6 +23,8 @@ async function receiveSample(tx, { sampleId, body = {}, user, createDataFactory 
     if (sample) {
         scope.ensureScope(user, sample, { altLabField: 'assignedLab' });
         if (!['EXPECTED', 'COLLECTED', 'DRAFT'].includes(sample.status)) throw new IntakeError(400, { error: `Cannot receive. Sample must be EXPECTED. Current: ${sample.status}` });
+        // #580 step 3 (audit 7517922774): arrival alone is gated too, when the project blocks reception.
+        await require('./fieldRecordResolutionService').assertIntakeAllowed(tx, sample);
     }
     const labId = sample?.assignedLab || user.labId || (scope.hasGlobalAccess(user) ? body.assignedLab : null);
     const lab = labId && await tx.lab.findUnique({ where: { id: labId } });

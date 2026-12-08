@@ -663,6 +663,10 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
     // #580 step 3: field records already resolved in the LIMS (ID corrected, duplicate,
     // cancelled) keep that resolution; a repeated sync of the same submission adds nothing.
     const resolvedFieldRecords = await require('../services/fieldRecordResolutionService').resolvedOccurrenceKeys(prisma);
+    // Audit 7517922774: a record still held hidden on a sample (same ID twice in a submission, or a
+    // conflicting submission) is already known. A re-read must not create a second copy of it as a
+    // new sample once the ID it clashed with is corrected; reception resolves it from the check view.
+    const heldHiddenFieldRecords = await require('../services/fieldRecordResolutionService').hiddenOccurrenceKeys(prisma, projectCode);
 
     submissionsLoop: for (const submission of submissions) {
         // Transform submission to samples (could be 1 or 2 per submission)
@@ -824,6 +828,12 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                 // Same lab & project, EXPECTED status: cross-submission duplicate
                 skippedCount++;
                 crossSubDuplicates.push({ sampleData, existingEntry });
+                continue;
+            }
+
+            if (heldHiddenFieldRecords.has(`${currentConfig.koboServerUrl || ''}:${currentConfig.formId || ''}:${submission._id}:${sampleData.depth || 'D1'}`)) {
+                skippedCount++;
+                skippedReasons.push({ originalId: sampleData.original_id, reason: 'FIELD_RECORD_HELD_FOR_CHECK' });
                 continue;
             }
 

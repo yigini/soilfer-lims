@@ -90,12 +90,7 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
             // #580 step 3: a bag whose Kobo record still needs checking (wrong or repeated ID)
             // is received only after the record is resolved, when the project asks for it.
             if (!body.isDraft && !['REJECT', 'REJECTED'].includes(body.decision)) {
-                try {
-                    await require('./fieldRecordResolutionService').assertReceivable(prisma, sample);
-                } catch (error) {
-                    if (error.code !== 'FIELD_RECORD_NEEDS_CHECKING') throw error;
-                    throw new IntakeError(409, { error: 'FIELD_RECORD_NEEDS_CHECKING', code: error.code, message: error.message, checkUrl: '/reception/field-check' });
-                }
+                await require('./fieldRecordResolutionService').assertIntakeAllowed(prisma, sample);
             }
 
             // Authoritative: Existing sample's persisted project governs admission policy
