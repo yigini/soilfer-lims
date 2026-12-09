@@ -83,6 +83,18 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.23.0',
+        date: 'December 8, 2026',
+        tag: 'Check Kobo records before reception',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'New Reception > Check Kobo records page: one row per Kobo record with ID checks, the bag photo, and the site ID under the sample ID.',
+            'Reception can correct an ID, mark a bag submitted twice or not sampled, or confirm it, with a reason and an audit entry; corrections export as CSV.',
+            'On SoilFER projects, bags with a Kobo record to check cannot be received until it is fixed or confirmed (can be switched off per project).',
+            'The field data card on the sample page is now translated.'
+        ]
+    },
+    {
         version: 'v1.22.0',
         date: 'December 7, 2026',
         tag: 'One-line server install/update scripts and held samples in Samples list',
