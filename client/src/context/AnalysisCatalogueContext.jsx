@@ -11,7 +11,8 @@ export const notifyCatalogueChanged = () => window.dispatchEvent(new Event('anal
 export function AnalysisCatalogueProvider({ children }) {
     const { user } = useAuth();
     const { t } = useLanguage();
-    const scope = user ? `${user.username}:${user.role}:${user.labId || ''}` : '';
+    // No catalogue request while a password change is pending: the server refuses it (#479).
+    const scope = user && !user.mustChangePassword ? `${user.username}:${user.role}:${user.labId || ''}` : '';
     const [loaded, setLoaded] = useState({ scope: '', analyses: [] });
     useEffect(() => {
         if (!scope) return;

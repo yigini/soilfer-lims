@@ -252,23 +252,15 @@ const RequireAuth = ({ children, permission, requiredRole, bare = false }) => {
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
-    // Global intercept for password change
+    // Pending password change: a plain screen with only the form (#479). Every
+    // other API call answers PASSWORD_CHANGE_REQUIRED until the password is
+    // changed, so nothing behind the form may load data (no menu, no page,
+    // no notification or sync polling).
     if (user.mustChangePassword) {
         return (
-            <NotificationProvider>
-                <SyncProvider>
-                    <HelpProvider>
-                        <ForcePasswordChangeModal />
-                        <div className="filter blur-sm pointer-events-none select-none h-screen overflow-hidden">
-                            <Layout>
-                                <React.Suspense fallback={<LazyFallback />}>
-                                    {children}
-                                </React.Suspense>
-                            </Layout>
-                        </div>
-                    </HelpProvider>
-                </SyncProvider>
-            </NotificationProvider>
+            <div className="min-h-screen bg-sf-canvas" data-testid="password-change-screen">
+                <ForcePasswordChangeModal />
+            </div>
         );
     }
 

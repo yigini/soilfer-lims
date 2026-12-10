@@ -16,7 +16,8 @@ export function announceLabModeChange() {
 
 export function LabModeProvider({ children }) {
     const { user } = useAuth();
-    const labId = user?.labId || null;
+    // No mode request while a password change is pending: the server refuses it (#479).
+    const labId = user?.mustChangePassword ? null : (user?.labId || null);
     const [state, setState] = useState(ADVANCED);
     const reload = useCallback(async () => {
         // People who belong to no laboratory (network administrators) always see every module.
