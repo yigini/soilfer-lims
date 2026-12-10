@@ -20,7 +20,7 @@ describe('#479 start-up installers stamp', () => {
         dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lims-479-'));
         dbPath = path.join(dir, 'dev.db');
         const db = new Database(dbPath);
-        db.exec('CREATE TABLE "Sample" (id TEXT PRIMARY KEY); CREATE TABLE "_schema_migrations" (id TEXT PRIMARY KEY, details TEXT);');
+        db.exec('CREATE TABLE "Note" (id TEXT PRIMARY KEY); CREATE TABLE "_schema_migrations" (id TEXT PRIMARY KEY, details TEXT);');
         db.prepare('INSERT INTO "_schema_migrations" (id, details) VALUES (?, ?)').run('a_marker', '{}');
         db.close();
         process.env.LIMS_ENTRYPOINT = ENTRYPOINT;
@@ -46,7 +46,7 @@ describe('#479 start-up installers stamp', () => {
     test('data rows alone do not force a full run', () => {
         stamp.record(dbPath);
         const db = new Database(dbPath);
-        db.prepare('INSERT INTO "Sample" (id) VALUES (?)').run('S-1');
+        db.prepare('INSERT INTO "Note" (id) VALUES (?)').run('N-1');
         db.close();
         expect(stamp.check(dbPath).skip).toBe(true);
     });
@@ -54,7 +54,7 @@ describe('#479 start-up installers stamp', () => {
     test('a schema change runs everything again', () => {
         stamp.record(dbPath);
         const db = new Database(dbPath);
-        db.exec('CREATE INDEX "Sample_extra" ON "Sample"(id)');
+        db.exec('CREATE INDEX "Note_extra" ON "Note"(id)');
         db.close();
         expect(stamp.check(dbPath)).toEqual({ skip: false, reason: 'database schema or markers changed' });
     });
