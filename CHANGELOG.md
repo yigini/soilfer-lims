@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.24.0] - 2026-12-10
+
+### Added
+- #586 (#585): one-step fix for a topsoil/subsoil ID swap in Check Kobo records.
+
+### Changed
+- #586 (#585): Check Kobo records puts ID errors (same ID twice, wrong -T/-S suffix, ID not matching the site) first; a bag missing only its photo no longer blocks reception by default (a project can turn it back on).
+
 ## [1.23.0] - 2026-12-08
 
 ### Added
