@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Camera, CheckCircle, ExternalLink, MapPin, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Camera, CheckCircle, ExternalLink, MapPin, RefreshCw, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import useKoboMediaUrls from '../hooks/useKoboMediaUrls';
@@ -9,14 +9,17 @@ import useKoboMediaUrls from '../hooks/useKoboMediaUrls';
 // #580: check the expected samples that came from Kobo before reception.
 // Every field record (submission x depth) is its own row, hidden duplicates included.
 
-const FIELD_CHECK_FLAGS = ['DUPLICATE_SITE', 'SAME_ID_TOP_SUB', 'DUPLICATE_ID', 'ID_SITE_MISMATCH',
-    'SUFFIX_DEPTH_MISMATCH', 'NO_BAG_ID', 'BAD_ID_FORMAT', 'NO_BAG_PHOTO'];
+// #585: a missing photo is a warning about the evidence; every other flag is an ID error.
+const ID_ERROR_FLAGS = ['DUPLICATE_SITE', 'SAME_ID_TOP_SUB', 'DUPLICATE_ID', 'ID_SITE_MISMATCH',
+    'TOP_SUB_SWAPPED', 'SUFFIX_DEPTH_MISMATCH', 'NO_BAG_ID', 'BAD_ID_FORMAT'];
+const WARNING_FLAGS = ['NO_BAG_PHOTO'];
 
 const FLAG_TEXT = {
     DUPLICATE_SITE: 'Site recorded twice',
     SAME_ID_TOP_SUB: 'Same ID for topsoil and subsoil',
     DUPLICATE_ID: 'ID used in another submission',
     ID_SITE_MISMATCH: 'ID does not match site',
+    TOP_SUB_SWAPPED: 'Topsoil and subsoil swapped',
     SUFFIX_DEPTH_MISMATCH: 'Suffix does not match depth',
     NO_BAG_ID: 'No bag ID (made up by the LIMS)',
     BAD_ID_FORMAT: 'Wrong ID format',
@@ -32,11 +35,53 @@ function sortedPhotos(photos) {
         .sort((a, b) => PHOTO_ORDER.indexOf(a.category || 'other') - PHOTO_ORDER.indexOf(b.category || 'other'));
 }
 
-const FlagBadge = ({ flag, t }) => (
-    <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--sf-warning-bg)] text-[var(--sf-warning)] border border-[var(--sf-warning)]/30 mr-1 mb-1">
-        {t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag] || flag)}
-    </span>
-);
+// An ID error and a warning never look alike: colour, icon and a spoken label tell them apart.
+const FlagBadge = ({ flag, t }) => {
+    const warning = WARNING_FLAGS.includes(flag);
+    return (
+        <span data-kind={warning ? 'warning' : 'id-error'}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border mr-1 mb-1 ${warning
+                ? 'bg-sf-inset text-sf-muted border-sf-divider'
+                : 'bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] border-[var(--sf-danger)]/30'}`}>
+            {!warning && <AlertTriangle size={11} aria-hidden="true"/>}
+            <span className="sr-only">{warning ? t('fieldCheck.kindWarning', 'Warning') : t('fieldCheck.kindId', 'ID error')}: </span>
+            {t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag] || flag)}
+        </span>
+    );
+};
+
+// The characters that differ between two IDs: what they share at the start and at the end is left plain.
+function differingPart(a, b) {
+    const one = String(a || ''), two = String(b || '');
+    const upperOne = one.toUpperCase(), upperTwo = two.toUpperCase();
+    let start = 0;
+    while (start < one.length && start < two.length && upperOne[start] === upperTwo[start]) start++;
+    let end = 0;
+    while (end < one.length - start && end < two.length - start && upperOne[one.length - 1 - end] === upperTwo[two.length - 1 - end]) end++;
+    const cut = text => [text.slice(0, start), text.slice(start, text.length - end), text.slice(text.length - end)];
+    return [cut(one), cut(two)];
+}
+
+// #585: the site ID above the sample ID, with the differing characters marked. Either can be the wrong one.
+const IdDiff = ({ row, t }) => {
+    if (!row.idStem || !row.siteId) return null;
+    const [site, stem] = differingPart(row.siteId, row.idStem);
+    const rest = String(row.fieldSampleId || '').slice(row.idStem.length);
+    const mark = text => (text ? <mark className="rounded px-0.5 bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] font-bold underline">{text}</mark> : null);
+    const line = (label, parts, tail) => (
+        <div className="flex gap-2"><dt className="w-24 shrink-0 text-sf-muted">{label}</dt>
+            <dd className="font-mono break-all">{parts[0]}{mark(parts[1])}{parts[2]}{tail}</dd></div>
+    );
+    return (
+        <div className="mt-1 text-xs" data-testid="field-check-id-diff">
+            <dl>
+                {line(t('fieldCheck.diffSite', 'Site ID'), site, '')}
+                {line(t('fieldCheck.diffSample', 'Sample ID'), stem, rest)}
+            </dl>
+            <p className="text-sf-muted">{t('fieldCheck.diffTitle', 'The site ID and the sample ID do not agree. Either one can be wrong.')}</p>
+        </div>
+    );
+};
 
 // Dates from Kobo are often full timestamps; the day is enough to compare records.
 const day = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) ? value.slice(0, 10) : value || null);
@@ -59,7 +104,10 @@ const BagPhotoMark = ({ row, t }) => (row.photos || []).some(p => p.category ===
 // #580 step 3: resolve the record, always with a reason. Nothing is deleted.
 const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
     const related = rows.filter(other => other.id !== row.id && String(other.fieldSampleId).toUpperCase() === String(row.fieldSampleId).toUpperCase());
-    const [action, setAction] = useState(row.suggestedId ? 'CORRECT_ID' : '');
+    // #585: swapped topsoil and subsoil stickers are fixed together, both records in one step.
+    const partner = row.swapWith ? rows.find(other => other.id === row.swapWith) : null;
+    const canSwap = Boolean(partner && !row.hidden && !partner.hidden);
+    const [action, setAction] = useState(canSwap ? 'SWAP_IDS' : row.suggestedId ? 'CORRECT_ID' : '');
     const [newId, setNewId] = useState(row.suggestedId || '');
     const [reason, setReason] = useState('');
     const [checkedPhoto, setCheckedPhoto] = useState(false);
@@ -68,6 +116,7 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
     const [message, setMessage] = useState('');
     const bag = (row.photos || []).find(p => p.category === 'sample');
     const choices = [
+        ...(canSwap ? [['SWAP_IDS', t('fieldCheck.resolve.swap', 'Swap the IDs of the two bags')]] : []),
         ['CORRECT_ID', t('fieldCheck.resolve.correct', 'Correct the ID to the one on the sticker')],
         ['MARK_DUPLICATE', t('fieldCheck.resolve.duplicate', 'Same bag submitted twice')],
         ['CANCEL', t('fieldCheck.resolve.cancel', 'Not sampled / not arriving')],
@@ -97,6 +146,16 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
                     </label>
                 ))}
             </fieldset>
+            {action === 'SWAP_IDS' && canSwap && (
+                <ul className="text-sm rounded-xl bg-sf-inset px-3 py-2 space-y-0.5" data-testid="field-check-swap-preview">
+                    {[[row, partner], [partner, row]].map(([from, to]) => (
+                        <li key={from.id} className="flex items-center gap-2">
+                            <ArrowLeftRight size={12} aria-hidden="true"/>
+                            {t('fieldCheck.resolve.swapResult', { depth: from.depth, id: to.fieldSampleId }, `${from.depth} becomes ${to.fieldSampleId}`)}
+                        </li>
+                    ))}
+                </ul>
+            )}
             {action === 'CORRECT_ID' && (
                 <label className="block text-sm">{t('fieldCheck.resolve.newId', 'ID on the sticker')}
                     <input value={newId} onChange={e => setNewId(e.target.value)} maxLength={100} required
@@ -135,6 +194,7 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
     const related = rows.filter(other => other.id !== row.id &&
         ((row.siteId && norm(other.siteId) === norm(row.siteId)) || norm(other.fieldSampleId) === norm(row.fieldSampleId)));
     const formLink = koboFormLink(row);
+    const swapPartner = row.swapWith ? rows.find(other => other.id === row.swapWith) || null : null;
     const field = (label, value) => (
         <div><dt className="text-[11px] uppercase tracking-wider text-sf-muted">{label}</dt><dd className="text-sm text-sf-text break-words">{value ?? '—'}</dd></div>
     );
@@ -151,7 +211,11 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
             <div className="p-4 space-y-5">
                 <div>{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</div>
                 {row.hidden && <p className="text-sm text-[var(--sf-warning)]">{t('fieldCheck.hiddenHelp', 'This record has no sample of its own yet: its ID was already used by another record. Check the sticker in the bag photo.')}</p>}
-                {row.suggestedId && <p className="text-sm">{t('fieldCheck.suggested', 'Suggested ID from site and depth:')} <strong className="font-mono">{row.suggestedId}</strong></p>}
+                <IdDiff row={row} t={t}/>
+                {swapPartner && <p className="text-sm" data-testid="field-check-swap-help">{t('fieldCheck.swapHelp',
+                    { top: row.fieldSampleId, topDepth: row.depth, bottom: swapPartner.fieldSampleId, bottomDepth: swapPartner.depth },
+                    `The two bags of this site carry each other's ID: ${row.fieldSampleId} is on ${row.depth} and ${swapPartner.fieldSampleId} is on ${swapPartner.depth}.`)}</p>}
+                {row.suggestedId && !swapPartner && <p className="text-sm">{t('fieldCheck.suggested', 'Suggested ID from site and depth:')} <strong className="font-mono">{row.suggestedId}</strong></p>}
                 {row.correctedFrom && <p className="text-sm text-sf-muted">{t('fieldCheck.correctedFrom', { id: row.correctedFrom }, `Corrected from ${row.correctedFrom}`)}</p>}
 
                 <section>
@@ -253,8 +317,13 @@ export default function FieldCheck() {
         return () => { cancelled = true; };
     }, [projectCode, labId, needsLabPicker, reloadKey, t]);
 
-    const rows = useMemo(() => (data?.rows || []).filter(row =>
-        (!onlyNeedsChecking || row.needsChecking) && (!flagFilter || row.flags.includes(flagFilter))), [data, onlyNeedsChecking, flagFilter]);
+    // The server lists records with an ID error first. Picking a warning (no bag photo) shows every open
+    // record that has it, also the ones that do not need checking.
+    const rows = useMemo(() => (data?.rows || []).filter(row => {
+        if (flagFilter && !row.flags.includes(flagFilter)) return false;
+        if (!onlyNeedsChecking || row.needsChecking) return true;
+        return WARNING_FLAGS.includes(flagFilter) && ['EXPECTED', 'RECEIVED'].includes(row.sampleStatus);
+    }), [data, onlyNeedsChecking, flagFilter]);
     const groups = useMemo(() => {
         const map = new Map();
         for (const row of rows) {
@@ -273,7 +342,7 @@ export default function FieldCheck() {
                 <div>
                     <Link to="/reception" className="text-sm text-[var(--sf-blue)] hover:underline">← {t('fieldCheck.backToReception', 'Reception')}</Link>
                     <h1 className="text-2xl md:text-3xl font-bold text-sf-text">{t('fieldCheck.title', 'Check Kobo records before reception')}</h1>
-                    <p className="text-sm text-sf-muted max-w-3xl">{t('fieldCheck.intro', 'Each row is one bag recorded in Kobo. Rows with a warning have an ID that looks wrong. Compare the ID with the sticker in the bag photo before the bags arrive.')}</p>
+                    <p className="text-sm text-sf-muted max-w-3xl">{t('fieldCheck.intro', 'Each row is one bag recorded in Kobo. Rows with an ID error come first: compare the ID with the sticker in the bag photo before the bags arrive. A missing bag photo is only a warning.')}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                     <label className="text-sm">
@@ -317,22 +386,35 @@ export default function FieldCheck() {
             {projectCode && needsLabPicker && !labId && <p className="text-sf-muted">{t('fieldCheck.pickLab', 'Choose the laboratory whose Kobo records you want to check.')}</p>}
 
             {summary && (
-                <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label={t('fieldCheck.filterByKind', 'Filter by kind of problem')}>
-                    <button onClick={() => setFlagFilter('')} aria-pressed={!flagFilter}
-                        className={`px-3 py-1.5 rounded-full text-sm border ${!flagFilter ? 'bg-sf-text text-sf-surface border-sf-text' : 'border-sf-divider'}`}>
-                        {t('fieldCheck.needsCheckingCount', { count: summary.needsChecking, total: summary.totalRecords }, `${summary.needsChecking} to check of ${summary.totalRecords}`)}
-                    </button>
-                    {FIELD_CHECK_FLAGS.filter(flag => summary.byFlag?.[flag]).map(flag => (
-                        <button key={flag} onClick={() => setFlagFilter(flagFilter === flag ? '' : flag)} aria-pressed={flagFilter === flag}
-                            className={`px-3 py-1.5 rounded-full text-sm border ${flagFilter === flag ? 'bg-[var(--sf-warning)] text-white border-[var(--sf-warning)]' : 'border-sf-divider'}`}>
-                            {t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag])} ({summary.byFlag[flag]})
+                <div className="mb-5 space-y-2" data-testid="field-check-summary">
+                    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('fieldCheck.filterByKind', 'Filter by kind of problem')}>
+                        <button onClick={() => setFlagFilter('')} aria-pressed={!flagFilter}
+                            className={`px-3 py-1.5 rounded-full text-sm border ${!flagFilter ? 'bg-sf-text text-sf-surface border-sf-text' : 'border-sf-divider'}`}>
+                            {t('fieldCheck.needsCheckingCount', { count: summary.needsChecking, total: summary.totalRecords }, `${summary.needsChecking} to check of ${summary.totalRecords}`)}
                         </button>
+                        <span className="text-sm font-semibold text-[var(--sf-danger)]" data-testid="field-check-id-error-count">
+                            {t('fieldCheck.idErrorCount', { count: summary.idErrorRecords ?? 0, total: summary.totalRecords }, `${summary.idErrorRecords ?? 0} with an ID error, of ${summary.totalRecords}`)}
+                        </span>
+                    </div>
+                    {[[ID_ERROR_FLAGS, t('fieldCheck.idErrors', 'ID errors'), 'bg-[var(--sf-danger)] text-white border-[var(--sf-danger)]'],
+                        [WARNING_FLAGS, t('fieldCheck.photoWarnings', 'Warnings'), 'bg-sf-muted text-sf-surface border-sf-muted']].map(([flags, label, pressed]) => (
+                        flags.some(flag => summary.byFlag?.[flag]) && (
+                            <div key={label} className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-sf-muted w-24">{label}</span>
+                                {flags.filter(flag => summary.byFlag?.[flag]).map(flag => (
+                                    <button key={flag} onClick={() => setFlagFilter(flagFilter === flag ? '' : flag)} aria-pressed={flagFilter === flag}
+                                        className={`px-3 py-1.5 rounded-full text-sm border ${flagFilter === flag ? pressed : 'border-sf-divider'}`}>
+                                        {t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag])} ({summary.byFlag[flag]})
+                                    </button>
+                                ))}
+                            </div>
+                        )
                     ))}
                 </div>
             )}
 
             {data && rows.length === 0 && (
-                <div className="p-6 rounded-2xl bg-[var(--sf-success-bg)] text-[var(--sf-success)] flex items-center gap-2"><CheckCircle size={18}/>{t('fieldCheck.allClear', 'Nothing to check. Every Kobo record has a clean ID.')}</div>
+                <div className="p-6 rounded-2xl bg-[var(--sf-success-bg)] text-[var(--sf-success)] flex items-center gap-2"><CheckCircle size={18}/>{t('fieldCheck.allClear', 'Nothing to check. No Kobo record has an ID error.')}</div>
             )}
 
             {groups.length > 0 && (
@@ -357,10 +439,12 @@ export default function FieldCheck() {
                                         tabIndex={0} className={`cursor-pointer hover:bg-sf-raised ${selectedId === row.id ? 'bg-sf-raised' : ''}`} data-testid="field-check-row">
                                         <td className="px-4 py-3 align-top">
                                             <div className="font-mono font-bold text-sf-text">{row.fieldSampleId}</div>
-                                            <div className="text-xs text-sf-muted">{t('fieldCheck.site', { site: row.siteId || '—' }, `Site: ${row.siteId || '—'}`)}</div>
+                                            {row.idStem
+                                                ? <IdDiff row={row} t={t}/>
+                                                : <div className="text-xs text-sf-muted">{t('fieldCheck.site', { site: row.siteId || '—' }, `Site: ${row.siteId || '—'}`)}</div>}
                                             {row.sameIdCount > 1 && <div className="text-xs font-semibold text-[var(--sf-warning)] flex items-center gap-1"><AlertTriangle size={11}/>{t('fieldCheck.enteredTwice', { count: row.sameIdCount }, `ID entered twice in Kobo (${row.sameIdCount})`)}</div>}
                                             {row.hidden && <div className="text-xs text-sf-muted">{t('fieldCheck.hidden', 'No sample yet')}</div>}
-                                            {row.suggestedId && <div className="text-xs">{t('fieldCheck.suggestedShort', 'Suggested:')} <span className="font-mono">{row.suggestedId}</span></div>}
+                                            {row.suggestedId && !row.swapWith && <div className="text-xs">{t('fieldCheck.suggestedShort', 'Suggested:')} <span className="font-mono">{row.suggestedId}</span></div>}
                                             {row.correctedFrom && <div className="text-xs text-sf-muted">{t('fieldCheck.correctedFrom', { id: row.correctedFrom }, `Corrected from ${row.correctedFrom}`)}</div>}
                                         </td>
                                         <td className="px-4 py-3 align-top">{row.depth}</td>

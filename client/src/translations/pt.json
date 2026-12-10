@@ -2408,7 +2408,8 @@
       "suffix": "{layer} termina em",
       "sitePrefix": "O ID da amostra começa pelo código do local",
       "bagPhoto": "Cada local tem uma foto dos sacos de amostra",
-      "pattern": "Padrão (opcional, para utilizadores avançados)"
+      "pattern": "Padrão (opcional, para utilizadores avançados)",
+      "photoBlocksReception": "A falta da foto dos sacos, por si só, impede a receção (caso contrário é só um aviso)"
     },
     "layerDepths": {
       "title": "Profundidade de amostragem das camadas Kobo (cm)",
@@ -6790,14 +6791,17 @@
       "photoChecked": "Verifiquei a etiqueta na foto dos sacos",
       "failed": "Não foi possível guardar o registo. Atualize e tente de novo.",
       "saving": "A guardar…",
-      "save": "Guardar"
+      "save": "Guardar",
+      "swap": "Trocar os ID dos dois sacos",
+      "swapResult": "{depth} passa a {id}",
+      "swapOther": "O outro saco do par"
     },
     "bagPhotoYes": "Sim, abrir a linha",
     "lab": "Laboratório",
     "chooseLab": "Escolher um laboratório",
     "pickLab": "Escolha o laboratório cujos registos do Kobo quer verificar.",
     "title": "Verificar registos do Kobo antes da receção",
-    "intro": "Cada linha é um saco registado no Kobo. As linhas com aviso têm um ID que parece errado. Compare o ID com a etiqueta na foto dos sacos antes de os sacos chegarem.",
+    "intro": "Cada linha é um saco registado no Kobo. As linhas com um erro de ID aparecem primeiro: compare o ID com a etiqueta na foto dos sacos antes de os sacos chegarem. A falta da foto dos sacos é só um aviso.",
     "linkFromReception": "Verificar registos do Kobo antes de os sacos chegarem →",
     "backToReception": "Receção",
     "project": "Projeto",
@@ -6808,7 +6812,7 @@
     "loadFailed": "Não foi possível carregar os registos de campo.",
     "filterByKind": "Filtrar por tipo de problema",
     "needsCheckingCount": "{count} a verificar de {total}",
-    "allClear": "Nada a verificar. Todos os registos do Kobo têm um ID correto.",
+    "allClear": "Nada a verificar. Nenhum registo do Kobo tem erro de ID.",
     "noSite": "Sem local",
     "site": "Local: {site}",
     "enteredTwice": "ID introduzido duas vezes no Kobo ({count})",
@@ -6843,7 +6847,8 @@
       "SUFFIX_DEPTH_MISMATCH": "O sufixo não corresponde à profundidade",
       "NO_BAG_ID": "Sem ID do saco (criado pelo LIMS)",
       "BAD_ID_FORMAT": "Formato de ID errado",
-      "NO_BAG_PHOTO": "Sem foto dos sacos"
+      "NO_BAG_PHOTO": "Sem foto dos sacos",
+      "TOP_SUB_SWAPPED": "Superfície e subsolo trocados"
     },
     "photo": {
       "sample": "Sacos de amostra",
@@ -6854,6 +6859,15 @@
       "west": "Oeste",
       "site_photo": "Local",
       "other": "Outra"
-    }
+    },
+    "idErrorCount": "{count} com erro de ID, de {total}",
+    "idErrors": "Erros de ID",
+    "photoWarnings": "Avisos",
+    "kindId": "Erro de ID",
+    "kindWarning": "Aviso",
+    "diffTitle": "O ID do local e o ID da amostra não coincidem. Qualquer um dos dois pode estar errado.",
+    "diffSite": "ID do local",
+    "diffSample": "ID da amostra",
+    "swapHelp": "Os dois sacos deste local têm o ID um do outro: {top} está em {topDepth} e {bottom} está em {bottomDepth}."
   }
 }

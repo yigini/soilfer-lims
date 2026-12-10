@@ -2408,7 +2408,8 @@
       "suffix": "{layer} termina en",
       "sitePrefix": "El ID de muestra empieza por el código del sitio",
       "bagPhoto": "Cada sitio tiene una foto de las bolsas de muestra",
-      "pattern": "Patrón (opcional, para usuarios avanzados)"
+      "pattern": "Patrón (opcional, para usuarios avanzados)",
+      "photoBlocksReception": "La falta de la foto de las bolsas, por sí sola, impide la recepción (si no, es solo un aviso)"
     },
     "layerDepths": {
       "title": "Profundidad de muestreo de las capas Kobo (cm)",
@@ -6790,14 +6791,17 @@
       "photoChecked": "Revisé la etiqueta en la foto de las bolsas",
       "failed": "No se pudo guardar el registro. Actualice e intente de nuevo.",
       "saving": "Guardando…",
-      "save": "Guardar"
+      "save": "Guardar",
+      "swap": "Intercambiar los ID de las dos bolsas",
+      "swapResult": "{depth} pasa a ser {id}",
+      "swapOther": "La otra bolsa del par"
     },
     "bagPhotoYes": "Sí, abrir la fila",
     "lab": "Laboratorio",
     "chooseLab": "Elegir un laboratorio",
     "pickLab": "Elija el laboratorio cuyos registros de Kobo quiere revisar.",
     "title": "Revisar registros de Kobo antes de la recepción",
-    "intro": "Cada fila es una bolsa registrada en Kobo. Las filas con aviso tienen un ID que parece incorrecto. Compare el ID con la etiqueta en la foto de las bolsas antes de que lleguen.",
+    "intro": "Cada fila es una bolsa registrada en Kobo. Las filas con un error de ID aparecen primero: compare el ID con la etiqueta en la foto de las bolsas antes de que lleguen. La falta de la foto de las bolsas es solo un aviso.",
     "linkFromReception": "Revisar registros de Kobo antes de que lleguen las bolsas →",
     "backToReception": "Recepción",
     "project": "Proyecto",
@@ -6808,7 +6812,7 @@
     "loadFailed": "No se pudieron cargar los registros de campo.",
     "filterByKind": "Filtrar por tipo de problema",
     "needsCheckingCount": "{count} por revisar de {total}",
-    "allClear": "Nada que revisar. Todos los registros de Kobo tienen un ID correcto.",
+    "allClear": "Nada que revisar. Ningún registro de Kobo tiene un error de ID.",
     "noSite": "Sin sitio",
     "site": "Sitio: {site}",
     "enteredTwice": "ID ingresado dos veces en Kobo ({count})",
@@ -6843,7 +6847,8 @@
       "SUFFIX_DEPTH_MISMATCH": "El sufijo no coincide con la profundidad",
       "NO_BAG_ID": "Sin ID de bolsa (creado por el LIMS)",
       "BAD_ID_FORMAT": "Formato de ID incorrecto",
-      "NO_BAG_PHOTO": "Sin foto de las bolsas"
+      "NO_BAG_PHOTO": "Sin foto de las bolsas",
+      "TOP_SUB_SWAPPED": "Suelo superficial y subsuelo intercambiados"
     },
     "photo": {
       "sample": "Bolsas de muestra",
@@ -6854,6 +6859,15 @@
       "west": "Oeste",
       "site_photo": "Sitio",
       "other": "Otra"
-    }
+    },
+    "idErrorCount": "{count} con error de ID, de {total}",
+    "idErrors": "Errores de ID",
+    "photoWarnings": "Avisos",
+    "kindId": "Error de ID",
+    "kindWarning": "Aviso",
+    "diffTitle": "El ID del sitio y el ID de la muestra no coinciden. Cualquiera de los dos puede estar mal.",
+    "diffSite": "ID del sitio",
+    "diffSample": "ID de la muestra",
+    "swapHelp": "Las dos bolsas de este sitio llevan el ID de la otra: {top} está en {topDepth} y {bottom} está en {bottomDepth}."
   }
 }

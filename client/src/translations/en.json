@@ -2408,7 +2408,8 @@
       "suffix": "{layer} ends with",
       "sitePrefix": "The sample ID starts with the site code",
       "bagPhoto": "Each site has a photo of the sample bags",
-      "pattern": "Pattern (optional, for advanced users)"
+      "pattern": "Pattern (optional, for advanced users)",
+      "photoBlocksReception": "A missing bag photo alone stops reception (otherwise it is only a warning)"
     },
     "layerDepths": {
       "title": "Sampling depth for Kobo layers (cm)",
@@ -6790,14 +6791,17 @@
       "photoChecked": "I checked the sticker in the bag photo",
       "failed": "The record could not be saved. Refresh and try again.",
       "saving": "Saving…",
-      "save": "Save"
+      "save": "Save",
+      "swap": "Swap the IDs of the two bags",
+      "swapResult": "{depth} becomes {id}",
+      "swapOther": "The other bag of the pair"
     },
     "bagPhotoYes": "Yes, open the row",
     "lab": "Laboratory",
     "chooseLab": "Choose a laboratory",
     "pickLab": "Choose the laboratory whose Kobo records you want to check.",
     "title": "Check Kobo records before reception",
-    "intro": "Each row is one bag recorded in Kobo. Rows with a warning have an ID that looks wrong. Compare the ID with the sticker in the bag photo before the bags arrive.",
+    "intro": "Each row is one bag recorded in Kobo. Rows with an ID error come first: compare the ID with the sticker in the bag photo before the bags arrive. A missing bag photo is only a warning.",
     "linkFromReception": "Check Kobo records before the bags arrive →",
     "backToReception": "Reception",
     "project": "Project",
@@ -6808,7 +6812,7 @@
     "loadFailed": "The field records could not be loaded.",
     "filterByKind": "Filter by kind of problem",
     "needsCheckingCount": "{count} to check of {total}",
-    "allClear": "Nothing to check. Every Kobo record has a clean ID.",
+    "allClear": "Nothing to check. No Kobo record has an ID error.",
     "noSite": "No site",
     "site": "Site: {site}",
     "enteredTwice": "ID entered twice in Kobo ({count})",
@@ -6843,7 +6847,8 @@
       "SUFFIX_DEPTH_MISMATCH": "Suffix does not match depth",
       "NO_BAG_ID": "No bag ID (made up by the LIMS)",
       "BAD_ID_FORMAT": "Wrong ID format",
-      "NO_BAG_PHOTO": "No bag photo"
+      "NO_BAG_PHOTO": "No bag photo",
+      "TOP_SUB_SWAPPED": "Topsoil and subsoil swapped"
     },
     "photo": {
       "sample": "Sample bags",
@@ -6854,6 +6859,15 @@
       "west": "West",
       "site_photo": "Site",
       "other": "Other"
-    }
+    },
+    "idErrorCount": "{count} with an ID error, of {total}",
+    "idErrors": "ID errors",
+    "photoWarnings": "Warnings",
+    "kindId": "ID error",
+    "kindWarning": "Warning",
+    "diffTitle": "The site ID and the sample ID do not agree. Either one can be wrong.",
+    "diffSite": "Site ID",
+    "diffSample": "Sample ID",
+    "swapHelp": "The two bags of this site carry each other's ID: {top} is on {topDepth} and {bottom} is on {bottomDepth}."
   }
 }
