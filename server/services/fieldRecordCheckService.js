@@ -244,12 +244,17 @@ function checkRecords(records, rules) {
     const byRecord = new Map(checked.map(entry => [entry.record, entry]));
     const swappedLayer = entry => (!entry.madeUp && entry.info.configured && entry.info.matchedLayer
         && entry.info.matchedLayer !== norm(entry.record.depth) ? entry.info.matchedLayer : null);
+    // A person can confirm one side as a false alarm. "Swapped" and "suffix does not match depth" are the
+    // same finding there, and the pairing is decided once for both sides: when either side is confirmed,
+    // there is no pair to swap and the other side keeps its plain suffix flag (audit 7577715725).
+    const SWAP_KIN = [FLAGS.SUFFIX_DEPTH_MISMATCH, FLAGS.TOP_SUB_SWAPPED];
+    const suffixConfirmed = entry => (entry.record.confirmedFlags || []).some(flag => SWAP_KIN.includes(flag));
     for (const entry of checked) {
         const layer = swappedLayer(entry);
         if (!layer) continue;
         const partners = entry.subGroup.map(other => byRecord.get(other)).filter(other => other && other !== entry
             && norm(other.record.depth) === layer && swappedLayer(other) === norm(entry.record.depth) && other.info.stem === entry.info.stem);
-        if (partners.length !== 1) continue;
+        if (partners.length !== 1 || suffixConfirmed(entry) || suffixConfirmed(partners[0])) continue;
         entry.swapWith = partners[0].record.id;
         entry.flags.delete(FLAGS.SUFFIX_DEPTH_MISMATCH);
         entry.flags.add(FLAGS.TOP_SUB_SWAPPED);
@@ -260,7 +265,7 @@ function checkRecords(records, rules) {
         const proposal = record.siteId && suffix ? `${record.siteId}${suffix}` : null;
         // Flags a person confirmed as a false alarm stay recorded but no longer need checking.
         const confirmed = new Set(record.confirmedFlags || []);
-        if (confirmed.has(FLAGS.SUFFIX_DEPTH_MISMATCH)) confirmed.add(FLAGS.TOP_SUB_SWAPPED);
+        if (SWAP_KIN.some(flag => confirmed.has(flag))) SWAP_KIN.forEach(flag => confirmed.add(flag));
         const orderedFlags = FLAG_ORDER.filter(flag => flags.has(flag) && !confirmed.has(flag));
         const idFlags = orderedFlags.filter(flag => !EVIDENCE_FLAGS.includes(flag));
         const evidenceFlags = orderedFlags.filter(flag => EVIDENCE_FLAGS.includes(flag));

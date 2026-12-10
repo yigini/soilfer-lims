@@ -107,6 +107,22 @@ describe('#585 ID errors stand apart from photo warnings (pure checks)', () => {
         ]);
         expect(rows.map(r => [r.flags, r.swapWith, r.needsChecking])).toEqual([[[], null, false], [[], null, false]]);
     });
+    // Audit 7577715725: the pairing is decided once for both sides.
+    test('when one side of a swapped pair is confirmed, the other is a plain suffix mismatch, never a one-sided swap', () => {
+        const photo = { attachments: [{ category: 'sample' }] };
+        for (const flag of [FLAGS.SUFFIX_DEPTH_MISMATCH, FLAGS.TOP_SUB_SWAPPED]) {
+            for (const confirmedSide of ['a', 'b']) {
+                const meta = id => ({ kobo_id: 5, site_id: 'GHA0454-3-1F', ...photo, ...(id === confirmedSide && { fieldCheckConfirmed: { flags: [flag] } }) });
+                const rows = rowsFor([
+                    stored('a', 'GHA0454-3-1F-S', { ...meta('a'), depth: 'D1' }),
+                    stored('b', 'GHA0454-3-1F-T', { ...meta('b'), depth: 'D2' })
+                ]);
+                const done = rows.find(r => r.sampleId === confirmedSide), open = rows.find(r => r.sampleId !== confirmedSide);
+                expect(done).toMatchObject({ flags: [], swapWith: null, needsChecking: false });
+                expect(open).toMatchObject({ flags: [FLAGS.SUFFIX_DEPTH_MISMATCH], swapWith: null, needsChecking: true });
+            }
+        }
+    });
 });
 
 describe('#585 swapped pair and photo setting (database)', () => {
@@ -216,5 +232,20 @@ describe('#585 swapped pair and photo setting (database)', () => {
         expect(await prisma.sample.count({ where: { projectCode: project.code } })).toBe(count);
         const rows = (await fieldCheck()).rows.filter(r => r.siteId === site(2));
         expect(rows.map(r => [r.depth, r.fieldSampleId, r.hidden]).sort()).toEqual([['D1', site(2) + '-T', false], ['D2', site(2) + '-S', false]]);
+    });
+    // Audit 7577715725: after one side is confirmed, the other can still be resolved and received.
+    test('confirming one side of a swapped pair leaves the other resolvable, not stuck on a refused swap', async () => {
+        await sync([sub(5)], [[rec(5, site(5) + '-S', 'D1', site(5)), rec(5, site(5) + '-T', 'D2', site(5))]]);
+        let rows = (await fieldCheck()).rows.filter(r => r.siteId === site(5));
+        const top = rows.find(r => r.depth === 'D1'), bottom = rows.find(r => r.depth === 'D2');
+        expect([top.swapWith, bottom.swapWith]).toEqual([bottom.id, top.id]);
+        expect((await resolve({ recordId: top.id, action: 'CONFIRM', reason: 'Agreed exception for this bag' })).status).toBe(200);
+        rows = (await fieldCheck()).rows.filter(r => r.siteId === site(5));
+        expect(rows.find(r => r.depth === 'D1')).toMatchObject({ idFlags: [], swapWith: null, needsChecking: false });
+        expect(rows.find(r => r.depth === 'D2')).toMatchObject({ idFlags: ['SUFFIX_DEPTH_MISMATCH'], swapWith: null, needsChecking: true });
+        const sample = await prisma.sample.findUnique({ where: { id: bottom.sampleId } });
+        await expect(resolution.assertReceivable(prisma, sample)).rejects.toMatchObject({ code: 'FIELD_RECORD_NEEDS_CHECKING' });
+        expect((await resolve({ recordId: bottom.id, action: 'CONFIRM', reason: 'Agreed exception for this bag too' })).status).toBe(200);
+        await expect(resolution.assertReceivable(prisma, sample)).resolves.toBeUndefined();
     });
 });
