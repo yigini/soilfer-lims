@@ -1827,6 +1827,7 @@ exports.getFieldCheck = async (req, res) => {
 /**
  * POST /api/kobo/field-check/resolve  { projectCode, recordId, action, newId?, reason, photo?, duplicateOf? }
  * #580 step 3: correct the ID, mark a duplicate submission, cancel, or confirm a flagged record.
+ * #585: action SWAP_IDS corrects a swapped topsoil/subsoil pair together.
  */
 exports.resolveFieldRecord = async (req, res) => {
     try {

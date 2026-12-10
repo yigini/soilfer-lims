@@ -2408,7 +2408,8 @@
       "suffix": "{layer} se termine par",
       "sitePrefix": "L'identifiant commence par le code du site",
       "bagPhoto": "Chaque site a une photo des sacs d'échantillons",
-      "pattern": "Modèle (facultatif, pour utilisateurs avancés)"
+      "pattern": "Modèle (facultatif, pour utilisateurs avancés)",
+      "photoBlocksReception": "Une photo des sacs manquante suffit à bloquer la réception (sinon ce n'est qu'un avertissement)"
     },
     "layerDepths": {
       "title": "Profondeur d’échantillonnage des couches Kobo (cm)",
@@ -6790,14 +6791,17 @@
       "photoChecked": "J'ai vérifié l'étiquette sur la photo des sacs",
       "failed": "La fiche n'a pas pu être enregistrée. Actualisez et réessayez.",
       "saving": "Enregistrement…",
-      "save": "Enregistrer"
+      "save": "Enregistrer",
+      "swap": "Échanger les identifiants des deux sacs",
+      "swapResult": "{depth} devient {id}",
+      "swapOther": "L'autre sac de la paire"
     },
     "bagPhotoYes": "Oui, ouvrir la ligne",
     "lab": "Laboratoire",
     "chooseLab": "Choisir un laboratoire",
     "pickLab": "Choisissez le laboratoire dont vous voulez vérifier les fiches Kobo.",
     "title": "Vérifier les fiches Kobo avant la réception",
-    "intro": "Chaque ligne est un sac saisi dans Kobo. Les lignes avec un avertissement ont un identifiant qui semble faux. Comparez l'identifiant avec l'étiquette sur la photo des sacs avant leur arrivée.",
+    "intro": "Chaque ligne est un sac saisi dans Kobo. Les lignes avec une erreur d'identifiant viennent en premier : comparez l'identifiant avec l'étiquette sur la photo des sacs avant leur arrivée. Une photo des sacs manquante n'est qu'un avertissement.",
     "linkFromReception": "Vérifier les fiches Kobo avant l'arrivée des sacs →",
     "backToReception": "Réception",
     "project": "Projet",
@@ -6808,7 +6812,7 @@
     "loadFailed": "Les fiches de terrain n'ont pas pu être chargées.",
     "filterByKind": "Filtrer par type de problème",
     "needsCheckingCount": "{count} à vérifier sur {total}",
-    "allClear": "Rien à vérifier. Chaque fiche Kobo a un identifiant correct.",
+    "allClear": "Rien à vérifier. Aucune fiche Kobo n'a d'erreur d'identifiant.",
     "noSite": "Sans site",
     "site": "Site : {site}",
     "enteredTwice": "Identifiant saisi deux fois dans Kobo ({count})",
@@ -6843,7 +6847,8 @@
       "SUFFIX_DEPTH_MISMATCH": "Le suffixe ne correspond pas à la profondeur",
       "NO_BAG_ID": "Pas d'identifiant de sac (créé par le LIMS)",
       "BAD_ID_FORMAT": "Format d'identifiant incorrect",
-      "NO_BAG_PHOTO": "Pas de photo des sacs"
+      "NO_BAG_PHOTO": "Pas de photo des sacs",
+      "TOP_SUB_SWAPPED": "Surface et profondeur inversées"
     },
     "photo": {
       "sample": "Sacs d'échantillons",
@@ -6854,6 +6859,15 @@
       "west": "Ouest",
       "site_photo": "Site",
       "other": "Autre"
-    }
+    },
+    "idErrorCount": "{count} avec une erreur d'identifiant, sur {total}",
+    "idErrors": "Erreurs d'identifiant",
+    "photoWarnings": "Avertissements",
+    "kindId": "Erreur d'identifiant",
+    "kindWarning": "Avertissement",
+    "diffTitle": "L'identifiant du site et celui de l'échantillon ne concordent pas. L'un ou l'autre peut être faux.",
+    "diffSite": "Identifiant du site",
+    "diffSample": "Identifiant de l'échantillon",
+    "swapHelp": "Les deux sacs de ce site portent l'identifiant l'un de l'autre : {top} est sur {topDepth} et {bottom} est sur {bottomDepth}."
   }
 }

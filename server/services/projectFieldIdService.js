@@ -2,7 +2,8 @@
 
 // #580: per-project rules for the sample IDs that field teams enter in Kobo.
 // Stored in Project.policyConfig as
-//   { sample: { fieldIds: { suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix, pattern, requireBagPhoto } } }
+//   { sample: { fieldIds: { suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix, pattern, requireBagPhoto,
+//                           blockReception, photoBlocksReception } } }
 // Nothing here is hard-coded for one lab: a project without saved rules takes the
 // defaults of its template (SoilFER projects: <site>-T for D1, <site>-S for D2).
 
@@ -27,8 +28,10 @@ function parse(raw) {
 }
 
 // blockReception: a bag whose Kobo record still needs checking cannot be received (#580 step 3).
-const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false });
-const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true });
+// photoBlocksReception (#585): a missing bag photo is a warning about the evidence, not an ID error.
+// It only counts as "needs checking" (and so can block reception) when the project says so.
+const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false });
+const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true, photoBlocksReception: false });
 
 /** Validate and normalise saved rules. Returns null when value is null (= use template defaults). */
 function normalizeFieldIdRules(value) {
@@ -62,7 +65,8 @@ function normalizeFieldIdRules(value) {
         requireSitePrefix: Boolean(value.requireSitePrefix),
         pattern,
         requireBagPhoto: Boolean(value.requireBagPhoto),
-        blockReception: Boolean(value.blockReception)
+        blockReception: Boolean(value.blockReception),
+        photoBlocksReception: Boolean(value.photoBlocksReception)
     };
 }
 

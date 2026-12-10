@@ -5,6 +5,7 @@
 //   MARK_DUPLICATE  the same bag was submitted twice; this record is set aside
 //   CANCEL          the bag was not sampled / will not arrive
 //   CONFIRM         the flags are a false alarm (for example an agreed exception)
+//   SWAP_IDS        #585: topsoil and subsoil stickers were swapped; both records are corrected together
 // Nothing is deleted. Every action needs a reason and writes an audit entry that
 // also tells later Kobo syncs to leave this record as it was resolved.
 
@@ -12,7 +13,7 @@ const { randomUUID } = require('node:crypto');
 const { hasPermission } = require('../config/roles');
 const check = require('./fieldRecordCheckService');
 
-const ACTIONS = Object.freeze(['CORRECT_ID', 'MARK_DUPLICATE', 'CANCEL', 'CONFIRM']);
+const ACTIONS = Object.freeze(['CORRECT_ID', 'MARK_DUPLICATE', 'CANCEL', 'CONFIRM', 'SWAP_IDS']);
 const AUDIT_ACTION = 'KOBO_FIELD_RECORD_RESOLVED';
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._\-/]{2,99}$/;
 const EDITABLE_STATUSES = ['EXPECTED', 'RECEIVED'];
@@ -57,9 +58,10 @@ async function assertReceivable(db, sample) {
     // Audit 7517922774: look at the sample's own unconfirmed flags whatever its status, so
     // recording arrival first (EXPECTED -> RECEIVED) does not lift the block for acceptance.
     const row = result.rows.find(r => r.sampleId === sample.id && !r.hidden);
-    if (row && row.flags.length > 0) {
+    // #585: a missing bag photo alone only blocks when the project says so (photoBlocksReception).
+    if (row && row.blockingFlags.length > 0) {
         throw fail(409, 'FIELD_RECORD_NEEDS_CHECKING',
-            `Sample '${sample.originalId}' has a Kobo record that needs checking (${row.flags.join(', ')}). ` +
+            `Sample '${sample.originalId}' has a Kobo record that needs checking (${row.blockingFlags.join(', ')}). ` +
             'Resolve it in Reception > Check Kobo records before receiving the bag.');
     }
 }
@@ -147,6 +149,47 @@ async function resolveRecord(prisma, actor, { projectCode, recordId, action, new
             await tx.sample.update({ where: { id: host.id }, data: { metadata: JSON.stringify(meta) } });
             await audit(tx, { actor, sampleId: host.id, labId: host.assignedLab, details: base });
             return { action, recordId: row.id, sampleId: host.id };
+        }
+
+        if (action === 'SWAP_IDS') {
+            // #585: the two bags of one submission carry each other's ID. Correcting one at a time
+            // cannot work (each target ID is still held by the other record), so both change together.
+            const partner = row.swapWith ? rows.find(r => r.id === row.swapWith) : null;
+            if (!partner || partner.swapWith !== row.id) throw fail(409, 'FIELD_RECORD_NOT_SWAPPED', 'These two records are not a swapped topsoil and subsoil pair. Refresh the list.');
+            if (row.hidden || partner.hidden || !row.sampleId || !partner.sampleId) {
+                throw fail(409, 'FIELD_RECORD_SWAP_HIDDEN', 'One of the two records has no sample of its own yet. Fix that record first, then swap.');
+            }
+            const other = await tx.sample.findUnique({ where: { id: partner.hostSampleId } });
+            if (!other) throw fail(404, 'FIELD_RECORD_NOT_FOUND', 'Refresh the list.');
+            require('../utils/scopeGuard').ensureScope(actor, other, { altLabField: 'assignedLab' });
+            if (!EDITABLE_STATUSES.includes(host.status) || !EDITABLE_STATUSES.includes(other.status)) {
+                throw fail(409, 'FIELD_ID_LOCKED', 'One of these samples is already accepted. Its ID can only change through an authorised clerical amendment.');
+            }
+            const otherMeta = parse(other.metadata);
+            if (!otherMeta) throw fail(409, 'FIELD_RECORD_METADATA_INVALID', 'The stored field data of this sample needs review.');
+            const pair = [
+                { sample: host, meta, record: row, from: host.originalId, to: other.originalId, partnerSampleId: other.id },
+                { sample: other, meta: otherMeta, record: partner, from: other.originalId, to: host.originalId, partnerSampleId: host.id }
+            ];
+            // Sample IDs are unique: park the first one on a throwaway value while the second takes its ID.
+            await tx.sample.update({ where: { id: host.id }, data: { originalId: `swap-${randomUUID()}` } });
+            for (const side of [pair[1], pair[0]]) {
+                side.meta.fieldIdCorrections = [...(Array.isArray(side.meta.fieldIdCorrections) ? side.meta.fieldIdCorrections : []),
+                    { from: side.from, to: side.to, occurrenceKey: side.record.key, swappedWith: side.partnerSampleId, ...stamp }];
+                delete side.meta.fieldCheckConfirmed;
+                const history = (() => { try { const h = JSON.parse(side.sample.history || '[]'); return Array.isArray(h) ? h : []; } catch { return []; } })();
+                history.push({ status: side.sample.status, changedBy: actor.username, timestamp: stamp.at,
+                    note: `Field sample ID corrected from ${side.from} to ${side.to} (topsoil and subsoil stickers swapped): ${note}` });
+                await tx.sample.update({ where: { id: side.sample.id }, data: { originalId: side.to, metadata: JSON.stringify(side.meta), history: JSON.stringify(history) } });
+            }
+            for (const side of pair) {
+                await audit(tx, { actor, sampleId: side.sample.id, labId: side.sample.assignedLab, details: {
+                    occurrenceKey: side.record.key, action, recordId: side.record.id, koboId: side.record.koboId, depth: side.record.depth,
+                    siteId: side.record.siteId, enteredId: side.record.fieldSampleId, flags: side.record.flags, reason: note,
+                    ...(photo && { photo: String(photo).slice(0, 200) }), from: side.from, to: side.to,
+                    swappedWithRecordId: side === pair[0] ? partner.id : row.id, swappedWithSampleId: side.partnerSampleId } });
+            }
+            return { action, recordId: row.id, sampleId: host.id, newId: pair[0].to, swappedWith: { recordId: partner.id, sampleId: other.id, newId: pair[1].to } };
         }
 
         if (!row.hidden) {

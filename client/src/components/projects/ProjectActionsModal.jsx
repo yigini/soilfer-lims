@@ -54,11 +54,11 @@ export default function ProjectActionsModal({
         let saved = null;
         try { saved = JSON.parse(value?.policyConfig || '{}').sample?.fieldIds || null; } catch { saved = null; }
         return { custom: Boolean(saved), d1: saved?.suffixes?.D1 || '', d2: saved?.suffixes?.D2 || '', requireSitePrefix: Boolean(saved?.requireSitePrefix),
-            requireBagPhoto: Boolean(saved?.requireBagPhoto), blockReception: Boolean(saved?.blockReception), pattern: saved?.pattern || '' };
+            requireBagPhoto: Boolean(saved?.requireBagPhoto), blockReception: Boolean(saved?.blockReception), photoBlocksReception: Boolean(saved?.photoBlocksReception), pattern: saved?.pattern || '' };
     };
     const [editFieldIds, setEditFieldIds] = useState(() => fieldIdSetting(project));
     const fieldIdPayload = value => value.custom ? { suffixes: { D1: value.d1.trim(), D2: value.d2.trim() }, requireSitePrefix: value.requireSitePrefix,
-        requireBagPhoto: value.requireBagPhoto, blockReception: value.blockReception, pattern: value.pattern.trim() || null } : null;
+        requireBagPhoto: value.requireBagPhoto, blockReception: value.blockReception, photoBlocksReception: value.photoBlocksReception, pattern: value.pattern.trim() || null } : null;
     // #478: the language this client's certificates are written in ('' = the lab's language).
     const reportLanguageSetting = value => { try { return JSON.parse(value?.policyConfig || '{}').report?.language || ''; } catch { return ''; } };
     const [editReportLanguage, setEditReportLanguage] = useState(() => reportLanguageSetting(project));
@@ -924,6 +924,11 @@ export default function ProjectActionsModal({
                                     <label className="flex items-center gap-2">
                                         <input type="checkbox" checked={editFieldIds.blockReception} onChange={e => setEditFieldIds(prev => ({ ...prev, blockReception: e.target.checked }))}/>
                                         {t('projects.fieldIds.blockReception', 'Bags with a Kobo record to check cannot be received until it is fixed')}
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={editFieldIds.photoBlocksReception} disabled={!editFieldIds.requireBagPhoto}
+                                            onChange={e => setEditFieldIds(prev => ({ ...prev, photoBlocksReception: e.target.checked }))}/>
+                                        {t('projects.fieldIds.photoBlocksReception', 'A missing bag photo alone stops reception (otherwise it is only a warning)')}
                                     </label>
                                     <label className="block">
                                         {t('projects.fieldIds.pattern', 'Pattern (optional, for advanced users)')}

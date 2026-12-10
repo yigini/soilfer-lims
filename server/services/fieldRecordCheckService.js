@@ -14,12 +14,16 @@ const FLAGS = Object.freeze({
     SAME_ID_TOP_SUB: 'SAME_ID_TOP_SUB',         // D1 and D2 of one submission have the same ID
     DUPLICATE_ID: 'DUPLICATE_ID',               // the same ID in more than one submission
     ID_SITE_MISMATCH: 'ID_SITE_MISMATCH',       // the ID does not start with its site code
+    TOP_SUB_SWAPPED: 'TOP_SUB_SWAPPED',         // #585: the two bags of one submission carry each other's suffix
     SUFFIX_DEPTH_MISMATCH: 'SUFFIX_DEPTH_MISMATCH', // e.g. D1 ending in the D2 suffix
     NO_BAG_ID: 'NO_BAG_ID',                     // the LIMS made the ID up (<site>_D1 / _D2)
     BAD_ID_FORMAT: 'BAD_ID_FORMAT',             // the ID does not follow the project pattern
     NO_BAG_PHOTO: 'NO_BAG_PHOTO'                // the submission has no sample/bag photo
 });
 const FLAG_ORDER = Object.values(FLAGS);
+// #585: a missing photo is a warning about the evidence; every other flag is an ID error.
+const EVIDENCE_FLAGS = Object.freeze([FLAGS.NO_BAG_PHOTO]);
+const ID_FLAGS = Object.freeze(FLAG_ORDER.filter(flag => !EVIDENCE_FLAGS.includes(flag)));
 const PAGE = 300;
 
 const norm = value => (value == null ? '' : String(value).trim().toUpperCase());
@@ -199,19 +203,21 @@ function checkRecords(records, rules) {
     let pattern = null;
     if (rules?.pattern) { try { pattern = new RegExp(rules.pattern); } catch { pattern = null; } }
 
-    return records.map(record => {
+    const submissionOf = record => record.key.slice(0, record.key.lastIndexOf(':'));
+    const checked = records.map(record => {
         const flags = new Set();
         const siteGroup = bySite.get(norm(record.siteId)) || [];
         const idGroup = byId.get(norm(record.fieldSampleId)) || [];
-        const subGroup = bySubmission.get(record.key.slice(0, record.key.lastIndexOf(':'))) || [];
+        const subGroup = bySubmission.get(submissionOf(record)) || [];
         if (record.siteId && submissions(siteGroup) > 1) flags.add(FLAGS.DUPLICATE_SITE);
         if (subGroup.some(other => other !== record && norm(other.fieldSampleId) === norm(record.fieldSampleId))) flags.add(FLAGS.SAME_ID_TOP_SUB);
         if (submissions(idGroup) > 1) flags.add(FLAGS.DUPLICATE_ID);
 
         const madeUp = isMadeUpId(record);
+        let info = { configured: false }, idStem = null;
         if (madeUp) flags.add(FLAGS.NO_BAG_ID);
         else {
-            const info = suffixInfo(record.fieldSampleId, record.depth, rules?.suffixes);
+            info = suffixInfo(record.fieldSampleId, record.depth, rules?.suffixes);
             if (info.configured && info.expected) {
                 if (!info.matchedLayer) flags.add(FLAGS.BAD_ID_FORMAT);
                 else if (info.matchedLayer !== norm(record.depth)) flags.add(FLAGS.SUFFIX_DEPTH_MISMATCH);
@@ -219,39 +225,80 @@ function checkRecords(records, rules) {
             if (rules?.requireSitePrefix && record.siteId) {
                 const stem = info.configured && info.stem !== null ? info.stem : null;
                 const matches = stem !== null ? stem === norm(record.siteId) : norm(record.fieldSampleId).startsWith(norm(record.siteId));
-                if (!matches) flags.add(FLAGS.ID_SITE_MISMATCH);
+                if (!matches) {
+                    flags.add(FLAGS.ID_SITE_MISMATCH);
+                    // The part of the ID that should equal the site ID, as entered, so the page can show what differs.
+                    const entered = String(record.fieldSampleId || '').trim();
+                    idStem = stem !== null ? entered.slice(0, stem.length) : entered;
+                }
             }
             const idText = String(record.fieldSampleId || '');
             if (pattern && (idText.length > 120 || !pattern.test(idText))) flags.add(FLAGS.BAD_ID_FORMAT);
         }
         if (rules?.requireBagPhoto && !record.photos.some(p => p.category === 'sample')) flags.add(FLAGS.NO_BAG_PHOTO);
+        return { record, flags, info, madeUp, idStem, idGroup, subGroup };
+    });
 
+    // #585: two bags of one submission that carry each other's depth suffix are one mistake, not two.
+    // GHA0454-3-1F-S on D1 and GHA0454-3-1F-T on D2: one "swapped" flag on the pair, fixed in one step.
+    const byRecord = new Map(checked.map(entry => [entry.record, entry]));
+    const swappedLayer = entry => (!entry.madeUp && entry.info.configured && entry.info.matchedLayer
+        && entry.info.matchedLayer !== norm(entry.record.depth) ? entry.info.matchedLayer : null);
+    // A person can confirm one side as a false alarm. "Swapped" and "suffix does not match depth" are the
+    // same finding there, and the pairing is decided once for both sides: when either side is confirmed,
+    // there is no pair to swap and the other side keeps its plain suffix flag (audit 7577715725).
+    const SWAP_KIN = [FLAGS.SUFFIX_DEPTH_MISMATCH, FLAGS.TOP_SUB_SWAPPED];
+    const suffixConfirmed = entry => (entry.record.confirmedFlags || []).some(flag => SWAP_KIN.includes(flag));
+    for (const entry of checked) {
+        const layer = swappedLayer(entry);
+        if (!layer) continue;
+        const partners = entry.subGroup.map(other => byRecord.get(other)).filter(other => other && other !== entry
+            && norm(other.record.depth) === layer && swappedLayer(other) === norm(entry.record.depth) && other.info.stem === entry.info.stem);
+        if (partners.length !== 1 || suffixConfirmed(entry) || suffixConfirmed(partners[0])) continue;
+        entry.swapWith = partners[0].record.id;
+        entry.flags.delete(FLAGS.SUFFIX_DEPTH_MISMATCH);
+        entry.flags.add(FLAGS.TOP_SUB_SWAPPED);
+    }
+
+    return checked.map(({ record, flags, idStem, idGroup, swapWith }) => {
         const suffix = rules?.suffixes?.[norm(record.depth)];
         const proposal = record.siteId && suffix ? `${record.siteId}${suffix}` : null;
         // Flags a person confirmed as a false alarm stay recorded but no longer need checking.
         const confirmed = new Set(record.confirmedFlags || []);
+        if (SWAP_KIN.some(flag => confirmed.has(flag))) SWAP_KIN.forEach(flag => confirmed.add(flag));
         const orderedFlags = FLAG_ORDER.filter(flag => flags.has(flag) && !confirmed.has(flag));
+        const idFlags = orderedFlags.filter(flag => !EVIDENCE_FLAGS.includes(flag));
+        const evidenceFlags = orderedFlags.filter(flag => EVIDENCE_FLAGS.includes(flag));
+        // What makes a record "need checking": ID errors always, a missing photo only when the project says so.
+        const blockingFlags = rules?.photoBlocksReception ? orderedFlags : idFlags;
         return {
             ...record,
             flags: orderedFlags,
+            idFlags,
+            evidenceFlags,
+            blockingFlags,
+            swapWith: orderedFlags.includes(FLAGS.TOP_SUB_SWAPPED) ? swapWith : null,
+            idStem: orderedFlags.includes(FLAGS.ID_SITE_MISMATCH) ? idStem : null,
             suggestedId: proposal && norm(proposal) !== norm(record.fieldSampleId) ? proposal : null,
             sameIdCount: idGroup.length,
             // A hidden record is not a sample yet: it always needs a decision, even once its clash is gone.
-            needsChecking: record.hidden || (orderedFlags.length > 0 && ['EXPECTED', 'RECEIVED'].includes(record.sampleStatus))
+            needsChecking: record.hidden || (blockingFlags.length > 0 && ['EXPECTED', 'RECEIVED'].includes(record.sampleStatus))
         };
     });
 }
 
 function summarize(rows) {
     const byFlag = Object.fromEntries(FLAG_ORDER.map(flag => [flag, 0]));
-    let flaggedRecords = 0, needsChecking = 0, hiddenRecords = 0;
+    let flaggedRecords = 0, needsChecking = 0, hiddenRecords = 0, idErrorRecords = 0, evidenceOnlyRecords = 0;
     for (const row of rows) {
         if (row.hidden) hiddenRecords++;
         if (row.flags.length) flaggedRecords++;
+        if (row.idFlags.length) idErrorRecords++;
+        else if (row.evidenceFlags.length) evidenceOnlyRecords++;
         if (row.needsChecking) needsChecking++;
         for (const flag of row.flags) byFlag[flag]++;
     }
-    return { totalRecords: rows.length, flaggedRecords, needsChecking, hiddenRecords, byFlag };
+    return { totalRecords: rows.length, flaggedRecords, needsChecking, hiddenRecords, idErrorRecords, evidenceOnlyRecords, byFlag };
 }
 
 /** Read the project's Kobo samples page by page and keep only the small record rows. */
@@ -281,8 +328,10 @@ async function checkProject(prisma, { projectCode, labId, project } = {}) {
     const proj = project || await prisma.project.findFirst({ where: { code: projectCode } });
     const rules = fieldIdRulesFor(proj);
     const rows = checkRecords(await loadRecords(prisma, { projectCode, labId }), rules);
-    rows.sort((a, b) => norm(a.siteId).localeCompare(norm(b.siteId)) || norm(a.depth).localeCompare(norm(b.depth)) || a.key.localeCompare(b.key));
+    // #585: records with an ID error (or no sample of their own yet) come first, then photo warnings, then clean ones.
+    const rank = row => (row.hidden || row.idFlags.length ? 0 : row.flags.length ? 1 : 2);
+    rows.sort((a, b) => rank(a) - rank(b) || norm(a.siteId).localeCompare(norm(b.siteId)) || norm(a.depth).localeCompare(norm(b.depth)) || a.key.localeCompare(b.key));
     return { projectCode, labId: labId || null, rules, summary: summarize(rows), rows };
 }
 
-module.exports = { FLAGS, FLAG_ORDER, recordsFromSample, checkRecords, summarize, checkProject };
+module.exports = { FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };

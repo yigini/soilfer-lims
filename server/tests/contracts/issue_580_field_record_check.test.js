@@ -96,7 +96,8 @@ describe('#580 Kobo field record check', () => {
         expect(find(rows, 'GHA0600-1-1C-X', 'D1').flags).toEqual([FLAGS.BAD_ID_FORMAT]);
         expect(find(rows, 'GHA0700-1-1C-T', 'D1').flags).toEqual([FLAGS.NO_BAG_PHOTO]);
         const summary = summarize(rows);
-        expect(summary).toMatchObject({ totalRecords: 5, flaggedRecords: 5, needsChecking: 5, hiddenRecords: 0 });
+        // #585: the record that only lacks a bag photo is a warning, not something to check.
+        expect(summary).toMatchObject({ totalRecords: 5, flaggedRecords: 5, needsChecking: 4, hiddenRecords: 0, idErrorRecords: 4, evidenceOnlyRecords: 1 });
         expect(summary.byFlag[FLAGS.NO_BAG_ID]).toBe(1);
     });
 
