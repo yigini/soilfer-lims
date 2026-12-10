@@ -227,13 +227,25 @@ run_startup_installers() {
 }
 
 # Faster start (#479): every installer re-checks the whole database, which takes
-# minutes on a large one. Skip them only when this database already finished them
-# with this exact installer code and schema (see scripts/startup_installers_stamp.js).
-# index.js still runs its start-up readiness checks every time.
-# LIMS_FULL_STARTUP_CHECKS=1 forces a full run.
+# minutes on a large one. Skip them only when (1) this database already finished
+# them with this exact installer code, schema and markers
+# (scripts/startup_installers_stamp.js) and (2) the server's read-only start-up
+# readiness gate passes now, so data-dependent work (for example calculation
+# references that a newly loaded catalogue makes installable) is never missed.
+# Otherwise every installer runs as before. LIMS_FULL_STARTUP_CHECKS=1 forces a full run.
 INSTALLER_DB="${DATABASE_PATH:-$DB_FILE}"
+READINESS_LOG="${TMPDIR:-/tmp}/lims-startup-readiness.log"
+SKIP_INSTALLERS=0
 if [ "$ALLOW_PRISMA_DB_PUSH" != "true" ] && [ "$ALLOW_AUTO_SEED" != "true" ] \
     && node scripts/startup_installers_stamp.js check --db "$INSTALLER_DB"; then
+    if LIMS_STARTUP_READINESS_ONLY=1 node index.js > "$READINESS_LOG" 2>&1; then
+        SKIP_INSTALLERS=1
+    else
+        echo "Start-up readiness asked for the installers; running them all:"
+        grep '"error"' "$READINESS_LOG" | tail -n 1 || true
+    fi
+fi
+if [ "$SKIP_INSTALLERS" -eq 1 ]; then
     echo "⚡ Start-up installers already complete for this release and database: skipped."
 else
     node scripts/startup_installers_stamp.js clear --db "$INSTALLER_DB" || true

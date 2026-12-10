@@ -150,6 +150,9 @@ try {
 } finally {
     startupContext.close();
 }
+// docker-entrypoint.sh asks for the read-only readiness gate alone before it
+// skips its installers (#479): answer and stop before the app is loaded.
+if (process.env.LIMS_STARTUP_READINESS_ONLY === '1') process.exit(0);
 const http = require('http');
 const app = require('./app');
 const wsServer = require('./wsServer');

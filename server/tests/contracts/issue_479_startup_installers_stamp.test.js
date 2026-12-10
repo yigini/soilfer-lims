@@ -120,5 +120,15 @@ describe('#479 start-up installers stamp', () => {
         expect(check).toBeGreaterThan(entry.indexOf('run_startup_installers() {'));
         expect([check, clear, run, record, start].every((pos, i, all) => pos > -1 && (i === 0 || pos > all[i - 1]))).toBe(true);
         expect(entry).toMatch(/ALLOW_PRISMA_DB_PUSH" != "true" \] && \[ "\$ALLOW_AUTO_SEED" != "true"/);
+        // The read-only readiness gate must pass before anything is skipped.
+        const gate = entry.indexOf('LIMS_STARTUP_READINESS_ONLY=1 node index.js');
+        const skip = entry.indexOf('SKIP_INSTALLERS=1\n');
+        expect(gate).toBeGreaterThan(check);
+        expect(skip).toBeGreaterThan(gate);
+        expect(skip).toBeLessThan(clear);
+        const index = fs.readFileSync(path.join(__dirname, '../../index.js'), 'utf8');
+        const exit = index.indexOf("if (process.env.LIMS_STARTUP_READINESS_ONLY === '1') process.exit(0);");
+        expect(exit).toBeGreaterThan(index.indexOf('assertSignInStartupReady'));
+        expect(exit).toBeLessThan(index.indexOf("require('./app')"));
     });
 });
