@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.24.0',
+        date: 'December 10, 2026',
+        tag: 'Check Kobo records: ID errors first and one-step topsoil/subsoil swap',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Check Kobo records now puts ID errors (same ID twice, wrong -T/-S suffix, ID not matching the site) first.',
+            'Added a one-step fix when a topsoil and subsoil bag have their IDs swapped.',
+            'A bag missing only its photo no longer blocks reception by default (a project can turn that back on under "Sample IDs from Kobo").'
+        ]
+    },
+    {
         version: 'v1.23.0',
         date: 'December 8, 2026',
         tag: 'Check Kobo records before reception',
