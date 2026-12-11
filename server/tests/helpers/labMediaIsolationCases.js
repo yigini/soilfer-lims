@@ -34,6 +34,11 @@ add('PUT /api/kobo/config/:labId', '/api/kobo/config/{labA}', { projectCode: '{p
 add('GET /api/kobo/form-fields/:labId', '/api/kobo/form-fields/{labA}');
 cases.push({ key: 'GET /api/kobo/field-check', path: '/api/kobo/field-check', query: { projectCode: '{projectA}', labId: '{labA}' }, mustDeny: true });
 cases.push({ key: 'GET /api/kobo/field-check/corrections.csv', path: '/api/kobo/field-check/corrections.csv', query: { projectCode: '{projectA}', labId: '{labA}' }, mustDeny: true });
+// The summary lists only the caller's own lab's Kobo projects: no lab-A project may appear in lab B's answer
+// (a lab B manager gets 200 with lab B's project; a technician without reception rights gets 403).
+cases.push({ key: 'GET /api/kobo/field-check/summary', path: '/api/kobo/field-check/summary' });
+// Re-reading Kobo for another lab's project is refused before Kobo is called or a sample is touched.
+cases.push({ key: 'POST /api/kobo/field-check/reread-kobo', path: '/api/kobo/field-check/reread-kobo', body: { projectCode: '{projectA}' }, mustDeny: true });
 cases.push({ key: 'POST /api/kobo/field-check/resolve', path: '/api/kobo/field-check/resolve', body: { projectCode: '{projectA}', recordId: 'fr_synthetic', action: 'CONFIRM', reason: 'Synthetic check' }, mustDeny: true });
 add('POST /api/kobo/sync/:labId', '/api/kobo/sync/{labA}', {});
 add('POST /api/kobo/sync-sample/:sampleId', '/api/kobo/sync-sample/{sampleA}', {});
