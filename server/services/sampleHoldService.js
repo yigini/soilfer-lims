@@ -107,10 +107,14 @@ async function raiseKoboHold(tx, { sampleId, marker, actor, now = new Date() }) 
     return hold;
 }
 
-async function resolveHold(tx, { sampleId, holdId, reason, actor, now = new Date() }) {
+async function resolveHold(tx, { sampleId, holdId, reason, actor, now = new Date(), viaKoboFieldCheck = false }) {
     rules.requireTransaction(tx);
     const resolvedBy = rules.actorName(actor), note = rules.requireReason(reason);
-    if (!hasPermission(actor, 'APPROVE_RESULTS')) throw new TransitionError('Hold resolution requires manager authority.', 403, 'HOLD_RESOLVE_FORBIDDEN');
+    // One rule for Kobo errors: whoever fixes the Kobo record in Check Kobo records (reception included)
+    // also releases the hold the Kobo sync raised for it. Every other hold needs manager authority.
+    const manager = hasPermission(actor, 'APPROVE_RESULTS');
+    const koboFixer = viaKoboFieldCheck && hasPermission(actor, 'RECEIVE_SAMPLE');
+    if (!manager && !koboFixer) throw new TransitionError('Hold resolution requires manager authority.', 403, 'HOLD_RESOLVE_FORBIDDEN');
     const sample = await tx.sample.findUnique({ where: { id: String(sampleId) } });
     if (!sample) throw new TransitionError('Sample not found.', 404, 'SAMPLE_NOT_FOUND');
     rules.assertScope(actor, sample);
@@ -120,6 +124,7 @@ async function resolveHold(tx, { sampleId, holdId, reason, actor, now = new Date
     }
     const hold = await tx.sampleHold.findUnique({ where: { id: String(holdId) } });
     if (!hold || hold.sampleId !== sample.id) throw new TransitionError('Sample hold not found.', 404, 'HOLD_NOT_FOUND');
+    if (!manager && hold.compatMarker !== COMPAT) throw new TransitionError('Hold resolution requires manager authority.', 403, 'HOLD_RESOLVE_FORBIDDEN');
     if (hold.resolvedAt) return hold;
     const wrapperOnly = hold.compatMarker && !Object.hasOwn(legacy.metadata || {}, 'provenanceHold') && legacy.mirror &&
         typeof sample.metadata === 'string' && sample.metadata.trim() && !legacy.invalid;

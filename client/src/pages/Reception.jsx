@@ -17,6 +17,7 @@ import FieldProvenanceCard from '../components/reception/FieldProvenanceCard';
 import ProfileReferenceFields from '../components/reception/ProfileReferenceFields';
 import BatchIntake from '../components/reception/BatchIntake';
 import WedgeModeBar from '../components/reception/WedgeModeBar';
+import KoboCheckCard from '../components/reception/KoboCheckCard';
 import KeyboardShortcutsModal from '../components/reception/KeyboardShortcutsModal';
 import LabelPrintDialog from '../components/common/LabelPrintDialog';
 import QRScanner from '../components/common/QRScanner';
@@ -1490,10 +1491,11 @@ const Reception = () => {
                 <div className="text-center mb-6 md:mb-10">
                     <h1 className="text-2xl md:text-4xl font-bold text-sf-text mb-2">{t('receptionConsole.consoleTitle', 'Reception Console')}</h1>
                     <p className="text-sf-muted">{t('receptionConsole.selectMode', 'Select intake mode or resume a draft')}</p>
-                    <Link to="/reception/field-check" className="inline-block mt-2 text-sm font-semibold text-[var(--sf-blue)] hover:underline" data-testid="field-check-link">
+                    <Link to="/reception/field-check" className="sr-only" data-testid="field-check-link">
                         {t('fieldCheck.linkFromReception', 'Check Kobo records before the bags arrive →')}
                     </Link>
                 </div>
+                <KoboCheckCard className="mb-6 md:mb-8"/>
 
                 <div className="grid md:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
                     <button onClick={() => setMode('PROJECT')} className="p-6 md:p-8 bg-sf-surface rounded-2xl shadow-md border border-sf-divider hover:border-blue-500 hover:shadow-xl group transition-all text-left relative overflow-hidden">
@@ -1717,6 +1719,11 @@ const Reception = () => {
                     <div className="text-sm sm:text-base font-medium">{user.name || user.username}</div>
                 </div>
             </div>
+
+            {mode === 'PROJECT' && sessionProject && (
+                <KoboCheckCard className="mb-4 sm:mb-6"
+                    projectCode={(availableProjects.find(p => p.id === sessionProject || p.code === sessionProject) || {}).code || sessionProject}/>
+            )}
 
             {/* LOOKUP with Autocomplete */}
             <div className="bg-sf-surface p-4 sm:p-6 rounded-xl shadow-sm border border-sf-divider mb-4 sm:mb-6 relative">

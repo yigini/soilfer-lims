@@ -854,6 +854,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                 lat: dup.duplicateSample.lat,
                 lng: dup.duplicateSample.lng,
                 collected_at: dup.duplicateSample.collected_at,
+                depthEvidence: dup.duplicateSample.depthEvidence || undefined,
                 kobo_submission_id: submission._id,
                 kobo_uuid: submission._uuid,
                 attachments: processedAttachments,
@@ -1076,6 +1077,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                         lat: sampleData.lat,
                         lng: sampleData.lng,
                         collected_at: sampleData.collected_at,
+                        depthEvidence: sampleData.depthEvidence || undefined,
                         attachments: processedAttachments,
                         recordedAt: new Date().toISOString()
                     });
@@ -1222,6 +1224,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                         evidenceFingerprint: computeEvidenceFingerprint(sampleData, processedAttachments, submission),
                         profileFingerprint: koboProfile.fingerprint(sampleData),
                         profileEvidence: sampleData.profileEvidence,
+                        depthEvidence: sampleData.depthEvidence || undefined,
                         legacyEvidenceFacts: sampleData.legacyFingerprintFacts,
                         intraSubDuplicates: sampleData.intraSubDuplicates || undefined
                     };
@@ -1437,22 +1440,8 @@ async function publicSyncResult(result, actor, reasonLimit) {
     return response;
 }
 
-// Helper: categorize photo by Kobo question_xpath
-function categorizePhoto(xpath) {
-    if (!xpath) return 'other';
-    const x = xpath.toLowerCase();
-    if (x.includes('photo_north') || x.includes('foto_norte')) return 'north';
-    if (x.includes('photo_south') || x.includes('foto_sur')) return 'south';
-    if (x.includes('photo_east') || x.includes('foto_este')) return 'east';
-    if (x.includes('photo_west') || x.includes('foto_oeste')) return 'west';
-    if (x.includes('photo_soil') || x.includes('foto_suelo')) return 'soil';
-    if (x.includes('photo_sample') || x.includes('foto_muestra')) return 'sample';
-    if (x.includes('participant_signature') || x.includes('firma_participante')) return 'participant_signature';
-    if (x.includes('surveyor_signature') || x.includes('firma_encuestador')) return 'surveyor_signature';
-    if (x.includes('photo') || x.includes('foto') || x.includes('image')) return 'site_photo';
-    if (x.includes('signature') || x.includes('firma')) return 'signature';
-    return 'other';
-}
+// Helper: categorize photo by Kobo question_xpath (shared with Check Kobo records)
+const { categorizePhoto } = require('../services/koboPhotoCategory');
 
 function photoLabel(cat) {
     const labels = {
@@ -1862,6 +1851,56 @@ exports.getFieldCorrectionsCsv = async (req, res) => {
     } catch (error) {
         console.error('[KOBO] Corrections export error:', error.message);
         res.status(500).json({ error: 'EXPORT_FAILED', message: 'The corrections could not be exported.' });
+    }
+};
+
+/**
+ * GET /api/kobo/field-check/summary
+ * Per project with a Kobo connection: how many Kobo records still need checking, for the Reception screen.
+ */
+exports.getFieldCheckSummary = async (req, res) => {
+    try {
+        const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(req.user?.role);
+        const labId = isGlobal ? null : (req.user?.labId || null);
+        if (!isGlobal && !labId) return res.json({ projects: [] });
+        const configs = await prisma.koboConfig.findMany({ where: { projectCode: { not: null }, ...(labId && { labId }) }, select: { projectCode: true } });
+        const codes = [...new Set(configs.map(c => c.projectCode).filter(Boolean))];
+        const check = require('../services/fieldRecordCheckService');
+        const projects = [];
+        for (const code of codes) {
+            const project = await prisma.project.findFirst({ where: { code }, include: { projectLabs: true } });
+            if (!project || !projectPolicyService.canReadProject(req.user, project, { memberLabIds: project.projectLabs.map(l => l.labId) })) continue;
+            const { summary } = await check.checkProject(prisma, { projectCode: code, labId, project });
+            projects.push({ projectCode: code, needsChecking: summary.needsChecking, idErrorRecords: summary.idErrorRecords ?? 0, totalRecords: summary.totalRecords });
+        }
+        res.json({ projects });
+    } catch (error) {
+        console.error('[KOBO] Field check summary error:', error.message);
+        res.status(500).json({ error: 'FIELD_CHECK_FAILED', message: 'Field check failed' });
+    }
+};
+
+/**
+ * POST /api/kobo/field-check/reread-kobo { projectCode }
+ * Re-read from Kobo which depths each submission collected (D1 topsoil, D2 subsoil), for the
+ * project's samples not accepted yet, so records for a depth never collected are flagged.
+ */
+exports.rereadFieldEvidence = async (req, res) => {
+    try {
+        const projectCode = String(req.body?.projectCode || '').trim();
+        const project = projectCode && await prisma.project.findFirst({ where: { code: projectCode }, include: { projectLabs: true } });
+        if (!project || !projectPolicyService.canReadProject(req.user, project, { memberLabIds: project.projectLabs.map(l => l.labId) })) {
+            return res.status(404).json({ error: 'NOT_FOUND', message: 'Project not found' });
+        }
+        const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(req.user?.role);
+        const labId = isGlobal ? null : (req.user?.labId || null);
+        if (!isGlobal && !labId) return res.status(403).json({ error: 'TARGET_OUTSIDE_SCOPE', message: 'Choose a laboratory.' });
+        const result = await require('../services/fieldRecordEvidenceService').refreshDepthEvidence(prisma, req.user, { projectCode: project.code, labId });
+        res.json(result);
+    } catch (error) {
+        const status = error.statusCode || 500;
+        console.error('[KOBO] Re-read field evidence error:', error.message);
+        res.status(status).json({ error: error.code || 'KOBO_REREAD_FAILED', message: status >= 500 ? 'Kobo could not be read. Check the Kobo connection and try again.' : error.message });
     }
 };
 

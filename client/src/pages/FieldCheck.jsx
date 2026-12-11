@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeftRight, Camera, CheckCircle, ExternalLink, MapPin, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Camera, CheckCircle, Download, ExternalLink, MapPin, RefreshCw, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import useKoboMediaUrls from '../hooks/useKoboMediaUrls';
@@ -11,7 +11,7 @@ import useKoboMediaUrls from '../hooks/useKoboMediaUrls';
 
 // #585: a missing photo is a warning about the evidence; every other flag is an ID error.
 const ID_ERROR_FLAGS = ['DUPLICATE_SITE', 'SAME_ID_TOP_SUB', 'DUPLICATE_ID', 'ID_SITE_MISMATCH',
-    'TOP_SUB_SWAPPED', 'SUFFIX_DEPTH_MISMATCH', 'NO_BAG_ID', 'BAD_ID_FORMAT'];
+    'TOP_SUB_SWAPPED', 'SITES_SWAPPED', 'SUFFIX_DEPTH_MISMATCH', 'DEPTH_NOT_COLLECTED', 'NO_BAG_ID', 'BAD_ID_FORMAT'];
 const WARNING_FLAGS = ['NO_BAG_PHOTO'];
 
 const FLAG_TEXT = {
@@ -20,11 +20,47 @@ const FLAG_TEXT = {
     DUPLICATE_ID: 'ID used in another submission',
     ID_SITE_MISMATCH: 'ID does not match site',
     TOP_SUB_SWAPPED: 'Topsoil and subsoil swapped',
+    SITES_SWAPPED: 'Stickers swapped between two sites',
     SUFFIX_DEPTH_MISMATCH: 'Suffix does not match depth',
+    DEPTH_NOT_COLLECTED: 'No sample at this depth in Kobo',
     NO_BAG_ID: 'No bag ID (made up by the LIMS)',
     BAD_ID_FORMAT: 'Wrong ID format',
     NO_BAG_PHOTO: 'No bag photo'
 };
+
+// D1 is always the topsoil sample and D2 always the subsoil sample.
+const DEPTH_TEXT = { D1: 'topsoil', D2: 'subsoil' };
+const depthLabel = (depth, t) => (DEPTH_TEXT[depth] ? `${depth} · ${t(`fieldCheck.depth.${depth}`, DEPTH_TEXT[depth])}` : depth || '—');
+
+// CSV cells safe for spreadsheets: quoted when needed, and never read as a formula.
+const csvCell = value => {
+    const text = value == null ? '' : String(value);
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return /[",\n\r;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+function downloadText(text, fileName, type = 'text/csv;charset=utf-8') {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const link = document.createElement('a');
+    link.href = url; link.download = fileName; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** The reported errors shown on the page (current filters), one row per Kobo record, for work outside the LIMS. */
+function reportedErrorsCsv(rows, projectCode, t) {
+    const header = ['project', 'site_id', 'depth', 'layer', 'sample_id_entered', 'id_errors', 'warnings', 'flag_codes',
+        'suggested_id', 'needs_checking', 'status', 'kobo_submission', 'kobo_uuid', 'surveyor', 'date', 'latitude', 'longitude', 'corrected_from'];
+    const text = flags => flags.map(flag => t(`fieldCheck.flags.${flag}`, FLAG_TEXT[flag] || flag)).join(' | ');
+    const lines = [header.join(',')];
+    for (const row of rows) {
+        lines.push([projectCode, row.siteId, row.depth, DEPTH_TEXT[row.depth] || '', row.fieldSampleId,
+            text(row.idFlags || row.flags.filter(f => !WARNING_FLAGS.includes(f))), text(row.evidenceFlags || row.flags.filter(f => WARNING_FLAGS.includes(f))),
+            row.flags.join(' '), row.suggestedId, row.needsChecking ? 'yes' : 'no', row.hidden ? 'NO_SAMPLE_YET' : row.sampleStatus,
+            row.koboId, row.koboUuid, row.surveyor, day(row.collectedAt || row.submittedAt), row.latitude, row.longitude, row.correctedFrom
+        ].map(csvCell).join(','));
+    }
+    // The byte-order mark lets Excel open the accents correctly.
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
 
 const PHOTO_ORDER = ['sample', 'soil', 'north', 'east', 'south', 'west', 'site_photo', 'other'];
 const HIDDEN_PHOTO = ['participant_signature', 'surveyor_signature', 'signature'];
@@ -102,32 +138,48 @@ const BagPhotoMark = ({ row, t }) => (row.photos || []).some(p => p.category ===
     : <span className="text-xs text-[var(--sf-warning)]">{t('fieldCheck.noBagPhoto', 'No bag photo')}</span>;
 
 // #580 step 3: resolve the record, always with a reason. Nothing is deleted.
-const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
+const ResolveForm = ({ row, rows, projectCode, onResolved, t, managerOnly = false }) => {
     const related = rows.filter(other => other.id !== row.id && String(other.fieldSampleId).toUpperCase() === String(row.fieldSampleId).toUpperCase());
     // #585: swapped topsoil and subsoil stickers are fixed together, both records in one step.
     const partner = row.swapWith ? rows.find(other => other.id === row.swapWith) : null;
     const canSwap = Boolean(partner && !row.hidden && !partner.hidden);
-    const [action, setAction] = useState(canSwap ? 'SWAP_IDS' : row.suggestedId ? 'CORRECT_ID' : '');
+    const notCollected = row.flags.includes('DEPTH_NOT_COLLECTED');
+    const [action, setAction] = useState(!row.flags.length && !row.hidden ? 'CORRECT_SITE' : notCollected ? 'CANCEL' : canSwap ? 'SWAP_IDS' : row.suggestedId ? 'CORRECT_ID' : '');
     const [newId, setNewId] = useState(row.suggestedId || '');
+    // The site ID as the sample ID says it (the part before the depth suffix), for when the site was typed wrong.
+    const [newSiteId, setNewSiteId] = useState(row.idStem || String(row.fieldSampleId || '').replace(/[-_](T|S|D1|D2)$/i, ''));
+    // The ID typed may be on another bag already: then the two bags carry each other's sticker and are swapped together.
+    const holder = rows.find(other => other.id !== row.id && !other.hidden && String(other.fieldSampleId).trim().toUpperCase() === newId.trim().toUpperCase()) || null;
+    const swapWithHolder = action === 'CORRECT_ID' && holder && !row.hidden;
+    const submissionKey = r => r.key.slice(0, r.key.lastIndexOf(':'));
+    const sameSubmission = rows.filter(other => submissionKey(other) === submissionKey(row));
     const [reason, setReason] = useState('');
     const [checkedPhoto, setCheckedPhoto] = useState(false);
     const [duplicateOf, setDuplicateOf] = useState(related[0]?.fieldSampleId || '');
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState('');
     const bag = (row.photos || []).find(p => p.category === 'sample');
+    const cancelChoice = ['CANCEL', t('fieldCheck.resolve.cancel', 'Not sampled / not arriving')];
     const choices = [
+        ...(notCollected ? [cancelChoice] : []),
         ...(canSwap ? [['SWAP_IDS', t('fieldCheck.resolve.swap', 'Swap the IDs of the two bags')]] : []),
         ['CORRECT_ID', t('fieldCheck.resolve.correct', 'Correct the ID to the one on the sticker')],
+        ['CORRECT_SITE', t('fieldCheck.resolve.correctSite', 'Correct the site ID (the sample ID is right)')],
         ['MARK_DUPLICATE', t('fieldCheck.resolve.duplicate', 'Same bag submitted twice')],
-        ['CANCEL', t('fieldCheck.resolve.cancel', 'Not sampled / not arriving')],
+        ...(notCollected ? [] : [cancelChoice]),
         ...(row.flags.length ? [['CONFIRM', t('fieldCheck.resolve.confirm', 'The ID is right (false alarm)')]] : [])
     ];
+    // A record already confirmed as a false alarm can still get its site ID corrected (nothing else).
+    const offered = !row.flags.length && !row.hidden ? choices.filter(([value]) => value === 'CORRECT_SITE') : choices;
     const submit = async event => {
         event.preventDefault();
         setSaving(true); setMessage('');
         try {
-            await axios.post('/api/kobo/field-check/resolve', { projectCode, recordId: row.id, action, reason,
-                ...(action === 'CORRECT_ID' && { newId: newId.trim() }),
+            await axios.post('/api/kobo/field-check/resolve', { projectCode, recordId: row.id, action: swapWithHolder ? 'SWAP_IDS' : action, reason,
+                ...(swapWithHolder && { partnerRecordId: holder.id }),
+                ...(action === 'SWAP_IDS' && partner && { partnerRecordId: partner.id }),
+                ...(action === 'CORRECT_ID' && !swapWithHolder && { newId: newId.trim() }),
+                ...(action === 'CORRECT_SITE' && { newSiteId: newSiteId.trim() }),
                 ...(action === 'MARK_DUPLICATE' && duplicateOf && { duplicateOf }),
                 ...(checkedPhoto && bag && { photo: bag.filename || 'bag photo' }) });
             onResolved();
@@ -138,9 +190,11 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
     return (
         <form onSubmit={submit} className="space-y-3 rounded-2xl border border-sf-divider p-4" data-testid="field-check-resolve">
             <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted">{t('fieldCheck.resolve.title', 'Fix this record')}</h3>
+            {managerOnly && <p className="text-sm rounded-xl bg-[var(--sf-warning-bg)] text-[var(--sf-warning)] px-3 py-2" role="note" data-testid="field-check-manager-only">
+                {t('fieldCheck.resolve.managerOnly', 'In this project, Kobo corrections are applied by a lab manager. Ask a manager to fix this record.')}</p>}
             <fieldset className="space-y-1.5">
                 <legend className="sr-only">{t('fieldCheck.resolve.title', 'Fix this record')}</legend>
-                {choices.map(([value, label]) => (
+                {offered.map(([value, label]) => (
                     <label key={value} className="flex items-center gap-2 text-sm">
                         <input type="radio" name="field-check-action" value={value} checked={action === value} onChange={() => setAction(value)}/>{label}
                     </label>
@@ -151,7 +205,9 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
                     {[[row, partner], [partner, row]].map(([from, to]) => (
                         <li key={from.id} className="flex items-center gap-2">
                             <ArrowLeftRight size={12} aria-hidden="true"/>
-                            {t('fieldCheck.resolve.swapResult', { depth: from.depth, id: to.fieldSampleId }, `${from.depth} becomes ${to.fieldSampleId}`)}
+                            {from.siteId !== to.siteId
+                                ? `${from.siteId} · ${from.depth}: ${from.fieldSampleId} → ${to.fieldSampleId}`
+                                : t('fieldCheck.resolve.swapResult', { depth: from.depth, id: to.fieldSampleId }, `${from.depth} becomes ${to.fieldSampleId}`)}
                         </li>
                     ))}
                 </ul>
@@ -161,6 +217,25 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
                     <input value={newId} onChange={e => setNewId(e.target.value)} maxLength={100} required
                         className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2 font-mono"/>
                 </label>
+            )}
+            {swapWithHolder && (
+                <div className="text-sm rounded-xl bg-sf-inset px-3 py-2 space-y-1" data-testid="field-check-swap-holder">
+                    <p>{t('fieldCheck.resolve.holderHelp', { id: holder.fieldSampleId, site: holder.siteId || '—', depth: holder.depth },
+                        `${holder.fieldSampleId} is already on another bag (site ${holder.siteId || '—'}, ${holder.depth}). Each sticker is unique, so the two bags carry each other's sticker: saving swaps the two IDs in one step.`)}</p>
+                    <p className="flex items-center gap-2"><ArrowLeftRight size={12} aria-hidden="true"/>{row.fieldSampleId} → {holder.fieldSampleId}</p>
+                    <p className="flex items-center gap-2"><ArrowLeftRight size={12} aria-hidden="true"/>{holder.fieldSampleId} → {row.fieldSampleId}</p>
+                    {holder.depth !== row.depth && <p className="text-[var(--sf-danger)]">{t('fieldCheck.resolve.holderDepth', 'That bag is of another depth: only bags of the same depth can swap IDs. Check that record first.')}</p>}
+                </div>
+            )}
+            {action === 'CORRECT_SITE' && (
+                <div className="space-y-1.5" data-testid="field-check-site-fix">
+                    <label className="block text-sm">{t('fieldCheck.resolve.newSiteId', 'Correct site ID')}
+                        <input value={newSiteId} onChange={e => setNewSiteId(e.target.value)} maxLength={100} required
+                            className="w-full rounded-xl border border-sf-border bg-sf-inset px-3 py-2 font-mono"/>
+                    </label>
+                    <p className="text-xs text-sf-muted">{t('fieldCheck.resolve.siteFixScope', { count: sameSubmission.length, ids: sameSubmission.map(r => r.fieldSampleId).join(', ') },
+                        `The site belongs to the whole Kobo submission: ${sameSubmission.length} record(s) change (${sameSubmission.map(r => r.fieldSampleId).join(', ')}). Check the coordinates and site photos before saving.`)}</p>
+                </div>
             )}
             {action === 'MARK_DUPLICATE' && related.length > 0 && (
                 <label className="block text-sm">{t('fieldCheck.resolve.duplicateOf', 'It is the same bag as')}
@@ -180,14 +255,14 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t }) => {
                 </label>
             )}
             {message && <p className="text-sm text-[var(--sf-danger)]" role="alert">{message}</p>}
-            <button type="submit" className="btn-primary text-sm" disabled={!action || saving || reason.trim().length < 3}>
-                {saving ? t('fieldCheck.resolve.saving', 'Saving…') : t('fieldCheck.resolve.save', 'Save')}
+            <button type="submit" className="btn-primary text-sm" disabled={managerOnly || !action || saving || reason.trim().length < 3}>
+                {saving ? t('fieldCheck.resolve.saving', 'Saving…') : swapWithHolder ? t('fieldCheck.resolve.saveSwap', 'Swap the two IDs') : t('fieldCheck.resolve.save', 'Save')}
             </button>
         </form>
     );
 };
 
-const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
+const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t, managerOnly = false }) => {
     const proxyUrl = useKoboMediaUrls({ id: row.hostSampleId, metadata: row.hostSampleId });
     const photos = sortedPhotos(row.photos);
     const norm = value => String(value || '').trim().toUpperCase();
@@ -204,7 +279,7 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
             <div className="sticky top-0 bg-sf-surface border-b border-sf-divider p-4 flex items-start justify-between gap-3">
                 <div>
                     <div className="font-mono font-bold text-lg text-sf-text">{row.fieldSampleId}</div>
-                    <div className="text-sm text-sf-muted flex items-center gap-1"><MapPin size={12}/>{t('fieldCheck.site', { site: row.siteId || '—' }, `Site: ${row.siteId || '—'}`)} · {row.depth}</div>
+                    <div className="text-sm text-sf-muted flex items-center gap-1"><MapPin size={12}/>{t('fieldCheck.site', { site: row.siteId || '—' }, `Site: ${row.siteId || '—'}`)} · {depthLabel(row.depth, t)}</div>
                 </div>
                 <button onClick={onClose} className="p-2 rounded-lg hover:bg-sf-raised" aria-label={t('common.close', 'Close')}><X size={18}/></button>
             </div>
@@ -212,7 +287,13 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
                 <div>{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</div>
                 {row.hidden && <p className="text-sm text-[var(--sf-warning)]">{t('fieldCheck.hiddenHelp', 'This record has no sample of its own yet: its ID was already used by another record. Check the sticker in the bag photo.')}</p>}
                 <IdDiff row={row} t={t}/>
-                {swapPartner && <p className="text-sm" data-testid="field-check-swap-help">{t('fieldCheck.swapHelp',
+                {row.flags.includes('DEPTH_NOT_COLLECTED') && <p className="text-sm" data-testid="field-check-not-collected-help">{t('fieldCheck.notCollectedHelp',
+                    { depth: depthLabel(row.depth, t) },
+                    `Kobo shows no ${depthLabel(row.depth, t)} sample at this site (no barcode, and the team answered that it was not collected). This bag does not exist: close the record as "Not sampled".`)}</p>}
+                {swapPartner && row.flags.includes('SITES_SWAPPED') && <p className="text-sm" data-testid="field-check-site-swap-help">{t('fieldCheck.siteSwapHelp',
+                    { id: row.fieldSampleId, site: row.siteId, other: swapPartner.fieldSampleId, otherSite: swapPartner.siteId },
+                    `This bag (site ${row.siteId}) has the sticker ${row.fieldSampleId}, and the bag of site ${swapPartner.siteId} has ${swapPartner.fieldSampleId}: the two sites carry each other's sticker. Check both bag photos, then swap the IDs.`)}</p>}
+                {swapPartner && !row.flags.includes('SITES_SWAPPED') && <p className="text-sm" data-testid="field-check-swap-help">{t('fieldCheck.swapHelp',
                     { top: row.fieldSampleId, topDepth: row.depth, bottom: swapPartner.fieldSampleId, bottomDepth: swapPartner.depth },
                     `The two bags of this site carry each other's ID: ${row.fieldSampleId} is on ${row.depth} and ${swapPartner.fieldSampleId} is on ${swapPartner.depth}.`)}</p>}
                 {row.suggestedId && !swapPartner && <p className="text-sm">{t('fieldCheck.suggested', 'Suggested ID from site and depth:')} <strong className="font-mono">{row.suggestedId}</strong></p>}
@@ -240,7 +321,7 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
                 </section>
 
                 <dl className="grid grid-cols-2 gap-3">
-                    {field(t('fieldCheck.col.depth', 'Depth'), row.depth)}
+                    {field(t('fieldCheck.col.depth', 'Depth'), depthLabel(row.depth, t))}
                     {field(t('fieldCheck.col.coordinates', 'Coordinates'), row.latitude != null && row.longitude != null ? `${row.latitude.toFixed(5)}, ${row.longitude.toFixed(5)}` : null)}
                     {field(t('fieldCheck.col.surveyor', 'Surveyor'), row.surveyor)}
                     {field(t('fieldCheck.col.date', 'Date'), day(row.collectedAt || row.submittedAt))}
@@ -254,7 +335,7 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
                     </Link>
                 </div>
 
-                {(row.flags.length > 0 || row.hidden) && <ResolveForm key={row.id} row={row} rows={rows} projectCode={projectCode} onResolved={onResolved} t={t}/>}
+                {(row.flags.length > 0 || row.hidden || row.confirmedFlags?.length > 0) && <ResolveForm key={row.id} row={row} rows={rows} projectCode={projectCode} onResolved={onResolved} t={t} managerOnly={managerOnly}/>}
                 {related.length > 0 && (
                     <section>
                         <h3 className="text-xs font-bold uppercase tracking-wider text-sf-muted mb-2">{t('fieldCheck.related', 'Other records with the same site or ID')}</h3>
@@ -275,7 +356,7 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t }) => {
 
 export default function FieldCheck() {
     const { t } = useLanguage();
-    const { user } = useAuth() || {};
+    const { user, hasPermission } = useAuth() || {};
     const [params, setParams] = useSearchParams();
     const [projects, setProjects] = useState([]);
     const projectCode = params.get('project') || '';
@@ -286,6 +367,8 @@ export default function FieldCheck() {
     const [error, setError] = useState('');
     const [selectedId, setSelectedId] = useState(null);
     const [reloadKey, setReloadKey] = useState(0);
+    const [notice, setNotice] = useState('');
+    const [rereading, setRereading] = useState(false);
     const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(user?.role);
     // National users without a home lab choose the lab to check.
     const needsLabPicker = !isGlobal && !user?.labId;
@@ -365,15 +448,49 @@ export default function FieldCheck() {
                         <input type="checkbox" checked={onlyNeedsChecking} onChange={e => setOnlyNeedsChecking(e.target.checked)}/>
                         {t('fieldCheck.onlyNeedsChecking', 'Needs checking only')}
                     </label>
+                    {data && (
+                        <button type="button" className="btn-primary text-sm inline-flex items-center gap-1" data-testid="field-check-export-errors"
+                            title={t('fieldCheck.exportErrorsHelp', 'Download the records shown below, with their errors, to check them outside the LIMS (Excel opens it).')}
+                            onClick={() => {
+                                if (!rows.length) { setNotice(t('fieldCheck.exportErrorsEmpty', 'No reported errors to export with the current filters.')); return; }
+                                downloadText(reportedErrorsCsv(rows, projectCode, t), `kobo-reported-errors-${projectCode}${flagFilter ? '-' + flagFilter : ''}.csv`);
+                                setNotice('');
+                            }}>
+                            <Download size={14}/>{t('fieldCheck.exportErrors', 'Export reported errors (CSV)')}
+                        </button>
+                    )}
                     {projectCode && (!needsLabPicker || labId) && (
                         <a href={`/api/kobo/field-check/corrections.csv?${new URLSearchParams({ projectCode, ...(labId ? { labId } : {}) })}`}
+                            title={t('fieldCheck.exportCorrectionsHelp', 'The fixes already made on this page (new ID, duplicate, not sampled, confirmed), to send back to the field team.')}
                             onClick={async e => {
                                 e.preventDefault();
-                                const res = await axios.get(e.currentTarget.getAttribute('href'), { responseType: 'blob' });
-                                const url = URL.createObjectURL(res.data), link = document.createElement('a');
-                                link.href = url; link.download = `kobo-corrections-${projectCode}.csv`; link.click(); URL.revokeObjectURL(url);
+                                try {
+                                    const res = await axios.get(e.currentTarget.getAttribute('href'), { responseType: 'text' });
+                                    const text = String(res.data || '');
+                                    if (text.trim().split(/\r?\n/).length < 2) { setNotice(t('fieldCheck.noCorrectionsYet', 'No corrections made yet. Fix a record first; to download the errors, use "Export reported errors".')); return; }
+                                    downloadText('\uFEFF' + text, `kobo-corrections-made-${projectCode}.csv`);
+                                    setNotice('');
+                                } catch { setNotice(t('fieldCheck.exportFailed', 'The file could not be downloaded.')); }
                             }}
-                            className="btn-secondary text-sm" data-testid="field-check-csv">{t('fieldCheck.exportCorrections', 'Corrections (CSV)')}</a>
+                            className="btn-secondary text-sm" data-testid="field-check-csv">{t('fieldCheck.exportCorrections', 'Download corrections made (CSV)')}</a>
+                    )}
+                    {projectCode && (!needsLabPicker || labId) && (
+                        <button type="button" className="btn-secondary text-sm inline-flex items-center gap-1" disabled={rereading} data-testid="field-check-reread"
+                            title={t('fieldCheck.rereadHelp', 'Read again from Kobo which depths each site collected (D1 topsoil, D2 subsoil), for the samples not accepted yet.')}
+                            onClick={async () => {
+                                setRereading(true); setNotice('');
+                                try {
+                                    const res = await axios.post('/api/kobo/field-check/reread-kobo', { projectCode });
+                                    const r = res.data || {};
+                                    setNotice(t('fieldCheck.rereadDone', { submissions: r.submissionsRead, updated: r.samplesUpdated, notCollected: r.notCollected },
+                                        `Read ${r.submissionsRead} Kobo submissions: ${r.samplesUpdated} samples updated, ${r.notCollected} for a depth that was not collected.`));
+                                    setReloadKey(k => k + 1);
+                                } catch (err) {
+                                    setNotice(err.response?.data?.message || t('fieldCheck.rereadFailed', 'Kobo could not be read. Check the Kobo connection and try again.'));
+                                } finally { setRereading(false); }
+                            }}>
+                            <RefreshCw size={14} className={rereading ? 'animate-pulse' : ''}/>{rereading ? t('fieldCheck.rereading', 'Reading Kobo…') : t('fieldCheck.reread', 'Re-read field data from Kobo')}
+                        </button>
                     )}
                     <button onClick={() => setReloadKey(k => k + 1)} className="btn-secondary text-sm inline-flex items-center gap-1" disabled={!projectCode || loading}>
                         <RefreshCw size={14} className={loading ? 'animate-spin' : ''}/>{t('fieldCheck.refresh', 'Refresh')}
@@ -381,6 +498,7 @@ export default function FieldCheck() {
                 </div>
             </div>
 
+            {notice && <div className="mb-4 p-3 rounded-xl bg-sf-inset text-sf-text text-sm" role="status" data-testid="field-check-notice">{notice}</div>}
             {error && <div className="mb-4 p-3 rounded-xl bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] text-sm">{error}</div>}
             {!projectCode && <p className="text-sf-muted">{t('fieldCheck.pickProject', 'Choose a project to see its Kobo records.')}</p>}
             {projectCode && needsLabPicker && !labId && <p className="text-sf-muted">{t('fieldCheck.pickLab', 'Choose the laboratory whose Kobo records you want to check.')}</p>}
@@ -447,7 +565,7 @@ export default function FieldCheck() {
                                             {row.suggestedId && !row.swapWith && <div className="text-xs">{t('fieldCheck.suggestedShort', 'Suggested:')} <span className="font-mono">{row.suggestedId}</span></div>}
                                             {row.correctedFrom && <div className="text-xs text-sf-muted">{t('fieldCheck.correctedFrom', { id: row.correctedFrom }, `Corrected from ${row.correctedFrom}`)}</div>}
                                         </td>
-                                        <td className="px-4 py-3 align-top">{row.depth}</td>
+                                        <td className="px-4 py-3 align-top whitespace-nowrap">{depthLabel(row.depth, t)}</td>
                                         <td className="px-4 py-3 align-top">{row.flags.map(flag => <FlagBadge key={flag} flag={flag} t={t}/>)}</td>
                                         <td className="px-4 py-3 align-top">{row.surveyor || '—'}</td>
                                         <td className="px-4 py-3 align-top whitespace-nowrap">{day(row.collectedAt || row.submittedAt) || '—'}</td>
@@ -462,6 +580,7 @@ export default function FieldCheck() {
             )}
 
             {selected && <SidePanel row={selected} rows={data?.rows || []} projectCode={projectCode} t={t}
+                managerOnly={Boolean(data?.rules?.correctionsNeedApproval) && !(hasPermission && hasPermission('APPROVE_RESULTS'))}
                 onClose={() => setSelectedId(null)} onResolved={() => { setSelectedId(null); setReloadKey(k => k + 1); }}/>}
         </div>
     );

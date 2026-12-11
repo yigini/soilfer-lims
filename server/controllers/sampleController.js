@@ -359,6 +359,14 @@ exports.getSamples = async (req, res) => {
         const heldOnly = ['1', 'true', 'yes'].includes(String(req.query.held || '').toLowerCase());
         const heldCountWhere = { AND: [where, { id: { in: heldIds } }] };
         if (heldOnly) where = heldCountWhere;
+        // Samples whose Kobo record still needs checking before reception (Check Kobo records).
+        let koboCheckIds = [];
+        try { koboCheckIds = await require('../services/fieldRecordCheckService').sampleIdsNeedingCheck(prisma); }
+        catch (error) { console.error('[SAMPLES] Kobo check flags unavailable:', error.message); }
+        const koboCheckSet = new Set(koboCheckIds);
+        const koboCheckOnly = ['1', 'true', 'yes'].includes(String(req.query.koboCheck || '').toLowerCase());
+        const koboCheckCountWhere = { AND: [where, { id: { in: koboCheckIds } }] };
+        if (koboCheckOnly) where = koboCheckCountWhere;
 
         // --- 2. SORT ALLOWLIST & ATTENTION-FIRST ORDERING ---
         const ALLOWED_SORTS = ['labId', 'projectCode', 'status', 'updatedAt', 'createdAt', 'attention'];
@@ -368,7 +376,7 @@ exports.getSamples = async (req, res) => {
         // For attention sort, we need work item statuses to compute rank
         const needsAttentionSort = safeSort === 'attention';
 
-        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount] = await Promise.all([
+        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount, koboCheckCount] = await Promise.all([
             prisma.sample.count({ where }),
             // --- Phase 1: Lightweight ranking query (ALL matching rows, minimal fields) ---
             prisma.sample.findMany({
@@ -397,12 +405,13 @@ exports.getSamples = async (req, res) => {
                 where: baseWhere,
                 _count: true
             }),
-            heldIds.length ? prisma.sample.count({ where: heldCountWhere }) : 0
+            heldIds.length ? prisma.sample.count({ where: heldCountWhere }) : 0,
+            koboCheckIds.length ? prisma.sample.count({ where: koboCheckCountWhere }) : 0
         ]);
 
         // --- 3. BUILD FACETS & VIEW COUNTS ---
         // HELD counts the held samples in the list as it is filtered now (view, status, search...).
-        const lifecycle = { EXPECTED: 0, RECEIVED: 0, ACCEPTED: 0, ONGOING: 0, COMPLETED: 0, HISTORY: 0, REJECTED: 0, HELD: heldCount };
+        const lifecycle = { EXPECTED: 0, RECEIVED: 0, ACCEPTED: 0, ONGOING: 0, COMPLETED: 0, HISTORY: 0, REJECTED: 0, HELD: heldCount, KOBO_CHECK: koboCheckCount };
         const views = { daily: 0, expected: 0, registry: 0 };
 
         baseStatusCounts.forEach(sc => {
@@ -451,7 +460,7 @@ exports.getSamples = async (req, res) => {
                 const hasReanalysis = wis.some(wi => wi.status === 'REANALYSIS_REQUIRED');
                 const pendingReview = ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'].includes(s.status);
                 let rank = 5;
-                if (heldSet.has(s.id)) rank = -1;
+                if (heldSet.has(s.id) || koboCheckSet.has(s.id)) rank = -1;
                 else if (hasInProgress) rank = 0;
                 else if (hasAssigned || hasReanalysis) rank = 1;
                 else if (pendingReview) rank = 2;
@@ -553,7 +562,8 @@ exports.getSamples = async (req, res) => {
             const pendingReview = ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'].includes(s.status);
             const held = sampleHolds.isHeldSnapshot(s);
             let attentionRank = 5;
-            if (held) attentionRank = -1;
+            const koboCheck = koboCheckSet.has(s.id);
+            if (held || koboCheck) attentionRank = -1;
             else if (hasInProgressWork) attentionRank = 0;
             else if (hasAssignedWork || hasReanalysisWork) attentionRank = 1;
             else if (pendingReview) attentionRank = 2;
@@ -570,9 +580,10 @@ exports.getSamples = async (req, res) => {
                 assignment,
                 hasInProgressWork, hasAssignedWork, hasReanalysisWork, pendingReview, attentionRank,
                 held,
+                koboCheck,
                 holds: s.holds.map(sampleHolds.presentHold),
                 gatesComplete: s.dryingStatus === 'DONE' && s.preparationStatus === 'DONE',
-                nextAction: held ? 'Reconcile' : s.status === 'EXPECTED' ? 'Receive' :
+                nextAction: held ? 'Reconcile' : koboCheck ? 'Check Kobo record' : s.status === 'EXPECTED' ? 'Receive' :
                     s.status === 'RECEIVED' ? 'Accept' :
                         s.status === 'ACCEPTED' ? 'Process' : 'View'
             };
