@@ -1523,7 +1523,10 @@
       "reanalysis": "Reanalysis Required",
       "review": "Pending Review",
       "hold": "On Hold",
-      "held": "Held"
+      "held": "Held",
+      "koboCheck": "Kobo record to check",
+      "koboCheckHelp": "Fix or confirm this Kobo record in Check Kobo records before the bag is received.",
+      "koboHoldHelp": "Another Kobo submission used the same barcode, so the sample is also held. Fixing the record in Check Kobo records releases the hold."
     },
     "table": {
       "id": "ID",
@@ -2409,7 +2412,9 @@
       "sitePrefix": "The sample ID starts with the site code",
       "bagPhoto": "Each site has a photo of the sample bags",
       "pattern": "Pattern (optional, for advanced users)",
-      "photoBlocksReception": "A missing bag photo alone stops reception (otherwise it is only a warning)"
+      "photoBlocksReception": "A missing bag photo alone stops reception (otherwise it is only a warning)",
+      "bagPhotoQuestion": "Kobo question with the bag photo (optional; empty = recognised by its name)",
+      "correctionsNeedApproval": "Kobo corrections need a lab manager (otherwise reception fixes them, with a reason and an audit entry)"
     },
     "layerDepths": {
       "title": "Sampling depth for Kobo layers (cm)",
@@ -3623,7 +3628,8 @@
       "matches": "{count} matches",
       "clearAllFilters": "Clear all filters",
       "filtersButton": "Filters",
-      "held": "Held / ID conflicts"
+      "held": "Held / ID conflicts",
+      "koboCheck": "Kobo record to check"
     },
     "filterDrawer": {
       "title": "Advanced Filters",
@@ -6794,7 +6800,14 @@
       "save": "Save",
       "swap": "Swap the IDs of the two bags",
       "swapResult": "{depth} becomes {id}",
-      "swapOther": "The other bag of the pair"
+      "swapOther": "The other bag of the pair",
+      "correctSite": "Correct the site ID (the sample ID is right)",
+      "newSiteId": "Correct site ID",
+      "siteFixScope": "The site belongs to the whole Kobo submission: {count} record(s) change ({ids}). Check the coordinates and site photos before saving.",
+      "holderHelp": "{id} is already on another bag (site {site}, {depth}). Each sticker is unique, so the two bags carry each other's sticker: saving swaps the two IDs in one step.",
+      "holderDepth": "That bag is of another depth: only bags of the same depth can swap IDs. Check that record first.",
+      "saveSwap": "Swap the two IDs",
+      "managerOnly": "In this project, Kobo corrections are applied by a lab manager. Ask a manager to fix this record."
     },
     "bagPhotoYes": "Yes, open the row",
     "lab": "Laboratory",
@@ -6848,7 +6861,9 @@
       "NO_BAG_ID": "No bag ID (made up by the LIMS)",
       "BAD_ID_FORMAT": "Wrong ID format",
       "NO_BAG_PHOTO": "No bag photo",
-      "TOP_SUB_SWAPPED": "Topsoil and subsoil swapped"
+      "TOP_SUB_SWAPPED": "Topsoil and subsoil swapped",
+      "SITES_SWAPPED": "Stickers swapped between two sites",
+      "DEPTH_NOT_COLLECTED": "No sample at this depth in Kobo"
     },
     "photo": {
       "sample": "Sample bags",
@@ -6868,6 +6883,26 @@
     "diffTitle": "The site ID and the sample ID do not agree. Either one can be wrong.",
     "diffSite": "Site ID",
     "diffSample": "Sample ID",
-    "swapHelp": "The two bags of this site carry each other's ID: {top} is on {topDepth} and {bottom} is on {bottomDepth}."
+    "swapHelp": "The two bags of this site carry each other's ID: {top} is on {topDepth} and {bottom} is on {bottomDepth}.",
+    "cardTitle": "Check Kobo records before the bags arrive",
+    "cardCount": "{count} Kobo records need checking. Flagged bags cannot be received until they are fixed.",
+    "cardClear": "No Kobo record needs checking.",
+    "depth": {
+      "D1": "topsoil",
+      "D2": "subsoil"
+    },
+    "notCollectedHelp": "Kobo shows no {depth} sample at this site (no barcode, and the team answered that it was not collected). This bag does not exist: close the record as \"Not sampled\".",
+    "siteSwapHelp": "This bag (site {site}) has the sticker {id}, and the bag of site {otherSite} has {other}: the two sites carry each other's sticker. Check both bag photos, then swap the IDs.",
+    "exportErrors": "Export reported errors (CSV)",
+    "exportErrorsHelp": "Download the records shown below, with their errors, to check them outside the LIMS (Excel opens it).",
+    "exportErrorsEmpty": "No reported errors to export with the current filters.",
+    "exportCorrectionsHelp": "The fixes already made on this page (new ID, duplicate, not sampled, confirmed), to send back to the field team.",
+    "noCorrectionsYet": "No corrections made yet. Fix a record first; to download the errors, use \"Export reported errors\".",
+    "exportFailed": "The file could not be downloaded.",
+    "reread": "Re-read field data from Kobo",
+    "rereadHelp": "Read again from Kobo which depths each site collected (D1 topsoil, D2 subsoil), for the samples not accepted yet.",
+    "rereading": "Reading Kobo…",
+    "rereadDone": "Read {submissions} Kobo submissions: {updated} samples updated, {notCollected} for a depth that was not collected.",
+    "rereadFailed": "Kobo could not be read. Check the Kobo connection and try again."
   }
 }

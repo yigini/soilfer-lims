@@ -22,7 +22,8 @@ describe('PUT /api/projects/:id fieldIdRules', () => {
         const update = body => request(app).put(`/api/projects/${project.id}`).set('Authorization', `Bearer ${token}`).send(body);
         expect((await update({ fieldIdRules: { suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true } })).status).toBe(200);
         expect(JSON.parse((await prisma.project.findUnique({ where: { id: project.id } })).policyConfig)).toEqual({ sample: { otherSetting: 'kept',
-            fieldIds: { suffixes: { D1: "-T", D2: "-S" }, requireSitePrefix: true, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false } } });
+            fieldIds: { suffixes: { D1: "-T", D2: "-S" }, requireSitePrefix: true, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false,
+            bagPhotoQuestion: null, correctionsNeedApproval: false } } });
         expect(JSON.parse((await prisma.auditLog.findFirst({ where: { entityId: project.id, action: 'PROJECT_UPDATED' }, orderBy: { timestamp: 'desc' } })).details))
             .toMatchObject({ fieldIdRules: { old: null, new: { suffixes: { D1: '-T', D2: '-S' } } } });
         const bad = await update({ fieldIdRules: { pattern: '([' } });

@@ -173,6 +173,11 @@ async function resolveRecordInner(prisma, actor, { projectCode, recordId, action
                 if (!partner || partner.id === row.id) throw fail(404, 'FIELD_RECORD_NOT_FOUND', 'The other record changed. Refresh the list.');
                 if (!row.swapWith || row.swapWith !== partner.id) {
                     if (norm(partner.depth) !== norm(row.depth)) throw fail(409, 'FIELD_RECORD_SWAP_DEPTH', 'Only bags of the same depth can swap IDs (topsoil with topsoil, subsoil with subsoil).');
+                    // A pair the check did not find: the other bag must hold the ID typed for this one, so a
+                    // wrong click cannot swap the IDs of two unrelated bags.
+                    if (!String(newId || '').trim() || norm(newId) !== norm(partner.fieldSampleId)) {
+                        throw fail(409, 'FIELD_RECORD_SWAP_MISMATCH', 'The other bag does not carry the ID typed for this one. Refresh the list and check the IDs.');
+                    }
                 }
             } else if (!partner || partner.swapWith !== row.id) throw fail(409, 'FIELD_RECORD_NOT_SWAPPED', 'These two records are not a swapped pair. Refresh the list.');
             if (row.hidden || partner.hidden || !row.sampleId || !partner.sampleId) {

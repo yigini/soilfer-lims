@@ -1523,7 +1523,10 @@
       "reanalysis": "Nouvelle analyse requise",
       "review": "Examen en attente",
       "hold": "En attente",
-      "held": "Bloqué"
+      "held": "Bloqué",
+      "koboCheck": "Fiche Kobo à vérifier",
+      "koboCheckHelp": "Corrigez ou confirmez cette fiche Kobo dans « Vérifier les fiches Kobo » avant de recevoir le sac.",
+      "koboHoldHelp": "Une autre soumission Kobo utilise le même code-barres : l’échantillon est donc aussi bloqué. Corriger la fiche dans « Vérifier les fiches Kobo » le débloque."
     },
     "table": {
       "id": "ID",
@@ -2409,7 +2412,9 @@
       "sitePrefix": "L'identifiant commence par le code du site",
       "bagPhoto": "Chaque site a une photo des sacs d'échantillons",
       "pattern": "Modèle (facultatif, pour utilisateurs avancés)",
-      "photoBlocksReception": "Une photo des sacs manquante suffit à bloquer la réception (sinon ce n'est qu'un avertissement)"
+      "photoBlocksReception": "Une photo des sacs manquante suffit à bloquer la réception (sinon ce n'est qu'un avertissement)",
+      "bagPhotoQuestion": "Question Kobo avec la photo des sacs (facultatif ; vide = reconnue d’après son nom)",
+      "correctionsNeedApproval": "Les corrections Kobo demandent un responsable du laboratoire (sinon la réception les fait, avec un motif et une trace d’audit)"
     },
     "layerDepths": {
       "title": "Profondeur d’échantillonnage des couches Kobo (cm)",
@@ -3623,7 +3628,8 @@
       "matches": "{count} correspondances",
       "clearAllFilters": "Effacer tous les filtres",
       "filtersButton": "Filtres",
-      "held": "Bloqués / conflits d’ID"
+      "held": "Bloqués / conflits d’ID",
+      "koboCheck": "Fiche Kobo à vérifier"
     },
     "filterDrawer": {
       "title": "Filtres avancés",
@@ -6794,7 +6800,14 @@
       "save": "Enregistrer",
       "swap": "Échanger les identifiants des deux sacs",
       "swapResult": "{depth} devient {id}",
-      "swapOther": "L'autre sac de la paire"
+      "swapOther": "L'autre sac de la paire",
+      "correctSite": "Corriger l’identifiant du site (l’identifiant de l’échantillon est correct)",
+      "newSiteId": "Identifiant correct du site",
+      "siteFixScope": "Le site appartient à toute la soumission Kobo : {count} fiche(s) changent ({ids}). Vérifiez les coordonnées et les photos du site avant d’enregistrer.",
+      "holderHelp": "{id} est déjà sur un autre sac (site {site}, {depth}). Chaque étiquette est unique : les deux sacs portent donc l’étiquette l’un de l’autre, et l’enregistrement échange les deux identifiants en une fois.",
+      "holderDepth": "Ce sac est d’une autre profondeur : seuls des sacs de même profondeur peuvent échanger leurs identifiants. Vérifiez d’abord cette fiche.",
+      "saveSwap": "Échanger les deux identifiants",
+      "managerOnly": "Dans ce projet, les corrections Kobo sont faites par un responsable du laboratoire. Demandez à un responsable de corriger cette fiche."
     },
     "bagPhotoYes": "Oui, ouvrir la ligne",
     "lab": "Laboratoire",
@@ -6848,7 +6861,9 @@
       "NO_BAG_ID": "Pas d'identifiant de sac (créé par le LIMS)",
       "BAD_ID_FORMAT": "Format d'identifiant incorrect",
       "NO_BAG_PHOTO": "Pas de photo des sacs",
-      "TOP_SUB_SWAPPED": "Surface et profondeur inversées"
+      "TOP_SUB_SWAPPED": "Surface et profondeur inversées",
+      "SITES_SWAPPED": "Étiquettes inversées entre deux sites",
+      "DEPTH_NOT_COLLECTED": "Aucun échantillon à cette profondeur dans Kobo"
     },
     "photo": {
       "sample": "Sacs d'échantillons",
@@ -6868,6 +6883,26 @@
     "diffTitle": "L'identifiant du site et celui de l'échantillon ne concordent pas. L'un ou l'autre peut être faux.",
     "diffSite": "Identifiant du site",
     "diffSample": "Identifiant de l'échantillon",
-    "swapHelp": "Les deux sacs de ce site portent l'identifiant l'un de l'autre : {top} est sur {topDepth} et {bottom} est sur {bottomDepth}."
+    "swapHelp": "Les deux sacs de ce site portent l'identifiant l'un de l'autre : {top} est sur {topDepth} et {bottom} est sur {bottomDepth}.",
+    "cardTitle": "Vérifier les fiches Kobo avant l’arrivée des sacs",
+    "cardCount": "{count} fiches Kobo sont à vérifier. Les sacs signalés ne peuvent pas être reçus avant correction.",
+    "cardClear": "Aucune fiche Kobo à vérifier.",
+    "depth": {
+      "D1": "surface",
+      "D2": "profondeur"
+    },
+    "notCollectedHelp": "Kobo n’indique aucun échantillon {depth} sur ce site (pas de code-barres, et l’équipe a répondu qu’il n’a pas été prélevé). Ce sac n’existe pas : fermez la fiche comme « Non prélevé ».",
+    "siteSwapHelp": "Ce sac (site {site}) porte l’étiquette {id}, et le sac du site {otherSite} porte {other} : les deux sites portent l’étiquette l’un de l’autre. Vérifiez les deux photos des sacs, puis échangez les identifiants.",
+    "exportErrors": "Exporter les erreurs signalées (CSV)",
+    "exportErrorsHelp": "Télécharger les fiches affichées ci-dessous, avec leurs erreurs, pour les vérifier hors du LIMS (Excel l’ouvre).",
+    "exportErrorsEmpty": "Aucune erreur signalée à exporter avec les filtres actuels.",
+    "exportCorrectionsHelp": "Les corrections déjà faites sur cette page (nouvel identifiant, doublon, non prélevé, confirmé), à renvoyer à l’équipe de terrain.",
+    "noCorrectionsYet": "Aucune correction pour l’instant. Corrigez d’abord une fiche ; pour télécharger les erreurs, utilisez « Exporter les erreurs signalées ».",
+    "exportFailed": "Le fichier n’a pas pu être téléchargé.",
+    "reread": "Relire les données de terrain dans Kobo",
+    "rereadHelp": "Relire dans Kobo les profondeurs prélevées sur chaque site (D1 surface, D2 profondeur), pour les échantillons pas encore acceptés.",
+    "rereading": "Lecture de Kobo…",
+    "rereadDone": "{submissions} soumissions Kobo lues : {updated} échantillons mis à jour, {notCollected} pour une profondeur non prélevée.",
+    "rereadFailed": "Kobo n’a pas pu être lu. Vérifiez la connexion Kobo et réessayez."
   }
 }

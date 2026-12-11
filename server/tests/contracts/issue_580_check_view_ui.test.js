@@ -46,7 +46,8 @@ describe('#580 check before reception: client wiring', () => {
         expect(src).toMatch(/data-testid="field-check-resolve"/);
         for (const action of ['CORRECT_ID', 'MARK_DUPLICATE', 'CANCEL', 'CONFIRM']) expect(src).toContain(`'${action}'`);
         expect(src).toMatch(/data-testid="field-check-csv"/);
-        expect(src).toMatch(/responseType: 'blob'/);
+        // #590: read as text so a click with no corrections yet can say so instead of saving an empty file.
+        expect(src).toMatch(/responseType: 'text'/);
     });
 
     test('step 3: each project can block reception of bags with a record to check', () => {

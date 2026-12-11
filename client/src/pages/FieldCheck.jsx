@@ -176,7 +176,7 @@ const ResolveForm = ({ row, rows, projectCode, onResolved, t, managerOnly = fals
         setSaving(true); setMessage('');
         try {
             await axios.post('/api/kobo/field-check/resolve', { projectCode, recordId: row.id, action: swapWithHolder ? 'SWAP_IDS' : action, reason,
-                ...(swapWithHolder && { partnerRecordId: holder.id }),
+                ...(swapWithHolder && { partnerRecordId: holder.id, newId: holder.fieldSampleId }),
                 ...(action === 'SWAP_IDS' && partner && { partnerRecordId: partner.id }),
                 ...(action === 'CORRECT_ID' && !swapWithHolder && { newId: newId.trim() }),
                 ...(action === 'CORRECT_SITE' && { newSiteId: newSiteId.trim() }),
