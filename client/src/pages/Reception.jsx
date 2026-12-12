@@ -18,6 +18,7 @@ import ProfileReferenceFields from '../components/reception/ProfileReferenceFiel
 import BatchIntake from '../components/reception/BatchIntake';
 import WedgeModeBar from '../components/reception/WedgeModeBar';
 import KoboCheckCard from '../components/reception/KoboCheckCard';
+import NotInKoboModal from '../components/reception/NotInKoboModal';
 import KeyboardShortcutsModal from '../components/reception/KeyboardShortcutsModal';
 import LabelPrintDialog from '../components/common/LabelPrintDialog';
 import QRScanner from '../components/common/QRScanner';
@@ -99,6 +100,10 @@ const Reception = () => {
     // --- FORM DATA ---
     const [scanCode, setScanCode] = useState('');
     const [sampleData, setSampleData] = useState(null);
+    // A bag not in the Kobo records of a Kobo project: add it as "Not in Kobo", register it without a
+    // project, or cancel and pick another project. Prefilled with the ID that was not found.
+    const [notInKoboPrompt, setNotInKoboPrompt] = useState(null);
+    const isKoboProject = proj => ['KOBO_LINKED', 'SOILFER_V1', 'GENERIC_KOBO'].includes(proj?.projectType);
 
     // Stage A: Desk-Only Facts
     const [receivedMass, setReceivedMass] = useState('');
@@ -249,6 +254,22 @@ const Reception = () => {
             setSampleData({ originalId: `EXT-${randomId}`, isNew: true });
         }
     }, [location.search, hasRanLookup, groups]);
+
+    // From Samples > Expected: /reception?mode=CONSIGNMENT&project=CODE&expected=ID1,ID2 opens a box
+    // for that project with those samples already in it.
+    const [boxExpectedIds, setBoxExpectedIds] = useState([]);
+    const [openedBoxFromLink, setOpenedBoxFromLink] = useState(false);
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        if (params.get('mode') !== 'CONSIGNMENT' || openedBoxFromLink || mode) return;
+        const code = params.get('project');
+        const project = code ? availableProjects.find(item => item.code === code) : null;
+        if (code && !project) return; // wait for the projects to load
+        setOpenedBoxFromLink(true);
+        if (project) setBoxProject({ id: project.id, code: project.code });
+        setBoxExpectedIds((params.get('expected') || '').split(',').map(id => id.trim()).filter(Boolean).slice(0, 500));
+        setMode('CONSIGNMENT');
+    }, [location.search, availableProjects, openedBoxFromLink, mode]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -980,12 +1001,9 @@ const Reception = () => {
                     }
 
                     if (proj && (isSoilFer || isKoboLinked)) {
+                        // Not in Kobo: warn, then add it to the project with a reason, or register it elsewhere.
                         playErrorBuzz();
-                        showDialog({
-                            type: 'error',
-                            title: 'Sample Not Found',
-                            message: `Sample ${trimmedCode} is not registered in project ${proj.code}. SoilFER country projects require Kobo synchronization or an authorized reception exception record.`
-                        });
+                        setNotInKoboPrompt({ projectCode: proj.code, projectId: proj.id, sampleId: trimmedCode });
                         return;
                     }
 
@@ -1377,6 +1395,8 @@ const Reception = () => {
             projectId: mode === 'WALK_IN' ? null : (sessionProject || null),
             submitterDetails: (mode === 'WALK_IN' || sampleData?.isNew) ? submitter : null,
             samplingDetails: sampling,
+            ...(sampleData?.notInKobo ? { notInKobo: true, notInKoboReason: sampleData.notInKobo.reason,
+                notInKoboSiteId: sampleData.notInKobo.siteId, notInKoboDepth: sampleData.notInKobo.depth } : {}),
             isDraft,
 
             // Stage A: Desk-Only Facts
@@ -1614,6 +1634,7 @@ const Reception = () => {
                 availableProjects={availableProjects}
                 analysisGroups={groups}
                 initialProjectCode={boxProject?.code || ''}
+                initialExpectedIds={boxExpectedIds}
                 onBack={() => { if (boxProject) { setSessionProject(boxProject.id); setMode('PROJECT'); setBoxProject(null); } else setMode(null); }}
                 onSuccess={() => {
                     fetchDrafts();
@@ -1665,6 +1686,25 @@ const Reception = () => {
 
     return (
         <div className="p-3 sm:p-6 max-w-7xl mx-auto" data-tour="reception-container">
+            {notInKoboPrompt && (
+                <NotInKoboModal projectCode={notInKoboPrompt.projectCode} initialSampleId={notInKoboPrompt.sampleId}
+                    onCancel={() => setNotInKoboPrompt(null)}
+                    onConfirm={({ sampleId, siteId, depth, reason }) => {
+                        setScanCode(sampleId);
+                        setSampleData({ originalId: sampleId, isNew: true, projectId: notInKoboPrompt.projectId,
+                            projectCode: notInKoboPrompt.projectCode, notInKobo: { reason, siteId, depth } });
+                        setNotInKoboPrompt(null);
+                    }}
+                    onWithoutProject={sampleId => {
+                        // Not from this project: a walk-in sample without a project, keeping the bag's ID.
+                        const id = sampleId || `EXT-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                        setMode('WALK_IN');
+                        setSessionProject(null);
+                        setScanCode(id);
+                        setSampleData({ originalId: id, isNew: true });
+                        setNotInKoboPrompt(null);
+                    }}/>
+            )}
             {/* STAGE D: WEDGE SCANNER TOOLBAR (RC-16) - Desktop Workstations */}
             <div className="hidden md:block">
                 <WedgeModeBar
@@ -1833,6 +1873,8 @@ const Reception = () => {
                             onClick={() => {
                                 // DON'T switch mode, just set a new sample data
                                 const proj = availableProjects.find(p => p.id === sessionProject);
+                                // In a Kobo project a manual ID is a sample not in Kobo: same warning and checks.
+                                if (isKoboProject(proj)) { setNotInKoboPrompt({ projectCode: proj.code, projectId: proj.id, sampleId: '' }); return; }
                                 const randomId = Math.random().toString(36).substring(2, 6).toUpperCase();
                                 setScanCode(`EXT-${randomId}`);
                                 setSampleData({
@@ -1963,6 +2005,13 @@ const Reception = () => {
                         <div className="space-y-6">
                             {/* STEP 1: IDENTIFY & FIELD PROVENANCE */}
                             <div className={`${mobileStep === 'identify' ? 'block space-y-6' : 'hidden'} md:block md:space-y-6`}>
+                                {sampleData?.notInKobo && (
+                                    <div className="rounded-xl border-2 border-sky-400 bg-sky-50 dark:bg-sky-900/20 p-4 text-sm" role="note" data-testid="not-in-kobo-banner">
+                                        <div className="font-bold text-sky-800 dark:text-sky-200">{t('notInKobo.bannerTitle', 'Not in Kobo: it will be added to the project with this reason')}</div>
+                                        <div className="text-sf-text">{sampleData.notInKobo.reason}</div>
+                                        <div className="text-xs text-sf-muted mt-1">{t('notInKobo.bannerHelp', 'Fill in who delivered the bag and where it was sampled. Its field data must still be added in Kobo, then synced from the sample page.')}</div>
+                                    </div>
+                                )}
                                 {/* Map View - Persistent for Project mode (RC-09) */}
                                 {mode !== 'WALK_IN' && !sampleData?.isNew && (
                                     <div className="bg-sf-surface p-4 rounded-xl border border-sf-divider shadow-sm animate-in fade-in slide-in-from-top-2">

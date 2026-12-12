@@ -871,7 +871,7 @@ async function resolveAndVerifyExceptionRecord({
  * @param {object} [params.exceptionRecord] - Exception details { reason, authorizer, approvedAt }
  * @returns {{ allowed: boolean, reason?: string, code?: string, exceptionRequired?: boolean }}
  */
-function canAdmitSample({ project, channel = 'DESK', actor, labId = null, hasException = false, exceptionRecord = null }) {
+function canAdmitSample({ project, channel = 'DESK', actor, labId = null, hasException = false, exceptionRecord = null, notInKobo = false }) {
     // Projectless walk-in work is always permitted in an authorized lab
     if (!project) {
         return { allowed: true };
@@ -907,8 +907,9 @@ function canAdmitSample({ project, channel = 'DESK', actor, labId = null, hasExc
         };
     }
 
-    // 2. Physical receipt of an already-registered sample (lifecycle check passed)
-    if (channel === 'PHYSICAL_RECEIPT') {
+    // 2. Physical receipt of an already-registered sample (lifecycle check passed), or a sample not in
+    // Kobo whose ID, reason and registering user were already checked by notInKoboService.
+    if (channel === 'PHYSICAL_RECEIPT' || notInKobo === true) {
         return { allowed: true };
     }
 

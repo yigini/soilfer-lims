@@ -1526,7 +1526,9 @@
       "held": "Retenida",
       "koboCheck": "Registro de Kobo por revisar",
       "koboCheckHelp": "Corrija o confirme este registro de Kobo en «Revisar registros de Kobo» antes de recibir la bolsa.",
-      "koboHoldHelp": "Otro envío de Kobo usó el mismo código de barras, así que la muestra también está retenida. Corregir el registro en «Revisar registros de Kobo» la libera."
+      "koboHoldHelp": "Otro envío de Kobo usó el mismo código de barras, así que la muestra también está retenida. Corregir el registro en «Revisar registros de Kobo» la libera.",
+      "notInKobo": "No está en Kobo",
+      "notInKoboHelp": "Añadida sin registro de Kobo. Añade sus datos de campo en Kobo y luego usa «Sincronizar desde Kobo» en la página de la muestra."
     },
     "table": {
       "id": "ID",
@@ -1549,6 +1551,15 @@
       "assigned": "Asignado",
       "waiting": "{count} de {total} en espera",
       "more": "+{count} más"
+    },
+    "receiveExpected": {
+      "button": "Recibir {count} muestras pendientes de llegada",
+      "help": "Abre una recepción de caja con estas muestras. El trabajo se asigna cuando las muestras se han recibido.",
+      "oneProjectTitle": "Un proyecto por caja",
+      "oneProject": "Una caja se recibe para un solo proyecto. Selecciona muestras esperadas de un único proyecto.",
+      "loadFailed": "No se pudieron cargar las muestras seleccionadas. Añádelas con «Añadir muestras pendientes de llegada».",
+      "blocked": "Todavía no se pueden recibir (registro de Kobo por revisar o en retención): {ids}",
+      "unselectBlocked": "Quitar de la selección"
     }
   },
   "reception": {
@@ -2414,7 +2425,8 @@
       "pattern": "Patrón (opcional, para usuarios avanzados)",
       "photoBlocksReception": "La falta de la foto de las bolsas, por sí sola, impide la recepción (si no, es solo un aviso)",
       "bagPhotoQuestion": "Pregunta de Kobo con la foto de las bolsas (opcional; vacío = se reconoce por su nombre)",
-      "correctionsNeedApproval": "Las correcciones de Kobo requieren un responsable del laboratorio (si no, las hace la recepción, con un motivo y un registro de auditoría)"
+      "correctionsNeedApproval": "Las correcciones de Kobo requieren un responsable del laboratorio (si no, las hace la recepción, con un motivo y un registro de auditoría)",
+      "notInKoboNeedsManager": "Las muestras que no están en Kobo necesitan un responsable de laboratorio (si no, recepción las añade, tras un aviso y con un motivo)"
     },
     "layerDepths": {
       "title": "Profundidad de muestreo de las capas Kobo (cm)",
@@ -3739,7 +3751,9 @@
     "positionalUncertainty": "Incertidumbre posicional registrada (m)",
     "manifestMultipleFilesNotice": "Se soltaron varios archivos; se usará {name}.",
     "koboConflictIds": "Kobo tiene más de un registro para {count, plural, one {este ID de muestra} other {estos ID de muestra}}, por eso {count, plural, one {está retenido} other {están retenidos}}: {ids}. Corrija los ID en KoboToolbox, vuelva a sincronizar el proyecto y luego reciba la caja. O saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora.",
-    "heldIds": "{count, plural, one {Esta muestra está retenida} other {Estas muestras están retenidas}} y aún no se {count, plural, one {puede} other {pueden}} recibir: {ids}. Abra {count, plural, one {la muestra} other {cada una}} en Muestras y libere la retención en Retenciones de la muestra, o saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora."
+    "heldIds": "{count, plural, one {Esta muestra está retenida} other {Estas muestras están retenidas}} y aún no se {count, plural, one {puede} other {pueden}} recibir: {ids}. Abra {count, plural, one {la muestra} other {cada una}} en Muestras y libere la retención en Retenciones de la muestra, o saque {count, plural, one {esta bolsa} other {estas bolsas}} de la caja y reciba el resto ahora.",
+    "receivingLabMissing": "Elige el laboratorio que recibe esta caja.",
+    "completeRequired": "Completa los campos obligatorios marcados en rojo: Laboratorio receptor."
   },
   "policyEditor": {
     "reasonRequiredHint": "Debe indicar un motivo para guardar.",
@@ -5400,7 +5414,11 @@
     "sameAsBox": "Igual que la caja ({value})",
     "bagDetailsMissing": "Algunas bolsas no tienen fecha de muestreo o uso del suelo. Complétalos en los datos de la caja o en la lista: {ids}",
     "dateUnreadable": "No se pudo leer esta fecha. Usa AAAA-MM-DD o DD/MM/AAAA, o indícala en la lista.",
-    "perBagHint": "Estos son los valores de toda la caja. Si algunas bolsas se muestrearon otro día o en otro campo, cambia la fecha o el uso del suelo de esas bolsas en la lista de abajo."
+    "perBagHint": "Estos son los valores de toda la caja. Si algunas bolsas se muestrearon otro día o en otro campo, cambia la fecha o el uso del suelo de esas bolsas en la lista de abajo.",
+    "fieldsFromBags": "{fields}: cada bolsa tiene su propio valor (del archivo importado), así que no hace falta un valor para la caja.",
+    "koboCheckBlock": "Estas muestras tienen un registro de Kobo por revisar: {ids}. Resuélvalas en Revisar registros de Kobo, o sáquelas de la caja, antes de guardarla.",
+    "koboCheckInBox": "Registro de Kobo por revisar; estas muestras todavía no se pueden recibir: {ids}",
+    "openKoboCheck": "Abrir Revisar registros de Kobo"
   },
   "labDirectory": {
     "governance": "Gestión de la red de instalaciones",
@@ -6904,5 +6922,50 @@
     "rereading": "Leyendo Kobo…",
     "rereadDone": "{submissions} envíos de Kobo leídos: {updated} muestras actualizadas, {notCollected} de una profundidad no recolectada.",
     "rereadFailed": "No se pudo leer Kobo. Revise la conexión con Kobo e intente de nuevo."
+  },
+  "notInKobo": {
+    "title": "Esta muestra no está en Kobo",
+    "warning": "Se añadirá al proyecto {project} como «No está en Kobo».",
+    "warningHelp": "Mantiene esa marca hasta que sus datos de campo se añadan en Kobo y se sincronicen. Si la bolsa no es de este proyecto, regístrala sin proyecto, o cancela y elige otro proyecto.",
+    "syncFirst": "Sincroniza Kobo primero: el ID se comprueba con los registros ya sincronizados.",
+    "sampleId": "ID de la muestra en la bolsa",
+    "siteId": "ID del sitio (opcional)",
+    "depth": "Profundidad (opcional)",
+    "d1": "D1 · superficial",
+    "d2": "D2 · subsuelo",
+    "checking": "Comprobando el ID…",
+    "free": "Este ID está libre en el LIMS y en los registros de Kobo del proyecto.",
+    "reason": "¿Por qué esta muestra no está en Kobo?",
+    "reasonPlaceholder": "p. ej. formulario Kobo perdido en la tableta; bolsa entregada por el equipo de campo el 10 dic.",
+    "reasonShort": "Al menos 5 caracteres.",
+    "cancel": "Cancelar (elegir otro proyecto)",
+    "withoutProject": "Registrar sin proyecto",
+    "continue": "Añadir a {project} como no está en Kobo",
+    "managerOnly": "En el proyecto {project}, solo un responsable de laboratorio puede añadir una muestra que no está en Kobo.",
+    "checkFailed": "No se pudo comprobar el ID.",
+    "siteMismatch": "El ID de la muestra debe empezar por el ID del sitio {site}.",
+    "bannerTitle": "No está en Kobo: se añadirá al proyecto con este motivo",
+    "bannerHelp": "Indica quién entregó la bolsa y dónde se muestreó. Sus datos de campo aún deben añadirse en Kobo y luego sincronizarse desde la página de la muestra.",
+    "stillChecking": "Los IDs todavía se están comprobando con Kobo. Inténtalo de nuevo en un momento.",
+    "boxErrors": "Estas muestras no se pueden añadir: {ids}. Corrígelas o quítalas primero.",
+    "boxReasonRequired": "Indica por qué estas muestras no están en Kobo (al menos 5 caracteres).",
+    "boxSummary": "{inKobo} en Kobo · {notInKobo} no están en Kobo · {errors} con error",
+    "boxWarning": "{count} muestra(s) se añadirán al proyecto {project} como «No está en Kobo». Mantienen esa marca hasta que sus datos de campo se añadan en Kobo y se sincronicen.",
+    "boxErrorHelp": "Las muestras con error no se guardan: corrígelas o quítalas antes de guardar la caja.",
+    "boxOtherProject": "Muestras que no son de este proyecto: quítalas aquí y recíbelas en una caja sin proyecto, o con otro proyecto.",
+    "boxReason": "¿Por qué estas muestras no están en Kobo?",
+    "rowBadge": "No está en Kobo · se añadirá",
+    "alreadyExpected": "Este ID ya está en los registros de Kobo del proyecto: escanéalo para recibirlo normalmente.",
+    "boxReasonHelp": "Un solo motivo para toda la caja. Elige uno abajo o escribe el tuyo.",
+    "quickReason": {
+      "profile": "Muestras de perfil de suelo: registradas en el formulario Kobo de perfiles, no en el de muestras",
+      "notSubmitted": "Formulario Kobo aún no enviado por el equipo de campo",
+      "otherForm": "Muestras recogidas fuera del formulario de muestreo Kobo"
+    },
+    "alreadyReceivedTitle": "{count} de {total} muestras ya fueron recibidas",
+    "alreadyReceivedHelp": "Su ID ya existe en el LIMS, así que no se pueden recibir otra vez. Quítalas de esta caja, o comprueba que las etiquetas de las bolsas sean correctas.",
+    "alreadyReceivedRemove": "Quitar las {count} muestras ya recibidas",
+    "alreadyReceivedBadge": "Ya recibida",
+    "alreadyReceivedBlock": "{count} de {total} muestras ya fueron recibidas: {ids}. Quítalas antes de guardar la caja."
   }
 }

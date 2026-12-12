@@ -39,6 +39,8 @@ cases.push({ key: 'GET /api/kobo/field-check/corrections.csv', path: '/api/kobo/
 cases.push({ key: 'GET /api/kobo/field-check/summary', path: '/api/kobo/field-check/summary' });
 // Re-reading Kobo for another lab's project is refused before Kobo is called or a sample is touched.
 cases.push({ key: 'POST /api/kobo/field-check/reread-kobo', path: '/api/kobo/field-check/reread-kobo', body: { projectCode: '{projectA}' }, mustDeny: true });
+// Checking sample IDs "not in Kobo" against another lab's project is refused: no lab-A sample or Kobo ID may leak.
+cases.push({ key: 'POST /api/kobo/not-in-kobo/check-ids', path: '/api/kobo/not-in-kobo/check-ids', body: { projectCode: '{projectA}', sampleIds: ['SYNTHETIC-T'] }, mustDeny: true });
 cases.push({ key: 'POST /api/kobo/field-check/resolve', path: '/api/kobo/field-check/resolve', body: { projectCode: '{projectA}', recordId: 'fr_synthetic', action: 'CONFIRM', reason: 'Synthetic check' }, mustDeny: true });
 add('POST /api/kobo/sync/:labId', '/api/kobo/sync/{labA}', {});
 add('POST /api/kobo/sync-sample/:sampleId', '/api/kobo/sync-sample/{sampleA}', {});

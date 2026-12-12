@@ -1526,7 +1526,9 @@
       "held": "Held",
       "koboCheck": "Kobo record to check",
       "koboCheckHelp": "Fix or confirm this Kobo record in Check Kobo records before the bag is received.",
-      "koboHoldHelp": "Another Kobo submission used the same barcode, so the sample is also held. Fixing the record in Check Kobo records releases the hold."
+      "koboHoldHelp": "Another Kobo submission used the same barcode, so the sample is also held. Fixing the record in Check Kobo records releases the hold.",
+      "notInKobo": "Not in Kobo",
+      "notInKoboHelp": "Added without a Kobo record. Add its field data in Kobo, then use \"Sync from Kobo\" on the sample page."
     },
     "table": {
       "id": "ID",
@@ -1549,6 +1551,15 @@
       "assigned": "Assigned",
       "waiting": "{count} of {total} waiting",
       "more": "+{count} more"
+    },
+    "receiveExpected": {
+      "button": "Receive {count} samples awaiting arrival",
+      "help": "Opens a box reception with these samples. Work is assigned once the samples are received.",
+      "oneProjectTitle": "One project per box",
+      "oneProject": "A box is received for one project. Select expected samples of a single project.",
+      "loadFailed": "The selected samples could not be loaded. Add them with \"Add samples awaiting arrival\".",
+      "blocked": "Can't be received yet (Kobo record to check or on hold): {ids}",
+      "unselectBlocked": "Unselect them"
     }
   },
   "reception": {
@@ -2414,7 +2425,8 @@
       "pattern": "Pattern (optional, for advanced users)",
       "photoBlocksReception": "A missing bag photo alone stops reception (otherwise it is only a warning)",
       "bagPhotoQuestion": "Kobo question with the bag photo (optional; empty = recognised by its name)",
-      "correctionsNeedApproval": "Kobo corrections need a lab manager (otherwise reception fixes them, with a reason and an audit entry)"
+      "correctionsNeedApproval": "Kobo corrections need a lab manager (otherwise reception fixes them, with a reason and an audit entry)",
+      "notInKoboNeedsManager": "Samples not in Kobo need a lab manager (otherwise reception adds them, after a warning and with a reason)"
     },
     "layerDepths": {
       "title": "Sampling depth for Kobo layers (cm)",
@@ -3739,7 +3751,9 @@
     "positionalUncertainty": "Recorded positional uncertainty (m)",
     "manifestMultipleFilesNotice": "Multiple files dropped; using {name}.",
     "koboConflictIds": "Kobo has more than one record for {count, plural, one {this sample ID} other {these sample IDs}}, so {count, plural, one {it is} other {they are}} on hold: {ids}. Fix the IDs in KoboToolbox, sync the project again, then receive the box. Or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now.",
-    "heldIds": "{count, plural, one {This sample is} other {These samples are}} on hold and can't be received yet: {ids}. Open {count, plural, one {it} other {each one}} in Samples and release the hold under Sample holds, or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now."
+    "heldIds": "{count, plural, one {This sample is} other {These samples are}} on hold and can't be received yet: {ids}. Open {count, plural, one {it} other {each one}} in Samples and release the hold under Sample holds, or take {count, plural, one {this bag} other {these bags}} out of the box and receive the rest now.",
+    "receivingLabMissing": "Choose the laboratory that receives this box.",
+    "completeRequired": "Complete the required fields marked in red: Receiving laboratory."
   },
   "policyEditor": {
     "reasonRequiredHint": "A reason is required to save.",
@@ -5400,7 +5414,11 @@
     "sameAsBox": "Same as box ({value})",
     "bagDetailsMissing": "Some bags have no sampling date or land use. Fill them in the box details or in the list: {ids}",
     "dateUnreadable": "This date could not be read. Use YYYY-MM-DD or DD/MM/YYYY, or set it in the list.",
-    "perBagHint": "These are the values for the whole box. If some bags were sampled on another day or in another field, change the date or land use for those bags in the list below."
+    "perBagHint": "These are the values for the whole box. If some bags were sampled on another day or in another field, change the date or land use for those bags in the list below.",
+    "fieldsFromBags": "{fields}: each bag has its own value (from the imported file), so no box value is needed.",
+    "koboCheckBlock": "These samples have a Kobo record to check: {ids}. Resolve them in Check Kobo records, or take them out of the box, before saving it.",
+    "koboCheckInBox": "Kobo record to check, so these samples can't be received yet: {ids}",
+    "openKoboCheck": "Open Check Kobo records"
   },
   "labDirectory": {
     "governance": "Facility Network Governance",
@@ -6904,5 +6922,50 @@
     "rereading": "Reading Kobo…",
     "rereadDone": "Read {submissions} Kobo submissions: {updated} samples updated, {notCollected} for a depth that was not collected.",
     "rereadFailed": "Kobo could not be read. Check the Kobo connection and try again."
+  },
+  "notInKobo": {
+    "title": "This sample is not in Kobo",
+    "warning": "It will be added to project {project} as \"Not in Kobo\".",
+    "warningHelp": "It keeps that mark until its field data is added in Kobo and synced. If the bag is not from this project, register it without a project, or cancel and choose another project.",
+    "syncFirst": "Sync Kobo first: the ID is checked against the records already synced.",
+    "sampleId": "Sample ID on the bag",
+    "siteId": "Site ID (optional)",
+    "depth": "Depth (optional)",
+    "d1": "D1 · topsoil",
+    "d2": "D2 · subsoil",
+    "checking": "Checking the ID…",
+    "free": "This ID is free in the LIMS and in the Kobo records of the project.",
+    "reason": "Why is this sample not in Kobo?",
+    "reasonPlaceholder": "e.g. Kobo form lost on the tablet; bag delivered by the field team on 10 Dec",
+    "reasonShort": "At least 5 characters.",
+    "cancel": "Cancel (choose another project)",
+    "withoutProject": "Register without a project",
+    "continue": "Add to {project} as not in Kobo",
+    "managerOnly": "In project {project}, only a lab manager can add a sample not in Kobo.",
+    "checkFailed": "The ID could not be checked.",
+    "siteMismatch": "The sample ID should start with the site ID {site}.",
+    "bannerTitle": "Not in Kobo: it will be added to the project with this reason",
+    "bannerHelp": "Fill in who delivered the bag and where it was sampled. Its field data must still be added in Kobo, then synced from the sample page.",
+    "stillChecking": "The sample IDs are still being checked against Kobo. Try again in a moment.",
+    "boxErrors": "These samples can't be added: {ids}. Correct or remove them first.",
+    "boxReasonRequired": "Give the reason these samples are not in Kobo (at least 5 characters).",
+    "boxSummary": "{inKobo} in Kobo · {notInKobo} not in Kobo · {errors} with an error",
+    "boxWarning": "{count} sample(s) will be added to project {project} as \"Not in Kobo\". They keep that mark until their field data is added in Kobo and synced.",
+    "boxErrorHelp": "Samples with an error are not saved: correct or remove them before saving the box.",
+    "boxOtherProject": "Samples that are not from this project: remove them here and receive them in a box without a project, or with another project.",
+    "boxReason": "Why are these samples not in Kobo?",
+    "rowBadge": "Not in Kobo · will be added",
+    "alreadyExpected": "This ID is already in the Kobo records of the project: scan it to receive it normally.",
+    "boxReasonHelp": "One reason for the whole box. Choose one below or write your own.",
+    "quickReason": {
+      "profile": "Soil profile samples: recorded in the Kobo profile form, not in the sample form",
+      "notSubmitted": "Kobo form not submitted yet by the field team",
+      "otherForm": "Samples collected outside the Kobo sampling form"
+    },
+    "alreadyReceivedTitle": "{count} of {total} samples were already received",
+    "alreadyReceivedHelp": "Their sample ID already exists in the LIMS, so they can't be received again. Remove them from this box, or check that the bag labels are right.",
+    "alreadyReceivedRemove": "Remove the {count} samples already received",
+    "alreadyReceivedBadge": "Already received",
+    "alreadyReceivedBlock": "{count} of {total} samples were already received: {ids}. Remove them before saving the box."
   }
 }

@@ -72,6 +72,21 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
         }
         let isNewlyCreatedDeskSample = false;
 
+        // Register a sample not in Kobo: reception (or a lab manager, if the project says so) adds a bag
+        // the field team never recorded in Kobo, with a reason, from the project session or a delivery
+        // box. The ID must be free in the LIMS and in the project's Kobo records.
+        let notInKoboPlan = null;
+        if (body.notInKobo === true && !isWalkIn) {
+            const notInKobo = require('./notInKoboService');
+            const target = projectId ? await projectPolicyService.resolveProject(projectId, prisma) : null;
+            try {
+                notInKoboPlan = await notInKobo.prepareRegistration(prisma, { body, user, project: target?.project || null, existingSample: sample });
+            } catch (error) {
+                if (error instanceof notInKobo.NotInKoboError) throw new IntakeError(error.status, { code: error.code, error: error.code, message: error.message, problems: error.problems });
+                throw error;
+            }
+        }
+
         if (sample) {
             require('../utils/scopeGuard').ensureScope(user, sample, { altLabField: 'assignedLab' });
             // Check for active provenance hold (Finding 4: Ambiguous specimen identity must remain visibly unresolved)
@@ -139,7 +154,9 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
             const targetProjectObj = resolvedTargetProject ? resolvedTargetProject.project : null;
             const targetSampleId = body.id || body.sampleId || body.originalId || null;
             const intakeChannel = isWalkIn ? 'WALK_IN' : 'DESK';
-            const { hasException, exceptionRecord } = await projectPolicyService.resolveAndVerifyExceptionRecord({
+            // A sample not in Kobo is admitted by its own rule (checked above), never by an exception
+            // record: the reason admits it to the project only and never covers a failed checklist.
+            const { hasException, exceptionRecord } = notInKoboPlan ? { hasException: false, exceptionRecord: null } : await projectPolicyService.resolveAndVerifyExceptionRecord({
                 rawExceptionRecord: body.exceptionRecord,
                 rawExceptionReason: body.exceptionReason,
                 authorizer: body.authorizer,
@@ -159,7 +176,8 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
                 actor: user,
                 labId: user.labId,
                 hasException,
-                exceptionRecord
+                exceptionRecord,
+                notInKobo: Boolean(notInKoboPlan)
             });
 
             if (!admission.allowed) {
@@ -285,6 +303,7 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
             const initialMetadata = isWalkInDeskSample
                 ? { origin: sampleOriginService.ORIGIN_TYPES.DESK_WALKIN }
                 : (hasException ? { exceptionRecord, origin: 'DESK_EXCEPTION' } : {});
+            if (notInKoboPlan) Object.assign(initialMetadata, notInKoboPlan.metadata, { origin: 'NOT_IN_KOBO' });
 
             createData = {
                     id: sampleId,

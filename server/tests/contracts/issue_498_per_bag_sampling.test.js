@@ -105,6 +105,22 @@ describe('#498 helpers', () => {
 });
 
 describe('#498 per-bag sampling date and land use in Receive a box', () => {
+    test('box fields every imported bag already has are hidden; the others stay', async () => {
+        const h = harness('BatchIntake', rulesWith(false));
+        let tree = h.render(props);
+        elements(tree, node => node.type === h.children.ManifestImportModal)[0].props.onImport([
+            { originalId: 'P-1', status: 'ACCEPTED', depthTopCm: 0, depthBottomCm: 15, samplingDetails: { date: '2026-09-14', landUse: 'Cropland' } },
+            { originalId: 'P-2', status: 'ACCEPTED', depthTopCm: 15, depthBottomCm: 30, samplingDetails: { date: '2026-09-14' } }
+        ]);
+        tree = h.render(props);
+        const fields = () => elements(h.render(props), node => node.type === h.children.IntakeContextFields)[0].props.hidden;
+        // Date comes from every bag; land use is missing on P-2, so the box value is still needed.
+        expect(fields()).toContain('samplingDate');
+        expect(fields()).not.toContain('landUse');
+        expect(elements(h.render(props), node => node.props?.['data-testid'] === 'box-fields-from-bags')).toHaveLength(1);
+    });
+
+
     test('bags follow the box value until changed, and only per-bag changes are sent with the bag', async () => {
         const h = harness('BatchIntake', rulesWith(false));
         let tree = h.render(props);
@@ -136,6 +152,9 @@ describe('#498 per-bag sampling date and land use in Receive a box', () => {
 
         // A later change to the box still reaches bags that were not changed by hand.
         elements(tree, node => node.type === h.children.IntakeContextFields)[0].props.setSampling(previous => ({ ...previous, landUse: 'Pasture' }));
+        tree = h.render(props);
+        // The box waits for the not-in-Kobo ID check of the imported bags before it can be saved.
+        await settle();
         tree = h.render(props);
         elements(tree, node => node.type === 'button' && text(node).includes('batchReception.submit'))[0].props.onClick();
         await settle();

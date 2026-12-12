@@ -1526,7 +1526,9 @@
       "held": "Bloqueada",
       "koboCheck": "Registo do Kobo por verificar",
       "koboCheckHelp": "Corrija ou confirme este registo do Kobo em «Verificar registos do Kobo» antes de receber o saco.",
-      "koboHoldHelp": "Outra submissão do Kobo usou o mesmo código de barras, por isso a amostra também está bloqueada. Corrigir o registo em «Verificar registos do Kobo» desbloqueia-a."
+      "koboHoldHelp": "Outra submissão do Kobo usou o mesmo código de barras, por isso a amostra também está bloqueada. Corrigir o registo em «Verificar registos do Kobo» desbloqueia-a.",
+      "notInKobo": "Não está no Kobo",
+      "notInKoboHelp": "Adicionada sem registo do Kobo. Adicione os dados de campo no Kobo e depois use «Sincronizar a partir do Kobo» na página da amostra."
     },
     "table": {
       "id": "ID",
@@ -1549,6 +1551,15 @@
       "assigned": "Atribuído",
       "waiting": "{count} de {total} à espera",
       "more": "+{count} outros"
+    },
+    "receiveExpected": {
+      "button": "Receber {count} amostras a aguardar chegada",
+      "help": "Abre uma receção de caixa com estas amostras. O trabalho é atribuído depois de as amostras serem recebidas.",
+      "oneProjectTitle": "Um projeto por caixa",
+      "oneProject": "Uma caixa é recebida para um só projeto. Selecione amostras esperadas de um único projeto.",
+      "loadFailed": "Não foi possível carregar as amostras selecionadas. Adicione-as com «Adicionar amostras a aguardar chegada».",
+      "blocked": "Ainda não podem ser recebidas (registo Kobo por verificar ou em retenção): {ids}",
+      "unselectBlocked": "Desmarcá-las"
     }
   },
   "reception": {
@@ -2414,7 +2425,8 @@
       "pattern": "Padrão (opcional, para utilizadores avançados)",
       "photoBlocksReception": "A falta da foto dos sacos, por si só, impede a receção (caso contrário é só um aviso)",
       "bagPhotoQuestion": "Pergunta do Kobo com a foto dos sacos (opcional; vazio = reconhecida pelo nome)",
-      "correctionsNeedApproval": "As correções do Kobo precisam de um gestor do laboratório (caso contrário, a receção faz-las, com um motivo e um registo de auditoria)"
+      "correctionsNeedApproval": "As correções do Kobo precisam de um gestor do laboratório (caso contrário, a receção faz-las, com um motivo e um registo de auditoria)",
+      "notInKoboNeedsManager": "As amostras que não estão no Kobo precisam de um responsável de laboratório (caso contrário, a receção adiciona-as, após um aviso e com um motivo)"
     },
     "layerDepths": {
       "title": "Profundidade de amostragem das camadas Kobo (cm)",
@@ -3739,7 +3751,9 @@
     "positionalUncertainty": "Incerteza de posição registrada (m)",
     "manifestMultipleFilesNotice": "Vários arquivos soltos; usando {name}.",
     "koboConflictIds": "O Kobo tem mais de um registo para {count, plural, one {este ID de amostra} other {estes IDs de amostra}}, por isso {count, plural, one {está retido} other {estão retidos}}: {ids}. Corrija os IDs no KoboToolbox, sincronize o projeto novamente e depois receba a caixa. Ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora.",
-    "heldIds": "{count, plural, one {Esta amostra está bloqueada} other {Estas amostras estão bloqueadas}} e ainda não {count, plural, one {pode} other {podem}} ser recebida{count, plural, one {} other {s}}: {ids}. Abra {count, plural, one {a amostra} other {cada uma}} em Amostras e levante o bloqueio em Bloqueios da amostra, ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora."
+    "heldIds": "{count, plural, one {Esta amostra está bloqueada} other {Estas amostras estão bloqueadas}} e ainda não {count, plural, one {pode} other {podem}} ser recebida{count, plural, one {} other {s}}: {ids}. Abra {count, plural, one {a amostra} other {cada uma}} em Amostras e levante o bloqueio em Bloqueios da amostra, ou retire {count, plural, one {este saco} other {estes sacos}} da caixa e receba o resto agora.",
+    "receivingLabMissing": "Escolha o laboratório que recebe esta caixa.",
+    "completeRequired": "Preencha os campos obrigatórios marcados a vermelho: Laboratório recetor."
   },
   "policyEditor": {
     "reasonRequiredHint": "É necessário indicar um motivo para guardar.",
@@ -5400,7 +5414,11 @@
     "sameAsBox": "Igual à caixa ({value})",
     "bagDetailsMissing": "Alguns sacos não têm data de colheita ou uso da terra. Preencha-os nos dados da caixa ou na lista: {ids}",
     "dateUnreadable": "Não foi possível ler esta data. Use AAAA-MM-DD ou DD/MM/AAAA, ou indique-a na lista.",
-    "perBagHint": "Estes são os valores de toda a caixa. Se alguns sacos foram colhidos noutro dia ou noutro campo, altere a data ou o uso da terra desses sacos na lista abaixo."
+    "perBagHint": "Estes são os valores de toda a caixa. Se alguns sacos foram colhidos noutro dia ou noutro campo, altere a data ou o uso da terra desses sacos na lista abaixo.",
+    "fieldsFromBags": "{fields}: cada saco tem o seu próprio valor (do ficheiro importado), por isso não é preciso um valor para a caixa.",
+    "koboCheckBlock": "Estas amostras têm um registo Kobo por verificar: {ids}. Resolva-as em Verificar registos Kobo, ou retire-as da caixa, antes de a guardar.",
+    "koboCheckInBox": "Registo Kobo por verificar; estas amostras ainda não podem ser recebidas: {ids}",
+    "openKoboCheck": "Abrir Verificar registos Kobo"
   },
   "labDirectory": {
     "governance": "Governação da rede de instalações",
@@ -6904,5 +6922,50 @@
     "rereading": "A ler o Kobo…",
     "rereadDone": "{submissions} submissões do Kobo lidas: {updated} amostras atualizadas, {notCollected} de uma profundidade não recolhida.",
     "rereadFailed": "Não foi possível ler o Kobo. Verifique a ligação ao Kobo e tente de novo."
+  },
+  "notInKobo": {
+    "title": "Esta amostra não está no Kobo",
+    "warning": "Será adicionada ao projeto {project} como «Não está no Kobo».",
+    "warningHelp": "Mantém essa marca até que os seus dados de campo sejam adicionados no Kobo e sincronizados. Se o saco não for deste projeto, registe-o sem projeto, ou cancele e escolha outro projeto.",
+    "syncFirst": "Sincronize o Kobo primeiro: o ID é verificado com os registos já sincronizados.",
+    "sampleId": "ID da amostra no saco",
+    "siteId": "ID do local (opcional)",
+    "depth": "Profundidade (opcional)",
+    "d1": "D1 · superfície",
+    "d2": "D2 · subsolo",
+    "checking": "A verificar o ID…",
+    "free": "Este ID está livre no LIMS e nos registos do Kobo do projeto.",
+    "reason": "Porque é que esta amostra não está no Kobo?",
+    "reasonPlaceholder": "ex. formulário Kobo perdido no tablet; saco entregue pela equipa de campo a 10 dez.",
+    "reasonShort": "Pelo menos 5 caracteres.",
+    "cancel": "Cancelar (escolher outro projeto)",
+    "withoutProject": "Registar sem projeto",
+    "continue": "Adicionar a {project} como não está no Kobo",
+    "managerOnly": "No projeto {project}, só um responsável de laboratório pode adicionar uma amostra que não está no Kobo.",
+    "checkFailed": "Não foi possível verificar o ID.",
+    "siteMismatch": "O ID da amostra deve começar pelo ID do local {site}.",
+    "bannerTitle": "Não está no Kobo: será adicionada ao projeto com este motivo",
+    "bannerHelp": "Indique quem entregou o saco e onde foi recolhido. Os dados de campo ainda têm de ser adicionados no Kobo e depois sincronizados a partir da página da amostra.",
+    "stillChecking": "Os IDs ainda estão a ser verificados com o Kobo. Tente novamente daqui a pouco.",
+    "boxErrors": "Estas amostras não podem ser adicionadas: {ids}. Corrija-as ou retire-as primeiro.",
+    "boxReasonRequired": "Indique porque é que estas amostras não estão no Kobo (pelo menos 5 caracteres).",
+    "boxSummary": "{inKobo} no Kobo · {notInKobo} não estão no Kobo · {errors} com erro",
+    "boxWarning": "{count} amostra(s) serão adicionadas ao projeto {project} como «Não está no Kobo». Mantêm essa marca até que os seus dados de campo sejam adicionados no Kobo e sincronizados.",
+    "boxErrorHelp": "As amostras com erro não são guardadas: corrija-as ou retire-as antes de guardar a caixa.",
+    "boxOtherProject": "Amostras que não são deste projeto: retire-as aqui e receba-as numa caixa sem projeto, ou com outro projeto.",
+    "boxReason": "Porque é que estas amostras não estão no Kobo?",
+    "rowBadge": "Não está no Kobo · será adicionada",
+    "alreadyExpected": "Este ID já está nos registos do Kobo do projeto: digitalize-o para o receber normalmente.",
+    "boxReasonHelp": "Um só motivo para toda a caixa. Escolha um abaixo ou escreva o seu.",
+    "quickReason": {
+      "profile": "Amostras de perfil de solo: registadas no formulário Kobo de perfis, não no de amostras",
+      "notSubmitted": "Formulário Kobo ainda não enviado pela equipa de campo",
+      "otherForm": "Amostras recolhidas fora do formulário de amostragem Kobo"
+    },
+    "alreadyReceivedTitle": "{count} de {total} amostras já foram recebidas",
+    "alreadyReceivedHelp": "O seu ID já existe no LIMS, por isso não podem ser recebidas outra vez. Retire-as desta caixa, ou verifique as etiquetas dos sacos.",
+    "alreadyReceivedRemove": "Retirar as {count} amostras já recebidas",
+    "alreadyReceivedBadge": "Já recebida",
+    "alreadyReceivedBlock": "{count} de {total} amostras já foram recebidas: {ids}. Retire-as antes de guardar a caixa."
   }
 }

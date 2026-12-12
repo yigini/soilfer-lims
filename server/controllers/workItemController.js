@@ -221,6 +221,12 @@ exports.assignWork = async (req, res) => {
                 continue;
             }
 
+            // A sample still expected (not received at the lab) has no material to work on yet.
+            if (['EXPECTED', 'COLLECTED'].includes(sample.status)) {
+                errors.push({ id: item.id, code: 'SAMPLE_NOT_RECEIVED', error: `Sample ${sample.originalId || sample.id} has not been received yet. Receive it first, then assign its work.` });
+                continue;
+            }
+
             // NOTE: Managers can ALWAYS assign/plan work. 
             // Blocking only happens when a technician tries to START the work (IN_PROGRESS).
             // This prevents workflow rigidity while allowing managers to triage.

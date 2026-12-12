@@ -1526,7 +1526,9 @@
       "held": "Bloqué",
       "koboCheck": "Fiche Kobo à vérifier",
       "koboCheckHelp": "Corrigez ou confirmez cette fiche Kobo dans « Vérifier les fiches Kobo » avant de recevoir le sac.",
-      "koboHoldHelp": "Une autre soumission Kobo utilise le même code-barres : l’échantillon est donc aussi bloqué. Corriger la fiche dans « Vérifier les fiches Kobo » le débloque."
+      "koboHoldHelp": "Une autre soumission Kobo utilise le même code-barres : l’échantillon est donc aussi bloqué. Corriger la fiche dans « Vérifier les fiches Kobo » le débloque.",
+      "notInKobo": "Pas dans Kobo",
+      "notInKoboHelp": "Ajouté sans fiche Kobo. Ajoutez ses données de terrain dans Kobo, puis utilisez « Synchroniser depuis Kobo » sur la page de l'échantillon."
     },
     "table": {
       "id": "ID",
@@ -1549,6 +1551,15 @@
       "assigned": "Attribué",
       "waiting": "{count} sur {total} en attente",
       "more": "+{count} autres"
+    },
+    "receiveExpected": {
+      "button": "Recevoir {count} échantillons attendus",
+      "help": "Ouvre une réception de boîte avec ces échantillons. Le travail est attribué une fois les échantillons reçus.",
+      "oneProjectTitle": "Un projet par boîte",
+      "oneProject": "Une boîte est reçue pour un seul projet. Sélectionnez des échantillons attendus d'un seul projet.",
+      "loadFailed": "Les échantillons sélectionnés n'ont pas pu être chargés. Ajoutez-les avec « Ajouter des échantillons attendus ».",
+      "blocked": "Ne peuvent pas encore être reçus (enregistrement Kobo à vérifier ou en attente) : {ids}",
+      "unselectBlocked": "Les désélectionner"
     }
   },
   "reception": {
@@ -2414,7 +2425,8 @@
       "pattern": "Modèle (facultatif, pour utilisateurs avancés)",
       "photoBlocksReception": "Une photo des sacs manquante suffit à bloquer la réception (sinon ce n'est qu'un avertissement)",
       "bagPhotoQuestion": "Question Kobo avec la photo des sacs (facultatif ; vide = reconnue d’après son nom)",
-      "correctionsNeedApproval": "Les corrections Kobo demandent un responsable du laboratoire (sinon la réception les fait, avec un motif et une trace d’audit)"
+      "correctionsNeedApproval": "Les corrections Kobo demandent un responsable du laboratoire (sinon la réception les fait, avec un motif et une trace d’audit)",
+      "notInKoboNeedsManager": "Les échantillons absents de Kobo nécessitent un responsable de laboratoire (sinon la réception les ajoute, après un avertissement et avec un motif)"
     },
     "layerDepths": {
       "title": "Profondeur d’échantillonnage des couches Kobo (cm)",
@@ -3739,7 +3751,9 @@
     "positionalUncertainty": "Incertitude de position enregistrée (m)",
     "manifestMultipleFilesNotice": "Plusieurs fichiers déposés ; utilisation de {name}.",
     "koboConflictIds": "Kobo contient plus d’un enregistrement pour {count, plural, one {cet identifiant} other {ces identifiants}}, {count, plural, one {il est donc bloqué} other {ils sont donc bloqués}} : {ids}. Corrigez les identifiants dans KoboToolbox, synchronisez à nouveau le projet, puis réceptionnez la boîte. Ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant.",
-    "heldIds": "{count, plural, one {Cet échantillon est bloqué} other {Ces échantillons sont bloqués}} et ne {count, plural, one {peut} other {peuvent}} pas encore être réceptionné{count, plural, one {} other {s}} : {ids}. Ouvrez {count, plural, one {l’échantillon} other {chacun d’eux}} dans Échantillons et levez le blocage dans Blocages de l’échantillon, ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant."
+    "heldIds": "{count, plural, one {Cet échantillon est bloqué} other {Ces échantillons sont bloqués}} et ne {count, plural, one {peut} other {peuvent}} pas encore être réceptionné{count, plural, one {} other {s}} : {ids}. Ouvrez {count, plural, one {l’échantillon} other {chacun d’eux}} dans Échantillons et levez le blocage dans Blocages de l’échantillon, ou retirez {count, plural, one {ce sac} other {ces sacs}} de la boîte et réceptionnez le reste maintenant.",
+    "receivingLabMissing": "Choisissez le laboratoire qui reçoit cette boîte.",
+    "completeRequired": "Complétez les champs obligatoires marqués en rouge : Laboratoire de réception."
   },
   "policyEditor": {
     "reasonRequiredHint": "Un motif est nécessaire pour enregistrer.",
@@ -5400,7 +5414,11 @@
     "sameAsBox": "Comme le carton ({value})",
     "bagDetailsMissing": "Certains sachets n'ont pas de date de prélèvement ou d'occupation du sol. Complétez-les dans les détails du carton ou dans la liste : {ids}",
     "dateUnreadable": "Cette date n'a pas pu être lue. Utilisez AAAA-MM-JJ ou JJ/MM/AAAA, ou saisissez-la dans la liste.",
-    "perBagHint": "Ces valeurs s'appliquent à tout le carton. Si certains sachets ont été prélevés un autre jour ou dans une autre parcelle, changez leur date ou leur occupation du sol dans la liste ci-dessous."
+    "perBagHint": "Ces valeurs s'appliquent à tout le carton. Si certains sachets ont été prélevés un autre jour ou dans une autre parcelle, changez leur date ou leur occupation du sol dans la liste ci-dessous.",
+    "fieldsFromBags": "{fields} : chaque sac a sa propre valeur (du fichier importé), aucune valeur pour la boîte n'est donc nécessaire.",
+    "koboCheckBlock": "Ces échantillons ont un enregistrement Kobo à vérifier : {ids}. Résolvez-les dans Vérifier les enregistrements Kobo, ou retirez-les de la boîte, avant de l'enregistrer.",
+    "koboCheckInBox": "Enregistrement Kobo à vérifier : ces échantillons ne peuvent pas encore être reçus : {ids}",
+    "openKoboCheck": "Ouvrir Vérifier les enregistrements Kobo"
   },
   "labDirectory": {
     "governance": "Gouvernance du réseau de laboratoires",
@@ -6904,5 +6922,50 @@
     "rereading": "Lecture de Kobo…",
     "rereadDone": "{submissions} soumissions Kobo lues : {updated} échantillons mis à jour, {notCollected} pour une profondeur non prélevée.",
     "rereadFailed": "Kobo n’a pas pu être lu. Vérifiez la connexion Kobo et réessayez."
+  },
+  "notInKobo": {
+    "title": "Cet échantillon n'est pas dans Kobo",
+    "warning": "Il sera ajouté au projet {project} comme « Pas dans Kobo ».",
+    "warningHelp": "Il garde cette marque jusqu'à ce que ses données de terrain soient ajoutées dans Kobo et synchronisées. Si le sac n'est pas de ce projet, enregistrez-le sans projet, ou annulez et choisissez un autre projet.",
+    "syncFirst": "Synchronisez Kobo d'abord : l'ID est vérifié avec les fiches déjà synchronisées.",
+    "sampleId": "ID de l'échantillon sur le sac",
+    "siteId": "ID du site (facultatif)",
+    "depth": "Profondeur (facultatif)",
+    "d1": "D1 · surface",
+    "d2": "D2 · profondeur",
+    "checking": "Vérification de l'ID…",
+    "free": "Cet ID est libre dans le LIMS et dans les fiches Kobo du projet.",
+    "reason": "Pourquoi cet échantillon n'est-il pas dans Kobo ?",
+    "reasonPlaceholder": "ex. formulaire Kobo perdu sur la tablette ; sac livré par l'équipe de terrain le 10 déc.",
+    "reasonShort": "Au moins 5 caractères.",
+    "cancel": "Annuler (choisir un autre projet)",
+    "withoutProject": "Enregistrer sans projet",
+    "continue": "Ajouter à {project} comme pas dans Kobo",
+    "managerOnly": "Dans le projet {project}, seul un responsable de laboratoire peut ajouter un échantillon absent de Kobo.",
+    "checkFailed": "L'ID n'a pas pu être vérifié.",
+    "siteMismatch": "L'ID de l'échantillon doit commencer par l'ID du site {site}.",
+    "bannerTitle": "Pas dans Kobo : il sera ajouté au projet avec ce motif",
+    "bannerHelp": "Indiquez qui a livré le sac et où il a été prélevé. Ses données de terrain doivent encore être ajoutées dans Kobo, puis synchronisées depuis la page de l'échantillon.",
+    "stillChecking": "Les ID sont encore en cours de vérification avec Kobo. Réessayez dans un instant.",
+    "boxErrors": "Ces échantillons ne peuvent pas être ajoutés : {ids}. Corrigez-les ou retirez-les d'abord.",
+    "boxReasonRequired": "Indiquez pourquoi ces échantillons ne sont pas dans Kobo (au moins 5 caractères).",
+    "boxSummary": "{inKobo} dans Kobo · {notInKobo} pas dans Kobo · {errors} avec une erreur",
+    "boxWarning": "{count} échantillon(s) seront ajoutés au projet {project} comme « Pas dans Kobo ». Ils gardent cette marque jusqu'à ce que leurs données de terrain soient ajoutées dans Kobo et synchronisées.",
+    "boxErrorHelp": "Les échantillons avec une erreur ne sont pas enregistrés : corrigez-les ou retirez-les avant d'enregistrer la boîte.",
+    "boxOtherProject": "Échantillons qui ne sont pas de ce projet : retirez-les ici et recevez-les dans une boîte sans projet, ou avec un autre projet.",
+    "boxReason": "Pourquoi ces échantillons ne sont-ils pas dans Kobo ?",
+    "rowBadge": "Pas dans Kobo · sera ajouté",
+    "alreadyExpected": "Cet ID est déjà dans les fiches Kobo du projet : scannez-le pour le recevoir normalement.",
+    "boxReasonHelp": "Un seul motif pour toute la boîte. Choisissez-en un ci-dessous ou écrivez le vôtre.",
+    "quickReason": {
+      "profile": "Échantillons de profil de sol : enregistrés dans le formulaire Kobo de profils, pas dans celui des échantillons",
+      "notSubmitted": "Formulaire Kobo pas encore envoyé par l'équipe de terrain",
+      "otherForm": "Échantillons prélevés hors du formulaire d'échantillonnage Kobo"
+    },
+    "alreadyReceivedTitle": "{count} échantillons sur {total} ont déjà été reçus",
+    "alreadyReceivedHelp": "Leur ID existe déjà dans le LIMS, ils ne peuvent donc pas être reçus à nouveau. Retirez-les de cette boîte, ou vérifiez les étiquettes des sacs.",
+    "alreadyReceivedRemove": "Retirer les {count} échantillons déjà reçus",
+    "alreadyReceivedBadge": "Déjà reçu",
+    "alreadyReceivedBlock": "{count} échantillons sur {total} ont déjà été reçus : {ids}. Retirez-les avant d'enregistrer la boîte."
   }
 }

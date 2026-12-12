@@ -209,6 +209,12 @@ exports.searchExpectedSamples = async (req, res) => {
 
         // Use canonical coordinateResolver
         const { resolveCoordinates } = require('../utils/coordinateResolver');
+        // A bag whose Kobo record still needs checking is shown so reception can stop before the box is saved.
+        let koboCheckSet = new Set();
+        if (samples.length) {
+            try { koboCheckSet = new Set(await require('../services/fieldRecordCheckService').sampleIdsNeedingCheck(prisma)); }
+            catch (checkError) { console.warn('[searchExpectedSamples] Kobo check list unavailable:', checkError.message); }
+        }
         const results = samples.map(s => {
             const resolved = resolveCoordinates(s);
             return {
@@ -218,6 +224,7 @@ exports.searchExpectedSamples = async (req, res) => {
                 projectCode: s.projectCode,
                 status: s.status,
                 held: sampleHolds.isHeldSnapshot(s),
+                koboCheck: koboCheckSet.has(s.id),
                 country: s.country,
                 coordinates: resolved.isRecorded ? {
                     lat: resolved.lat,
@@ -532,6 +539,7 @@ exports.getSamples = async (req, res) => {
             try {
                 metadata = typeof s.metadata === 'string' ? JSON.parse(s.metadata) : s.metadata;
             } catch (e) { }
+            if (!siteId && metadata?.notInKobo?.siteId) siteId = metadata.notInKobo.siteId;
 
             const workItems = s.workItems || [];
             const categorizeWI = (analysis) => {
@@ -581,6 +589,8 @@ exports.getSamples = async (req, res) => {
                 hasInProgressWork, hasAssignedWork, hasReanalysisWork, pendingReview, attentionRank,
                 held,
                 koboCheck,
+                // Registered by a lab manager without a Kobo record: its field data must still be added in Kobo.
+                notInKobo: metadata?.notInKobo?.status === 'OPEN' ? { reason: metadata.notInKobo.reason, registeredBy: metadata.notInKobo.registeredBy } : null,
                 holds: s.holds.map(sampleHolds.presentHold),
                 gatesComplete: s.dryingStatus === 'DONE' && s.preparationStatus === 'DONE',
                 nextAction: held ? 'Reconcile' : koboCheck ? 'Check Kobo record' : s.status === 'EXPECTED' ? 'Receive' :

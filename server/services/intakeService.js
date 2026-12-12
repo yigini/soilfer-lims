@@ -19,6 +19,14 @@ async function commitPrepared(tx, plan, { consumeApproval = true } = {}) {
     let sample = plan.sample;
     if (plan.createData) sample = await createSample({ ...plan.createData,
         status: plan.responseKind === 'draft' ? 'DRAFT' : 'EXPECTED' }, user, { tx });
+    if (plan.createData) {
+        // Register a sample not in Kobo: one audit entry with who registered it and why.
+        const notInKobo = JSON.parse(plan.createData.metadata || '{}').notInKobo;
+        if (notInKobo) await tx.auditLog.create({ data: { id: crypto.randomUUID(), entity: 'SAMPLE', entityId: sample.id,
+            action: 'SAMPLE_REGISTERED_NOT_IN_KOBO',
+            details: JSON.stringify({ projectCode: plan.createData.projectCode, sampleId: plan.createData.originalId, siteId: notInKobo.siteId, depth: notInKobo.depth, reason: notInKobo.reason }),
+            performedBy: user.username, timestamp: now || new Date(), sampleId: sample.id, labId: plan.createData.assignedLab } });
+    }
     const current = await tx.sample.findUnique({ where: { id: sample.id } });
     if (plan.responseKind === 'accepted' && current) {
         const holds = require('./sampleHoldService');

@@ -23,7 +23,8 @@ const BatchIntake = ({
     analysisGroups = [], 
     onBack, 
     onSuccess,
-    initialProjectCode = ''
+    initialProjectCode = '',
+    initialExpectedIds = []
 }) => {
     const { t } = useLanguage();
     // --- CONSIGNMENT HEADER STATE (RC-12) ---
@@ -58,6 +59,10 @@ const BatchIntake = ({
     const [labsFailed, setLabsFailed] = useState(false);
     const receivingLabId = user?.labId || (needsReceivingLab ? selectedLab : undefined);
     const labRequired = needsReceivingLab && !receivingLabId;
+    // Required fields still empty when the user tried to save the box: shown in red until filled.
+    const [missingFields, setMissingFields] = useState([]);
+    const labMissing = labRequired && missingFields.includes('receivingLab');
+    const labSelectRef = useRef(null);
     useEffect(() => {
         if (!needsReceivingLab) return;
         let current = true;
@@ -132,6 +137,67 @@ const BatchIntake = ({
 
     const consignmentProject = availableProjects.find(p => p.code === consignment.projectCode || p.id === consignment.projectCode);
 
+    // The project's analysis bundle is the box default, as in single-sample reception. It is applied
+    // when the project is chosen (or the bundles load); a bundle picked by hand afterwards is kept.
+    const projectBundle = consignmentProject?.defaultAnalysisBundle || '';
+    const [appliedProjectBundle, setAppliedProjectBundle] = useState('');
+    useEffect(() => {
+        const key = `${consignment.projectCode || ''}|${projectBundle}`;
+        if (!projectBundle || key === appliedProjectBundle) return;
+        if (!analysisGroups.some(group => group.id === projectBundle)) return;
+        setAppliedProjectBundle(key);
+        if (defaults.analysisBundle !== projectBundle) handleBundleChange(projectBundle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [consignment.projectCode, projectBundle, analysisGroups]);
+
+    // Bags not in the Kobo records of a Kobo project. Each one is checked on the server (ID free in the
+    // LIMS and in the project's Kobo records, project ID rules) and shown before the box is saved: "Not
+    // in Kobo" bags are added to the project with one reason for the box; bags with an error stop it.
+    const [lastKoboCheck, setKoboIdCheck] = useState(null);
+    // What the last check said about the project, only while that project is still chosen.
+    const koboIdCheck = lastKoboCheck?.projectCode === (consignment.projectCode || '') ? lastKoboCheck : { isKoboProject: false, canRegister: true, needsManager: false };
+    const [notInKoboReason, setNotInKoboReason] = useState('');
+    const [reasonMissing, setReasonMissing] = useState(false);
+    const reasonRef = useRef(null);
+    useEffect(() => {
+        // A new project: check again every bag the project doesn't already expect.
+        setSamples(previous => previous.map(row => row.sampleId ? row : { ...row, koboStatus: undefined, koboProblems: undefined }));
+    }, [consignment.projectCode]);
+    useEffect(() => {
+        // Every box is checked for samples already received; a Kobo project also for samples not in Kobo.
+        const projectCode = consignment.projectCode || '';
+        const pending = samples.filter(row => !row.sampleId && row.koboStatus === undefined).map(row => row.originalId);
+        if (!pending.length) return;
+        // Each row remembers which project it is being checked for, so a late answer for a project
+        // the user has since changed is ignored.
+        const waiting = row => row.koboStatus === 'CHECKING' && row.koboCheckProject === projectCode && pending.includes(row.originalId) && !row.sampleId;
+        setSamples(previous => previous.map(row => pending.includes(row.originalId) ? { ...row, koboStatus: 'CHECKING', koboCheckProject: projectCode } : row));
+        axios.post('/api/kobo/not-in-kobo/check-ids', { projectCode, sampleIds: pending }).then(({ data }) => {
+            setKoboIdCheck({ projectCode, isKoboProject: data.isKoboProject === true, canRegister: data.canRegister !== false, needsManager: Boolean(data.needsManager) });
+            const byId = new Map((data.results || []).map(result => [result.sampleId, result]));
+            const received = new Map((data.alreadyReceived || []).map(hit => [hit.sampleId, hit]));
+            setSamples(previous => previous.map(row => {
+                if (!waiting(row)) return row;
+                const hit = received.get(row.originalId.trim());
+                if (hit) return { ...row, koboStatus: 'ALREADY_RECEIVED', koboProblems: [{ code: 'ALREADY_RECEIVED', message: hit.message }] };
+                if (!data.isKoboProject) return { ...row, koboStatus: 'NONE', koboProblems: undefined };
+                const result = byId.get(row.originalId.trim());
+                // Already expected by the project (in Kobo): received normally.
+                if (result?.expected) return { ...row, koboStatus: 'IN_KOBO', sampleId: result.expectedSampleId, koboProblems: undefined };
+                return result?.available ? { ...row, koboStatus: 'NOT_IN_KOBO', koboProblems: undefined }
+                    : { ...row, koboStatus: 'ERROR', koboProblems: result?.problems || [] };
+            }));
+        }).catch(error => {
+            const message = error.response?.data?.message || t('notInKobo.checkFailed', 'The ID could not be checked.');
+            setSamples(previous => previous.map(row => waiting(row)
+                ? { ...row, koboStatus: 'ERROR', koboProblems: [{ code: 'CHECK_FAILED', message }] } : row));
+        });
+    }, [samples, consignment.projectCode, t]);
+    const notInKoboRows = samples.filter(row => row.koboStatus === 'NOT_IN_KOBO');
+    const koboErrorRows = samples.filter(row => row.koboStatus === 'ERROR');
+    const alreadyReceivedRows = samples.filter(row => row.koboStatus === 'ALREADY_RECEIVED');
+    const koboChecking = samples.some(row => row.koboStatus === 'CHECKING' || (!row.sampleId && row.koboStatus === undefined));
+
     // One box row for a sample, using what the project already knows about it (Kobo GPS, depth, holds).
     const rowFromExpected = (originalId, hit) => {
         const depth = hit ? receptionDepth({ depthTopCm: hit.depthTopCm, depthBottomCm: hit.depthBottomCm, metadata: { depth: hit.depthLayer } }, consignmentProject)
@@ -158,7 +224,9 @@ const BatchIntake = ({
             depthShown: depth.source ? { top: depth.top, bottom: depth.bottom } : null,
             depthLayer: hit?.depthLayer || null,
             depthSource: depth.source,
-            held: hit?.held === true
+            held: hit?.held === true,
+            // Its Kobo record still needs checking: the bag can't be received until it is resolved.
+            koboCheck: hit?.koboCheck === true
         };
     };
     const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -170,16 +238,41 @@ const BatchIntake = ({
         });
         if (hits.length) playSuccessChime();
     };
+    // Samples chosen in Samples > Expected arrive already in the box.
+    const loadedExpected = useRef(false);
+    useEffect(() => {
+        if (loadedExpected.current || !initialExpectedIds.length || !initialProjectCode) return;
+        loadedExpected.current = true;
+        axios.get('/api/samples/expected', { params: { projectId: initialProjectCode, ids: initialExpectedIds.join(','), limit: 500 } })
+            .then(({ data }) => { if (Array.isArray(data) && data.length) handleAddFromPicker(data); })
+            .catch(() => alert(t('samples.receiveExpected.loadFailed', 'The selected samples could not be loaded. Add them with "Add samples awaiting arrival".')));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [initialExpectedIds, initialProjectCode]);
     const heldRows = samples.filter(row => row.held);
+    const koboCheckRows = samples.filter(row => row.koboCheck);
     // Per-bag sampling date and land use (#498). Columns follow the lab's intake rules.
     const contextRule = name => intakeRules?.context?.[name];
+    // A box value is only a fallback for bags without their own value. Once every bag has its own
+    // date, land use or depth (usually from the imported file), that box field is hidden.
+    const fieldsFromBags = (() => {
+        const bags = samples.filter(row => row.status !== 'REJECTED');
+        if (!bags.length) return [];
+        const has = value => value !== undefined && value !== null && String(value).trim() !== '';
+        const own = {
+            samplingDate: row => has(row.samplingDetails?.date),
+            landUse: row => has(row.samplingDetails?.landUse),
+            samplingDepth: row => has(row.depthTopCm) && has(row.depthBottomCm)
+        };
+        return Object.keys(own).filter(name => contextRule(name)?.enabled && bags.every(own[name]));
+    })();
     const showBagDate = contextRule('samplingDate')?.enabled === true;
     const showBagLandUse = contextRule('landUse')?.enabled === true;
     const boxSampling = defaults.samplingDetails || {};
     const handleBagSampling = (originalId, key, value) => setSamples(previous => previous.map(row =>
         row.originalId === originalId ? setBagSamplingField(row, key, value) : row));
     // Display-only row fields that the server does not need.
-    const submittedRow = ({ held: _held, depthLayer: _depthLayer, depthSource: _depthSource, depthShown: _depthShown, ...row }) => row;
+    const submittedRow = ({ held: _held, koboCheck: _koboCheck, depthLayer: _depthLayer, depthSource: _depthSource, depthShown: _depthShown, koboStatus, koboProblems: _koboProblems, koboCheckProject: _koboCheckProject, ...row }) =>
+        koboStatus === 'NOT_IN_KOBO' ? { ...row, notInKobo: true, notInKoboReason: notInKoboReason.trim() } : row;
 
     // Fast Add / Scan Handler
     const handleAddSample = async (idToAdd) => {
@@ -251,7 +344,15 @@ const BatchIntake = ({
 
     // Atomic Consignment Submission (RC-12, RC-13, RC-14)
     const handleSubmitBatch = async () => {
-        if (labRequired) return;
+        if (labRequired) {
+            // The button stays clickable so the user is told what is missing instead of facing a dead button.
+            playErrorBuzz();
+            setMissingFields(['receivingLab']);
+            labSelectRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            labSelectRef.current?.focus();
+            return;
+        }
+        setMissingFields([]);
         if (samples.length === 0) {
             alert(t('batchReception.noSamples'));
             return;
@@ -268,6 +369,39 @@ const BatchIntake = ({
         if (missingContext.length) {
             playErrorBuzz();
             alert(t('batchReception.bagDetailsMissing', { ids: [...new Set(missingContext.map(item => item.id))].join(', ') }));
+            return;
+        }
+        if (koboChecking) { alert(t('notInKobo.stillChecking', 'The sample IDs are still being checked against Kobo. Try again in a moment.')); return; }
+        if (koboCheckRows.length) {
+            playErrorBuzz();
+            alert(t('batchReception.koboCheckBlock', { count: koboCheckRows.length, ids: koboCheckRows.map(row => row.originalId).join(', ') },
+                `These samples have a Kobo record to check: ${koboCheckRows.map(row => row.originalId).join(', ')}. Resolve them in Check Kobo records, or take them out of the box, before saving it.`));
+            return;
+        }
+        if (alreadyReceivedRows.length) {
+            playErrorBuzz();
+            alert(t('notInKobo.alreadyReceivedBlock', { count: alreadyReceivedRows.length, total: samples.length, ids: alreadyReceivedRows.map(row => row.originalId).join(', ') },
+                `${alreadyReceivedRows.length} of ${samples.length} samples were already received: ${alreadyReceivedRows.map(row => row.originalId).join(', ')}. Remove them before saving the box.`));
+            return;
+        }
+        if (koboErrorRows.length) {
+            playErrorBuzz();
+            alert(t('notInKobo.boxErrors', { ids: koboErrorRows.map(row => row.originalId).join(', ') },
+                `These samples can't be added: ${koboErrorRows.map(row => row.originalId).join(', ')}. Correct or remove them first.`));
+            return;
+        }
+        if (notInKoboRows.length && !koboIdCheck.canRegister) {
+            playErrorBuzz();
+            alert(t('notInKobo.managerOnly', { project: consignment.projectCode }, `In project ${consignment.projectCode}, only a lab manager can add a sample not in Kobo.`));
+            return;
+        }
+        if (notInKoboRows.length && notInKoboReason.trim().length < 5) {
+            // Not an error in the samples: the box only needs one reason for its bags not in Kobo.
+            // Take the user to the reason box instead of showing a pop-up.
+            playErrorBuzz();
+            setReasonMissing(true);
+            reasonRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            reasonRef.current?.focus();
             return;
         }
         setSubmitting(true);
@@ -451,23 +585,44 @@ const BatchIntake = ({
                     {t('batchReception.delivery')}
                 </div>
 
+                {/* First row: the project the box belongs to, then the receiving laboratory. */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs" data-testid="box-first-row">
+                    <div>
+                        <label htmlFor="batch-project" className="block font-bold text-sf-muted mb-1">
+                            {t('batchReception.project')}
+                        </label>
+                        <select id="batch-project"
+                            value={consignment.projectCode}
+                            onChange={(e) => setConsignment(prev => ({ ...prev, projectCode: e.target.value }))}
+                            className="w-full p-2 rounded-lg border border-sf-divider bg-sf-surface text-sf-text"
+                        >
+                            <option value="">{t('batchReception.walkIn')}</option>
+                            {availableProjects.map(p => (
+                                <option key={p.id} value={p.code}>{p.name || p.code}</option>
+                            ))}
+                        </select>
+                    </div>
                 {needsReceivingLab && (
-                    <div className="space-y-1 text-xs">
+                    <div className="space-y-1 md:col-span-2">
                         <label htmlFor="batch-receiving-lab" className="block font-bold text-sf-muted">{t('batchIntake.receivingLab')}</label>
-                        <select id="batch-receiving-lab" required value={selectedLab} disabled={submitting}
+                        <select id="batch-receiving-lab" ref={labSelectRef} required value={selectedLab} disabled={submitting}
+                            aria-invalid={labMissing} aria-describedby={labMissing ? 'batch-receiving-lab-missing' : undefined}
                             onChange={event => {
                                 setSelectedLab(event.target.value);
                                 setMassRequirements({});
                                 setMassCheckFailed(false);
                                 setSamples(previous => previous.map(sample => ({ ...sample, massWarningAcknowledged: false })));
                             }}
-                            className="w-full max-w-sm p-2 rounded-lg border border-sf-divider bg-sf-surface text-sf-text">
+                            className={`w-full p-2 rounded-lg border bg-sf-surface text-sf-text ${labMissing ? 'border-[var(--sf-danger)] ring-2 ring-[var(--sf-danger)]' : 'border-sf-divider'}`}>
                             <option value="">{t('batchIntake.selectReceivingLab')}</option>
                             {receivingLabs.map(lab => <option key={lab.id} value={lab.id}>{lab.name} ({lab.code})</option>)}
                         </select>
+                        {labMissing && <p id="batch-receiving-lab-missing" role="alert" className="text-[var(--sf-danger)] font-semibold">
+                            {t('batchIntake.receivingLabMissing', 'Choose the laboratory that receives this box.')}</p>}
                         {labsFailed && <p role="alert" className="text-amber-700">{t('batchIntake.receivingLabsFailed')}</p>}
                     </div>
                 )}
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
                     <div>
                         <label className="block font-bold text-sf-muted mb-1">
@@ -509,23 +664,10 @@ const BatchIntake = ({
                             className="w-full p-2 rounded-lg border border-sf-divider bg-sf-surface text-sf-text"
                         />
                     </div>
+                </div>
 
-                    <div>
-                        <label className="block font-bold text-sf-muted mb-1">
-                            {t('batchReception.project')}
-                        </label>
-                        <select
-                            value={consignment.projectCode}
-                            onChange={(e) => setConsignment(prev => ({ ...prev, projectCode: e.target.value }))}
-                            className="w-full p-2 rounded-lg border border-sf-divider bg-sf-surface text-sf-text"
-                        >
-                            <option value="">{t('batchReception.walkIn')}</option>
-                            {availableProjects.map(p => (
-                                <option key={p.id} value={p.code}>{p.name || p.code}</option>
-                            ))}
-                        </select>
-                    </div>
-
+                {/* Who sent the box: contact name first, then organisation, phone and email. */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs" data-testid="box-submitter-row">
                     <div>
                         <label className="block font-bold text-sf-muted mb-1">
                             {t('batchReception.submitterName')}
@@ -580,29 +722,29 @@ const BatchIntake = ({
                 </div>
             </div>
 
-            {/* Batch Defaults Strip */}
-            <div className="bg-sf-canvas p-4 rounded-2xl border border-sf-divider flex flex-wrap items-center justify-between gap-4 text-xs">
-                <div className="flex items-center gap-2 text-sf-text font-bold">
-                    <Layers size={16} className="text-blue-600" />
+            {/* Batch Defaults Strip: the bundle sets the analyses of every sample in the box, so it stands out. */}
+            <div className="bg-sf-surface p-5 rounded-2xl border-2 border-blue-200 dark:border-blue-900 shadow-sm flex flex-col items-center gap-4" data-testid="batch-defaults">
+                <div className="flex items-center gap-2 text-sm text-sf-text font-bold">
+                    <Layers size={18} className="text-blue-600" />
                     <span>{t('batchReception.defaults')}</span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-1.5">
-                        <span className="text-sf-muted">{t('batchReception.bundle')}</span>
+                <div className="flex flex-wrap items-end justify-center gap-6">
+                    <label className="flex flex-col items-center gap-1.5">
+                        <span className="text-sm font-bold text-sf-text">{t('batchReception.bundle')}</span>
                         <select
                             value={defaults.analysisBundle}
                             onChange={(e) => handleBundleChange(e.target.value)}
-                            className="p-1.5 rounded-lg border border-sf-divider bg-sf-surface text-sf-text text-xs font-bold"
+                            className="min-w-[16rem] p-2.5 rounded-lg border-2 border-blue-500 bg-sf-surface text-sf-text text-sm font-bold"
                         >
                             {analysisGroups.map(g => (
                                 <option key={g.id} value={g.id}>{g.name}</option>
                             ))}
                         </select>
-                    </div>
+                    </label>
 
-                    <div className="flex items-center gap-1.5">
-                        <span className="text-sf-muted">{t('batchReception.standardMass')}</span>
+                    <label className="flex flex-col items-center gap-1.5">
+                        <span className="text-sm font-bold text-sf-text">{t('batchReception.standardMass')}</span>
                         <input
                             type="number"
                             min="0"
@@ -610,17 +752,17 @@ const BatchIntake = ({
                             placeholder={t('batchIntake.notRecorded')}
                             value={defaults.receivedMass}
                             onChange={(e) => setDefaults(prev => ({ ...prev, receivedMass: e.target.value }))}
-                            className="w-20 p-1.5 rounded-lg border border-sf-divider bg-sf-surface text-sf-text text-xs text-center font-bold"
+                            className="w-32 p-2.5 rounded-lg border border-sf-divider bg-sf-surface text-sf-text text-sm text-center font-bold"
                         />
-                    </div>
+                    </label>
 
-                    <div className="flex items-center gap-1.5">
-                        <span className="text-sf-muted">{t('batchReception.moistureLabel')}</span>
+                    <label className="flex flex-col items-center gap-1.5">
+                        <span className="text-sm font-bold text-sf-text">{t('batchReception.moistureLabel')}</span>
                         <select
                             aria-label={t('batchIntake.moistureToApply')}
                             value={defaults.moistureOnArrival}
                             onChange={(e) => setDefaults(prev => ({ ...prev, moistureOnArrival: e.target.value }))}
-                            className="p-1.5 rounded-lg border border-sf-divider bg-sf-surface text-sf-text text-xs"
+                            className="min-w-[10rem] p-2.5 rounded-lg border border-sf-divider bg-sf-surface text-sf-text text-sm font-semibold"
                         >
                             <option value="">{t('batchIntake.notRecorded')}</option>
                             <option value="DRY">{t('batchReception.DRY')}</option>
@@ -628,17 +770,16 @@ const BatchIntake = ({
                             <option value="WET">{t('batchReception.WET')}</option>
                             <option value="SATURATED">{t('batchReception.SATURATED')}</option>
                         </select>
-                    </div>
+                    </label>
 
-
+                    <button type="button" onClick={handleApplyObservations}
+                        disabled={!samples.length || (defaults.receivedMass === '' && !defaults.moistureOnArrival)}
+                        className="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-bold disabled:opacity-50">
+                        {t('batchIntake.applyToAll')}
+                    </button>
                 </div>
             </div>
 
-            <button type="button" onClick={handleApplyObservations}
-                disabled={!samples.length || (defaults.receivedMass === '' && !defaults.moistureOnArrival)}
-                className="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50">
-                {t('batchIntake.applyToAll')}
-            </button>
             {massCheckFailed && <p className="text-amber-700 text-sm" role="alert">{t('batchIntake.massCheckFailed')}</p>}
 
             <section className="bg-sf-surface p-4 border rounded-xl space-y-4">
@@ -646,9 +787,13 @@ const BatchIntake = ({
                 <p>{t('intakeRules.batchHelp')}</p>
                 {intakeRulesFailed && <p role="alert">{intakeRulesErrorText(intakeRulesFailed, t)}</p>}
                 <ComplianceChecklist rules={intakeRules} value={defaults.checklist} onChange={checklist => setDefaults(previous => ({ ...previous, checklist }))} />
-                <IntakeContextFields rules={intakeRules} sampling={defaults.samplingDetails} setSampling={update => setDefaults(previous => ({ ...previous,
+                <IntakeContextFields rules={intakeRules} sampling={defaults.samplingDetails} hidden={fieldsFromBags} setSampling={update => setDefaults(previous => ({ ...previous,
                     samplingDetails: typeof update === 'function' ? update(previous.samplingDetails) : update }))} />
-                {(showBagDate || showBagLandUse) && <p className="text-xs text-sf-muted" data-testid="per-bag-hint">{t('batchReception.perBagHint')}</p>}
+                {fieldsFromBags.length > 0 && <p className="text-xs text-sf-muted" data-testid="box-fields-from-bags">
+                    {t('batchReception.fieldsFromBags', { fields: fieldsFromBags.map(name => t(contextRule(name)?.label || name)).join(', ') },
+                        `${fieldsFromBags.map(name => t(contextRule(name)?.label || name)).join(', ')}: each bag has its own value (from the imported file), so no box value is needed.`)}</p>}
+                {((showBagDate && !fieldsFromBags.includes('samplingDate')) || (showBagLandUse && !fieldsFromBags.includes('landUse'))) &&
+                    <p className="text-xs text-sf-muted" data-testid="per-bag-hint">{t('batchReception.perBagHint')}</p>}
             </section>
 
             {/* Fast Rapid-Scan Intake Bar & Running Counter */}
@@ -685,6 +830,57 @@ const BatchIntake = ({
                         </button>
                     )}
                 </div>
+
+                {alreadyReceivedRows.length > 0 && (
+                    <div className="rounded-2xl border-2 border-[var(--sf-danger)] bg-red-50 dark:bg-red-950/30 p-4 space-y-2 text-sm text-sf-text" role="alert" data-testid="box-already-received">
+                        <div className="font-bold flex items-center gap-1.5"><AlertTriangle size={16} className="text-[var(--sf-danger)]"/>
+                            {t('notInKobo.alreadyReceivedTitle', { count: alreadyReceivedRows.length, total: samples.length },
+                                `${alreadyReceivedRows.length} of ${samples.length} samples were already received`)}</div>
+                        <p>{t('notInKobo.alreadyReceivedHelp', 'Their sample ID already exists in the LIMS, so they can\'t be received again. Remove them from this box, or check that the bag labels are right.')}</p>
+                        <button type="button" data-testid="box-remove-already-received"
+                            onClick={() => setSamples(previous => previous.filter(row => row.koboStatus !== 'ALREADY_RECEIVED'))}
+                            className="px-3 py-1.5 rounded-lg border border-[var(--sf-danger)] text-[var(--sf-danger)] text-xs font-bold hover:bg-red-100 dark:hover:bg-red-900/40">
+                            {t('notInKobo.alreadyReceivedRemove', { count: alreadyReceivedRows.length }, `Remove the ${alreadyReceivedRows.length} samples already received`)}
+                        </button>
+                    </div>
+                )}
+
+                {koboIdCheck.isKoboProject && (notInKoboRows.length > 0 || koboErrorRows.length > 0) && (
+                    <div className="rounded-2xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-900/20 p-4 space-y-2 text-sm text-sf-text" role="alert" data-testid="box-not-in-kobo">
+                        <div className="font-bold flex items-center gap-1.5"><AlertTriangle size={16} className="text-amber-600"/>
+                            {t('notInKobo.boxSummary', { inKobo: samples.filter(row => row.sampleId).length, notInKobo: notInKoboRows.length, errors: koboErrorRows.length },
+                                `${samples.filter(row => row.sampleId).length} in Kobo · ${notInKoboRows.length} not in Kobo · ${koboErrorRows.length} with an error`)}</div>
+                        {notInKoboRows.length > 0 && <p>{t('notInKobo.boxWarning', { project: consignment.projectCode, count: notInKoboRows.length },
+                            `${notInKoboRows.length} sample(s) will be added to project ${consignment.projectCode} as "Not in Kobo". They keep that mark until their field data is added in Kobo and synced.`)}</p>}
+                        {koboErrorRows.length > 0 && <p className="text-[var(--sf-danger)] font-semibold">{t('notInKobo.boxErrorHelp', 'Samples with an error are not saved: correct or remove them before saving the box.')}</p>}
+                        <p className="text-xs text-sf-muted">{t('notInKobo.boxOtherProject', 'Samples that are not from this project: remove them here and receive them in a box without a project, or with another project.')}</p>
+                        {notInKoboRows.length > 0 && (koboIdCheck.canRegister ? (
+                            <label className="block font-semibold">
+                                {t('notInKobo.boxReason', 'Why are these samples not in Kobo?')}
+                                <span className="block text-xs font-normal text-sf-muted">{t('notInKobo.boxReasonHelp', 'One reason for the whole box. Choose one below or write your own.')}</span>
+                                <span className="mt-1 flex flex-wrap gap-1.5">
+                                    {[
+                                        ['notInKobo.quickReason.profile', 'Soil profile samples: recorded in the Kobo profile form, not in the sample form'],
+                                        ['notInKobo.quickReason.notSubmitted', 'Kobo form not submitted yet by the field team'],
+                                        ['notInKobo.quickReason.otherForm', 'Samples collected outside the Kobo sampling form'],
+                                    ].map(([key, fallback]) => (
+                                        <button key={key} type="button" data-testid={`box-quick-reason-${key.split('.').pop()}`}
+                                            onClick={() => { setNotInKoboReason(t(key, fallback)); setReasonMissing(false); }}
+                                            className="px-2.5 py-1 rounded-full border border-amber-400 bg-sf-surface text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/40">
+                                            {t(key, fallback)}
+                                        </button>
+                                    ))}
+                                </span>
+                                <textarea ref={reasonRef} value={notInKoboReason} rows={2} data-testid="box-not-in-kobo-reason"
+                                    onChange={event => { setNotInKoboReason(event.target.value); setReasonMissing(false); }}
+                                    placeholder={t('notInKobo.reasonPlaceholder', 'e.g. Kobo form lost on the tablet; bag delivered by the field team on 10 Dec')}
+                                    className={`mt-1.5 w-full rounded-lg border bg-sf-surface px-3 py-2 font-normal ${reasonMissing ? 'border-[var(--sf-danger)] ring-2 ring-[var(--sf-danger)]' : 'border-sf-divider'}`}/>
+                                {reasonMissing && <span className="block text-xs text-[var(--sf-danger)]" data-testid="box-reason-missing">
+                                    {t('notInKobo.boxReasonRequired', 'Give the reason these samples are not in Kobo (at least 5 characters).')}</span>}
+                            </label>
+                        ) : <p className="text-[var(--sf-danger)] font-semibold">{t('notInKobo.managerOnly', { project: consignment.projectCode }, `In project ${consignment.projectCode}, only a lab manager can add a sample not in Kobo.`)}</p>)}
+                    </div>
+                )}
 
                 {/* Running Count Badge (RC-13) */}
                 <div className="bg-sf-surface p-4 rounded-2xl shadow-sm border border-sf-divider flex items-center justify-between">
@@ -739,6 +935,19 @@ const BatchIntake = ({
                     )}
                 </div>
 
+                {koboCheckRows.length > 0 && (
+                    <div role="alert" data-testid="box-kobo-check" className="px-4 py-3 border-b border-sf-divider bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-200 text-xs flex flex-wrap items-center gap-3">
+                        <AlertTriangle size={16} />
+                        <span className="flex-1">{t('batchReception.koboCheckInBox', { count: koboCheckRows.length, ids: koboCheckRows.map(row => row.originalId).join(', ') },
+                            `Kobo record to check, so these samples can't be received yet: ${koboCheckRows.map(row => row.originalId).join(', ')}`)}</span>
+                        <a href="/reception/field-check" className="font-bold underline">{t('batchReception.openKoboCheck', 'Open Check Kobo records')}</a>
+                        <button type="button" data-testid="remove-kobo-check-rows" onClick={() => {
+                            const ids = new Set(koboCheckRows.map(row => row.originalId));
+                            setSamples(prev => prev.filter(row => !ids.has(row.originalId)));
+                            setBulkApplications(prev => prev.map(action => ({ ...action, sampleIds: action.sampleIds.filter(id => !ids.has(id)) })).filter(action => action.sampleIds.length));
+                        }} className="font-bold underline">{t('batchReception.removeHeld', 'Take them out of the box')}</button>
+                    </div>
+                )}
                 {heldRows.length > 0 && (
                     <div role="alert" className="px-4 py-3 border-b border-sf-divider bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-xs flex flex-wrap items-center gap-3">
                         <PauseCircle size={16} />
@@ -764,13 +973,13 @@ const BatchIntake = ({
                                 <tr>
                                     <th className="p-3 w-12">#</th>
                                     <th className="p-3">{t('batchReception.sampleId')}</th>
+                                    {showBagDate && <th className="p-3">{t('batchReception.samplingDate')}</th>}
+                                    {showBagLandUse && <th className="p-3">{t('batchReception.landUse')}</th>}
                                     <th className="p-3">{t('adminSection.colStatus')}</th>
                                     <th className="p-3">{t('batchReception.mass')}</th>
                                     <th className="p-3">{t('batchReception.moisture')}</th>
                                     <th className="p-3">{t('batchReception.coordinates')}</th>
                                     <th className="p-3">{t('batchReception.depth', 'Depth')}</th>
-                                    {showBagDate && <th className="p-3">{t('batchReception.samplingDate')}</th>}
-                                    {showBagLandUse && <th className="p-3">{t('batchReception.landUse')}</th>}
                                     <th className="p-3">{t('batchReception.exceptions')}</th>
                                     <th className="p-3 text-right">{t('common.actions')}</th>
                                 </tr>
@@ -779,7 +988,17 @@ const BatchIntake = ({
                                 {samples.map((s, idx) => (
                                     <tr key={idx} className={`hover:bg-sf-canvas transition-colors ${s.status === 'REJECTED' ? 'bg-red-50/40 dark:bg-red-950/20' : ''}`}>
                                         <td className="p-3 text-sf-muted font-mono">{idx + 1}</td>
-                                        <td className="p-3 font-mono font-bold text-sf-text">{s.originalId}</td>
+                                        <td className="p-3 font-mono font-bold text-sf-text">{s.originalId}
+                                            {s.koboStatus === 'CHECKING' && <div className="font-sans font-normal text-[10px] text-sf-muted">{t('notInKobo.checking', 'Checking the ID…')}</div>}
+                                            {s.koboStatus === 'NOT_IN_KOBO' && <div className="mt-1 font-sans px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 w-max" data-testid="box-row-not-in-kobo">
+                                                {t('notInKobo.rowBadge', 'Not in Kobo · will be added')}</div>}
+                                            {s.koboStatus === 'ALREADY_RECEIVED' && <div className="mt-1 font-sans px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 w-max" data-testid="box-row-already-received"
+                                                title={s.koboProblems?.[0]?.message}>{t('notInKobo.alreadyReceivedBadge', 'Already received')}</div>}
+                                            {s.koboCheck && <div className="mt-1 font-sans px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300 w-max" data-testid="box-row-kobo-check">
+                                                {t('samples.attention.koboCheck', 'Kobo record to check')}</div>}
+                                            {s.koboStatus === 'ERROR' && <ul className="mt-1 font-sans font-normal text-[10px] text-[var(--sf-danger)] max-w-[260px] space-y-0.5" data-testid="box-row-kobo-error">
+                                                {(s.koboProblems || []).map((problem, index) => <li key={index}>{problem.message}</li>)}</ul>}
+                                        </td>
                                         {showBagDate && (() => {
                                             const own = s.samplingDetails?.date, value = bagSampling(s, boxSampling).date || '';
                                             const missing = !value && contextRule('samplingDate')?.required && s.status !== 'REJECTED';
@@ -841,7 +1060,7 @@ const BatchIntake = ({
                                             )}
                                         </td>
                                         <td className="p-3 text-sf-muted" data-testid="box-row-depth">
-                                            {formatDepthLabel(s.depthLayer, s.depthShown || {}) || <span className="italic">{t('batchReception.none')}</span>}
+                                            {formatDepthLabel(s.depthLayer, s.depthShown || (s.depthTopCm != null ? { top: s.depthTopCm, bottom: s.depthBottomCm ?? null } : {})) || <span className="italic">{t('batchReception.none')}</span>}
                                             {s.depthSource === 'PROJECT_LAYER_DEFAULT' && (
                                                 <span className="ml-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 text-[10px] font-semibold">{t('batchReception.projectDefault', 'project default')}</span>
                                             )}
@@ -888,14 +1107,20 @@ const BatchIntake = ({
                 {samples.length > 0 && (
                     <div className="p-4 bg-sf-canvas border-t border-sf-divider flex justify-between items-center">
                         <div className="text-xs text-sf-muted">
-                            {t('batchReception.ready', { count: samples.length })}
+                            {labMissing ? (
+                                <span className="text-[var(--sf-danger)] font-semibold" role="alert" data-testid="box-missing-fields">
+                                    {t('batchIntake.completeRequired', 'Complete the required fields marked in red: Receiving laboratory.')}
+                                </span>
+                            ) : t('batchReception.ready', { count: samples.length })}
                         </div>
 
                         <button
                             type="button"
                             onClick={handleSubmitBatch}
-                            disabled={submitting || labRequired}
-                            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-2 disabled:opacity-50"
+                            disabled={submitting}
+                            aria-disabled={labRequired}
+                            title={labRequired ? t('batchIntake.selectReceivingLab') : undefined}
+                            className={`px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 ${labRequired ? 'opacity-50' : ''}`}
                         >
                             {submitting ? <Loader2 size={16} className="animate-spin" /> : <PackageCheck size={16} />}
                             {t('batchReception.submit', { count: samples.length })}

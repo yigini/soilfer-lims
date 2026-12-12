@@ -28,13 +28,14 @@ export function invalidDepth(top, bottom) {
     return values.length === 2 && Number(bottom) < Number(top);
 }
 
-export default function IntakeContextFields({ sampling, setSampling, rules }) {
+// `hidden`: fields not shown here because each sample already has its own value (e.g. box rows from a file).
+export default function IntakeContextFields({ sampling, setSampling, rules, hidden = [] }) {
     const { t } = useLanguage();
     const fieldId = useId();
     const update = patch => setSampling(previous => ({ ...previous, ...patch }));
     const inputClass = 'w-full p-2 border rounded-lg bg-sf-surface border-sf-divider text-sf-text';
     const range = /^\d+(?:\.\d+)?-\d+(?:\.\d+)?$/.test(sampling.depthType || '') ? sampling.depthType.split('-') : [];
-    return <div className="grid sm:grid-cols-2 gap-4">{Object.entries(rules?.context || {}).filter(([, rule]) => rule.enabled).map(([name, rule]) =>
+    return <div className="grid sm:grid-cols-2 gap-4">{Object.entries(rules?.context || {}).filter(([name, rule]) => rule.enabled && !hidden.includes(name)).map(([name, rule]) =>
         <div key={name} data-field-key={name}>
             <label className="block text-sm font-semibold mb-1" htmlFor={`${fieldId}-${name}`}>
                 {t(rule.label)} {rule.required && <span aria-label={t('intakeRules.required')}>*</span>} <InfoTooltip text={t(rule.help)} />
