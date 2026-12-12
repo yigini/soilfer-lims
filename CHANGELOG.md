@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.25.0] - 2026-12-12
+
+### Added
+- #591 (#588, #590): Check Kobo records gets "Correct the site ID", a "Stickers swapped between two sites" flag with a one-step swap, "Re-read field data from Kobo", an export of the reported errors, a Reception card, and a "Kobo record to check" filter and badge in Samples.
+- #591 (#588, #590): Reception now releases a Kobo duplicate hold when it fixes the record.
+- #591 (#588, #590): A new project setting, "Kobo corrections need a lab manager", is off by default.
+
+### Changed
+- #589 (#479): restarts skip the start-up installers when the installer code, database schema and markers are unchanged and the read-only readiness gate passes (`LIMS_FULL_STARTUP_CHECKS=1` forces a full run).
+- #589 (#479): a user who must change their password sees only the form, with nothing loading behind it.
+- #591 (#588): the Kobo import creates a sample only for a depth that was collected (D1 topsoil, D2 subsoil), and it recognises the bag photo by its question name or by a per-project setting.
+
 ## [1.24.0] - 2026-12-10
 
 ### Added
