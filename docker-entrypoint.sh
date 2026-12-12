@@ -130,98 +130,129 @@ if [ "$ALLOW_AUTO_SEED" = "true" ] && [ "$EXISTING_USERS" -gt 0 ]; then
     node seed.js 2>&1 || echo "⚠ Seeding had warnings (may be OK)"
 fi
 
-# Versioned Lab Operations v3 Migration (Fail-Closed, Idempotent)
-echo "📦 Applying versioned lab operations v3 migration..."
-node scripts/migrate_lab_operations_v3.js --apply
+# Start-up installers (Additive, Fail-Closed, Idempotent).
+run_startup_installers() {
+    # Versioned Lab Operations v3 Migration (Fail-Closed, Idempotent)
+    echo "📦 Applying versioned lab operations v3 migration..."
+    node scripts/migrate_lab_operations_v3.js --apply
 
-# User Appearance Preference Additive Migration (Fail-Closed, Idempotent)
-echo "📦 Applying appearance preference migration..."
-node scripts/migrate_appearance_preference.js
+    # User Appearance Preference Additive Migration (Fail-Closed, Idempotent)
+    echo "📦 Applying appearance preference migration..."
+    node scripts/migrate_appearance_preference.js
 
-# Project Templates and Policy Additive Migration (Fail-Closed, Idempotent)
-echo "📦 Applying project templates and policy migration..."
-node scripts/migrate_project_templates_and_policy.js
+    # Project Templates and Policy Additive Migration (Fail-Closed, Idempotent)
+    echo "📦 Applying project templates and policy migration..."
+    node scripts/migrate_project_templates_and_policy.js
 
-# Sitewide Theme Library Additive Migration (Fail-Closed, Idempotent)
-echo "📦 Applying sitewide theme library migration..."
-node scripts/migrate_sitewide_theme_library.js
+    # Sitewide Theme Library Additive Migration (Fail-Closed, Idempotent)
+    echo "📦 Applying sitewide theme library migration..."
+    node scripts/migrate_sitewide_theme_library.js
 
-# Mandatory workflow-state schema and guards (Additive, Fail-Closed, Idempotent)
-echo "📦 Installing workflow-state schema and guards..."
-node scripts/install_workflow_state_guards.js --apply
+    # Mandatory workflow-state schema and guards (Additive, Fail-Closed, Idempotent)
+    echo "📦 Installing workflow-state schema and guards..."
+    node scripts/install_workflow_state_guards.js --apply
 
-echo "📦 Installing result attempt links..."
-node scripts/install_result_attempt_links.js --apply
-node scripts/install_sample_holds.js --apply
-echo "📦 Installing reference material catalogue..."
-node scripts/install_reference_materials.js --apply
-echo "📦 Installing versioned QC rules..."
-node scripts/install_qc_rules.js --apply
+    echo "📦 Installing result attempt links..."
+    node scripts/install_result_attempt_links.js --apply
+    node scripts/install_sample_holds.js --apply
+    echo "📦 Installing reference material catalogue..."
+    node scripts/install_reference_materials.js --apply
+    echo "📦 Installing versioned QC rules..."
+    node scripts/install_qc_rules.js --apply
 
-# Existing QC evidence needs a reviewed, quiescent dry-run fingerprint. Never
-# approve a backfill automatically from the container's own dry-run output.
-echo "📦 Installing normalized QC runs..."
-if [ -n "${QC_RUN_PLAN_SHA256:-}" ]; then
-    node scripts/install_qc_runs.js --apply --plan-sha256 "$QC_RUN_PLAN_SHA256"
-else
-    node scripts/install_qc_runs.js --apply
+    # Existing QC evidence needs a reviewed, quiescent dry-run fingerprint. Never
+    # approve a backfill automatically from the container's own dry-run output.
+    echo "📦 Installing normalized QC runs..."
+    if [ -n "${QC_RUN_PLAN_SHA256:-}" ]; then
+        node scripts/install_qc_runs.js --apply --plan-sha256 "$QC_RUN_PLAN_SHA256"
+    else
+        node scripts/install_qc_runs.js --apply
+    fi
+
+    # #187 must complete before the independent #189 evidence extensions.
+    echo "📦 Installing QC disposition scope guards..."
+    node scripts/install_qc_gate_scope.js --db "${DATABASE_PATH:-/app/server/prisma/dev.db}" --apply
+
+    # Install nullable PT evidence only. Legacy sigma/NCR backfill remains a
+    # separate reviewed command; startup never approves its own backfill plan.
+    echo "📦 Installing retained raw input column..."
+    node scripts/install_result_raw_input.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing proficiency evidence..."
+    node scripts/bootstrap_pt_nonconformity.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_result_equipment_evidence.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+
+    echo "📦 Installing duplicate-marker prerequisite..."
+    node scripts/install_workitem_uniqueness.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+
+    echo "📦 Installing WorkAttempt execution evidence..."
+    node scripts/install_work_attempt_contract.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing repeat and correction evidence..."
+    node scripts/install_work_repeat_contract.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_closed_qc_repeat_membership.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing reported-value selection evidence..."
+    node scripts/install_reported_value_selections.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing retained run reagent links..."
+    node scripts/install_batch_reagent_lots.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing inactive calculation references and evidence guards..."
+    node scripts/install_calculation_templates.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+
+    echo "📦 Installing immutable result override requests..."
+    node scripts/install_result_override_requests.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+
+    echo "📦 Installing immutable cross-check evidence..."
+    node scripts/install_cross_check_evaluations.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing immutable amendment requests, attempt links and report withdrawals..."
+    node scripts/install_sample_amendment_authorisation.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_batched_amendment_membership.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing immutable report revision evidence..."
+    node scripts/install_report_revisions.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing bench credential storage..."
+    node scripts/install_bench_credentials.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing preparation record evidence..."
+    node scripts/install_preparation_records.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+
+    echo "📦 Installing retained instrument import templates and receipts..."
+    node scripts/install_instrument_imports.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_sample_code_schema.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_sample_containers.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing canonical lab policy schema prerequisite..."
+    node scripts/install_lab_policy_schema.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_control_charts.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_order_revisions.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_label_print_events.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_sample_custody.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    node scripts/install_signin_protection.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Adding the SoilFER analysis catalogue update (#527)..."
+    node scripts/install_catalogue_527.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+}
+
+# Faster start (#479): every installer re-checks the whole database, which takes
+# minutes on a large one. Skip them only when (1) this database already finished
+# them with this exact installer code, schema and markers
+# (scripts/startup_installers_stamp.js) and (2) the server's read-only start-up
+# readiness gate passes now, so data-dependent work (for example calculation
+# references that a newly loaded catalogue makes installable) is never missed.
+# Otherwise every installer runs as before. LIMS_FULL_STARTUP_CHECKS=1 forces a full run.
+INSTALLER_DB="${DATABASE_PATH:-$DB_FILE}"
+READINESS_LOG="${TMPDIR:-/tmp}/lims-startup-readiness.log"
+SKIP_INSTALLERS=0
+if [ "$ALLOW_PRISMA_DB_PUSH" != "true" ] && [ "$ALLOW_AUTO_SEED" != "true" ] \
+    && node scripts/startup_installers_stamp.js check --db "$INSTALLER_DB"; then
+    if LIMS_STARTUP_READINESS_ONLY=1 node index.js > "$READINESS_LOG" 2>&1; then
+        SKIP_INSTALLERS=1
+    else
+        echo "Start-up readiness asked for the installers; running them all:"
+        grep '"error"' "$READINESS_LOG" | tail -n 1 || true
+    fi
 fi
-
-# #187 must complete before the independent #189 evidence extensions.
-echo "📦 Installing QC disposition scope guards..."
-node scripts/install_qc_gate_scope.js --db "${DATABASE_PATH:-/app/server/prisma/dev.db}" --apply
-
-# Install nullable PT evidence only. Legacy sigma/NCR backfill remains a
-# separate reviewed command; startup never approves its own backfill plan.
-echo "📦 Installing retained raw input column..."
-node scripts/install_result_raw_input.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing proficiency evidence..."
-node scripts/bootstrap_pt_nonconformity.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_result_equipment_evidence.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-
-echo "📦 Installing duplicate-marker prerequisite..."
-node scripts/install_workitem_uniqueness.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-
-echo "📦 Installing WorkAttempt execution evidence..."
-node scripts/install_work_attempt_contract.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing repeat and correction evidence..."
-node scripts/install_work_repeat_contract.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_closed_qc_repeat_membership.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing reported-value selection evidence..."
-node scripts/install_reported_value_selections.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing retained run reagent links..."
-node scripts/install_batch_reagent_lots.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing inactive calculation references and evidence guards..."
-node scripts/install_calculation_templates.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-
-echo "📦 Installing immutable result override requests..."
-node scripts/install_result_override_requests.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-
-echo "📦 Installing immutable cross-check evidence..."
-node scripts/install_cross_check_evaluations.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing immutable amendment requests, attempt links and report withdrawals..."
-node scripts/install_sample_amendment_authorisation.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_batched_amendment_membership.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing immutable report revision evidence..."
-node scripts/install_report_revisions.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing bench credential storage..."
-node scripts/install_bench_credentials.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing preparation record evidence..."
-node scripts/install_preparation_records.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-
-echo "📦 Installing retained instrument import templates and receipts..."
-node scripts/install_instrument_imports.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_sample_code_schema.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_sample_containers.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Installing canonical lab policy schema prerequisite..."
-node scripts/install_lab_policy_schema.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_control_charts.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_order_revisions.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_label_print_events.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_sample_custody.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-node scripts/install_signin_protection.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
-echo "📦 Adding the SoilFER analysis catalogue update (#527)..."
-node scripts/install_catalogue_527.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+if [ "$SKIP_INSTALLERS" -eq 1 ]; then
+    echo "⚡ Start-up installers already complete for this release and database: skipped."
+else
+    node scripts/startup_installers_stamp.js clear --db "$INSTALLER_DB" || true
+    run_startup_installers
+    node scripts/startup_installers_stamp.js record --db "$INSTALLER_DB" \
+        || echo "⚠ Could not record the finished installers; the next start runs them again."
+fi
 
 # Start the server
 echo "🚀 Starting SoilFER-LIMS..."

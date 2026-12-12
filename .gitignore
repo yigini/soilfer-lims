@@ -94,3 +94,6 @@ server/tests/.owned-templates/
 /execute_release_issue140.sh
 /execute_release_pr147.sh
 /execute_ghana_apply_146.cjs
+
+# Start-up installer record (#479), lives next to the database
+*.startup-installers.json

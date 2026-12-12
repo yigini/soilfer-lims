@@ -63,23 +63,27 @@ function guardFixture(user) {
         renderToString(React.createElement(RequireAuth, props, child)) };
 }
 
-test.each(['SUPER_ADMIN', 'LAB_TECHNICIAN'])('%s can render the real forced-change modal and both provider consumers', role => {
+// #479: while the password change is pending, only the form is shown. The page,
+// menu and providers behind it are not rendered, because every API call except
+// the password change answers PASSWORD_CHANGE_REQUIRED.
+test.each(['SUPER_ADMIN', 'LAB_TECHNICIAN'])('%s sees only the real forced-change form, with no page or providers behind it', role => {
     const fixture = guardFixture({ id: 'local-user', username: 'local-user', role, mustChangePassword: true });
     const html = fixture.render();
     expect(html).toContain('Security Update Required');
     expect(html).toContain('Enter temp password');
     expect((html.match(/type="password"/g) || []).length).toBe(3);
-    expect(html).toContain('Sync status: Synced');
-    expect(html).toContain('idle:/');
-    expect(html).toContain('blur-sm pointer-events-none');
+    expect(html).toContain('data-testid="password-change-screen"');
+    expect(html).not.toContain('Sync status');
+    expect(html).not.toContain('idle:/');
+    expect(html).not.toContain('blur-sm pointer-events-none');
 });
 
-test('the forced-change shell handles a lazy routed page while keeping its modal usable', () => {
+test('the forced-change screen does not load a lazy routed page behind the form', () => {
     const fixture = guardFixture({ username: 'admin', role: 'SUPER_ADMIN', mustChangePassword: true });
     const PendingPage = React.lazy(() => new Promise(() => {}));
     const html = fixture.render(React.createElement(PendingPage));
     expect(html).toContain('Security Update Required');
-    expect(html).toContain('Loading View...');
+    expect(html).not.toContain('Loading View...');
 });
 
 test('the normal branch retains its providers and the existing permission redirect', () => {
