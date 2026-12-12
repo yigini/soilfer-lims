@@ -16,6 +16,8 @@ const QUICK_FILTERS = [
     { id: 'archived', label: 'Archived', param: 'status', value: 'ARCHIVED,DISPOSED', icon: Archive, color: 'text-purple-600', activeColor: 'text-white', activeBg: 'bg-purple-600', facetKey: 'HISTORY' },
     // #574: samples with an open hold (for example duplicate Kobo IDs), counted in the current list.
     { id: 'held', label: 'Held / ID conflicts', labelKey: 'samplesSection.filterBar.held', param: 'held', value: 'true', icon: ShieldAlert, color: 'text-amber-600', activeColor: 'text-white', activeBg: 'bg-amber-600', facetKey: 'HELD', alwaysCount: true },
+    // Expected samples whose Kobo record still needs checking (Check Kobo records), counted in the current list.
+    { id: 'koboCheck', label: 'Kobo record to check', labelKey: 'samplesSection.filterBar.koboCheck', param: 'koboCheck', value: 'true', icon: AlertTriangle, color: 'text-red-600', activeColor: 'text-white', activeBg: 'bg-red-600', facetKey: 'KOBO_CHECK', alwaysCount: true },
     { id: 'rejected', label: 'Rejected', param: 'status', value: 'RECEIVED_REJECTED', icon: AlertTriangle, color: 'text-rose-600', activeColor: 'text-white', activeBg: 'bg-rose-600', facetKey: 'REJECTED' },
 ];
 
@@ -194,7 +196,7 @@ const SamplesFilterBar = ({
                                                     transition-all duration-300
                                                     ${active
                                                         ? 'text-white/90'
-                                                        : qf.id === 'held' && count > 0 ? qf.color : 'text-sf-muted'
+                                                        : (qf.id === 'held' || qf.id === 'koboCheck') && count > 0 ? qf.color : 'text-sf-muted'
                                                     }
                                                 `}>
                                                     {count}

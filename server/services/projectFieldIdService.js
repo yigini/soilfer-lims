@@ -30,8 +30,8 @@ function parse(raw) {
 // blockReception: a bag whose Kobo record still needs checking cannot be received (#580 step 3).
 // photoBlocksReception (#585): a missing bag photo is a warning about the evidence, not an ID error.
 // It only counts as "needs checking" (and so can block reception) when the project says so.
-const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false });
-const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true, photoBlocksReception: false });
+const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false, bagPhotoQuestion: null, correctionsNeedApproval: false });
+const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true, photoBlocksReception: false, bagPhotoQuestion: null, correctionsNeedApproval: false });
 
 /** Validate and normalise saved rules. Returns null when value is null (= use template defaults). */
 function normalizeFieldIdRules(value) {
@@ -60,13 +60,20 @@ function normalizeFieldIdRules(value) {
             throw fail('The ID pattern is too complex. Use a simple pattern without repeated groups.');
         }
     } else pattern = null;
+    // The Kobo question that holds the photo of the labelled bags. Empty = recognise it by its name.
+    let bagPhotoQuestion = value.bagPhotoQuestion == null ? '' : String(value.bagPhotoQuestion).trim();
+    if (bagPhotoQuestion.length > 200) throw fail('The bag photo question name is too long.');
+    if (bagPhotoQuestion && !/^[A-Za-z0-9_./-]+$/.test(bagPhotoQuestion)) throw fail('The bag photo question must be a Kobo question name (letters, digits, _ . / -).');
+    bagPhotoQuestion = bagPhotoQuestion || null;
     return {
         suffixes,
         requireSitePrefix: Boolean(value.requireSitePrefix),
         pattern,
         requireBagPhoto: Boolean(value.requireBagPhoto),
         blockReception: Boolean(value.blockReception),
-        photoBlocksReception: Boolean(value.photoBlocksReception)
+        photoBlocksReception: Boolean(value.photoBlocksReception),
+        bagPhotoQuestion,
+        correctionsNeedApproval: Boolean(value.correctionsNeedApproval)
     };
 }
 

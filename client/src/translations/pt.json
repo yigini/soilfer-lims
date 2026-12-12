@@ -1523,7 +1523,10 @@
       "reanalysis": "Reanálise necessária",
       "review": "Revisão pendente",
       "hold": "Em espera",
-      "held": "Bloqueada"
+      "held": "Bloqueada",
+      "koboCheck": "Registo do Kobo por verificar",
+      "koboCheckHelp": "Corrija ou confirme este registo do Kobo em «Verificar registos do Kobo» antes de receber o saco.",
+      "koboHoldHelp": "Outra submissão do Kobo usou o mesmo código de barras, por isso a amostra também está bloqueada. Corrigir o registo em «Verificar registos do Kobo» desbloqueia-a."
     },
     "table": {
       "id": "ID",
@@ -2409,7 +2412,9 @@
       "sitePrefix": "O ID da amostra começa pelo código do local",
       "bagPhoto": "Cada local tem uma foto dos sacos de amostra",
       "pattern": "Padrão (opcional, para utilizadores avançados)",
-      "photoBlocksReception": "A falta da foto dos sacos, por si só, impede a receção (caso contrário é só um aviso)"
+      "photoBlocksReception": "A falta da foto dos sacos, por si só, impede a receção (caso contrário é só um aviso)",
+      "bagPhotoQuestion": "Pergunta do Kobo com a foto dos sacos (opcional; vazio = reconhecida pelo nome)",
+      "correctionsNeedApproval": "As correções do Kobo precisam de um gestor do laboratório (caso contrário, a receção faz-las, com um motivo e um registo de auditoria)"
     },
     "layerDepths": {
       "title": "Profundidade de amostragem das camadas Kobo (cm)",
@@ -3623,7 +3628,8 @@
       "matches": "{count} correspondências",
       "clearAllFilters": "Limpar todos os filtros",
       "filtersButton": "Filtros",
-      "held": "Bloqueadas / conflitos de ID"
+      "held": "Bloqueadas / conflitos de ID",
+      "koboCheck": "Registo do Kobo por verificar"
     },
     "filterDrawer": {
       "title": "Filtros avançados",
@@ -6794,7 +6800,14 @@
       "save": "Guardar",
       "swap": "Trocar os ID dos dois sacos",
       "swapResult": "{depth} passa a {id}",
-      "swapOther": "O outro saco do par"
+      "swapOther": "O outro saco do par",
+      "correctSite": "Corrigir o ID do local (o ID da amostra está certo)",
+      "newSiteId": "ID correto do local",
+      "siteFixScope": "O local pertence a toda a submissão do Kobo: {count} registo(s) mudam ({ids}). Verifique as coordenadas e as fotos do local antes de guardar.",
+      "holderHelp": "{id} já está noutro saco (local {site}, {depth}). Cada etiqueta é única, por isso os dois sacos têm a etiqueta um do outro: ao guardar, os dois ID são trocados de uma só vez.",
+      "holderDepth": "Esse saco é de outra profundidade: só sacos da mesma profundidade podem trocar os ID. Verifique primeiro esse registo.",
+      "saveSwap": "Trocar os dois ID",
+      "managerOnly": "Neste projeto, as correções do Kobo são feitas por um gestor do laboratório. Peça a um gestor para corrigir este registo."
     },
     "bagPhotoYes": "Sim, abrir a linha",
     "lab": "Laboratório",
@@ -6848,7 +6861,9 @@
       "NO_BAG_ID": "Sem ID do saco (criado pelo LIMS)",
       "BAD_ID_FORMAT": "Formato de ID errado",
       "NO_BAG_PHOTO": "Sem foto dos sacos",
-      "TOP_SUB_SWAPPED": "Superfície e subsolo trocados"
+      "TOP_SUB_SWAPPED": "Superfície e subsolo trocados",
+      "SITES_SWAPPED": "Etiquetas trocadas entre dois locais",
+      "DEPTH_NOT_COLLECTED": "Sem amostra a esta profundidade no Kobo"
     },
     "photo": {
       "sample": "Sacos de amostra",
@@ -6868,6 +6883,26 @@
     "diffTitle": "O ID do local e o ID da amostra não coincidem. Qualquer um dos dois pode estar errado.",
     "diffSite": "ID do local",
     "diffSample": "ID da amostra",
-    "swapHelp": "Os dois sacos deste local têm o ID um do outro: {top} está em {topDepth} e {bottom} está em {bottomDepth}."
+    "swapHelp": "Os dois sacos deste local têm o ID um do outro: {top} está em {topDepth} e {bottom} está em {bottomDepth}.",
+    "cardTitle": "Verificar os registos do Kobo antes de os sacos chegarem",
+    "cardCount": "{count} registos do Kobo por verificar. Os sacos assinalados não podem ser recebidos até serem corrigidos.",
+    "cardClear": "Nenhum registo do Kobo por verificar.",
+    "depth": {
+      "D1": "superfície",
+      "D2": "subsolo"
+    },
+    "notCollectedHelp": "O Kobo não mostra nenhuma amostra {depth} neste local (sem código de barras, e a equipa respondeu que não foi recolhida). Este saco não existe: feche o registo como «Não amostrado».",
+    "siteSwapHelp": "Este saco (local {site}) tem a etiqueta {id}, e o saco do local {otherSite} tem {other}: os dois locais têm a etiqueta um do outro. Verifique as duas fotos dos sacos e depois troque os ID.",
+    "exportErrors": "Exportar os erros assinalados (CSV)",
+    "exportErrorsHelp": "Descarregar os registos mostrados abaixo, com os seus erros, para os verificar fora do LIMS (o Excel abre-o).",
+    "exportErrorsEmpty": "Não há erros assinalados para exportar com os filtros atuais.",
+    "exportCorrectionsHelp": "As correções já feitas nesta página (novo ID, duplicado, não amostrado, confirmado), para enviar à equipa de campo.",
+    "noCorrectionsYet": "Ainda não há correções. Corrija primeiro um registo; para descarregar os erros, use «Exportar os erros assinalados».",
+    "exportFailed": "Não foi possível descarregar o ficheiro.",
+    "reread": "Voltar a ler os dados de campo do Kobo",
+    "rereadHelp": "Voltar a ler do Kobo as profundidades recolhidas em cada local (D1 superfície, D2 subsolo), para as amostras ainda não aceites.",
+    "rereading": "A ler o Kobo…",
+    "rereadDone": "{submissions} submissões do Kobo lidas: {updated} amostras atualizadas, {notCollected} de uma profundidade não recolhida.",
+    "rereadFailed": "Não foi possível ler o Kobo. Verifique a ligação ao Kobo e tente de novo."
   }
 }

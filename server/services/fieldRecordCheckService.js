@@ -8,6 +8,7 @@
 
 const { createHash } = require('node:crypto');
 const { fieldIdRulesFor } = require('./projectFieldIdService');
+const { isBagPhotoQuestion } = require('./koboPhotoCategory');
 
 const FLAGS = Object.freeze({
     DUPLICATE_SITE: 'DUPLICATE_SITE',           // the same site in more than one submission
@@ -15,7 +16,9 @@ const FLAGS = Object.freeze({
     DUPLICATE_ID: 'DUPLICATE_ID',               // the same ID in more than one submission
     ID_SITE_MISMATCH: 'ID_SITE_MISMATCH',       // the ID does not start with its site code
     TOP_SUB_SWAPPED: 'TOP_SUB_SWAPPED',         // #585: the two bags of one submission carry each other's suffix
+    SITES_SWAPPED: 'SITES_SWAPPED',             // two sites carry each other's sticker (same depth)
     SUFFIX_DEPTH_MISMATCH: 'SUFFIX_DEPTH_MISMATCH', // e.g. D1 ending in the D2 suffix
+    DEPTH_NOT_COLLECTED: 'DEPTH_NOT_COLLECTED', // Kobo shows no sample at this depth (D1 topsoil / D2 subsoil)
     NO_BAG_ID: 'NO_BAG_ID',                     // the LIMS made the ID up (<site>_D1 / _D2)
     BAD_ID_FORMAT: 'BAD_ID_FORMAT',             // the ID does not follow the project pattern
     NO_BAG_PHOTO: 'NO_BAG_PHOTO'                // the submission has no sample/bag photo
@@ -44,6 +47,7 @@ function photosOf(attachments) {
         .filter(a => a && typeof a === 'object')
         .map(a => ({
             category: a.category || 'other',
+            question: text(a.question),
             filename: text(a.filename),
             mimetype: text(a.mimetype),
             // Sources only; the browser gets images through the sealed /api/kobo/media proxy.
@@ -52,6 +56,25 @@ function photosOf(attachments) {
             download_medium: text(a.download_medium || a.download_medium_url),
             download_large: text(a.download_large || a.download_large_url)
         }));
+}
+
+// What the Kobo form says about collecting a sample at this depth (see koboService.depthEvidence).
+// null when the record was imported before this was stored: nothing is assumed then.
+function evidenceOf(raw) {
+    if (!raw || typeof raw !== 'object' || typeof raw.collected !== 'boolean') return null;
+    return {
+        collected: raw.collected,
+        barcode: Boolean(raw.barcode),
+        depthLabel: Boolean(raw.depthLabel),
+        collectedAnswer: raw.collectedAnswer === 'yes' || raw.collectedAnswer === 'no' ? raw.collectedAnswer : null
+    };
+}
+
+/** The bag photo: the project's own question when set, otherwise a photo recognised as the bag photo. */
+function hasBagPhoto(record, rules) {
+    return record.photos.some(photo => (rules?.bagPhotoQuestion
+        ? isBagPhotoQuestion(photo.question, rules.bagPhotoQuestion)
+        : photo.category === 'sample' || isBagPhotoQuestion(photo.question)));
 }
 
 function occurrenceKey(server, form, koboId, depth) {
@@ -102,6 +125,7 @@ function recordsFromSample(sample) {
         latitude: num(meta.lat),
         longitude: num(meta.lng),
         collectedAt: text(meta.collected_at),
+        depthEvidence: evidenceOf(meta.depthEvidence),
         photos: photosOf(meta.attachments)
     }];
     const seen = new Set([primaryKey]);
@@ -131,6 +155,7 @@ function recordsFromSample(sample) {
             latitude: num(dup.lat),
             longitude: num(dup.lng),
             collectedAt: text(dup.collected_at),
+            depthEvidence: evidenceOf(dup.depthEvidence),
             photos: photosOf(dup.attachments)
         });
     }
@@ -162,6 +187,7 @@ function recordsFromSample(sample) {
             latitude: num(conflict.lat),
             longitude: num(conflict.lng),
             collectedAt: text(conflict.collected_at),
+            depthEvidence: evidenceOf(conflict.depthEvidence),
             photos: photosOf(conflict.attachments)
         });
     }
@@ -192,6 +218,12 @@ function isMadeUpId(record) {
 
 /** Flag every record. Duplicates are found across all the records passed in. */
 function checkRecords(records, rules) {
+    // The bag photo is decided with the project's rules (its own question, or a known name), also for
+    // photos stored before the rule changed; the page shows it as the bag photo ("sample").
+    records = records.map(record => ({
+        ...record,
+        photos: record.photos.map(photo => (photo.category !== 'sample' && hasBagPhoto({ photos: [photo] }, rules) ? { ...photo, category: 'sample' } : photo))
+    }));
     const bySite = new Map(), byId = new Map(), bySubmission = new Map();
     const add = (map, key, record) => { if (!key) return; if (!map.has(key)) map.set(key, []); map.get(key).push(record); };
     for (const record of records) {
@@ -215,7 +247,11 @@ function checkRecords(records, rules) {
 
         const madeUp = isMadeUpId(record);
         let info = { configured: false }, idStem = null;
-        if (madeUp) flags.add(FLAGS.NO_BAG_ID);
+        // A record for a depth the form says was not collected (e.g. a subsoil record at a topsoil-only
+        // site): the bag does not exist, so it is not a missing barcode.
+        const notCollected = record.depthEvidence && record.depthEvidence.collected === false;
+        if (notCollected) flags.add(FLAGS.DEPTH_NOT_COLLECTED);
+        if (madeUp) { if (!notCollected) flags.add(FLAGS.NO_BAG_ID); }
         else {
             info = suffixInfo(record.fieldSampleId, record.depth, rules?.suffixes);
             if (info.configured && info.expected) {
@@ -235,7 +271,7 @@ function checkRecords(records, rules) {
             const idText = String(record.fieldSampleId || '');
             if (pattern && (idText.length > 120 || !pattern.test(idText))) flags.add(FLAGS.BAD_ID_FORMAT);
         }
-        if (rules?.requireBagPhoto && !record.photos.some(p => p.category === 'sample')) flags.add(FLAGS.NO_BAG_PHOTO);
+        if (rules?.requireBagPhoto && !notCollected && !hasBagPhoto(record, rules)) flags.add(FLAGS.NO_BAG_PHOTO);
         return { record, flags, info, madeUp, idStem, idGroup, subGroup };
     });
 
@@ -260,6 +296,24 @@ function checkRecords(records, rules) {
         entry.flags.add(FLAGS.TOP_SUB_SWAPPED);
     }
 
+    // Two sites whose bags of the same depth carry each other's sticker: GHA0022-3-1C-T entered at site
+    // GHA0022-2-1C and GHA0022-2-1C-T at site GHA0022-3-1C. One mistake, fixed by swapping the two IDs.
+    const SITE_KIN = [FLAGS.ID_SITE_MISMATCH, FLAGS.SITES_SWAPPED];
+    const siteConfirmed = entry => (entry.record.confirmedFlags || []).some(flag => SITE_KIN.includes(flag));
+    const stemOf = entry => (entry.info.configured && entry.info.stem !== null ? entry.info.stem : null);
+    for (const entry of checked) {
+        if (entry.swapWith || !entry.flags.has(FLAGS.ID_SITE_MISMATCH) || stemOf(entry) === null) continue;
+        const partners = checked.filter(other => other !== entry && !other.swapWith && other.flags.has(FLAGS.ID_SITE_MISMATCH)
+            && norm(other.record.depth) === norm(entry.record.depth)
+            && stemOf(other) === norm(entry.record.siteId) && stemOf(entry) === norm(other.record.siteId));
+        if (partners.length !== 1 || siteConfirmed(entry) || siteConfirmed(partners[0])) continue;
+        for (const [one, two] of [[entry, partners[0]], [partners[0], entry]]) {
+            one.swapWith = two.record.id;
+            one.flags.delete(FLAGS.ID_SITE_MISMATCH);
+            one.flags.add(FLAGS.SITES_SWAPPED);
+        }
+    }
+
     return checked.map(({ record, flags, idStem, idGroup, swapWith }) => {
         const suffix = rules?.suffixes?.[norm(record.depth)];
         const proposal = record.siteId && suffix ? `${record.siteId}${suffix}` : null;
@@ -277,9 +331,10 @@ function checkRecords(records, rules) {
             idFlags,
             evidenceFlags,
             blockingFlags,
-            swapWith: orderedFlags.includes(FLAGS.TOP_SUB_SWAPPED) ? swapWith : null,
+            swapWith: orderedFlags.includes(FLAGS.TOP_SUB_SWAPPED) || orderedFlags.includes(FLAGS.SITES_SWAPPED) ? swapWith : null,
             idStem: orderedFlags.includes(FLAGS.ID_SITE_MISMATCH) ? idStem : null,
-            suggestedId: proposal && norm(proposal) !== norm(record.fieldSampleId) ? proposal : null,
+            // No ID to suggest for a bag that was never collected: it is closed as "not sampled".
+            suggestedId: !orderedFlags.includes(FLAGS.DEPTH_NOT_COLLECTED) && proposal && norm(proposal) !== norm(record.fieldSampleId) ? proposal : null,
             sameIdCount: idGroup.length,
             // A hidden record is not a sample yet: it always needs a decision, even once its clash is gone.
             needsChecking: record.hidden || (blockingFlags.length > 0 && ['EXPECTED', 'RECEIVED'].includes(record.sampleStatus))
@@ -334,4 +389,23 @@ async function checkProject(prisma, { projectCode, labId, project } = {}) {
     return { projectCode, labId: labId || null, rules, summary: summarize(rows), rows };
 }
 
-module.exports = { FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };
+// Samples (in any project with a Kobo connection) whose Kobo record still needs checking, for the
+// samples list (Attention column, filter and count). Kept for a few seconds: the list asks often.
+let needsCheckCache = null;
+const NEEDS_CHECK_TTL_MS = 15000;
+function clearNeedsCheckCache() { needsCheckCache = null; }
+async function sampleIdsNeedingCheck(prisma) {
+    if (needsCheckCache && Date.now() - needsCheckCache.at < NEEDS_CHECK_TTL_MS) return needsCheckCache.ids;
+    const configs = await prisma.koboConfig.findMany({ where: { projectCode: { not: null } }, select: { projectCode: true } });
+    const ids = new Set();
+    for (const code of [...new Set(configs.map(c => c.projectCode).filter(Boolean))]) {
+        const project = await prisma.project.findFirst({ where: { code } });
+        if (!project) continue;
+        const { rows } = await checkProject(prisma, { projectCode: code, project });
+        for (const row of rows) if (row.needsChecking && (row.sampleId || row.hostSampleId)) ids.add(row.sampleId || row.hostSampleId);
+    }
+    needsCheckCache = { at: Date.now(), ids: [...ids] };
+    return needsCheckCache.ids;
+}
+
+module.exports = { sampleIdsNeedingCheck, clearNeedsCheckCache, FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };

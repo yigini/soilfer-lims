@@ -6,6 +6,8 @@
 //   CANCEL          the bag was not sampled / will not arrive
 //   CONFIRM         the flags are a false alarm (for example an agreed exception)
 //   SWAP_IDS        #585: topsoil and subsoil stickers were swapped; both records are corrected together
+//   CORRECT_SITE    the site ID typed in Kobo is wrong (the sample ID is right): every record of that
+//                   submission (topsoil and subsoil) gets the corrected site ID
 // Nothing is deleted. Every action needs a reason and writes an audit entry that
 // also tells later Kobo syncs to leave this record as it was resolved.
 
@@ -13,7 +15,8 @@ const { randomUUID } = require('node:crypto');
 const { hasPermission } = require('../config/roles');
 const check = require('./fieldRecordCheckService');
 
-const ACTIONS = Object.freeze(['CORRECT_ID', 'MARK_DUPLICATE', 'CANCEL', 'CONFIRM', 'SWAP_IDS']);
+const ACTIONS = Object.freeze(['CORRECT_ID', 'MARK_DUPLICATE', 'CANCEL', 'CONFIRM', 'SWAP_IDS', 'CORRECT_SITE']);
+const SITE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._\-/ ]{1,99}$/;
 const AUDIT_ACTION = 'KOBO_FIELD_RECORD_RESOLVED';
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._\-/]{2,99}$/;
 const EDITABLE_STATUSES = ['EXPECTED', 'RECEIVED'];
@@ -97,18 +100,19 @@ async function audit(tx, { actor, sampleId, labId, details }) {
     } });
 }
 
-/** Release the host's Kobo hold when no hidden record is left and the actor may resolve holds. */
+/** Release the host's Kobo hold when no hidden record is left. Whoever may fix the record may release it
+ *  (one rule for all Kobo errors); a project that wants a manager's approval lets only managers fix records. */
 async function releaseHostHoldIfClear(tx, host, meta, actor, reason) {
     const left = (meta.intraSubDuplicates || []).length + (meta.conflictingSubmissions || []).filter(c => c?.reason !== 'PRIMARY_OCCURRENCE_REVISED_EVIDENCE').length;
-    if (left || !hasPermission(actor, 'APPROVE_RESULTS')) return false;
+    if (left || !hasPermission(actor, 'RECEIVE_SAMPLE')) return false;
     const holds = await tx.sampleHold.findMany({ where: { sampleId: host.id, compatMarker: 'KOBO_PROVENANCE', resolvedAt: null } });
     for (const hold of holds) {
-        await require('./sampleHoldService').resolveHold(tx, { sampleId: host.id, holdId: hold.id, reason: `Kobo records checked: ${reason}`, actor });
+        await require('./sampleHoldService').resolveHold(tx, { sampleId: host.id, holdId: hold.id, reason: `Kobo records checked: ${reason}`, actor, viaKoboFieldCheck: true });
     }
     return holds.length > 0;
 }
 
-async function resolveRecord(prisma, actor, { projectCode, recordId, action, newId, reason, photo, duplicateOf } = {}) {
+async function resolveRecordInner(prisma, actor, { projectCode, recordId, action, newId, newSiteId, partnerRecordId, reason, photo, duplicateOf } = {}) {
     if (!ACTIONS.includes(action)) throw fail(400, 'FIELD_RECORD_ACTION_INVALID', 'Choose what to do with this record.');
     const note = typeof reason === 'string' ? reason.trim() : '';
     if (note.length < 3 || note.length > 500) throw fail(400, 'REASON_REQUIRED', 'Give a short reason (3 to 500 characters).');
@@ -120,6 +124,10 @@ async function resolveRecord(prisma, actor, { projectCode, recordId, action, new
     const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(actor.role);
     const labId = isGlobal ? null : actor.labId;
     if (!isGlobal && !labId) throw fail(403, 'TARGET_OUTSIDE_SCOPE', 'Choose a laboratory.');
+    // Optional project setting (off by default): Kobo corrections of every kind need a manager.
+    if (require('./projectFieldIdService').fieldIdRulesFor(project).correctionsNeedApproval && !hasPermission(actor, 'APPROVE_RESULTS')) {
+        throw fail(403, 'FIELD_RECORD_APPROVAL_REQUIRED', 'In this project, Kobo corrections are applied by a lab manager. Ask a manager to fix this record.');
+    }
 
     return prisma.$transaction(async tx => {
         const { rows } = await check.checkProject(tx, { projectCode: project.code, labId, project });
@@ -151,11 +159,27 @@ async function resolveRecord(prisma, actor, { projectCode, recordId, action, new
             return { action, recordId: row.id, sampleId: host.id };
         }
 
+        if (action === 'CORRECT_SITE') {
+            return correctSite(tx, actor, { rows, row, newSiteId, note, stamp, photo });
+        }
+
         if (action === 'SWAP_IDS') {
             // #585: the two bags of one submission carry each other's ID. Correcting one at a time
             // cannot work (each target ID is still held by the other record), so both change together.
-            const partner = row.swapWith ? rows.find(r => r.id === row.swapWith) : null;
-            if (!partner || partner.swapWith !== row.id) throw fail(409, 'FIELD_RECORD_NOT_SWAPPED', 'These two records are not a swapped topsoil and subsoil pair. Refresh the list.');
+            // The pair found by the check, or a record the person picked: the one that holds the ID this bag should have.
+            let partner = row.swapWith ? rows.find(r => r.id === row.swapWith) : null;
+            if (partnerRecordId) {
+                partner = rows.find(r => r.id === String(partnerRecordId)) || null;
+                if (!partner || partner.id === row.id) throw fail(404, 'FIELD_RECORD_NOT_FOUND', 'The other record changed. Refresh the list.');
+                if (!row.swapWith || row.swapWith !== partner.id) {
+                    if (norm(partner.depth) !== norm(row.depth)) throw fail(409, 'FIELD_RECORD_SWAP_DEPTH', 'Only bags of the same depth can swap IDs (topsoil with topsoil, subsoil with subsoil).');
+                    // A pair the check did not find: the other bag must hold the ID typed for this one, so a
+                    // wrong click cannot swap the IDs of two unrelated bags.
+                    if (!String(newId || '').trim() || norm(newId) !== norm(partner.fieldSampleId)) {
+                        throw fail(409, 'FIELD_RECORD_SWAP_MISMATCH', 'The other bag does not carry the ID typed for this one. Refresh the list and check the IDs.');
+                    }
+                }
+            } else if (!partner || partner.swapWith !== row.id) throw fail(409, 'FIELD_RECORD_NOT_SWAPPED', 'These two records are not a swapped pair. Refresh the list.');
             if (row.hidden || partner.hidden || !row.sampleId || !partner.sampleId) {
                 throw fail(409, 'FIELD_RECORD_SWAP_HIDDEN', 'One of the two records has no sample of its own yet. Fix that record first, then swap.');
             }
@@ -179,7 +203,7 @@ async function resolveRecord(prisma, actor, { projectCode, recordId, action, new
                 delete side.meta.fieldCheckConfirmed;
                 const history = (() => { try { const h = JSON.parse(side.sample.history || '[]'); return Array.isArray(h) ? h : []; } catch { return []; } })();
                 history.push({ status: side.sample.status, changedBy: actor.username, timestamp: stamp.at,
-                    note: `Field sample ID corrected from ${side.from} to ${side.to} (topsoil and subsoil stickers swapped): ${note}` });
+                    note: `Field sample ID corrected from ${side.from} to ${side.to} (stickers swapped with ${side.to === host.originalId ? row.siteId || host.originalId : partner.siteId || other.originalId}): ${note}` });
                 await tx.sample.update({ where: { id: side.sample.id }, data: { originalId: side.to, metadata: JSON.stringify(side.meta), history: JSON.stringify(history) } });
             }
             for (const side of pair) {
@@ -261,16 +285,96 @@ async function resolveRecord(prisma, actor, { projectCode, recordId, action, new
     });
 }
 
+const historyOf = sample => { try { const h = JSON.parse(sample.history || '[]'); return Array.isArray(h) ? h : []; } catch { return []; } };
+
+/**
+ * The site ID entered in Kobo is wrong and the sample ID is right. The site belongs to the whole
+ * submission, so every record of it (topsoil D1 and subsoil D2, also a record kept inside another
+ * sample) gets the corrected site ID. The site (profile) reference is corrected through the same
+ * rules as a manual profile correction. Nothing is deleted; each sample gets a history line and an audit entry.
+ */
+async function correctSite(tx, actor, { rows, row, newSiteId, note, stamp, photo }) {
+    const target = String(newSiteId || '').trim();
+    if (!SITE_PATTERN.test(target)) throw fail(400, 'SITE_ID_INVALID', 'Enter the site ID (2 to 100 letters, digits, dots, dashes, slashes or underscores).');
+    if (norm(target) === norm(row.siteId)) throw fail(400, 'SITE_ID_UNCHANGED', 'Enter the correct site ID.');
+    const submissionOf = r => r.key.slice(0, r.key.lastIndexOf(':'));
+    const records = rows.filter(r => submissionOf(r) === submissionOf(row));
+    const hosts = new Map();
+    for (const record of records) {
+        if (!hosts.has(record.hostSampleId)) {
+            const sample = await tx.sample.findUnique({ where: { id: record.hostSampleId } });
+            if (!sample) throw fail(404, 'FIELD_RECORD_NOT_FOUND', 'Refresh the list.');
+            require('../utils/scopeGuard').ensureScope(actor, sample, { altLabField: 'assignedLab' });
+            const meta = parse(sample.metadata);
+            if (!meta) throw fail(409, 'FIELD_RECORD_METADATA_INVALID', 'The stored field data of this sample needs review.');
+            hosts.set(record.hostSampleId, { sample, meta, records: [] });
+        }
+        hosts.get(record.hostSampleId).records.push(record);
+    }
+    for (const { sample, records: own } of hosts.values()) {
+        if (own.some(r => !r.hidden) && !EDITABLE_STATUSES.includes(sample.status)) {
+            throw fail(409, 'FIELD_SITE_LOCKED', `Sample ${sample.originalId} is already accepted. Its site can only change through an authorised clerical amendment.`);
+        }
+    }
+    const changed = [];
+    for (const { sample, meta, records: own } of hosts.values()) {
+        const data = {};
+        for (const record of own) {
+            const from = record.siteId;
+            const correction = { from, to: target, occurrenceKey: record.key, ...stamp };
+            if (record.hidden) {
+                const { listName, list, index } = hiddenList(meta, record);
+                if (index < 0) throw fail(409, 'FIELD_RECORD_NOT_FOUND', 'Refresh the list.');
+                list[index] = { ...list[index], site_id: target,
+                    fieldSiteCorrections: [...(Array.isArray(list[index].fieldSiteCorrections) ? list[index].fieldSiteCorrections : []), correction] };
+                meta[listName] = list;
+            } else {
+                meta.site_id = target;
+                meta.fieldSiteCorrections = [...(Array.isArray(meta.fieldSiteCorrections) ? meta.fieldSiteCorrections : []), correction];
+                delete meta.fieldCheckConfirmed;
+                // The site (profile) reference follows the corrected site, with the rules of a manual profile correction.
+                const field = require('./intakeProfileService').parseFieldMetadata(sample.fieldMetadata || '');
+                let nextField = field;
+                if (Object.hasOwn(field, 'profileReference')) {
+                    const previous = require('./profileIdentityService').validateReference(field.profileReference);
+                    nextField = await require('./intakeProfileService').captureConfigured(sample, field,
+                        { profileReference: { code: target, relation: previous.relation === 'UNSPECIFIED' ? 'SITE_POINT' : previous.relation } },
+                        { actor: actor.username, source: 'MANUAL_EDIT', recordedAt: stamp.at }, tx);
+                }
+                nextField.site_id = { value: target, source: 'MANUAL_EDIT', lastUpdatedBy: actor.username, lastUpdatedAt: stamp.at };
+                data.fieldMetadata = JSON.stringify(nextField);
+                const history = historyOf(sample);
+                history.push({ status: sample.status, changedBy: actor.username, timestamp: stamp.at, note: `Site ID corrected from ${from || '—'} to ${target}: ${note}` });
+                data.history = JSON.stringify(history);
+            }
+            changed.push({ sample, record, from });
+        }
+        data.metadata = JSON.stringify(meta);
+        await tx.sample.update({ where: { id: sample.id }, data });
+    }
+    for (const { sample, record, from } of changed) {
+        await audit(tx, { actor, sampleId: sample.id, labId: sample.assignedLab, details: {
+            occurrenceKey: record.key, action: 'CORRECT_SITE', recordId: record.id, koboId: record.koboId, depth: record.depth,
+            siteId: from, enteredId: record.fieldSampleId, flags: record.flags, reason: note,
+            ...(photo && { photo: String(photo).slice(0, 200) }), fromSite: from, toSite: target } });
+    }
+    return { action: 'CORRECT_SITE', recordId: row.id, sampleId: row.hostSampleId, newSiteId: target, records: changed.map(c => c.record.id) };
+}
+
+async function resolveRecord(...args) {
+    try { return await resolveRecordInner(...args); } finally { check.clearNeedsCheckCache(); }
+}
+
 /** CSV of the corrections made in the LIMS, to send back to the field team. */
 async function correctionsCsv(prisma, { projectCode, labId }) {
     const logs = await prisma.auditLog.findMany({ where: { action: AUDIT_ACTION, ...(labId && { labId }) }, orderBy: { timestamp: 'asc' } });
     const samples = new Map((await prisma.sample.findMany({ where: { id: { in: [...new Set(logs.map(l => l.entityId))] } }, select: { id: true, projectCode: true } })).map(s => [s.id, s]));
     const esc = v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? `"${(/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""')}"` : s; };
-    const lines = [['date', 'kobo_submission', 'depth', 'site', 'entered_id', 'action', 'new_id', 'reason', 'by'].join(',')];
+    const lines = [['date', 'kobo_submission', 'depth', 'site', 'entered_id', 'action', 'new_id', 'new_site', 'reason', 'by'].join(',')];
     for (const log of logs) {
         if (samples.get(log.entityId)?.projectCode !== projectCode) continue;
         const d = parse(log.details) || {};
-        lines.push([log.timestamp.toISOString(), d.koboId, d.depth, d.siteId, d.enteredId, d.action, d.to, d.reason, log.performedBy].map(esc).join(','));
+        lines.push([log.timestamp.toISOString(), d.koboId, d.depth, d.siteId, d.enteredId, d.action, d.to, d.toSite, d.reason, log.performedBy].map(esc).join(','));
     }
     return lines.join('\n') + '\n';
 }

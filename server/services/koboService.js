@@ -233,15 +233,19 @@ class KoboService {
             return true;
         };
 
-        // Determine sample IDs - use barcode if valid, otherwise fallback to site_id + suffix
+        // Determine sample IDs - use barcode if valid, otherwise fallback to site_id + suffix.
+        // D1 is always the topsoil sample (topsoil barcode field), D2 always the subsoil sample
+        // (subsoil barcode field). The depth comes from the field the barcode was read from.
         let sampleIdD1 = isValidSampleId(barcodeD1) ? barcodeD1 : null;
         let sampleIdD2 = isValidSampleId(barcodeD2) ? barcodeD2 : null;
+        const evidence = this.depthEvidence(submission, { barcodeD1: sampleIdD1, barcodeD2: sampleIdD2, d1Text, d2Text, samplingSucceeded });
 
-        // Fallback to site_id if barcode not valid but sampling happened
-        if (!sampleIdD1 && siteId && (d1Text || samplingSucceeded)) {
+        // A made-up ID (<site>_D1 / <site>_D2) only for a bag the form says was collected but has no barcode.
+        // "Sampling succeeded" alone is not evidence of a subsoil sample: many sites only have topsoil.
+        if (!sampleIdD1 && siteId && evidence.D1.collected) {
             sampleIdD1 = `${siteId}_D1`;
         }
-        if (!sampleIdD2 && siteId && (d2Text || samplingSucceeded)) {
+        if (!sampleIdD2 && siteId && evidence.D2.collected) {
             sampleIdD2 = `${siteId}_D2`;
         }
 
@@ -269,6 +273,7 @@ class KoboService {
                 ...baseData,
                 original_id: sampleIdD1,
                 depth: 'D1',
+                depthEvidence: evidence.D1,
                 profileEvidence: profileSource.extractEvidence(submission, fieldMapping, siteId, 'D1')
             });
         }
@@ -278,11 +283,49 @@ class KoboService {
                 ...baseData,
                 original_id: sampleIdD2,
                 depth: 'D2',
+                depthEvidence: evidence.D2,
                 profileEvidence: profileSource.extractEvidence(submission, fieldMapping, siteId, 'D2')
             });
         }
 
         return samples;
+    }
+
+    /**
+     * Evidence, per depth, that the field team collected a sample (D1 = topsoil, D2 = subsoil).
+     * A depth counts as collected when the submission has its barcode, its depth label
+     * (d1_text / d2_text), or an explicit "yes" to a "can you collect a SUBSOIL sample" question.
+     * For topsoil, "sampling succeeded = yes" also counts: every sampled site has a topsoil sample.
+     * Returns { D1: {...}, D2: {...} } with collected (boolean) and the facts it was decided from.
+     */
+    depthEvidence(submission, known = {}) {
+        const findField = names => { for (const n of names) { const v = this.findValue(submission || {}, [n]); if (v !== undefined) return v; } return ''; };
+        const barcodeD1 = known.barcodeD1 !== undefined ? known.barcodeD1 : String(findField(['barcode_d1', 'codigo_barras_p1', 'barcode_d1_scan']) || '').trim();
+        const barcodeD2 = known.barcodeD2 !== undefined ? known.barcodeD2 : String(findField(['barcode_d2', 'codigo_barras_p2', 'barcode_d2_scan']) || '').trim();
+        const d1Text = known.d1Text !== undefined ? known.d1Text : String(findField(['d1_text', 'd1_texto']) || '').trim();
+        const d2Text = known.d2Text !== undefined ? known.d2Text : String(findField(['d2_text', 'd2_texto']) || '').trim();
+        const samplingSucceeded = known.samplingSucceeded !== undefined ? known.samplingSucceeded
+            : String(findField(['sampling_succeeded', 'muestreo_exitoso']) || '').toLowerCase() === 'yes';
+        // "Can you collect a SUBSOIL sample at <location>?" answers, whatever the location suffix.
+        const answers = [];
+        for (const [key, value] of Object.entries(submission || {})) {
+            const name = key.split('/').pop().toLowerCase();
+            if (!/^(subsoil|subsuelo)(_|$)/.test(name)) continue;
+            const answer = String(value == null ? '' : value).trim().toLowerCase();
+            if (['yes', 'si', 'sí', 'oui', 'sim', 'true', '1'].includes(answer)) answers.push('yes');
+            else if (['no', 'non', 'não', 'nao', 'false', '0'].includes(answer)) answers.push('no');
+        }
+        const subsoilAnswer = answers.includes('yes') ? 'yes' : (answers.length ? 'no' : null);
+        return {
+            D1: {
+                collected: Boolean(barcodeD1 || d1Text || samplingSucceeded),
+                barcode: Boolean(barcodeD1), depthLabel: Boolean(d1Text), collectedAnswer: samplingSucceeded ? 'yes' : null
+            },
+            D2: {
+                collected: Boolean(barcodeD2 || d2Text || subsoilAnswer === 'yes'),
+                barcode: Boolean(barcodeD2), depthLabel: Boolean(d2Text), collectedAnswer: subsoilAnswer
+            }
+        };
     }
 }
 

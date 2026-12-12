@@ -29,7 +29,8 @@ describe('#585 check view: client wiring', () => {
     });
 
     test('a swapped pair offers "Swap the IDs" as the first choice and shows what each bag becomes', () => {
-        expect(src).toMatch(/useState\(canSwap \? 'SWAP_IDS' :/);
+        // #590: a not-collected record or a confirmed one starts on its own choice; otherwise a swapped pair comes first.
+        expect(src).toMatch(/const \[action, setAction\] = useState\([^\n]*canSwap \? 'SWAP_IDS' : row\.suggestedId \? 'CORRECT_ID'/);
         expect(src).toMatch(/data-testid="field-check-swap-preview"/);
         expect(src).toMatch(/data-testid="field-check-swap-help"/);
     });

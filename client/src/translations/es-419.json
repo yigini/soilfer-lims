@@ -1523,7 +1523,10 @@
       "reanalysis": "Reanálisis requerido",
       "review": "Revisión pendiente",
       "hold": "En espera",
-      "held": "Retenida"
+      "held": "Retenida",
+      "koboCheck": "Registro de Kobo por revisar",
+      "koboCheckHelp": "Corrija o confirme este registro de Kobo en «Revisar registros de Kobo» antes de recibir la bolsa.",
+      "koboHoldHelp": "Otro envío de Kobo usó el mismo código de barras, así que la muestra también está retenida. Corregir el registro en «Revisar registros de Kobo» la libera."
     },
     "table": {
       "id": "ID",
@@ -2409,7 +2412,9 @@
       "sitePrefix": "El ID de muestra empieza por el código del sitio",
       "bagPhoto": "Cada sitio tiene una foto de las bolsas de muestra",
       "pattern": "Patrón (opcional, para usuarios avanzados)",
-      "photoBlocksReception": "La falta de la foto de las bolsas, por sí sola, impide la recepción (si no, es solo un aviso)"
+      "photoBlocksReception": "La falta de la foto de las bolsas, por sí sola, impide la recepción (si no, es solo un aviso)",
+      "bagPhotoQuestion": "Pregunta de Kobo con la foto de las bolsas (opcional; vacío = se reconoce por su nombre)",
+      "correctionsNeedApproval": "Las correcciones de Kobo requieren un responsable del laboratorio (si no, las hace la recepción, con un motivo y un registro de auditoría)"
     },
     "layerDepths": {
       "title": "Profundidad de muestreo de las capas Kobo (cm)",
@@ -3623,7 +3628,8 @@
       "matches": "{count} coincidencias",
       "clearAllFilters": "Limpiar todos los filtros",
       "filtersButton": "Filtros",
-      "held": "Retenidas / conflictos de ID"
+      "held": "Retenidas / conflictos de ID",
+      "koboCheck": "Registro de Kobo por revisar"
     },
     "filterDrawer": {
       "title": "Filtros avanzados",
@@ -6794,7 +6800,14 @@
       "save": "Guardar",
       "swap": "Intercambiar los ID de las dos bolsas",
       "swapResult": "{depth} pasa a ser {id}",
-      "swapOther": "La otra bolsa del par"
+      "swapOther": "La otra bolsa del par",
+      "correctSite": "Corregir el ID del sitio (el ID de la muestra es correcto)",
+      "newSiteId": "ID correcto del sitio",
+      "siteFixScope": "El sitio pertenece a todo el envío de Kobo: cambian {count} registro(s) ({ids}). Revise las coordenadas y las fotos del sitio antes de guardar.",
+      "holderHelp": "{id} ya está en otra bolsa (sitio {site}, {depth}). Cada etiqueta es única, así que las dos bolsas llevan la etiqueta de la otra: al guardar, se intercambian los dos ID en un solo paso.",
+      "holderDepth": "Esa bolsa es de otra profundidad: solo las bolsas de la misma profundidad pueden intercambiar los ID. Revise primero ese registro.",
+      "saveSwap": "Intercambiar los dos ID",
+      "managerOnly": "En este proyecto, las correcciones de Kobo las hace un responsable del laboratorio. Pida a un responsable que corrija este registro."
     },
     "bagPhotoYes": "Sí, abrir la fila",
     "lab": "Laboratorio",
@@ -6848,7 +6861,9 @@
       "NO_BAG_ID": "Sin ID de bolsa (creado por el LIMS)",
       "BAD_ID_FORMAT": "Formato de ID incorrecto",
       "NO_BAG_PHOTO": "Sin foto de las bolsas",
-      "TOP_SUB_SWAPPED": "Suelo superficial y subsuelo intercambiados"
+      "TOP_SUB_SWAPPED": "Suelo superficial y subsuelo intercambiados",
+      "SITES_SWAPPED": "Etiquetas intercambiadas entre dos sitios",
+      "DEPTH_NOT_COLLECTED": "Sin muestra a esta profundidad en Kobo"
     },
     "photo": {
       "sample": "Bolsas de muestra",
@@ -6868,6 +6883,26 @@
     "diffTitle": "El ID del sitio y el ID de la muestra no coinciden. Cualquiera de los dos puede estar mal.",
     "diffSite": "ID del sitio",
     "diffSample": "ID de la muestra",
-    "swapHelp": "Las dos bolsas de este sitio llevan el ID de la otra: {top} está en {topDepth} y {bottom} está en {bottomDepth}."
+    "swapHelp": "Las dos bolsas de este sitio llevan el ID de la otra: {top} está en {topDepth} y {bottom} está en {bottomDepth}.",
+    "cardTitle": "Revisar los registros de Kobo antes de que lleguen las bolsas",
+    "cardCount": "{count} registros de Kobo por revisar. Las bolsas marcadas no se pueden recibir hasta corregirlas.",
+    "cardClear": "Ningún registro de Kobo por revisar.",
+    "depth": {
+      "D1": "suelo superficial",
+      "D2": "subsuelo"
+    },
+    "notCollectedHelp": "Kobo no muestra ninguna muestra {depth} en este sitio (sin código de barras, y el equipo respondió que no se recolectó). Esta bolsa no existe: cierre el registro como «No muestreado».",
+    "siteSwapHelp": "Esta bolsa (sitio {site}) lleva la etiqueta {id}, y la bolsa del sitio {otherSite} lleva {other}: los dos sitios llevan la etiqueta del otro. Revise las dos fotos de las bolsas y luego intercambie los ID.",
+    "exportErrors": "Exportar los errores señalados (CSV)",
+    "exportErrorsHelp": "Descargar los registros que se muestran abajo, con sus errores, para revisarlos fuera del LIMS (Excel lo abre).",
+    "exportErrorsEmpty": "No hay errores señalados para exportar con los filtros actuales.",
+    "exportCorrectionsHelp": "Las correcciones ya hechas en esta página (nuevo ID, duplicado, no muestreado, confirmado), para enviar al equipo de campo.",
+    "noCorrectionsYet": "Todavía no hay correcciones. Corrija primero un registro; para descargar los errores, use «Exportar los errores señalados».",
+    "exportFailed": "No se pudo descargar el archivo.",
+    "reread": "Volver a leer los datos de campo de Kobo",
+    "rereadHelp": "Volver a leer en Kobo qué profundidades se recolectaron en cada sitio (D1 suelo superficial, D2 subsuelo), para las muestras aún no aceptadas.",
+    "rereading": "Leyendo Kobo…",
+    "rereadDone": "{submissions} envíos de Kobo leídos: {updated} muestras actualizadas, {notCollected} de una profundidad no recolectada.",
+    "rereadFailed": "No se pudo leer Kobo. Revise la conexión con Kobo e intente de nuevo."
   }
 }

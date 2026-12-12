@@ -75,9 +75,27 @@ const holdFlag = (sample, t) => {
         types: types.join(', '), title: detail || t('sampleHolds.badge', 'Sample held') };
 };
 
+// The Kobo record of this sample still needs checking before reception (Check Kobo records).
+const koboCheckFlag = (sample, t) => ({ key: 'kobo_check', badge: true, icon: AlertTriangle, danger: true,
+    label: t('samples.attention.koboCheck', 'Kobo record to check'),
+    title: t('samples.attention.koboCheckHelp', 'Fix or confirm this Kobo record in Check Kobo records before the bag is received.'),
+    href: `/reception/field-check?project=${encodeURIComponent(sample.projectCode || '')}` });
+
+// The only open holds are the ones the Kobo sync raised, and Check Kobo records reports the same problem.
+const isKoboHoldOnly = sample => Boolean(sample.held && sample.koboCheck &&
+    (sample.holds || []).filter(hold => !hold.resolvedAt).every(hold => hold.compatMarker === 'KOBO_PROVENANCE'));
+
 const computeAttention = (sample, t = (k, d) => d) => {
     const st = sample.status;
-    const held = sample.held ? [holdFlag(sample, t)] : [];
+    // One problem, one badge: a hold raised by the Kobo sync for a duplicate barcode is the same finding
+    // as "Kobo record to check". It is shown once, with the hold in the tooltip, and is released when the
+    // record is fixed in Check Kobo records. Any other hold keeps its own badge.
+    const koboHoldOnly = isKoboHoldOnly(sample);
+    const koboFlag = sample.koboCheck ? koboCheckFlag(sample, t) : null;
+    if (koboFlag && koboHoldOnly) {
+        koboFlag.title = `${koboFlag.title}\n${t('samples.attention.koboHoldHelp', 'Another Kobo submission used the same barcode, so the sample is also held. Fixing the record in Check Kobo records releases the hold.')}`;
+    }
+    const held = [...(sample.held && !koboHoldOnly ? [holdFlag(sample, t)] : []), ...(koboFlag ? [koboFlag] : [])];
     if (['EXPECTED', 'ARCHIVED', 'DISPOSED', 'APPROVED', 'SUBMITTED_FULL', 'RECEIVED_REJECTED', 'REJECTED'].includes(st)) return held.length ? held : null;
     const flags = [...held];
     if (st === 'Draft Intake' || st === 'DRAFT')
@@ -448,7 +466,7 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                                 {sample.status === 'EXPECTED' && sample.siteId && (
                                                     <span className="text-xs text-sf-text flex items-center gap-1" data-testid="expected-row-site"><MapPin size={10} className="text-sf-muted" />{t('sampleDetail.siteLabel', 'Site:')} <span className="font-mono">{sample.siteId}</span></span>
                                                 )}
-                                                {sample.held && <span className="text-xs font-semibold text-[var(--sf-warning)]">{t('sampleHolds.badge')}</span>}
+                                                {sample.held && !isKoboHoldOnly(sample) && <span className="text-xs font-semibold text-[var(--sf-warning)]">{t('sampleHolds.badge')}</span>}
                                                 <span className="text-xs text-sf-muted flex items-center gap-1">
                                                     {sample.status === 'EXPECTED'
                                                         ? <span className="text-amber-500 font-medium">Lab ID: Pending</span>
@@ -495,6 +513,13 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                             ) : (
                                                 attention.map(flag => {
                                                     const FlagIcon = flag.icon;
+                                                    if (flag.badge && flag.href) return (
+                                                        <button type="button" key={flag.key} data-testid="kobo-check-badge" title={flag.title}
+                                                            onClick={e => { e.stopPropagation(); navigate(flag.href); }}
+                                                            className="inline-flex items-center gap-1 self-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] border border-current/30 hover:underline">
+                                                            <FlagIcon size={12} />{flag.label}
+                                                        </button>
+                                                    );
                                                     if (flag.badge) return (
                                                         <span key={flag.key} data-testid="held-badge" title={flag.title}
                                                             className="inline-flex items-center gap-1 self-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap bg-[var(--sf-warning-bg)] text-[var(--sf-warning)] border border-current/30">
