@@ -83,6 +83,18 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.25.0',
+        date: 'December 12, 2026',
+        tag: 'Faster restarts, plain first-login password screen and Kobo import fixes',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Restarts skip already-completed start-up installers when code, schema and markers are unchanged (readiness gate still runs; LIMS_FULL_STARTUP_CHECKS=1 forces a full run).',
+            'Users who must change their password now see only the password form, with nothing loading behind it.',
+            'Kobo import creates samples only for collected depths (D1 topsoil, D2 subsoil) and recognises bag photos by question name or project setting.',
+            'Check Kobo records adds "Correct the site ID", one-step cross-site sticker swap, "Re-read field data from Kobo", error export, a Reception card, a Samples filter/badge, automatic duplicate hold release, and an optional lab-manager approval setting.'
+        ]
+    },
+    {
         version: 'v1.24.0',
         date: 'December 10, 2026',
         tag: 'Check Kobo records: ID errors first and one-step topsoil/subsoil swap',
