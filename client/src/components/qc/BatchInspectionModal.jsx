@@ -9,6 +9,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import ReviewedQcCorrection from './ReviewedQcCorrection';
+import useLabNames from '../../hooks/useLabNames';
 
 export function getDispositionInfo(disposition, t = key => key) {
     if (!disposition || !disposition.decision) return null;
@@ -186,6 +187,7 @@ export function StoredQcEvidence({ batch, t = (key, fallback) => fallback || key
 }
 
 export default function BatchInspectionModal({ batchId, isOpen, onClose, onDispositionSuccess, initialBatch = null }) {
+    const labName = useLabNames();
     const { token, user, hasPermission } = useAuth();
     const { t } = useLanguage();
 
@@ -407,7 +409,7 @@ export default function BatchInspectionModal({ batchId, isOpen, onClose, onDispo
                                 </div>
                                 <div className="p-3 bg-sf-canvas rounded-xl border border-sf-divider">
                                     <div className="text-[10px] font-semibold text-sf-muted uppercase tracking-wider">Laboratory</div>
-                                    <div className="font-bold text-sf-text mt-0.5">{batch.labId || 'Global'}</div>
+                                    <div className="font-bold text-sf-text mt-0.5">{labName(batch.labId) || 'Global'}</div>
                                 </div>
                                 <div className="p-3 bg-sf-canvas rounded-xl border border-sf-divider">
                                     <div className="text-[10px] font-semibold text-sf-muted uppercase tracking-wider">Instrument</div>

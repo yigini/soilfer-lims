@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Users, Shield, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import useLabNames from '../../hooks/useLabNames';
 
 export default function LabsAndPeopleTab({
     project,
@@ -10,6 +11,7 @@ export default function LabsAndPeopleTab({
     userRole = '',
     onOpenManageLabs
 }) {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const { t } = useLanguage();
 
@@ -64,7 +66,7 @@ export default function LabsAndPeopleTab({
                                     <td colSpan={4} className="py-6 text-center text-sf-muted">
                                         {project?.labId ? (
                                             <span>
-                                                {t('projects.team.ownerLabOnly', { lab: project.labId }, 'Primary Coordinating Lab: {{lab}}')}
+                                                {t('projects.team.ownerLabOnly', { lab: labName(project.labId) }, 'Primary Coordinating Lab: {{lab}}')}
                                             </span>
                                         ) : (
                                             <span>{t('projects.team.noLabsAssigned', 'No servicing laboratories explicitly assigned.')}</span>

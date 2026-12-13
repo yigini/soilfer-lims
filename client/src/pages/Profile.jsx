@@ -9,8 +9,10 @@ import axios from 'axios';
 import { minimumPasswordLength } from '../lib/passwordPolicy';
 import MessagingCenter from '../components/messaging/MessagingCenter';
 import { ThemeGallery } from '../components/appearance/ThemeGallery';
+import useLabNames from '../hooks/useLabNames';
 
 const Profile = () => {
+    const labName = useLabNames();
     const { user, logout, updateUserPreferences } = useAuth();
     const minPasswordLength = minimumPasswordLength(user);
     const { savedAppearance, setSavedAppearance } = useTheme();
@@ -171,7 +173,7 @@ const Profile = () => {
                         </span>
                         {user.labId && (
                             <span className="flex items-center gap-1">
-                                <Building2 size={14} /> {user.labId}
+                                <Building2 size={14} /> {labName(user.labId)}
                             </span>
                         )}
                         <span className="flex items-center gap-1">
@@ -264,7 +266,7 @@ const Profile = () => {
                                             <span className="text-gray-500 block mb-1">{t('accountProfile.assignedLab')}</span>
                                             <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-100 dark:border-gray-700">
                                                 <Building2 className="text-gray-400" size={18} />
-                                                <span className="font-medium">{user.labId || t('accountProfile.globalAccess')}</span>
+                                                <span className="font-medium">{labName(user.labId) || t('accountProfile.globalAccess')}</span>
                                             </div>
                                         </div>
                                         <div>

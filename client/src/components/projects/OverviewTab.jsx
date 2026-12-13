@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Clock, CheckCircle2, ArrowRight, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import useLabNames from '../../hooks/useLabNames';
 
 export default function OverviewTab({
     project,
@@ -12,6 +13,7 @@ export default function OverviewTab({
     capabilities = {},
     userRole = ''
 }) {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const { t } = useLanguage();
 
@@ -269,7 +271,7 @@ export default function OverviewTab({
                         <div className="space-y-2.5 text-xs">
                             <div className="flex justify-between py-2 border-b border-sf-divider">
                                 <span className="text-sf-muted">{t('projects.overview.coordinatingLab', 'Coordinating laboratory')}</span>
-                                <strong className="font-semibold text-sf-text">{project?.labId || t('projects.overview.centralCoordination', 'Central coordination')}</strong>
+                                <strong className="font-semibold text-sf-text">{labName(project?.labId) || t('projects.overview.centralCoordination', 'Central coordination')}</strong>
                             </div>
                             <div className="flex justify-between py-2 border-b border-sf-divider">
                                 <span className="text-sf-muted">{t('projects.overview.client', 'Client / Organization')}</span>

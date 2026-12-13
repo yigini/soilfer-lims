@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useRealtimeData, formatLastUpdated } from '../../hooks/useRealtimeData';
 import { useLanguage } from '../../context/LanguageContext';
+import useLabNames from '../../hooks/useLabNames';
 
 // ─── Live Indicator ───
 const LiveBadge = ({ isLive, isStale, lastUpdated }) => {
@@ -28,6 +29,7 @@ const LiveBadge = ({ isLive, isStale, lastUpdated }) => {
 };
 
 const ReceptionDashboard = ({ user }) => {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const { t } = useLanguage();
     const [selectedTab, setSelectedTab] = useState(null); // dynamic actionable default
@@ -118,7 +120,7 @@ const ReceptionDashboard = ({ user }) => {
                         {t('reception.consoleTitle', 'Reception Console')}
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
-                        {todayFormatted} {timezone ? `(${timezone})` : ''} &middot; {user?.labId ? `Lab: ${user.labId}` : 'All Laboratories'}
+                        {todayFormatted} {timezone ? `(${timezone})` : ''} &middot; {user?.labId ? `Lab: ${labName(user.labId)}` : 'All Laboratories'}
                     </p>
                 </div>
                 <div className="flex items-center gap-3">

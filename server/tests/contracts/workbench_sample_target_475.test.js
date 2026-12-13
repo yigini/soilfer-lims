@@ -25,7 +25,7 @@ function loadClientModule(file, resolve = () => ({})) {
     vm.runInNewContext(code, {
         module: mod,
         exports: mod.exports,
-        require: resolve,
+        require: name => (String(name).endsWith('useLabNames') ? { __esModule: true, default: () => id => id } : resolve(name)),
         console,
         window: { addEventListener: () => {}, removeEventListener: () => {}, localStorage: { getItem: () => null, setItem: () => {} } },
         document: { addEventListener: () => {}, removeEventListener: () => {} },

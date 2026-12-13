@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAnalysisNames } from '../../context/AnalysisCatalogueContext';
 import { ASSIGNABLE_WORK_ITEM_STATES, CLOSURE_TASK_ANALYSES } from '../../utils/assignmentWorkflow';
 import { assignmentErrorText } from '../../utils/assignmentRefusal';
+import useLabNames from '../../hooks/useLabNames';
 
 const PREP = new Set(['DRYING', 'PREPARATION']);
 const CLOSURE_PAIR = { ARCHIVING: 'DISPOSAL', DISPOSAL: 'ARCHIVING' };
@@ -74,6 +75,7 @@ export function previewBulkAssignment(workspaces, { labId, mode, analyses }) {
 }
 
 export default function BulkAssignmentDialog({ selection, onClose, onAssigned, initialAnalysis = '' }) {
+    const labName = useLabNames();
     const { user } = useAuth();
     const fixedLabId = user?.role === 'LAB_MANAGER' ? user.labId : null;
     const { t } = useLanguage();
@@ -174,7 +176,7 @@ export default function BulkAssignmentDialog({ selection, onClose, onAssigned, i
                                     setLabId(event.target.value);
                                 }} className="border border-sf-divider rounded p-2 bg-sf-canvas">
                                     <option value="">{t('bulkAssignment.choose')}</option>
-                                    {availableLabs.map(lab => <option key={lab} value={lab}>{lab}</option>)}
+                                    {availableLabs.map(lab => <option key={lab} value={lab}>{labName(lab)}</option>)}
                                 </select>
                             </label>}
                             <label className="grid gap-1">

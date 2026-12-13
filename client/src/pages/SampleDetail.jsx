@@ -28,6 +28,7 @@ import EvidenceInspectionModal from '../components/sample/EvidenceInspectionModa
 import SampleContainersPanel from '../components/sample/SampleContainersPanel';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
 import SimpleAdvice from '../components/simple/SimpleAdvice';
+import useLabNames from '../hooks/useLabNames';
 
 import {
     ArrowLeft,
@@ -75,6 +76,7 @@ const resolveClientSubmitter = (workspace, sample) => {
 };
 
 const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
+    const labName = useLabNames();
     const getAnalysisDisplayName = useAnalysisNames();
     const { id } = useParams();
     const navigate = useNavigate();
@@ -583,7 +585,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         priority: sample?.priority || 'NORMAL',
         project: sample?.project || null,
         projectCode: sample?.projectCode || '',
-        assignedLab: sample?.assignedLab || '—',
+        assignedLab: sample?.assignedLab || null,
         dates: {
             receivedDateDisplay: sample?.receptionDate ? new Date(sample.receptionDate).toLocaleDateString() : (sample?.status === 'EXPECTED' ? 'Not yet received' : '—')
         }
@@ -689,7 +691,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                         {identity.labSampleCode !== 'Not assigned' ? identity.labSampleCode : identity.fieldId}
                                     </h1>
                                     <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--sf-blue-bg)] text-[var(--sf-blue)] border border-[var(--sf-blue)]/20">
-                                        {identity.assignedLab}
+                                        {labName(identity.assignedLab) || '—'}
                                     </span>
                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                                         identity.status === 'APPROVED' || identity.status === 'ARCHIVED' ? 'bg-[var(--sf-success-bg)] text-[var(--sf-success)] border-[var(--sf-success)]/30' :
@@ -1446,7 +1448,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                     </div>
                                     <div className="flex justify-between py-1.5 border-b border-sf-divider">
                                         <span className="text-sf-muted">Owning Laboratory</span>
-                                        <span className="font-semibold">{identity.assignedLab}</span>
+                                        <span className="font-semibold">{labName(identity.assignedLab) || '—'}</span>
                                     </div>
                                     <div className="flex justify-between py-1.5 border-b border-sf-divider">
                                         <span className="text-sf-muted">Client / Submitter</span>

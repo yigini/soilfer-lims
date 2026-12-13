@@ -29,8 +29,10 @@ import { useSync } from '../../context/SyncContext';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { ThemeToggle } from '../ThemeToggle';
 import clsx from 'clsx';
+import useLabNames from '../../hooks/useLabNames';
 
 export const MobileMoreSheet = ({ isOpen, onClose }) => {
+    const labName = useLabNames();
     const { user, logout, hasPermission } = useAuth();
     const { t } = useLanguage();
     const { openSyncCentre, pendingCount, conflictCount, isOnline } = useSync();
@@ -88,7 +90,7 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
                                 {user?.name || user?.username}
                             </div>
                             <div className="text-xs text-sf-muted truncate">
-                                {user?.role} {user?.labId ? `• ${user.labId}` : ''}
+                                {user?.role} {user?.labId ? `• ${labName(user.labId)}` : ''}
                             </div>
                         </div>
                     </div>

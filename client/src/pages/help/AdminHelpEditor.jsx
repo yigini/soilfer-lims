@@ -23,8 +23,10 @@ import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import clsx from 'clsx';
+import useLabNames from '../../hooks/useLabNames';
 
 export const AdminHelpEditor = () => {
+    const labName = useLabNames();
     const { user, hasPermission } = useAuth();
     const { t } = useLanguage();
 
@@ -561,7 +563,7 @@ export const AdminHelpEditor = () => {
                                 className="w-full p-2.5 rounded-xl bg-sf-inset border border-sf-divider text-xs text-sf-text"
                             >
                                 {canEditGlobal && <option value="global">Global Article Guidance (v{activeArticle.latestRevisionNumber || 1})</option>}
-                                {canEditLab && <option value="lab">Laboratory-Local SOP Note ({user?.labId || 'Default Lab'})</option>}
+                                {canEditLab && <option value="lab">Laboratory-Local SOP Note ({labName(user?.labId) || 'Default Lab'})</option>}
                             </select>
                         </div>
 
@@ -609,7 +611,7 @@ export const AdminHelpEditor = () => {
                         {editScope === 'lab' ? (
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-sf-text">
-                                    Laboratory-Local Note (visible only to staff in {user?.labId || 'your lab'})
+                                    Laboratory-Local Note (visible only to staff in {labName(user?.labId) || 'your lab'})
                                 </label>
                                 <textarea
                                     rows={5}

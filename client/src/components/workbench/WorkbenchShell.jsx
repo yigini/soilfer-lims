@@ -27,6 +27,7 @@ import { recordSyncOperation, triggerSync } from '../../services/offline/syncEng
 import BenchMode from './BenchMode';
 import BenchDensity, { readBenchDensity } from './BenchDensity';
 import './benchDensity.css';
+import useLabNames from '../../hooks/useLabNames';
 
 /**
  * WorkbenchShell
@@ -43,6 +44,7 @@ export default function WorkbenchShell({
     initialRunId = null,
     initialQueue = null
 }) {
+    const labName = useLabNames();
     const { user, hasPermission, logout } = useAuth();
     const { t } = useLanguage();
     const { clearBlockers } = useHelp();
@@ -773,7 +775,7 @@ export default function WorkbenchShell({
             {/* Top Ribbon */}
             <div className="flex items-center justify-between text-[11px] text-sf-muted border-b border-sf-divider pb-2">
                 <span className="sf-kicker">{t("workbenchUi.soilFERLIMSTechnicianWorkspace")}</span>
-                <span>{t("workbenchUi.roleLab", { role: user?.role, lab: user?.labId || t("appearance.defaultLabel") })}</span>
+                <span>{t("workbenchUi.roleLab", { role: user?.role, lab: labName(user?.labId) || t("appearance.defaultLabel") })}</span>
             </div>
 
             {/* Header */}

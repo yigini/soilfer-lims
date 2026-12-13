@@ -33,6 +33,7 @@ function mountUi(filename, props = {}, { canEdit = true, user = null, responses 
         vm.runInNewContext(esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: file.endsWith('.jsx') ? 'jsx' : 'js', format: 'cjs' }).code,
             { module, exports: module.exports, console, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, Date, crypto: require('node:crypto').webcrypto, AbortController, FormData, window: browserWindow, require(name) {
                 if (name === 'react') return react;
+                if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
                 if (name === 'axios') return axios;
                 if (name === 'react-router-dom') return { useParams: () => routeParams, useNavigate: () => navigate };
                 if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });

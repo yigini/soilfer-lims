@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Filter, ExternalLink, Calendar, Beaker, CheckCircle2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import useLabNames from '../../hooks/useLabNames';
 
 export default function SamplesTab({
     project,
@@ -23,6 +24,7 @@ export default function SamplesTab({
     error = null,
     onRetry
 }) {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const { t } = useLanguage();
     const { user } = useAuth();
@@ -264,7 +266,7 @@ export default function SamplesTab({
                                                 </div>
                                             </td>
                                             <td className="py-3 px-4 text-sf-text">
-                                                {sample.assignedLab || project?.labId || '—'}
+                                                {labName(sample.assignedLab || project?.labId) || '—'}
                                             </td>
                                             <td className="py-3 px-4">
                                                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}`}>

@@ -108,6 +108,7 @@ function loadSampleDetailComponent(initialSearch = '?tab=work&returnTo=%2Fmanage
         },
         require: (mod) => {
             if (mod === 'react') return React;
+            if (mod.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
             if (mod === 'react/jsx-runtime' || mod === 'react/jsx-dev-runtime') {
                 return require(path.resolve(__dirname, '../../../client/node_modules/react/jsx-runtime'));
             }

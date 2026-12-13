@@ -28,6 +28,7 @@ function render(file, exportName, user, simple, props = {}) {
                 if (name.endsWith('LanguageContext')) return { useLanguage: () => ({ t: (key, fallback) => fallback ?? key }) };
                 if (name.endsWith('SyncContext')) return { useSync: () => ({ openSyncCentre() {}, pendingCount: 0, conflictCount: 0, isOnline: true }) };
                 if (name.endsWith('navigationConfig')) return load('navigationConfig.js');
+                if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
                 return new Proxy({ __esModule: true, default: Empty }, { get: (target, key) => target[key] ?? Empty });
             }
         });

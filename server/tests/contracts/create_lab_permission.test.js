@@ -33,6 +33,7 @@ function renderLabDirectory(role) {
     };
     new Function('module', 'exports', 'require', code)(component, component.exports, name => {
         if (Object.hasOwn(mocks, name)) return mocks[name];
+        if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
         if (name.startsWith('../../components/')) return { default: renderChild, ThemeGallery: renderChild, __esModule: true };
         throw new Error('Unexpected LabManagement dependency: ' + name);
     });

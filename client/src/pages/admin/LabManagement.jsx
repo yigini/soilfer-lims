@@ -19,6 +19,7 @@ import SuspendUserModal from '../../components/staff/SuspendUserModal';
 import LabLifecycleModal from '../../components/lab/LabLifecycleModal';
 import LabPolicies from '../../components/lab/LabPolicies';
 import { ThemeGallery } from '../../components/appearance/ThemeGallery';
+import useLabNames from '../../hooks/useLabNames';
 
 // IANA Timezone helper
 const getIanaTimezones = () => {
@@ -37,6 +38,7 @@ const getIanaTimezones = () => {
 };
 
 export default function LabManagement() {
+    const labName = useLabNames();
     const { user, hasPermission } = useAuth();
     const canCreateLab = hasPermission('CREATE_LAB');
     const { t, language } = useLanguage();
@@ -1351,7 +1353,7 @@ export default function LabManagement() {
                                                             {roleBadge.label}
                                                         </span>
                                                         <div className="text-[11px] text-sf-muted mt-0.5">
-                                                            {member.labId ? `${t('labManagement.people.labPrefix', 'Lab')}: ${member.labId}` : t('labManagement.people.globalScope', 'Global Scope')}
+                                                            {member.labId ? `${t('labManagement.people.labPrefix', 'Lab')}: ${labName(member.labId)}` : t('labManagement.people.globalScope', 'Global Scope')}
                                                         </div>
                                                     </td>
                                                     <td className="py-3.5 px-4">

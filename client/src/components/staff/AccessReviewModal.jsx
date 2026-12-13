@@ -3,8 +3,10 @@ import axios from 'axios';
 import { X, Shield, AlertTriangle, CheckCircle2, ArrowRight, RefreshCw, Clock } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import useLabNames from '../../hooks/useLabNames';
 
 export default function AccessReviewModal({ isOpen, user, onClose, onSuccess, currentLabId }) {
+    const labName = useLabNames();
     const { t } = useLanguage();
     const modalRef = useFocusTrap(isOpen, onClose);
     const [proposedRole, setProposedRole] = useState(user?.role || 'LAB_TECHNICIAN');
@@ -188,7 +190,7 @@ export default function AccessReviewModal({ isOpen, user, onClose, onSuccess, cu
                                 {currentRoleTitle}
                             </div>
                             <ul className="text-xs text-sf-muted space-y-1.5 list-disc list-inside">
-                                <li>{t('adminDetails.assignedTo')} {user.labId || t('adminDetails.globalScope')}</li>
+                                <li>{t('adminDetails.assignedTo')} {labName(user.labId) || t('adminDetails.globalScope')}</li>
                                 <li>{t('adminDetails.priorAuthorship')}</li>
                                 <li>{openTasks > 0 ? `${openTasks} unfinished work assignments` : t('adminDetails.noOpenTasks')}</li>
                             </ul>

@@ -9,6 +9,7 @@ import {
 import { GROUP_DEFINITIONS, classifyTerminologyKey, getGroupDefinition, getAllGroupDefinitions } from '../lib/terminologyRegistry';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import useLabNames from '../hooks/useLabNames';
 
 const ICON_MAP = {
     Layout,
@@ -26,6 +27,7 @@ const ICON_MAP = {
 const ITEMS_PER_PAGE = 25;
 
 export const TranslationEditor = ({ language, onSave, onClose }) => {
+    const labName = useLabNames();
     const { locale: currentAppLocale, t, availableLanguages = [] } = useLanguage();
     const { user } = useAuth();
 
@@ -488,7 +490,7 @@ export const TranslationEditor = ({ language, onSave, onClose }) => {
                                     {t('adminDetails.globalSystem')} {user?.role !== 'SUPER_ADMIN' ? `(${t('terminology.adminOnly', 'Super Admin Only')})` : ''}
                                 </option>
                                 {user?.labId && (
-                                    <option value="lab" className="bg-sf-surface text-sf-text">{t('adminDetails.ownLabStart')}{user.labId})</option>
+                                    <option value="lab" className="bg-sf-surface text-sf-text">{t('adminDetails.ownLabStart')}{labName(user.labId)})</option>
                                 )}
                             </select>
                         </div>

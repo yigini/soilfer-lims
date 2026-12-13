@@ -38,6 +38,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import helpClientService from '../../services/helpClientService';
 import clsx from 'clsx';
+import useLabNames from '../../hooks/useLabNames';
 
 const ROLE_DEFINITIONS = [
     { id: 'LAB_TECHNICIAN', label: 'Laboratory technician', tasks: ['bench-batch', 'prep-drying', 'method-spectral-import'] },
@@ -68,6 +69,7 @@ const TOPIC_ICONS = {
 };
 
 export const HelpCentre = () => {
+    const labName = useLabNames();
     const { t, locale } = useLanguage();
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -197,10 +199,10 @@ export const HelpCentre = () => {
 
         if (supportConfig?.support?.contactMethod === 'EMAIL') {
             const email = supportConfig.support.contactValue;
-            const subject = encodeURIComponent(`[SoilFER LIMS Support] ${supportSubject || 'Laboratory Issue'} (${user?.labId || 'General'})`);
+            const subject = encodeURIComponent(`[SoilFER LIMS Support] ${supportSubject || 'Laboratory Issue'} (${labName(user?.labId) || 'General'})`);
             const body = encodeURIComponent(
                 `User: ${user?.username || 'Anonymous'}\n` +
-                `Lab: ${user?.labId || 'Unassigned'}\n` +
+                `Lab: ${user?.labId ? `${labName(user.labId)} (${user.labId})` : 'Unassigned'}\n` +
                 `URL: ${window.location.href}\n` +
                 `Time: ${new Date().toISOString()}\n\n` +
                 `Description:\n${supportText}`

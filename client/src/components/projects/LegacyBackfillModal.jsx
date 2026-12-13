@@ -5,8 +5,10 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
+import useLabNames from '../../hooks/useLabNames';
 
 export default function LegacyBackfillModal({ isOpen, onClose, preselectedProject = null, projects = [] }) {
+    const labName = useLabNames();
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && onClose) onClose();
@@ -125,7 +127,7 @@ export default function LegacyBackfillModal({ isOpen, onClose, preselectedProjec
                         >
                             {projects.map((p) => (
                                 <option key={p.id} value={p.id}>
-                                    [{p.code}] {p.name} {p.labId ? `(${p.labId})` : '(Global)'}
+                                    [{p.code}] {p.name} {p.labId ? `(${labName(p.labId)})` : '(Global)'}
                                 </option>
                             ))}
                         </select>

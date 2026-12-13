@@ -31,9 +31,11 @@ import { recordSyncOperation } from '../services/offline/syncEngine';
 
 import { parseCoordinates } from '../utils/mapConfig';
 import { analysisMatches } from '../utils/analysisSearch';
+import useLabNames from '../hooks/useLabNames';
 
 
 const Reception = () => {
+    const labName = useLabNames();
     const getAnalysisDisplayName = useAnalysisNames();
     const { user, token } = useAuth();
     const { showDialog } = useDialog();
@@ -1016,7 +1018,7 @@ const Reception = () => {
                             showDialog({
                                 type: 'error',
                                 title: 'Access Denied',
-                                message: `Sample ${trimmedCode} exists but belongs to ${foreign.assignedLab} / ${foreign.projectCode}. You are currently in ${user.labId}.`
+                                message: `Sample ${trimmedCode} exists but belongs to ${labName(foreign.assignedLab)} / ${foreign.projectCode}. You are currently in ${labName(user.labId)}.`
                             });
                         } else {
                             showDialog({
@@ -1755,7 +1757,7 @@ const Reception = () => {
                     ) : null;
                 })()}
                 <div className="text-right shrink-0">
-                    <div className="text-[10px] sm:text-xs text-sf-muted">{t('reception.operator', 'Operator')} ({user.labId || 'Global'})</div>
+                    <div className="text-[10px] sm:text-xs text-sf-muted">{t('reception.operator', 'Operator')} ({labName(user.labId) || 'Global'})</div>
                     <div className="text-sm sm:text-base font-medium">{user.name || user.username}</div>
                 </div>
             </div>
@@ -1911,7 +1913,7 @@ const Reception = () => {
                                     {t('receptionConsole.duplicatePreviouslyReceived', 'This sample ID was previously received on')}{' '}
                                     <strong>{duplicateWarning.sample.receptionDate ? new Date(duplicateWarning.sample.receptionDate).toLocaleDateString() : 'a prior date'}</strong>
                                     {' '}(Status: <span className="font-bold uppercase">{duplicateWarning.sample.status}</span>
-                                    {duplicateWarning.sample.assignedLab ? ` • Lab: ${duplicateWarning.sample.assignedLab}` : ''}).
+                                    {duplicateWarning.sample.assignedLab ? ` • Lab: ${labName(duplicateWarning.sample.assignedLab)}` : ''}).
                                 </p>
                                 <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                                     {t('receptionConsole.duplicateResubmissionHint', 'If this is a physical re-submission for re-testing or supplementary analyses, confirm as a Re-submission.')}
@@ -2528,7 +2530,7 @@ const Reception = () => {
                                     </div>
                                     <div>
                                         <div className="text-xs font-bold text-sf-text">
-                                            Receiving Officer: <span className="text-indigo-600 dark:text-indigo-400">{user?.name || user?.username}</span> ({user?.labId || 'Desk'})
+                                            Receiving Officer: <span className="text-indigo-600 dark:text-indigo-400">{user?.name || user?.username}</span> ({labName(user?.labId) || 'Desk'})
                                         </div>
                                         <div className="text-[11px] text-sf-muted">{t('custody.acknowledgement', 'Authenticated acknowledgement')}</div>
                                     </div>

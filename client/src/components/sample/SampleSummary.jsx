@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, CheckCircle, MoreHorizontal, User, Building, Phone, Activity, Clock, Inbox, Printer, Droplet, GitBranch, FileText, Share2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import useLabNames from '../../hooks/useLabNames';
 
 const SampleSummary = ({
     sample,
@@ -27,6 +28,7 @@ const SampleSummary = ({
     onViewReport,
     hasReport
 }) => {
+    const labName = useLabNames();
     const navigate = useNavigate();
 
     if (!sample) return null;
@@ -50,7 +52,7 @@ const SampleSummary = ({
                             </span>
                             {sample.assignedLab && (
                                 <span className="px-1.5 py-0.5 bg-sf-raised text-sf-muted rounded border border-gray-200 dark:border-gray-600">
-                                    Lab: {sample.assignedLab}
+                                    Lab: {labName(sample.assignedLab)}
                                 </span>
                             )}
                         </div>

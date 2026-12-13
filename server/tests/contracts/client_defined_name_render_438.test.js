@@ -37,6 +37,7 @@ async function mount(file, { sample, workspace, search = '' } = {}) {
             window: dom.window, document: dom.window.document, requestAnimationFrame: callback => callback(),
             require(name) {
                 if (name === 'react') return React;
+                if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
                 if (name === 'react/jsx-runtime') return require('../../../client/node_modules/react/jsx-runtime');
                 if (name === 'axios') return axios;
                 if (name === 'lucide-react') return new Proxy({}, { get: () => noop });
