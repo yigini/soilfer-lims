@@ -6921,7 +6921,12 @@
     "rereadHelp": "Relire dans Kobo les profondeurs prélevées sur chaque site (D1 surface, D2 profondeur), pour les échantillons pas encore acceptés.",
     "rereading": "Lecture de Kobo…",
     "rereadDone": "{submissions} soumissions Kobo lues : {updated} échantillons mis à jour, {notCollected} pour une profondeur non prélevée.",
-    "rereadFailed": "Kobo n’a pas pu être lu. Vérifiez la connexion Kobo et réessayez."
+    "rereadFailed": "Kobo n’a pas pu être lu. Vérifiez la connexion Kobo et réessayez.",
+    "focus": {
+      "pending": "Corrigez ou confirmez l'enregistrement Kobo de l'échantillon {id}. Une fois résolu, vous pourrez passer à l'espace de travail de l'échantillon.",
+      "resolved": "L'enregistrement Kobo de l'échantillon {id} n'a plus besoin de vérification. L'échantillon peut maintenant être reçu.",
+      "openSample": "Aller à l'espace de travail de l'échantillon"
+    }
   },
   "notInKobo": {
     "title": "Cet échantillon n'est pas dans Kobo",

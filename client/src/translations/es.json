@@ -6921,7 +6921,12 @@
     "rereadHelp": "Volver a leer en Kobo qué profundidades se recolectaron en cada sitio (D1 suelo superficial, D2 subsuelo), para las muestras aún no aceptadas.",
     "rereading": "Leyendo Kobo…",
     "rereadDone": "{submissions} envíos de Kobo leídos: {updated} muestras actualizadas, {notCollected} de una profundidad no recolectada.",
-    "rereadFailed": "No se pudo leer Kobo. Revise la conexión con Kobo e intente de nuevo."
+    "rereadFailed": "No se pudo leer Kobo. Revise la conexión con Kobo e intente de nuevo.",
+    "focus": {
+      "pending": "Corrija o confirme el registro de Kobo de la muestra {id}. Cuando esté resuelto podrá pasar al espacio de trabajo de la muestra.",
+      "resolved": "El registro de Kobo de la muestra {id} ya no necesita revisión. La muestra ya se puede recibir.",
+      "openSample": "Ir al espacio de trabajo de la muestra"
+    }
   },
   "notInKobo": {
     "title": "Esta muestra no está en Kobo",

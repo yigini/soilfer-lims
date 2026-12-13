@@ -6921,7 +6921,12 @@
     "rereadHelp": "Voltar a ler do Kobo as profundidades recolhidas em cada local (D1 superfície, D2 subsolo), para as amostras ainda não aceites.",
     "rereading": "A ler o Kobo…",
     "rereadDone": "{submissions} submissões do Kobo lidas: {updated} amostras atualizadas, {notCollected} de uma profundidade não recolhida.",
-    "rereadFailed": "Não foi possível ler o Kobo. Verifique a ligação ao Kobo e tente de novo."
+    "rereadFailed": "Não foi possível ler o Kobo. Verifique a ligação ao Kobo e tente de novo.",
+    "focus": {
+      "pending": "Corrija ou confirme o registo Kobo da amostra {id}. Depois de resolvido, pode passar ao espaço de trabalho da amostra.",
+      "resolved": "O registo Kobo da amostra {id} já não precisa de verificação. A amostra já pode ser recebida.",
+      "openSample": "Ir para o espaço de trabalho da amostra"
+    }
   },
   "notInKobo": {
     "title": "Esta amostra não está no Kobo",

@@ -6921,7 +6921,12 @@
     "rereadHelp": "Read again from Kobo which depths each site collected (D1 topsoil, D2 subsoil), for the samples not accepted yet.",
     "rereading": "Reading Kobo…",
     "rereadDone": "Read {submissions} Kobo submissions: {updated} samples updated, {notCollected} for a depth that was not collected.",
-    "rereadFailed": "Kobo could not be read. Check the Kobo connection and try again."
+    "rereadFailed": "Kobo could not be read. Check the Kobo connection and try again.",
+    "focus": {
+      "pending": "Fix or confirm the Kobo record of sample {id}. Once it is resolved you can go on to the sample workspace.",
+      "resolved": "The Kobo record of sample {id} no longer needs checking. The sample can now be received.",
+      "openSample": "Go to the sample workspace"
+    }
   },
   "notInKobo": {
     "title": "This sample is not in Kobo",

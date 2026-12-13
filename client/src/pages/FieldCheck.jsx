@@ -369,6 +369,10 @@ export default function FieldCheck() {
     const [reloadKey, setReloadKey] = useState(0);
     const [notice, setNotice] = useState('');
     const [rereading, setRereading] = useState(false);
+    // Opened from a sample (Samples → Expected arrivals): open that sample's record, and once it no longer
+    // needs checking offer the way on to the sample workspace.
+    const focusSample = params.get('sample') || '';
+    const [focus, setFocus] = useState(null);
     const isGlobal = ['SUPER_ADMIN', 'ADMIN'].includes(user?.role);
     // National users without a home lab choose the lab to check.
     const needsLabPicker = !isGlobal && !user?.labId;
@@ -416,6 +420,14 @@ export default function FieldCheck() {
         }
         return [...map.entries()];
     }, [rows, t]);
+    useEffect(() => {
+        if (!focusSample || focus || !data?.rows) return;
+        const row = data.rows.find(r => r.sampleId === focusSample) || data.rows.find(r => r.hostSampleId === focusSample);
+        setFocus({ label: row?.fieldSampleId || row?.hostOriginalId || focusSample });
+        if (row) setSelectedId(row.id);
+    }, [focusSample, focus, data]);
+    const focusResolved = Boolean(focus && data?.rows && !loading
+        && !data.rows.some(r => (r.sampleId === focusSample || r.hostSampleId === focusSample) && r.needsChecking));
     const selected = (data?.rows || []).find(row => row.id === selectedId) || null;
     const summary = data?.summary;
 
@@ -498,6 +510,16 @@ export default function FieldCheck() {
                 </div>
             </div>
 
+            {focus && (focusResolved ? (
+                <div className="mb-4 p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 text-sm flex flex-wrap items-center gap-3" role="status" data-testid="field-check-focus-resolved">
+                    <span>{t('fieldCheck.focus.resolved', { id: focus.label }, `The Kobo record of sample ${focus.label} no longer needs checking. The sample can now be received.`)}</span>
+                    <Link to={`/samples/${encodeURIComponent(focusSample)}`} className="font-bold underline" data-testid="field-check-focus-open">{t('fieldCheck.focus.openSample', 'Go to the sample workspace')}</Link>
+                </div>
+            ) : (
+                <div className="mb-4 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200 text-sm" role="status" data-testid="field-check-focus-pending">
+                    {t('fieldCheck.focus.pending', { id: focus.label }, `Fix or confirm the Kobo record of sample ${focus.label}. Once it is resolved you can go on to the sample workspace.`)}
+                </div>
+            ))}
             {notice && <div className="mb-4 p-3 rounded-xl bg-sf-inset text-sf-text text-sm" role="status" data-testid="field-check-notice">{notice}</div>}
             {error && <div className="mb-4 p-3 rounded-xl bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] text-sm">{error}</div>}
             {!projectCode && <p className="text-sf-muted">{t('fieldCheck.pickProject', 'Choose a project to see its Kobo records.')}</p>}
