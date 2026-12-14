@@ -22,14 +22,14 @@ const STATUS_CONFIG = [
         key: 'ACCEPTED', labelKey: 'samplesSection.lifecycle.accepted', descKey: 'samplesSection.lifecycle.acceptedDesc', label: 'Accepted', icon: ClipboardCheck,
         color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40', border: 'border-emerald-200 dark:border-emerald-800',
         gradient: 'from-emerald-50 to-white',
-        description: 'Intake validated, Lab ID assigned, ready for processing.',
+        description: 'Intake validated and Lab ID assigned; no lab work started yet.',
         statuses: 'ACCEPTED'
     },
     {
         key: 'ONGOING', labelKey: 'samplesSection.lifecycle.ongoing', descKey: 'samplesSection.lifecycle.ongoingDesc', label: 'Ongoing', icon: Beaker,
         color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/40', border: 'border-amber-200 dark:border-amber-800',
         gradient: 'from-amber-50 to-white',
-        description: 'Samples are currently undergoing preparation or analysis.',
+        description: 'Lab work has started: drying, preparation or analysis in progress.',
         statuses: 'PROCESSING,SUBMITTED_PARTIAL'
     },
     {

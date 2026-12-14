@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const lifecycleStage = require('../services/sampleLifecycleStage');
 const cataloguePolicy = require('../services/cataloguePolicy');
 const prisma = require('../prisma');
 const { success, error } = require('../i18n/response');
@@ -339,7 +340,8 @@ exports.getSamples = async (req, res) => {
         const EXPECTED_STATUSES = ['EXPECTED', 'COLLECTED'];
 
         if (qStatus) {
-            where.status = { in: qStatus.split(',').map(s => s.trim()) };
+            // ACCEPTED samples with work started count as "Ongoing" on the samples page.
+            where.AND = [...(where.AND || []), lifecycleStage.statusFilterWhere(qStatus.split(','))];
         } else if (qView === 'daily') {
             where.status = { in: ACTIVE_LAB_STATUSES };
         } else if (qView === 'expected') {
@@ -383,7 +385,7 @@ exports.getSamples = async (req, res) => {
         // For attention sort, we need work item statuses to compute rank
         const needsAttentionSort = safeSort === 'attention';
 
-        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount, koboCheckCount] = await Promise.all([
+        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount, koboCheckCount, startedAcceptedCount] = await Promise.all([
             prisma.sample.count({ where }),
             // --- Phase 1: Lightweight ranking query (ALL matching rows, minimal fields) ---
             prisma.sample.findMany({
@@ -413,7 +415,8 @@ exports.getSamples = async (req, res) => {
                 _count: true
             }),
             heldIds.length ? prisma.sample.count({ where: heldCountWhere }) : 0,
-            koboCheckIds.length ? prisma.sample.count({ where: koboCheckCountWhere }) : 0
+            koboCheckIds.length ? prisma.sample.count({ where: koboCheckCountWhere }) : 0,
+            prisma.sample.count({ where: { AND: [baseWhere, lifecycleStage.startedAcceptedWhere()] } })
         ]);
 
         // --- 3. BUILD FACETS & VIEW COUNTS ---
@@ -443,6 +446,11 @@ exports.getSamples = async (req, res) => {
                 lifecycle.HISTORY += sc._count;
             }
         });
+
+        // ACCEPTED samples with work started (drying, preparation...) are shown as Ongoing.
+        const movedToOngoing = Math.min(startedAcceptedCount || 0, lifecycle.ACCEPTED);
+        lifecycle.ACCEPTED -= movedToOngoing;
+        lifecycle.ONGOING += movedToOngoing;
 
         // P1: Project/Country/Lab facets for advanced filters
         const projects = {};
