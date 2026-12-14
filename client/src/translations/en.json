@@ -3619,7 +3619,8 @@
       "tooltip": "Active sample management dashboard. View lifecycle stages, search, and manage laboratory resources.",
       "syncTooltip": "Sync with Kobo to check for newly collected field samples.",
       "exportTooltip": "Download currently filtered list as CSV/Excel.",
-      "backfillTooltip": "Backward compatibility: Ingest samples and analytical results completed prior to platform rollout."
+      "backfillTooltip": "Backward compatibility: Ingest samples and analytical results completed prior to platform rollout.",
+      "backfillTitle": "Pre-delivery historical sample analysis backfill (backward compatibility)"
     },
     "lifecycle": {
       "expected": "Expected",
@@ -3641,7 +3642,14 @@
       "clearAllFilters": "Clear all filters",
       "filtersButton": "Filters",
       "held": "Held / ID conflicts",
-      "koboCheck": "Kobo record to check"
+      "koboCheck": "Kobo record to check",
+      "expected": "Expected",
+      "intake": "Intake Queue",
+      "accepted": "Accepted",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "archived": "Archived",
+      "rejected": "Rejected"
     },
     "filterDrawer": {
       "title": "Advanced Filters",

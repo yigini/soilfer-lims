@@ -3619,7 +3619,8 @@
       "tooltip": "Panel activo de gestión de muestras. Vea fases del ciclo de vida, busque y gestione recursos.",
       "syncTooltip": "Sincronizar con Kobo para verificar nuevas muestras de campo recolectadas.",
       "exportTooltip": "Descargar la lista filtrada actualmente como CSV/Excel.",
-      "backfillTooltip": "Compatibilidad retrospectiva: Ingerir muestras y análisis completados antes del despliegue."
+      "backfillTooltip": "Compatibilidad retrospectiva: Ingerir muestras y análisis completados antes del despliegue.",
+      "backfillTitle": "Carga de análisis históricos anteriores a la entrega (compatibilidad retrospectiva)"
     },
     "lifecycle": {
       "expected": "Esperada",
@@ -3641,7 +3642,14 @@
       "clearAllFilters": "Limpiar todos los filtros",
       "filtersButton": "Filtros",
       "held": "Retenidas / conflictos de ID",
-      "koboCheck": "Registro de Kobo por revisar"
+      "koboCheck": "Registro de Kobo por revisar",
+      "expected": "Esperadas",
+      "intake": "Cola de ingreso",
+      "accepted": "Aceptadas",
+      "inProgress": "En curso",
+      "completed": "Completadas",
+      "archived": "Archivadas",
+      "rejected": "Rechazadas"
     },
     "filterDrawer": {
       "title": "Filtros avanzados",

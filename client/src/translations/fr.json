@@ -3619,7 +3619,8 @@
       "tooltip": "Tableau de bord de gestion des échantillons. Visualisez les étapes, recherchez et gérez les ressources.",
       "syncTooltip": "Synchroniser avec Kobo pour détecter les nouveaux échantillons de terrain prélevés.",
       "exportTooltip": "Télécharger la sélection filtrée au format CSV/Excel.",
-      "backfillTooltip": "Rétrocompatibilité : intégrer des échantillons et analyses réalisés avant le déploiement."
+      "backfillTooltip": "Rétrocompatibilité : intégrer des échantillons et analyses réalisés avant le déploiement.",
+      "backfillTitle": "Import des analyses historiques antérieures à la livraison (rétrocompatibilité)"
     },
     "lifecycle": {
       "expected": "Attendu",
@@ -3641,7 +3642,14 @@
       "clearAllFilters": "Effacer tous les filtres",
       "filtersButton": "Filtres",
       "held": "Bloqués / conflits d’ID",
-      "koboCheck": "Fiche Kobo à vérifier"
+      "koboCheck": "Fiche Kobo à vérifier",
+      "expected": "Attendus",
+      "intake": "File d'admission",
+      "accepted": "Acceptés",
+      "inProgress": "En cours",
+      "completed": "Terminés",
+      "archived": "Archivés",
+      "rejected": "Rejetés"
     },
     "filterDrawer": {
       "title": "Filtres avancés",

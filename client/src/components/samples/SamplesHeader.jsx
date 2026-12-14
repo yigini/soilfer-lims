@@ -5,42 +5,42 @@ import InfoTooltip from '../common/InfoTooltip';
 
 const STATUS_CONFIG = [
     {
-        key: 'EXPECTED', label: 'Expected', icon: CalendarClock,
+        key: 'EXPECTED', labelKey: 'samplesSection.lifecycle.expected', descKey: 'samplesSection.lifecycle.expectedDesc', label: 'Expected', icon: CalendarClock,
         color: 'text-sf-muted', bg: 'bg-sf-canvas', border: 'border-sf-divider',
         gradient: 'from-gray-50 to-white',
         description: 'Samples registered in the system but not yet physically received at the laboratory.',
         statuses: 'EXPECTED'
     },
     {
-        key: 'RECEIVED', label: 'Received', icon: Inbox,
+        key: 'RECEIVED', labelKey: 'samplesSection.lifecycle.received', descKey: 'samplesSection.lifecycle.receivedDesc', label: 'Received', icon: Inbox,
         color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/40', border: 'border-blue-200 dark:border-blue-800',
         gradient: 'from-blue-50 to-white',
         description: 'Samples have physically arrived and been marked as received.',
         statuses: 'RECEIVED'
     },
     {
-        key: 'ACCEPTED', label: 'Accepted', icon: ClipboardCheck,
+        key: 'ACCEPTED', labelKey: 'samplesSection.lifecycle.accepted', descKey: 'samplesSection.lifecycle.acceptedDesc', label: 'Accepted', icon: ClipboardCheck,
         color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40', border: 'border-emerald-200 dark:border-emerald-800',
         gradient: 'from-emerald-50 to-white',
         description: 'Intake validated, Lab ID assigned, ready for processing.',
         statuses: 'ACCEPTED'
     },
     {
-        key: 'ONGOING', label: 'Ongoing', icon: Beaker,
+        key: 'ONGOING', labelKey: 'samplesSection.lifecycle.ongoing', descKey: 'samplesSection.lifecycle.ongoingDesc', label: 'Ongoing', icon: Beaker,
         color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/40', border: 'border-amber-200 dark:border-amber-800',
         gradient: 'from-amber-50 to-white',
         description: 'Samples are currently undergoing preparation or analysis.',
         statuses: 'PROCESSING,SUBMITTED_PARTIAL'
     },
     {
-        key: 'COMPLETED', label: 'Complete', icon: ShieldCheck,
+        key: 'COMPLETED', labelKey: 'samplesSection.lifecycle.complete', descKey: 'samplesSection.lifecycle.completeDesc', label: 'Complete', icon: ShieldCheck,
         color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-950/40', border: 'border-purple-200 dark:border-purple-800',
         gradient: 'from-purple-50 to-white',
         description: 'All analyses completed and results submitted for approval.',
         statuses: 'SUBMITTED_FULL,APPROVED'
     },
     {
-        key: 'HISTORY', label: 'Archived', icon: History,
+        key: 'HISTORY', labelKey: 'samplesSection.lifecycle.archived', descKey: 'samplesSection.lifecycle.archivedDesc', label: 'Archived', icon: History,
         color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950/40', border: 'border-red-200 dark:border-red-800',
         gradient: 'from-red-50 to-white',
         description: 'Final state: Samples stored in long-term archive or disposed.',
@@ -93,11 +93,11 @@ const SamplesHeader = ({ facets = {}, onSync, onExport, onLegacyBackfill, loadin
                                 <button
                                     onClick={onLegacyBackfill}
                                     className="p-2 rounded-lg text-amber-600 dark:text-amber-400 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-all duration-200"
-                                    title="Pre-delivery historical sample analysis backfill (backward compatibility)"
+                                    title={t('samplesSection.header.backfillTitle', 'Pre-delivery historical sample analysis backfill (backward compatibility)')}
                                 >
                                     <History size={16} />
                                 </button>
-                                <InfoTooltip text="Backward compatibility: Ingest samples and analytical results completed prior to platform rollout." position="bottom" />
+                                <InfoTooltip text={t('samplesSection.header.backfillTooltip', 'Backward compatibility: Ingest samples and analytical results completed prior to platform rollout.')} position="bottom" />
                             </div>
                         )}
                     </div>
@@ -123,8 +123,8 @@ const SamplesHeader = ({ facets = {}, onSync, onExport, onLegacyBackfill, loadin
 
                                     <div className="flex flex-col min-w-0">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-sf-muted leading-none mb-0.5 truncate flex items-center">
-                                            {status.label}
-                                            <InfoTooltip text={status.description} position="bottom" />
+                                            {t(status.labelKey, status.label)}
+                                            <InfoTooltip text={t(status.descKey, status.description)} position="bottom" />
                                         </span>
                                         <span className="text-sm font-bold text-sf-text leading-none">
                                             {count}
