@@ -183,4 +183,12 @@ test('an analysis configured in a non-standard unit (SOC in %) keeps its unconve
     const v1=await invoke(f,'sisController','getSamples');expect(v1.data[0].analyticalResults.SOC).toMatchObject({value:1.5,normalized:15});
     const grid=await invoke(f,'dataResultsController','getAnalyticalResults');
     expect(grid.data.find(row=>row.SOC!==undefined)).toMatchObject({SOC:1.5,soc_unit:'%',soc_normalized:15});
+    // The table shows where the sample was taken.
+    expect(grid.columns.map(col=>col.key)).toEqual(expect.arrayContaining(['latitude','longitude','depth','depthCm','collectionDate']));
+    expect(grid.data.find(row=>row.SOC!==undefined)).toMatchObject({latitude:1,longitude:2});
+    // Profile export: the column names the method and unit, and holds the same reported value.
+    const byProfile=await invoke(f,'dataResultsController','getAnalyticalResults',{query:{format:'profiles'}});
+    const profile=byProfile.profiles.find(row=>row.columns.some(col=>col.key==='SOC'));
+    expect(profile.columns.find(col=>col.key==='SOC')).toMatchObject({method:'Owned percent method',unit:'%',label:expect.stringMatching(/ \| Owned percent method \| %$/)});
+    expect(profile.rows.find(row=>row.sampleId===f.item.sampleId).values).toMatchObject({SOC:1.5,Latitude:1,Longitude:2});
 });

@@ -3572,7 +3572,18 @@
     "operator": "Opérateur",
     "filename": "Nom de fichier",
     "qcReport": "Rapport CQ",
-    "noFlags": "Aucune anomalie détectée."
+    "noFlags": "Aucune anomalie détectée.",
+    "csvNeedsProfileTitle": "Choisissez un profil analytique",
+    "csvNeedsProfile": "Un fichier CSV contient un seul tableau. Choisissez un profil analytique, ou utilisez Excel pour obtenir une feuille par profil.",
+    "exportFailed": "Échec de l'export",
+    "exportEmptyTitle": "Rien à exporter",
+    "exportEmpty": "Aucun échantillon avec analyses ne correspond aux filtres actuels.",
+    "projectFilter": "Projet",
+    "allProjects": "Tous les projets",
+    "profileFilter": "Profil analytique",
+    "profileHelp": "Échantillons avec les mêmes analyses, méthodes et unités. Chaque profil est une feuille dans l'export Excel.",
+    "allProfiles": "Tous les profils analytiques",
+    "searchSamplePlaceholder": "ID laboratoire ou ID terrain..."
   },
   "adminSection": {
     "tabs": {

@@ -3572,7 +3572,18 @@
     "operator": "Operator",
     "filename": "Filename",
     "qcReport": "QC Report",
-    "noFlags": "No flags detected."
+    "noFlags": "No flags detected.",
+    "csvNeedsProfileTitle": "Choose an analysis profile",
+    "csvNeedsProfile": "A CSV file holds one table. Choose an analysis profile, or use Excel to get one sheet per profile.",
+    "exportFailed": "Export failed",
+    "exportEmptyTitle": "Nothing to export",
+    "exportEmpty": "No samples with analyses match the current filters.",
+    "projectFilter": "Project",
+    "allProjects": "All projects",
+    "profileFilter": "Analysis profile",
+    "profileHelp": "Samples with the same analyses, methods and units. Each profile is one sheet in the Excel export.",
+    "allProfiles": "All analysis profiles",
+    "searchSamplePlaceholder": "Lab ID or field sample ID..."
   },
   "adminSection": {
     "tabs": {

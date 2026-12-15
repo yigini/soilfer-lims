@@ -3,6 +3,7 @@ const scopeGuard = require('../utils/scopeGuard');
 const { hasPermission } = require('../config/roles');
 const { measuredValue } = require('../services/reportedValueService');
 const { readSampleReportedValues, reportedValueText } = require('../services/reportedValueReadService');
+const resultProfiles = require('../services/resultProfileExport');
 
 const EXCLUDED_ANALYSES = new Set(['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING']);
 const SPECTRAL_ANALYSES = new Set(['SPEC_VIS_NIR', 'SPEC_MIR', 'Vis-NIR Soil Spectra', 'MIR Soil Spectra']);
@@ -34,7 +35,7 @@ exports.getAnalyticalResults = async (req, res) => {
             where: { sampleId: { in: samples.map(sample => sample.id) }, isCurrent: true },
             select: { sampleId: true, modality: true }
         });
-        const definitions = await prisma.analysis.findMany({ select: { code: true, name: true, units: true } });
+        const definitions = await prisma.analysis.findMany({ select: { code: true, name: true, units: true, unitCode: true } });
         const defMap = Object.fromEntries(definitions.map(definition => [definition.code, definition]));
         const included = code => {
             if (EXCLUDED_ANALYSES.has(code)) return false;
@@ -56,7 +57,7 @@ exports.getAnalyticalResults = async (req, res) => {
                 id: sample.id, sampleId: sample.id, labId: sample.labId || sample.originalId || 'N/A', originalId: sample.originalId,
                 project: sample.projectCode, country: sample.countryName, status: sample.status,
                 submitter: sample.submitter || parseJson(sample.metadata)?.submitterName || '',
-                collectionDate: sample.collectionDate, receptionDate: sample.receptionDate, latitude: '', longitude: '',
+                ...resultProfiles.fieldLocation(sample), receptionDate: sample.receptionDate,
                 reportedValueErrors:reportedBySample.get(sample.id).errors.filter(error=>included(error.analysisCode))
             };
             const pending = {};
@@ -91,15 +92,47 @@ exports.getAnalyticalResults = async (req, res) => {
                 return row;
             });
         });
+        // Analytical profiles: samples with the same analyses, methods and units share one header.
+        const methodIds = [...new Set(samples.flatMap(sample => [
+            ...sample.workItems.map(item => item.methodologyId),
+            ...reportedBySample.get(sample.id).values.map(result => result.methodologyId)]).filter(Boolean))];
+        const [methodRows, groups, labs] = await Promise.all([
+            methodIds.length ? prisma.methodology.findMany({ where: { id: { in: methodIds } }, select: { id: true, name: true, standard: true, lod: true, loq: true } }) : [],
+            prisma.analysisGroup.findMany(),
+            prisma.lab.findMany({ select: { id: true, name: true } })
+        ]);
+        const profiles = resultProfiles.buildProfiles({
+            samples, reported: reportedBySample, groups,
+            analyses: new Map(definitions.map(definition => [definition.code, definition])),
+            methods: new Map(methodRows.map(method => [method.id, method])),
+            labNames: new Map(labs.map(lab => [lab.id, lab.name])),
+            included: code => included(code) && !SPECTRAL_ANALYSES.has(code),
+            valueOf: result => {
+                if (result.mode === 'NOT_REPORTABLE') return reportedValueText(result, req.user.language);
+                return measuredValue(result, '').value;
+            }
+        });
+        const profileOfSample = new Map(profiles.flatMap(profile => profile.rows.map(row => [row.sampleId, profile.id])));
+        for (const row of data) row.profileId = profileOfSample.get(row.sampleId) || null;
+        if (req.query.format === 'profiles') {
+            const term = String(req.query.search || '').trim().toLowerCase();
+            const chosen = profiles.filter(profile => !req.query.profile || profile.id === req.query.profile).map(profile => ({
+                ...profile,
+                rows: term ? profile.rows.filter(row => row.labId.toLowerCase().includes(term) || row.originalId.toLowerCase().includes(term)) : profile.rows
+            })).filter(profile => profile.rows.length);
+            return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS, profiles: chosen });
+        }
         const { getAnalysisName } = require('../services/analysisService');
         const resultColumns = await Promise.all([...analysisKeys].sort().map(async code => {
             const definition = defMap[code], name = definition?.name || await getAnalysisName(code);
             return { key: code, label: `${name}${definition?.units ? ` (${definition.units})` : ''}`,
                 shortLabel: name, unit: definition?.units || null, isResult: true };
         }));
-        res.json({ data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
+        res.json({ profiles: profiles.map(({ id, name, sampleCount }) => ({ id, name, sampleCount })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
             { key: 'labId', label: 'Lab ID', frozen: true }, { key: 'originalId', label: 'Original ID' },
             { key: 'project', label: 'Project' }, { key: 'country', label: 'Country' }, { key: 'status', label: 'Status' },
+            { key: 'latitude', label: 'Latitude' }, { key: 'longitude', label: 'Longitude' },
+            { key: 'depth', label: 'Depth' }, { key: 'depthCm', label: 'Depth (cm)' },
             { key: 'collectionDate', label: 'Collected' }, { key: 'receptionDate', label: 'Received' },
             ...resultColumns
         ] });

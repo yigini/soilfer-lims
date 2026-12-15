@@ -102,6 +102,13 @@ const DataResults = () => {
     const [countryFilter, setCountryFilter] = useState('');
     const [analysisType, setAnalysisType] = useState('ALL'); // 'ALL', 'SPECTRAL', 'WET_CHEM'
     const [search, setSearch] = useState('');
+    const [profileFilter, setProfileFilter] = useState('');
+    const [profiles, setProfiles] = useState([]);
+    const [projects, setProjects] = useState([]);
+
+    useEffect(() => {
+        axios.get('/api/projects').then(res => setProjects(Array.isArray(res.data) ? res.data : [])).catch(() => setProjects([]));
+    }, []);
 
     // Column Visibility
     const [visibleColumns, setVisibleColumns] = useState({
@@ -147,6 +154,7 @@ const DataResults = () => {
             const res = await axios.get('/api/data-results', { params });
             setData(res.data.data);
             setColumns(res.data.columns);
+            setProfiles(res.data.profiles || []);
         } catch (e) {
             console.error(e);
         } finally {
@@ -158,51 +166,70 @@ const DataResults = () => {
         setVisibleColumns(prev => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const handleExport = (type) => {
-        if (!data.length) return;
-        const exportData = data.map(row => {
-            const newRow = {};
-            columns.forEach(col => {
-                let val = row[col.key];
-                // Flatten objects for export (e.g. PENDING, DRAFT, SUBMITTED status)
-                if (val && typeof val === 'object' && val.status === 'PENDING') {
-                    val = `PENDING (${val.assignedTo || 'Unassigned'})`;
-                } else if (val && typeof val === 'object' && val.status === 'DRAFT') {
-                    val = `DRAFT: ${val.value} (${val.assignedTo})`;
-                } else if (val && typeof val === 'object' && val.status === 'SUBMITTED') {
-                    val = `${val.value} (Pending Review)`;
-                } else if (val && typeof val === 'object' && val.status === 'UNAVAILABLE') {
-                    val = `UNAVAILABLE (${val.code || 'UNKNOWN'})`;
-                } else if (val && typeof val === 'object') {
-                    val = val.value ?? val.status ?? '';
-                }
-                newRow[col.label] = val;
-            });
-            newRow[t('dataResults.selectionIdColumn', 'Reported value selection ID')] = row.reportedValueSelectionId || '';
-            newRow[t('dataResults.attemptIdsColumn', 'Attempt IDs')] = (row.attemptIds || []).join(';');
-            newRow[t('dataResults.batchIdsColumn', 'Batch IDs')] = (row.batchIds || []).join(';');
-            return newRow;
-        });
-
+    // Export by analytical profile: samples with the same analyses, methods and units share one
+    // header; each result column names its analysis, method and unit. Excel: one sheet per profile
+    // plus a "Methods" sheet. CSV: one profile.
+    const handleExport = async (type) => {
+        if (type === 'csv' && !profileFilter && profiles.length > 1) {
+            showDialog({ title: t('dataResults.csvNeedsProfileTitle', 'Choose an analysis profile'),
+                message: t('dataResults.csvNeedsProfile', 'A CSV file holds one table. Choose an analysis profile, or use Excel to get one sheet per profile.'), type: 'info' });
+            return;
+        }
+        const params = { format: 'profiles' };
+        if (projectFilter) params.project = projectFilter;
+        if (countryFilter) params.country = countryFilter;
+        if (analysisType !== 'ALL') params.analysisType = analysisType;
+        if (profileFilter) params.profile = profileFilter;
+        if (search) params.search = search;
+        let payload;
+        try {
+            payload = (await axios.get('/api/data-results', { params })).data;
+        } catch (e) {
+            showDialog({ title: t('dataResults.exportFailed', 'Export failed'), message: e.response?.data?.error || e.message, type: 'error' });
+            return;
+        }
+        const chosen = payload.profiles || [];
+        if (!chosen.length) {
+            showDialog({ title: t('dataResults.exportEmptyTitle', 'Nothing to export'), message: t('dataResults.exportEmpty', 'No samples with analyses match the current filters.'), type: 'info' });
+            return;
+        }
+        const sampleColumns = payload.sampleColumns || [];
+        const tableOf = profile => [
+            [...sampleColumns, ...profile.columns.map(col => col.label)],
+            ...profile.rows.map(row => [...sampleColumns.map(col => row.values[col] ?? ''), ...profile.columns.map(col => row.values[col.key] ?? '')])
+        ];
+        const methodsTable = [
+            ['Profile', 'Column', 'Analysis code', 'Analysis', 'Method', 'Standard', 'Unit', 'LOD', 'LOQ', 'Samples'],
+            ...chosen.flatMap(profile => profile.columns.map(col => [profile.name, col.label, col.analysisCode, col.analysisName,
+                col.method || 'not set', col.standard, col.unit, col.lod, col.loq, profile.sampleCount]))
+        ];
         if (type === 'xlsx') {
-            const ws = XLSX.utils.json_to_sheet(exportData);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Analytical Results");
-            XLSX.writeFile(wb, "Analytical_Results_Master.xlsx");
-        } else if (type === 'csv') {
-            const ws = XLSX.utils.json_to_sheet(exportData);
-            const csv = XLSX.utils.sheet_to_csv(ws);
+            const used = new Set(['Methods']);
+            for (const profile of chosen) {
+                let name = profile.sheetName, n = 2;
+                while (used.has(name)) name = `${profile.sheetName.slice(0, 27)} (${n++})`;
+                used.add(name);
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tableOf(profile)), name);
+            }
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(methodsTable), 'Methods');
+            XLSX.writeFile(wb, 'Analytical_Results_by_profile.xlsx');
+        } else {
+            const profile = chosen[0];
+            const csv = XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(tableOf(profile)));
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
+            const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
-            link.setAttribute("href", url);
-            link.setAttribute("download", "Analytical_Results.csv");
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Analytical_Results_${profile.sheetName.replace(/[^\w-]+/g, '_')}.csv`);
             link.click();
+            URL.revokeObjectURL(url);
         }
     };
 
     // Client-side Search Filter
     const filteredData = data.filter(row => {
+        if (profileFilter && row.profileId !== profileFilter) return false;
         if (!search) return true;
         const term = search.toLowerCase();
         return (
@@ -219,7 +246,7 @@ const DataResults = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
-    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, itemsPerPage]);
+    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, itemsPerPage]);
 
     const handlePageChange = (newPage) => {
         if (newPage >= 1 && newPage <= totalPages) setCurrentPage(newPage);
@@ -337,7 +364,7 @@ const DataResults = () => {
                         {showColumnMenu && (
                             <div className="absolute right-0 top-12 w-48 bg-sf-surface border dark:border-gray-700 shadow-lg rounded-lg z-50 p-2">
                                 <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2 px-2">{t('dataResults.metadataColumns', 'Metadata Columns')}</h4>
-                                {columns.filter(c => !c.isResult && !c.frozen && !['country', 'collectionDate', 'receptionDate'].includes(c.key)).map(col => (
+                                {columns.filter(c => !c.isResult && !c.frozen && !['country', 'receptionDate'].includes(c.key)).map(col => (
                                     <label key={col.key} className="flex items-center gap-2 px-2 py-1 hover:bg-sf-raised rounded cursor-pointer text-sm">
                                         <input
                                             type="checkbox"
@@ -376,16 +403,44 @@ const DataResults = () => {
                     <option value="SPECTRAL">{t('dataResults.spectralOnly', 'Spectral Only')}</option>
                     <option value="WET_CHEM">{t('dataResults.wetChemistry', 'Wet Chemistry')}</option>
                     <option disabled>--- Specific ---</option>
-                    <option value="P_AVAIL">P Available</option>
+                    <option value="P_OLSEN">P Available (Olsen)</option>
                     <option value="SOC">Organic Carbon</option>
-                    <option value="PH">pH</option>
+                    <option value="PH_H2O">pH (H2O)</option>
                     <option value="TEXTURE">Texture (Sand/Silt/Clay)</option>
                 </select>
 
-                <input type="text" placeholder={t('dataResults.projectCodePlaceholder', 'Project Code...')} value={projectFilter} onChange={e => setProjectFilter(e.target.value)} className="input-base border rounded px-3 py-2 text-sm w-32 md:w-48" />
+                <select
+                    data-testid="data-results-project"
+                    value={projectFilter}
+                    onChange={e => { setProjectFilter(e.target.value); setProfileFilter(''); }}
+                    className="input-base border rounded px-3 py-2 text-sm w-48 bg-white"
+                    aria-label={t('dataResults.projectFilter', 'Project')}
+                >
+                    <option value="">{t('dataResults.allProjects', 'All projects')}</option>
+                    {projects.map(project => (
+                        <option key={project.id || project.code} value={project.code}>{project.name && project.name !== project.code ? `${project.code} - ${project.name}` : project.code}</option>
+                    ))}
+                </select>
+
+                <select
+                    data-testid="data-results-profile"
+                    value={profileFilter}
+                    onChange={e => setProfileFilter(e.target.value)}
+                    className="input-base border rounded px-3 py-2 text-sm w-56 bg-white"
+                    aria-label={t('dataResults.profileFilter', 'Analysis profile')}
+                    title={t('dataResults.profileHelp', 'Samples with the same analyses, methods and units. Each profile is one sheet in the Excel export.')}
+                >
+                    <option value="">{t('dataResults.allProfiles', 'All analysis profiles')}</option>
+                    {profiles.map(profile => (
+                        <option key={profile.id} value={profile.id}>{`${profile.name} (${profile.sampleCount})`}</option>
+                    ))}
+                </select>
+
                 <div className="relative ml-auto">
                     <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
-                    <input type="text" placeholder={t('dataResults.searchLabIdPlaceholder', 'Search Lab ID...')} value={search} onChange={e => setSearch(e.target.value)} className="input-base pl-9 pr-4 py-2 border rounded text-sm w-64 focus:ring-2 focus:ring-emerald-500 outline-none" />
+                    <input type="text" data-testid="data-results-search"
+                        placeholder={t('dataResults.searchSamplePlaceholder', 'Lab ID or field sample ID...')} value={search} onChange={e => setSearch(e.target.value)}
+                        className="input-base pl-9 pr-4 py-2 border rounded text-sm w-64 focus:ring-2 focus:ring-emerald-500 outline-none" />
                 </div>
             </div>
 
@@ -398,7 +453,7 @@ const DataResults = () => {
                         <table className="w-full text-left border-collapse text-sm">
                             <thead className="bg-gray-100 dark:bg-gray-750 sticky top-0 z-10 shadow-sm">
                                 <tr>
-                                    {columns.filter(c => !['country', 'collectionDate', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).map((col) => (
+                                    {columns.filter(c => !['country', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).map((col) => (
                                         <th key={col.key} className={`px-4 py-3 font-semibold text-sf-muted uppercase tracking-wider border-b dark:border-gray-600 whitespace-nowrap ${col.frozen ? 'sticky left-0 z-20 bg-gray-100 dark:bg-gray-750 border-r shadow-sm' : ''} ${col.isResult ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-900/10' : ''}`} style={col.frozen ? { left: 0 } : {}}>
                                             {col.label}
                                         </th>
@@ -408,7 +463,7 @@ const DataResults = () => {
                             <tbody className="divide-y divide-sf-divider">
                                 {paginatedData.length === 0 ? (
                                     <tr>
-                                        <td colSpan={columns.filter(c => !['country', 'collectionDate', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).length || 4} className="text-center py-16 text-sf-muted">
+                                        <td colSpan={columns.filter(c => !['country', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).length || 4} className="text-center py-16 text-sf-muted">
                                             <FlaskConical size={36} className="mx-auto mb-2 opacity-40 text-emerald-600" />
                                             <p className="font-semibold text-sf-text text-sm">No Analytical Results Found</p>
                                             <p className="text-xs text-sf-muted mt-1">Samples will appear here once intake is completed and testing work items begin.</p>
@@ -417,7 +472,7 @@ const DataResults = () => {
                                 ) : (
                                     paginatedData.map((row) => (
                                         <tr key={row.id} className="hover:bg-sf-raised/50 transition-colors">
-                                            {columns.filter(c => !['country', 'collectionDate', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).map((col) => (
+                                            {columns.filter(c => !['country', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).map((col) => (
                                                 <td key={`${row.id}-${col.key}`} className={`px-4 py-2 text-sf-muted whitespace-nowrap ${col.frozen ? 'sticky left-0 z-10 bg-sf-surface font-medium border-r border-sf-divider' : ''} ${col.isResult ? 'text-right' : ''}`} style={col.frozen ? { left: 0 } : {}}>
                                                     {col.isResult ? renderCellContent(row[col.key], col, row) : (
                                                         (col.key === 'labId' || col.key === 'originalId') ? (

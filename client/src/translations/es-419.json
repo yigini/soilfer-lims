@@ -3572,7 +3572,18 @@
     "operator": "Operador",
     "filename": "Nombre de archivo",
     "qcReport": "Informe de CC",
-    "noFlags": "No se detectaron alertas."
+    "noFlags": "No se detectaron alertas.",
+    "csvNeedsProfileTitle": "Elija un perfil analítico",
+    "csvNeedsProfile": "Un archivo CSV contiene una sola tabla. Elija un perfil analítico o use Excel para obtener una hoja por perfil.",
+    "exportFailed": "Error al exportar",
+    "exportEmptyTitle": "Nada que exportar",
+    "exportEmpty": "Ninguna muestra con análisis coincide con los filtros actuales.",
+    "projectFilter": "Proyecto",
+    "allProjects": "Todos los proyectos",
+    "profileFilter": "Perfil analítico",
+    "profileHelp": "Muestras con los mismos análisis, métodos y unidades. Cada perfil es una hoja en la exportación a Excel.",
+    "allProfiles": "Todos los perfiles analíticos",
+    "searchSamplePlaceholder": "ID de laboratorio o ID de campo..."
   },
   "adminSection": {
     "tabs": {
