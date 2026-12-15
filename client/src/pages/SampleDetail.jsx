@@ -51,7 +51,8 @@ import {
     AlertCircle,
     Check,
     X,
-    RotateCcw
+    RotateCcw,
+    FolderInput
 } from 'lucide-react';
 
 const parseJsonField = (value) => {
@@ -242,6 +243,8 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
     const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null });
     const [infoModal, setInfoModal] = useState({ isOpen: false, title: '', message: '', type: 'info' });
     const [undoApprovalModal, setUndoApprovalModal] = useState({ isOpen: false, reason: '' });
+    const [undoIntakeModal, setUndoIntakeModal] = useState({ isOpen: false, reason: '' });
+    const [moveProjectModal, setMoveProjectModal] = useState({ isOpen: false, projectCode: '', reason: '', projects: [] });
     const [amendmentModal, setAmendmentModal] = useState({ isOpen: false, type: 'CLERICAL', reason: '', impact: '' });
     const [profileCorrectionOpen, setProfileCorrectionOpen] = useState(false);
     const profileCorrectionTrigger = useRef(null);
@@ -278,6 +281,8 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                 else if (confirmModal?.isOpen) setConfirmModal(prev => ({ ...prev, isOpen: false }));
                 else if (amendmentModal?.isOpen) setAmendmentModal(prev => ({ ...prev, isOpen: false }));
                 else if (undoApprovalModal?.isOpen) setUndoApprovalModal(prev => ({ ...prev, isOpen: false }));
+                else if (undoIntakeModal?.isOpen) setUndoIntakeModal(prev => ({ ...prev, isOpen: false }));
+                else if (moveProjectModal?.isOpen) setMoveProjectModal(prev => ({ ...prev, isOpen: false }));
                 else if (returningSubmissionId) { setReturningSubmissionId(null); setReturnReason(''); }
                 else if (reportModal) setReportModal(null);
                 else if (selectedSpectraScan) setSelectedSpectraScan(null);
@@ -286,7 +291,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [infoModal, confirmModal, amendmentModal, undoApprovalModal, returningSubmissionId, reportModal, selectedSpectraScan, moreActionsOpen]);
+    }, [infoModal, confirmModal, amendmentModal, undoApprovalModal, undoIntakeModal, moveProjectModal, returningSubmissionId, reportModal, selectedSpectraScan, moreActionsOpen]);
 
     // Generic Action Wrapper
     const requestConfirmation = (title, message, action) => {
@@ -470,16 +475,44 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         }
     };
 
+    // Undo intake: an ACCEPTED sample goes back to RECEIVED (managers only; the server refuses
+    // once results or other evidence exist). A reason is required and kept in the history.
     const handleUndoIntake = async () => {
-        requestConfirmation(t('sampleDetail.undoIntake', 'Undo Intake'), t('sampleHolds.undoConfirmation'), async () => {
-            try {
-                await axios.post(`/api/samples/${id}/undo-intake`);
-                showInfo(t('common.success', 'Success'), t('sampleHolds.undoSuccess'));
-                fetchWorkspaceData();
-            } catch (e) {
-                showInfo(t('common.error', 'Error'), e.response?.data?.error || e.message);
-            }
-        });
+        const reason = undoIntakeModal.reason.trim();
+        if (!reason) return;
+        try {
+            await axios.post(`/api/samples/${id}/undo-intake`, { reason });
+            setUndoIntakeModal({ isOpen: false, reason: '' });
+            showInfo(t('common.success', 'Success'), t('sampleHolds.undoSuccess'));
+            fetchWorkspaceData();
+        } catch (e) {
+            showInfo(t('common.error', 'Error'), e.response?.data?.error || e.message);
+        }
+    };
+
+    // Move to project: for samples registered without a project (walk-ins) or in the wrong one.
+    // Managers only (MANAGE_PROJECTS); the server refuses paused or closed projects.
+    const openMoveProject = async () => {
+        setMoveProjectModal({ isOpen: true, projectCode: '', reason: '', projects: [] });
+        try {
+            const res = await axios.get('/api/projects');
+            setMoveProjectModal(prev => ({ ...prev, projects: Array.isArray(res.data) ? res.data : [] }));
+        } catch (e) {
+            showInfo(t('common.error', 'Error'), e.response?.data?.error || e.message);
+        }
+    };
+
+    const handleMoveProject = async () => {
+        const { projectCode, reason } = moveProjectModal;
+        if (!projectCode || !reason.trim()) return;
+        try {
+            await axios.put(`/api/samples/${id}/project`, { projectCode, reason: reason.trim() });
+            setMoveProjectModal({ isOpen: false, projectCode: '', reason: '', projects: [] });
+            showInfo(t('common.success', 'Success'), t('sampleDetail.moveProjectDone', 'The sample is now in project {project}.', { project: projectCode }));
+            fetchWorkspaceData();
+        } catch (e) {
+            showInfo(t('common.error', 'Error'), e.response?.data?.message || e.response?.data?.error || e.message);
+        }
     };
 
     const handleUpdateMetadata = async (metadata) => {
@@ -850,12 +883,22 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                                     <XCircle size={14} /> Dispose material
                                                 </button>
                                             )}
-                                            {identity.status === 'RECEIVED' && isReception && (
+                                            {hasPermission?.('MANAGE_PROJECTS') && !['DISPOSED', 'ARCHIVED', 'CANCELLED'].includes(identity.status) && (
                                                 <button
-                                                    onClick={() => { setMoreActionsOpen(false); handleUndoIntake(); }}
+                                                    data-testid="move-project"
+                                                    onClick={() => { setMoreActionsOpen(false); openMoveProject(); }}
+                                                    className="w-full text-left px-4 py-2 text-xs font-semibold text-sf-text hover:bg-sf-hover flex items-center gap-2"
+                                                >
+                                                    <FolderInput size={14} /> {t('sampleDetail.moveProject', 'Move to project')}
+                                                </button>
+                                            )}
+                                            {identity.status === 'ACCEPTED' && isManager && (
+                                                <button
+                                                    data-testid="undo-intake"
+                                                    onClick={() => { setMoreActionsOpen(false); setUndoIntakeModal({ isOpen: true, reason: '' }); }}
                                                     className="w-full text-left px-4 py-2 text-xs font-semibold text-[var(--sf-warning)] hover:bg-[var(--sf-warning-bg)] flex items-center gap-2"
                                                 >
-                                                    <RotateCcw size={14} /> Undo intake
+                                                    <RotateCcw size={14} /> {t('sampleDetail.undoIntake', 'Undo intake')}
                                                 </button>
                                             )}
                                             {['APPROVED', 'ARCHIVED'].includes(identity.status) && isManager && (
@@ -1800,6 +1843,87 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                 className="px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50"
                             >
                                 Reopen Sample
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Move to Project Modal */}
+            {moveProjectModal.isOpen && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                    <div className="bg-sf-surface rounded-2xl shadow-2xl w-full max-w-md p-6 border border-sf-divider" data-testid="move-project-dialog">
+                        <h3 className="text-lg font-bold text-sf-text mb-2">{t('sampleDetail.moveProject', 'Move to project')}</h3>
+                        <p className="text-xs text-sf-muted mb-4">
+                            {t('sampleDetail.moveProjectHelp', 'Current project: {project}. The sample keeps its Lab ID, analyses and history; the change and its reason are recorded.',
+                                { project: identity.projectCode || sample?.projectCode || t('sampleDetail.noProject', 'none') })}
+                        </p>
+                        <select
+                            value={moveProjectModal.projectCode}
+                            onChange={(e) => setMoveProjectModal(prev => ({ ...prev, projectCode: e.target.value }))}
+                            className="w-full text-sm p-2.5 rounded-lg border border-sf-divider bg-sf-canvas text-sf-text mb-3"
+                            aria-label={t('sampleDetail.moveProjectTarget', 'Project')}
+                        >
+                            <option value="">{t('sampleDetail.moveProjectChoose', 'Choose a project')}</option>
+                            {moveProjectModal.projects
+                                .filter(project => project.code !== (identity.projectCode || sample?.projectCode))
+                                .map(project => (
+                                    <option key={project.id || project.code} value={project.code}>
+                                        {project.name && project.name !== project.code ? `${project.code} - ${project.name}` : project.code}
+                                    </option>
+                                ))}
+                        </select>
+                        <textarea
+                            value={moveProjectModal.reason}
+                            onChange={(e) => setMoveProjectModal(prev => ({ ...prev, reason: e.target.value }))}
+                            placeholder={t('sampleDetail.moveProjectReason', 'Reason (required), e.g. walk-in sample that belongs to this project')}
+                            className="w-full text-xs p-3 rounded-lg border border-sf-divider bg-sf-canvas text-sf-text outline-none resize-none h-20 mb-4 focus:border-sf-emerald"
+                        />
+                        <div className="flex justify-end gap-2">
+                            <button
+                                onClick={() => setMoveProjectModal({ isOpen: false, projectCode: '', reason: '', projects: [] })}
+                                className="px-4 py-2 text-xs font-bold text-sf-muted hover:bg-sf-raised rounded-lg"
+                            >
+                                {t('common.cancel', 'Cancel')}
+                            </button>
+                            <button
+                                onClick={handleMoveProject}
+                                disabled={!moveProjectModal.projectCode || !moveProjectModal.reason.trim()}
+                                className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg disabled:opacity-50"
+                            >
+                                {t('sampleDetail.moveProjectConfirm', 'Move sample')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Undo Intake Modal */}
+            {undoIntakeModal.isOpen && (
+                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                    <div className="bg-sf-surface rounded-2xl shadow-2xl w-full max-w-md p-6 border border-sf-divider" data-testid="undo-intake-dialog">
+                        <h3 className="text-lg font-bold text-sf-text mb-2">{t('sampleDetail.undoIntake', 'Undo intake')}</h3>
+                        <p className="text-xs text-sf-muted mb-4">{t('sampleHolds.undoConfirmation')}</p>
+                        <textarea
+                            value={undoIntakeModal.reason}
+                            onChange={(e) => setUndoIntakeModal(prev => ({ ...prev, reason: e.target.value }))}
+                            placeholder={t('sampleDetail.undoIntakeReason', 'Reason (required), e.g. sample accepted by mistake')}
+                            className="w-full text-xs p-3 rounded-lg border border-sf-divider bg-sf-canvas text-sf-text outline-none resize-none h-24 mb-4 focus:border-sf-emerald"
+                            autoFocus
+                        />
+                        <div className="flex justify-end gap-2">
+                            <button
+                                onClick={() => setUndoIntakeModal({ isOpen: false, reason: '' })}
+                                className="px-4 py-2 text-xs font-bold text-sf-muted hover:bg-sf-raised rounded-lg"
+                            >
+                                {t('common.cancel', 'Cancel')}
+                            </button>
+                            <button
+                                onClick={handleUndoIntake}
+                                disabled={!undoIntakeModal.reason.trim()}
+                                className="px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg disabled:opacity-50"
+                            >
+                                {t('sampleDetail.undoIntake', 'Undo intake')}
                             </button>
                         </div>
                     </div>

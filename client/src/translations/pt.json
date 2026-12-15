@@ -1873,7 +1873,16 @@
       "openSharedWorkbench": "Abrir a bancada partilhada",
       "passLabel": "Passar {count} análises para a bancada partilhada",
       "notRecorded": "Não registado (versão simples)"
-    }
+    },
+    "undoIntakeReason": "Motivo (obrigatório), p. ex. amostra aceite por engano",
+    "moveProject": "Mover para projeto",
+    "moveProjectHelp": "Projeto atual: {project}. A amostra mantém o seu ID de laboratório, análises e histórico; a alteração e o motivo ficam registados.",
+    "noProject": "nenhum",
+    "moveProjectTarget": "Projeto",
+    "moveProjectChoose": "Escolha um projeto",
+    "moveProjectReason": "Motivo (obrigatório), p. ex. amostra de balcão que pertence a este projeto",
+    "moveProjectConfirm": "Mover amostra",
+    "moveProjectDone": "A amostra está agora no projeto {project}."
   },
   "queue": {
     "title": "Lista de tarefas",

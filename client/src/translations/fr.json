@@ -1873,7 +1873,16 @@
       "openSharedWorkbench": "Ouvrir le poste partagé",
       "passLabel": "Passer {count} analyses au poste partagé",
       "notRecorded": "Non enregistré (version simple)"
-    }
+    },
+    "undoIntakeReason": "Motif (obligatoire), p. ex. échantillon accepté par erreur",
+    "moveProject": "Déplacer vers un projet",
+    "moveProjectHelp": "Projet actuel : {project}. L'échantillon conserve son ID laboratoire, ses analyses et son historique ; le changement et son motif sont enregistrés.",
+    "noProject": "aucun",
+    "moveProjectTarget": "Projet",
+    "moveProjectChoose": "Choisissez un projet",
+    "moveProjectReason": "Motif (obligatoire), p. ex. échantillon déposé au guichet qui appartient à ce projet",
+    "moveProjectConfirm": "Déplacer l'échantillon",
+    "moveProjectDone": "L'échantillon est maintenant dans le projet {project}."
   },
   "queue": {
     "title": "Liste de tâches",

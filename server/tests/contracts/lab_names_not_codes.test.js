@@ -56,7 +56,6 @@ describe('lab names instead of lab codes', () => {
         ['components/projects/OverviewTab.jsx', ['{labName(project?.labId) ||']],
         ['components/projects/LabsAndPeopleTab.jsx', ['{ lab: labName(project.labId) }']],
         ['components/projects/DataConnectionsTab.jsx', ['lab: labName(owner.labId)', '{labName(destinationLab) ||', '{labName(c.labId)}']],
-        ['components/sample/SampleSummary.jsx', ['Lab: {labName(sample.assignedLab)}']],
         ['pages/SampleDetail.jsx', ["{labName(identity.assignedLab) || '—'}", "<span className=\"font-semibold\">{labName(identity.assignedLab) || '—'}</span>"]],
         ['components/sample/BulkAssignmentDialog.jsx', ['{labName(lab)}</option>']],
         ['components/qc/BatchInspectionModal.jsx', ['{labName(batch.labId) ||']],

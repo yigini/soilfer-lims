@@ -1873,7 +1873,16 @@
       "openSharedWorkbench": "Open the shared workbench",
       "passLabel": "Pass {count} analyses to the shared workbench",
       "notRecorded": "Not recorded (simple version)"
-    }
+    },
+    "undoIntakeReason": "Reason (required), e.g. sample accepted by mistake",
+    "moveProject": "Move to project",
+    "moveProjectHelp": "Current project: {project}. The sample keeps its Lab ID, analyses and history; the change and its reason are recorded.",
+    "noProject": "none",
+    "moveProjectTarget": "Project",
+    "moveProjectChoose": "Choose a project",
+    "moveProjectReason": "Reason (required), e.g. walk-in sample that belongs to this project",
+    "moveProjectConfirm": "Move sample",
+    "moveProjectDone": "The sample is now in project {project}."
   },
   "queue": {
     "title": "Manager Task List",

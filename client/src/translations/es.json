@@ -1873,7 +1873,16 @@
       "openSharedWorkbench": "Abrir el banco compartido",
       "passLabel": "Pasar {count} análisis al banco compartido",
       "notRecorded": "No registrado (versión simple)"
-    }
+    },
+    "undoIntakeReason": "Motivo (obligatorio), p. ej. muestra aceptada por error",
+    "moveProject": "Mover a proyecto",
+    "moveProjectHelp": "Proyecto actual: {project}. La muestra conserva su ID de laboratorio, análisis e historial; el cambio y su motivo quedan registrados.",
+    "noProject": "ninguno",
+    "moveProjectTarget": "Proyecto",
+    "moveProjectChoose": "Elija un proyecto",
+    "moveProjectReason": "Motivo (obligatorio), p. ej. muestra de mostrador que pertenece a este proyecto",
+    "moveProjectConfirm": "Mover muestra",
+    "moveProjectDone": "La muestra está ahora en el proyecto {project}."
   },
   "queue": {
     "title": "Lista de tareas",

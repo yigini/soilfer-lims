@@ -404,7 +404,9 @@ class SampleWorkspaceService {
             const hasMismatch = normOrder.length !== normTasks.length ||
                 normOrder.some((a, i) => a !== normTasks[i]);
 
-            if (hasMismatch && !orderIntegrityWarning) {
+            // Work is generated when a sample is accepted: before that, having no tasks is expected.
+            const beforeAcceptance = ['EXPECTED', 'DRAFT', 'COLLECTED', 'RECEIVED', 'RECEIVED_REJECTED'].includes(sample.status);
+            if (hasMismatch && !orderIntegrityWarning && !beforeAcceptance) {
                 orderIntegrityWarning = {
                     code: 'ORDER_TASK_MISMATCH',
                     message: `Active Order Revision v${activeRevision.version} specifies ${orderAnalyses.length} analyses (${orderAnalyses.slice(0, 3).join(', ')}...) but ${analyticalTasks.length} laboratory tasks are active (${analyticalTasks.slice(0, 3).join(', ')}...). Lab manager reconciliation required.`,

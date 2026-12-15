@@ -1657,6 +1657,7 @@ exports.updateSampleMetadata = async (req, res) => {
 exports.updateSampleProject = async (req, res) => {
     const { id } = req.params;
     const { projectId, projectCode } = req.body;
+    const reason = typeof req.body.reason === 'string' ? req.body.reason.trim().slice(0, 500) : '';
     const user = req.user;
 
     try {
@@ -1697,7 +1698,7 @@ exports.updateSampleProject = async (req, res) => {
             status: sample.status,
             timestamp: now,
             user: user.username,
-            note: `Project changed from ${sample.projectId || sample.projectCode} to ${projectId || projectCode}`
+            note: `Project changed from ${sample.projectCode || sample.projectId || 'none'} to ${targetProject.code}${reason ? `: ${reason}` : ''}`
         });
 
         const field = typeof sample.fieldMetadata === 'string' ? JSON.parse(sample.fieldMetadata) : sample.fieldMetadata || {};
@@ -1712,7 +1713,7 @@ exports.updateSampleProject = async (req, res) => {
                 entity: 'SAMPLE',
                 entityId: id,
                 action: 'PROJECT_CHANGE',
-                details: JSON.stringify({from:sample.projectCode,to:targetProject.code,profilePreservation:preserved.profileCompatibility || null}),
+                details: JSON.stringify({from:sample.projectCode,to:targetProject.code,reason:reason || null,profilePreservation:preserved.profileCompatibility || null}),
                 performedBy: user.username,
                 timestamp: now,
                 sampleId: String(id)
