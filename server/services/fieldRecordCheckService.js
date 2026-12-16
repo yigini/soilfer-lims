@@ -21,6 +21,7 @@ const FLAGS = Object.freeze({
     DEPTH_NOT_COLLECTED: 'DEPTH_NOT_COLLECTED', // Kobo shows no sample at this depth (D1 topsoil / D2 subsoil)
     NO_BAG_ID: 'NO_BAG_ID',                     // the LIMS made the ID up (<site>_D1 / _D2)
     BAD_ID_FORMAT: 'BAD_ID_FORMAT',             // the ID does not follow the project pattern
+    KOBO_EDITED: 'KOBO_EDITED',                 // the Kobo record was edited after import and the LIMS could not apply it
     NO_BAG_PHOTO: 'NO_BAG_PHOTO'                // the submission has no sample/bag photo
 });
 const FLAG_ORDER = Object.values(FLAGS);
@@ -126,7 +127,8 @@ function recordsFromSample(sample) {
         longitude: num(meta.lng),
         collectedAt: text(meta.collected_at),
         depthEvidence: evidenceOf(meta.depthEvidence),
-        photos: photosOf(meta.attachments)
+        photos: photosOf(meta.attachments),
+        koboEdit: koboEditOf(meta.koboEdited)
     }];
     const seen = new Set([primaryKey]);
 
@@ -192,6 +194,27 @@ function recordsFromSample(sample) {
         });
     }
     return records;
+}
+
+/** A Kobo edit the sync could not apply (see koboEditSync), in the shape the page shows. */
+function koboEditOf(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.changes)) return null;
+    return {
+        at: text(raw.at), reason: text(raw.reason),
+        takenBy: raw.takenBy && typeof raw.takenBy === 'object' ? { originalId: text(raw.takenBy.originalId), status: text(raw.takenBy.status) } : null,
+        changes: raw.changes.filter(c => c && typeof c === 'object').map(c => ({ field: text(c.field), depth: text(c.depth), from: c.from ?? null, to: c.to ?? null }))
+    };
+}
+
+/** The edit is still open unless the sample already carries what Kobo says now (for example after a correction). */
+function koboEditOpen(record) {
+    const edit = record.koboEdit;
+    if (!edit || !edit.changes.length) return false;
+    return edit.changes.some(change => {
+        if (change.field === 'id') return norm(change.to) !== norm(record.fieldSampleId);
+        if (change.field === 'site') return norm(change.to) !== norm(record.siteId);
+        return true;
+    });
 }
 
 function suffixInfo(id, depth, suffixes) {
@@ -271,6 +294,7 @@ function checkRecords(records, rules) {
             const idText = String(record.fieldSampleId || '');
             if (pattern && (idText.length > 120 || !pattern.test(idText))) flags.add(FLAGS.BAD_ID_FORMAT);
         }
+        if (koboEditOpen(record)) flags.add(FLAGS.KOBO_EDITED);
         if (rules?.requireBagPhoto && !notCollected && !hasBagPhoto(record, rules)) flags.add(FLAGS.NO_BAG_PHOTO);
         return { record, flags, info, madeUp, idStem, idGroup, subGroup };
     });
@@ -358,7 +382,8 @@ function summarize(rows) {
 
 /** Read the project's Kobo samples page by page and keep only the small record rows. */
 async function loadRecords(prisma, { projectCode, labId }) {
-    const where = { projectCode, status: { not: 'CANCELLED' } };
+    // Samples withheld because their Kobo record is On hold / Not approved are not checked.
+    const where = { projectCode, status: { not: 'CANCELLED' }, AND: [require('./koboValidationSync').notWithheldWhere()] };
     if (labId) where.assignedLab = labId;
     const records = [];
     let cursor;

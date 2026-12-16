@@ -77,6 +77,45 @@ class KoboService {
     }
 
     /**
+     * Every submission of a form with only its id and "Validation" status (light, paginated).
+     * @returns {Promise<Array<{_id:number,_validation_status:object}>>}
+     */
+    async fetchValidationIndex(serverUrl, formId, apiToken) {
+        const url = `${serverUrl}/api/v2/assets/${formId}/data.json`;
+        const PAGE_SIZE = 5000;
+        let start = 0;
+        const rows = [];
+        for (;;) {
+            const response = await this._requestWithRetry(url, {
+                headers: { 'Authorization': `Token ${apiToken}` },
+                params: { limit: PAGE_SIZE, start, fields: JSON.stringify(['_id', '_validation_status', '_uuid']) },
+                timeout: 60000
+            });
+            const results = response.data.results || [];
+            rows.push(...results);
+            if (results.length < PAGE_SIZE || !response.data.next) break;
+            start += PAGE_SIZE;
+        }
+        return rows;
+    }
+
+    /** Full submissions for the given ids (in chunks). */
+    async fetchSubmissionsByIds(serverUrl, formId, apiToken, ids) {
+        const url = `${serverUrl}/api/v2/assets/${formId}/data.json`;
+        const out = [];
+        for (let i = 0; i < ids.length; i += 200) {
+            const chunk = ids.slice(i, i + 200).map(Number);
+            const response = await this._requestWithRetry(url, {
+                headers: { 'Authorization': `Token ${apiToken}` },
+                params: { limit: 1000, query: JSON.stringify({ _id: { $in: chunk } }) },
+                timeout: 30000
+            });
+            out.push(...(response.data.results || []));
+        }
+        return out;
+    }
+
+    /**
      * Test connection to Kobo API
      * @param {string} serverUrl - Kobo server URL
      * @param {string} formId - Kobo asset UID

@@ -1,3 +1,4 @@
+const { notWithheldWhere } = require('./koboValidationSync');
 /**
  * Dashboard Query and Aggregation Service
  * 
@@ -153,7 +154,7 @@ async function getDashboardHome(user, options = {}) {
                 where: scopedWhere(sampleWhere, { status: 'DRAFT' })
             }),
             prisma.sample.count({
-                where: scopedWhere(sampleWhere, { status: 'EXPECTED' })
+                where: scopedWhere(sampleWhere, { status: 'EXPECTED', ...notWithheldWhere() })
             }),
             prisma.sample.count({
                 where: scopedWhere(sampleWhere, {
@@ -555,7 +556,7 @@ async function getDashboardHome(user, options = {}) {
                 })
             }),
             prisma.sample.count({
-                where: scopedWhere(sampleWhere, { status: 'EXPECTED' })
+                where: scopedWhere(sampleWhere, { status: 'EXPECTED', ...notWithheldWhere() })
             }),
             prisma.report.count({
                 where: {
@@ -635,7 +636,8 @@ async function getDashboardHome(user, options = {}) {
             }),
             prisma.sample.count({
                 where: scopedWhere(sampleWhere, {
-                    status: 'EXPECTED'
+                    status: 'EXPECTED',
+                    ...notWithheldWhere()
                 })
             }),
             prisma.sample.count({
@@ -693,7 +695,7 @@ async function getDashboardHome(user, options = {}) {
                 })
             }),
             prisma.sample.count({
-                where: scopedWhere(sampleWhere, { status: 'EXPECTED' })
+                where: scopedWhere(sampleWhere, { status: 'EXPECTED', ...notWithheldWhere() })
             }),
             prisma.report.count({
                 where: {
@@ -851,7 +853,7 @@ async function getQueueRowsInternal(actorScope, queueKey, options = {}) {
     }
 
     if (queueKey === 'reception.expected') {
-        const where = scopedWhere(sampleWhere, { status: 'EXPECTED' });
+        const where = scopedWhere(sampleWhere, { status: 'EXPECTED', ...notWithheldWhere() });
         const [total, samples] = await Promise.all([
             prisma.sample.count({ where }),
             prisma.sample.findMany({

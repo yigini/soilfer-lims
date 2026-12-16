@@ -11,7 +11,7 @@ import useKoboMediaUrls from '../hooks/useKoboMediaUrls';
 
 // #585: a missing photo is a warning about the evidence; every other flag is an ID error.
 const ID_ERROR_FLAGS = ['DUPLICATE_SITE', 'SAME_ID_TOP_SUB', 'DUPLICATE_ID', 'ID_SITE_MISMATCH',
-    'TOP_SUB_SWAPPED', 'SITES_SWAPPED', 'SUFFIX_DEPTH_MISMATCH', 'DEPTH_NOT_COLLECTED', 'NO_BAG_ID', 'BAD_ID_FORMAT'];
+    'TOP_SUB_SWAPPED', 'SITES_SWAPPED', 'SUFFIX_DEPTH_MISMATCH', 'DEPTH_NOT_COLLECTED', 'NO_BAG_ID', 'BAD_ID_FORMAT', 'KOBO_EDITED'];
 const WARNING_FLAGS = ['NO_BAG_PHOTO'];
 
 const FLAG_TEXT = {
@@ -25,8 +25,40 @@ const FLAG_TEXT = {
     DEPTH_NOT_COLLECTED: 'No sample at this depth in Kobo',
     NO_BAG_ID: 'No bag ID (made up by the LIMS)',
     BAD_ID_FORMAT: 'Wrong ID format',
+    KOBO_EDITED: 'Record edited in Kobo',
     NO_BAG_PHOTO: 'No bag photo'
 };
+
+const EDIT_REASON_TEXT = {
+    NOT_EXPECTED: 'The sample is no longer expected (already received), so the LIMS did not change it.',
+    ID_TAKEN: 'The new ID is already used by another sample in the LIMS, so the ID was not changed.',
+    ID_CORRECTED_IN_LIMS: 'This ID was corrected in the LIMS before, so the LIMS did not change it again.',
+    NEEDS_REVIEW: 'The site or the depths changed, which the LIMS does not change by itself.'
+};
+const EDIT_FIELD_TEXT = { id: 'Bag ID', site: 'Site', location: 'Coordinates', collectedAt: 'Collection date', removed: 'This depth is no longer in the record', added: 'New depth in the record', samplingSucceeded: 'Sampling succeeded' };
+const editValue = value => (Array.isArray(value) ? value.map(v => (v == null ? '—' : v)).join(', ') : value == null || value === '' ? '—' : String(value));
+
+/** What changed in Kobo after import, and why the LIMS did not apply it. */
+function KoboEditHelp({ edit, t }) {
+    return (
+        <div className="text-sm space-y-1" data-testid="field-check-kobo-edit-help">
+            <p>{t('fieldCheck.koboEdit.intro', 'This Kobo record was edited after the LIMS imported it. Kobo now says:')}</p>
+            <ul className="list-disc pl-5">
+                {edit.changes.map((change, i) => (
+                    <li key={i}>
+                        <strong>{t(`fieldCheck.koboEdit.field.${change.field}`, EDIT_FIELD_TEXT[change.field] || change.field)}</strong>
+                        {change.field === 'added' ? `: ${change.depth || '—'} ${editValue(change.to)}`
+                            : change.field === 'removed' ? null : `: ${editValue(change.from)} → ${editValue(change.to)}`}
+                    </li>
+                ))}
+            </ul>
+            {edit.reason && <p className="text-[var(--sf-warning)]">{t(`fieldCheck.koboEdit.reason.${edit.reason}`, EDIT_REASON_TEXT[edit.reason] || edit.reason)}</p>}
+            {edit.takenBy?.originalId && <p className="text-sf-muted">{t('fieldCheck.koboEdit.takenBy', { id: edit.takenBy.originalId, status: edit.takenBy.status || '—' },
+                `Used by sample ${edit.takenBy.originalId} (status ${edit.takenBy.status || '—'}).`)}</p>}
+            <p className="text-sf-muted">{t('fieldCheck.koboEdit.next', 'Correct the ID or the site here, or confirm the record if the LIMS is right.')}</p>
+        </div>
+    );
+}
 
 // D1 is always the topsoil sample and D2 always the subsoil sample.
 const DEPTH_TEXT = { D1: 'topsoil', D2: 'subsoil' };
@@ -296,6 +328,7 @@ const SidePanel = ({ row, rows, onClose, onResolved, projectCode, t, managerOnly
                 {swapPartner && !row.flags.includes('SITES_SWAPPED') && <p className="text-sm" data-testid="field-check-swap-help">{t('fieldCheck.swapHelp',
                     { top: row.fieldSampleId, topDepth: row.depth, bottom: swapPartner.fieldSampleId, bottomDepth: swapPartner.depth },
                     `The two bags of this site carry each other's ID: ${row.fieldSampleId} is on ${row.depth} and ${swapPartner.fieldSampleId} is on ${swapPartner.depth}.`)}</p>}
+                {row.flags.includes('KOBO_EDITED') && row.koboEdit && <KoboEditHelp edit={row.koboEdit} t={t}/>}
                 {row.suggestedId && !swapPartner && <p className="text-sm">{t('fieldCheck.suggested', 'Suggested ID from site and depth:')} <strong className="font-mono">{row.suggestedId}</strong></p>}
                 {row.correctedFrom && <p className="text-sm text-sf-muted">{t('fieldCheck.correctedFrom', { id: row.correctedFrom }, `Corrected from ${row.correctedFrom}`)}</p>}
 

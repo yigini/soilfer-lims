@@ -38,7 +38,24 @@ export default function DataConnectionsTab({
                 : t('projects.connections.syncDone', { count: imported },
                     'Sync complete: {count, plural, one {# new sample} other {# new samples}} imported.')];
             if (d.message && d.message !== 'No new submissions') parts.push(d.message);
-            if (d.fetched === 0 || d.message === 'No new submissions') parts.push(t('projects.connections.syncNoNew', 'Kobo returned no new submissions for this form.'));
+            const held = d.excludedByValidation || {};
+            if ((d.fetched === 0 || d.message === 'No new submissions') && !held.onHold && !held.notApproved && !held.notSampled) parts.push(t('projects.connections.syncNoNew', 'Kobo returned no new submissions for this form.'));
+            if (held.onHold > 0) parts.push(t('projects.connections.syncOnHold', { count: held.onHold },
+                '{count, plural, one {# submission is} other {# submissions are}} "On hold" in Kobo and not in the Expected list. {count, plural, one {It} other {They}} will be imported by a later sync once approved or with the validation cleared.'));
+            if (held.notApproved > 0) parts.push(t('projects.connections.syncNotApproved', { count: held.notApproved },
+                '{count, plural, one {# submission is} other {# submissions are}} "Not approved" in Kobo and not in the Expected list. {count, plural, one {It} other {They}} will be imported by a later sync if approved.'));
+            if (held.notSampled > 0) parts.push(t('projects.connections.syncNotSampled', { count: held.notSampled },
+                '{count, plural, one {# Kobo record is} other {# Kobo records are}} not imported because "Sampling succeeded" is not "yes" (for example the site was not accessible). {count, plural, one {It is} other {They are}} read again if edited in Kobo.'));
+            if (held.recovered > 0) parts.push(t('projects.connections.syncRecovered', { count: held.recovered },
+                '{count, plural, one {# submission} other {# submissions}} that {count, plural, one {was} other {were}} On hold or Not approved {count, plural, one {is} other {are}} now "-" or "Approved" and {count, plural, one {was} other {were}} imported.'));
+            if (held.withheld > 0) parts.push(t('projects.connections.syncWithheld', { count: held.withheld },
+                '{count, plural, one {# expected sample was} other {# expected samples were}} taken out of the Expected list because {count, plural, one {its Kobo record is} other {their Kobo records are}} now On hold or Not approved. They come back when approved.'));
+            if (held.released > 0) parts.push(t('projects.connections.syncReleased', { count: held.released },
+                '{count, plural, one {# expected sample is} other {# expected samples are}} back in the Expected list because {count, plural, one {its Kobo record was} other {their Kobo records were}} approved.'));
+            if (held.edited > 0) parts.push(t('projects.connections.syncEdited', { count: held.edited },
+                '{count, plural, one {# expected sample was} other {# expected samples were}} updated because {count, plural, one {its Kobo record was} other {their Kobo records were}} edited in Kobo (new bag ID, coordinates or date). The change is in the sample history.'));
+            if (held.editedReview > 0) parts.push(t('projects.connections.syncEditedReview', { count: held.editedReview },
+                '{count, plural, one {# sample has} other {# samples have}} a Kobo record that was edited after import, and the LIMS could not apply the change by itself. Review {count, plural, one {it} other {them}} in the field check ("Record edited in Kobo").'));
             if (d.unrecognized > 0) {
                 parts.push(t('projects.connections.syncUnrecognized', { count: d.unrecognized },
                     '{count, plural, one {# submission has} other {# submissions have}} no site ID or barcode the LIMS recognises (expected fields such as site_id, barcode_d1, barcode_d2). They will be read again on the next sync once the form or the field mapping is fixed.'));
