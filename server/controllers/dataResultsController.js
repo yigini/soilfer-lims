@@ -16,9 +16,11 @@ exports.getAnalyticalResults = async (req, res) => {
             return res.status(403).json({ error: 'Access denied: Analytical results are outside your permissions.', code: 'PERMISSION_DENIED', data: [], columns: [] });
         }
         const filters = { status: { notIn: ['EXPECTED', 'RECEIVED', 'DRAFT', 'RECEIVED_REJECTED'] } };
-        // Status filter of the page (comma-separated), also applied to the CSV / Excel downloads.
-        const statuses = String(status || '').split(',').map(value => value.trim().toUpperCase()).filter(Boolean);
-        if (statuses.length) filters.status.in = statuses;
+        // Result status filter of the page (comma-separated), also applied to the CSV / Excel downloads.
+        const lifecycleStage = require('../services/sampleLifecycleStage');
+        const stages = String(status || '').split(',').map(value => value.trim().toUpperCase()).filter(Boolean);
+        const stageWhere = stages.length ? lifecycleStage.resultStageWhere(stages) : null;
+        if (stages.length && !stageWhere) return res.status(400).json({ error: 'Unknown result status.', code: 'INVALID_STATUS_FILTER' });
         if (project) filters.projectCode = { in: project.toUpperCase().split(',') };
         if (country) filters.countryName = country;
         if (startDate || endDate) {
@@ -29,8 +31,19 @@ exports.getAnalyticalResults = async (req, res) => {
                 return res.status(400).json({ error: 'Invalid reception date filter.', code: 'INVALID_DATE_FILTER' });
             }
         }
+        const scopedWhere = scopeGuard.buildScopedWhere(req.user, filters, { labField: 'labId', altLabField: 'assignedLab' });
+        // How many samples are in each result status with the other filters, for the status dropdown.
+        const [statusGroups, startedAccepted] = await Promise.all([
+            prisma.sample.groupBy({ by: ['status'], where: scopedWhere, _count: true }),
+            prisma.sample.count({ where: { AND: [scopedWhere, lifecycleStage.startedAcceptedWhere()] } })
+        ]);
+        const stageCounts = Object.fromEntries(lifecycleStage.RESULT_STAGES.map(stage => [stage, 0]));
+        for (const group of statusGroups) if (group.status in stageCounts) stageCounts[group.status] = group._count;
+        const acceptedCount = statusGroups.find(group => group.status === 'ACCEPTED')?._count || 0;
+        stageCounts.IN_PREPARATION = startedAccepted;
+        stageCounts.WAITING_TO_START = Math.max(acceptedCount - startedAccepted, 0);
         const samples = await prisma.sample.findMany({
-            where: scopeGuard.buildScopedWhere(req.user, filters, { labField: 'labId', altLabField: 'assignedLab' }),
+            where: stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere,
             include: { workItems: true },
             orderBy: { receptionDate: 'desc' }, take: 500
         });
@@ -58,7 +71,7 @@ exports.getAnalyticalResults = async (req, res) => {
             codes.forEach(code => analysisKeys.add(code));
             const base = {
                 id: sample.id, sampleId: sample.id, labId: sample.labId || sample.originalId || 'N/A', originalId: sample.originalId,
-                project: sample.projectCode, country: sample.countryName, status: sample.status,
+                project: sample.projectCode, country: sample.countryName, status: sample.status, stage: lifecycleStage.resultStage(sample),
                 submitter: sample.submitter || parseJson(sample.metadata)?.submitterName || '',
                 ...resultProfiles.fieldLocation(sample), receptionDate: sample.receptionDate,
                 reportedValueErrors:reportedBySample.get(sample.id).errors.filter(error=>included(error.analysisCode))
@@ -123,7 +136,7 @@ exports.getAnalyticalResults = async (req, res) => {
                 ...profile,
                 rows: term ? profile.rows.filter(row => row.labId.toLowerCase().includes(term) || row.originalId.toLowerCase().includes(term)) : profile.rows
             })).filter(profile => profile.rows.length);
-            return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS, profiles: chosen });
+            return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS, profiles: chosen, stageCounts });
         }
         const { getAnalysisName } = require('../services/analysisService');
         const resultColumns = await Promise.all([...analysisKeys].sort().map(async code => {
@@ -131,9 +144,9 @@ exports.getAnalyticalResults = async (req, res) => {
             return { key: code, label: `${name}${definition?.units ? ` (${definition.units})` : ''}`,
                 shortLabel: name, unit: definition?.units || null, isResult: true };
         }));
-        res.json({ profiles: profiles.map(({ id, name, sampleCount, columns }) => ({ id, name, sampleCount, analysisCodes: columns.map(column => column.analysisCode) })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
+        res.json({ stageCounts, profiles: profiles.map(({ id, name, sampleCount, columns }) => ({ id, name, sampleCount, analysisCodes: columns.map(column => column.analysisCode) })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
             { key: 'labId', label: 'Lab ID', frozen: true }, { key: 'originalId', label: 'Original ID' },
-            { key: 'project', label: 'Project' }, { key: 'country', label: 'Country' }, { key: 'status', label: 'Status' },
+            { key: 'project', label: 'Project' }, { key: 'country', label: 'Country' }, { key: 'stage', label: 'Status' },
             { key: 'latitude', label: 'Latitude' }, { key: 'longitude', label: 'Longitude' },
             { key: 'depth', label: 'Depth' }, { key: 'depthCm', label: 'Depth (cm)' },
             { key: 'collectionDate', label: 'Collected' }, { key: 'receptionDate', label: 'Received' },

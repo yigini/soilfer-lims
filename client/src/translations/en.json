@@ -3593,8 +3593,24 @@
     "profileHelp": "Samples with the same analyses, methods and units. Each profile is one sheet in the Excel export.",
     "allProfiles": "All analysis profiles",
     "searchSamplePlaceholder": "Lab ID or field sample ID...",
-    "statusFilter": "Sample status",
-    "allStatuses": "All statuses"
+    "statusFilter": "Result status",
+    "allStatuses": "All result statuses",
+    "stages": {
+      "WAITING_TO_START": "Received – waiting to start",
+      "IN_PREPARATION": "In preparation (drying / grinding)",
+      "PROCESSING": "In analysis – no results yet",
+      "SUBMITTED_PARTIAL": "Some results submitted – awaiting review",
+      "SUBMITTED_FULL": "All results submitted – awaiting approval",
+      "APPROVED": "Results approved (final)",
+      "ARCHIVED": "Sample archived",
+      "DISPOSED": "Sample disposed"
+    },
+    "stageGroups": {
+      "noResults": "No results yet",
+      "inReview": "Results under review",
+      "final": "Results final",
+      "sampleClosed": "Physical sample closed"
+    }
   },
   "adminSection": {
     "tabs": {

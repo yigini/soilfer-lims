@@ -98,13 +98,29 @@ describe('Data Results page', () => {
     });
     test('a status filter subsets the samples, in the table and in the downloads; a profile shows only its analyses', () => {
         const controller = fs.readFileSync(path.resolve(__dirname, '../../controllers/dataResultsController.js'), 'utf8');
-        expect(controller).toContain('if (statuses.length) filters.status.in = statuses;');
+        expect(controller).toContain('stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere');
         expect(controller).toContain('analysisCodes: columns.map(column => column.analysisCode)');
         expect(page).toContain('data-testid="data-results-status"');
         expect(page.match(/if \(statusFilter\) params\.status = statusFilter;/g)).toHaveLength(2);   // table and export
         expect(page).toContain('if (profileCodes && profileCodes.size) return profileCodes.has(key);');
         for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
             expect(read(locale).dataResults).toEqual(expect.objectContaining({ statusFilter: expect.any(String), allStatuses: expect.any(String) }));
+        }
+    });
+    test('result status: clear names in every language, grouped, with counts; the download keeps the code and adds the name', () => {
+        const stage = require('../../services/sampleLifecycleStage');
+        expect(stage.resultStage({ status: 'ACCEPTED', workItems: [] })).toBe('WAITING_TO_START');
+        expect(stage.resultStage({ status: 'ACCEPTED', workItems: [{ status: 'IN_PROGRESS' }] })).toBe('IN_PREPARATION');
+        expect(stage.resultStage({ status: 'SUBMITTED_FULL', workItems: [] })).toBe('SUBMITTED_FULL');
+        expect(stage.resultStageWhere(['NOT_A_STATUS'])).toBeNull();
+        expect(stage.resultStageWhere(['IN_PREPARATION', 'APPROVED']).OR).toEqual([stage.startedAcceptedWhere(), { status: { in: ['APPROVED'] } }]);
+        expect(require('../../services/resultProfileExport').SAMPLE_COLUMNS).toEqual(expect.arrayContaining(['Status', 'Status description']));
+        expect(page).toContain('<optgroup');
+        expect(page).toContain('stageCounts[stage] ?? 0');
+        for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
+            const labels = read(locale).dataResults;
+            for (const code of stage.RESULT_STAGES) expect(typeof labels.stages[code]).toBe('string');
+            for (const group of ['noResults', 'inReview', 'final', 'sampleClosed']) expect(typeof labels.stageGroups[group]).toBe('string');
         }
     });
     test('project is a dropdown of existing projects; sample search is plain text; table shows field columns; analysis codes are real', () => {

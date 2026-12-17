@@ -3593,8 +3593,24 @@
     "profileHelp": "Muestras con los mismos análisis, métodos y unidades. Cada perfil es una hoja en la exportación a Excel.",
     "allProfiles": "Todos los perfiles analíticos",
     "searchSamplePlaceholder": "ID de laboratorio o ID de campo...",
-    "statusFilter": "Estado de la muestra",
-    "allStatuses": "Todos los estados"
+    "statusFilter": "Estado de los resultados",
+    "allStatuses": "Todos los estados",
+    "stages": {
+      "WAITING_TO_START": "Recibida – pendiente de empezar",
+      "IN_PREPARATION": "En preparación (secado / molienda)",
+      "PROCESSING": "En análisis – sin resultados",
+      "SUBMITTED_PARTIAL": "Resultados parciales – pendientes de revisión",
+      "SUBMITTED_FULL": "Resultados completos – pendientes de aprobación",
+      "APPROVED": "Resultados aprobados (definitivos)",
+      "ARCHIVED": "Muestra archivada",
+      "DISPOSED": "Muestra desechada"
+    },
+    "stageGroups": {
+      "noResults": "Sin resultados",
+      "inReview": "Resultados en revisión",
+      "final": "Resultados definitivos",
+      "sampleClosed": "Muestra física cerrada"
+    }
   },
   "adminSection": {
     "tabs": {

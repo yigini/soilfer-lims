@@ -11,8 +11,24 @@ import SpectraViewer from '../components/SpectraViewer';
 import InfoTooltip from '../components/common/InfoTooltip';
 import { resultRowsBySample } from '../utils/resultRowsBySample';
 
-// Sample states that can have analytical results (the server leaves out Expected, Received and Draft).
-const RESULT_STATUSES = ['ACCEPTED', 'PROCESSING', 'SUBMITTED_PARTIAL', 'SUBMITTED_FULL', 'APPROVED', 'ARCHIVED', 'DISPOSED'];
+// Where a sample's results stand (server: sampleLifecycleStage.resultStage), grouped for the status filter.
+const RESULT_STAGE_GROUPS = [
+    { key: 'noResults', stages: ['WAITING_TO_START', 'IN_PREPARATION', 'PROCESSING'] },
+    { key: 'inReview', stages: ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'] },
+    { key: 'final', stages: ['APPROVED'] },
+    { key: 'sampleClosed', stages: ['ARCHIVED', 'DISPOSED'] }
+];
+const RESULT_STAGE_LABELS = {
+    WAITING_TO_START: 'Received – waiting to start',
+    IN_PREPARATION: 'In preparation (drying / grinding)',
+    PROCESSING: 'In analysis – no results yet',
+    SUBMITTED_PARTIAL: 'Some results submitted – awaiting review',
+    SUBMITTED_FULL: 'All results submitted – awaiting approval',
+    APPROVED: 'Results approved (final)',
+    ARCHIVED: 'Sample archived',
+    DISPOSED: 'Sample disposed'
+};
+const RESULT_STAGE_GROUP_LABELS = { noResults: 'No results yet', inReview: 'Results under review', final: 'Results final', sampleClosed: 'Physical sample closed' };
 
 const DataResults = () => {
     const { user } = useAuth();
@@ -108,6 +124,8 @@ const DataResults = () => {
     const [search, setSearch] = useState('');
     const [profileFilter, setProfileFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
+    const [stageCounts, setStageCounts] = useState({});
+    const stageLabel = stage => stage ? t(`dataResults.stages.${stage}`, RESULT_STAGE_LABELS[stage] || stage) : '';
     const [profiles, setProfiles] = useState([]);
     const [projects, setProjects] = useState([]);
 
@@ -120,7 +138,7 @@ const DataResults = () => {
         labId: true,
         originalId: true,
         project: true,
-        status: true,
+        stage: true,
         replicateNo: true
         // Dynamic results default to true (handled in render)
     });
@@ -161,6 +179,7 @@ const DataResults = () => {
             setData(resultRowsBySample(res.data.data));   // one row per sample
             setColumns(res.data.columns);
             setProfiles(res.data.profiles || []);
+            setStageCounts(res.data.stageCounts || {});
         } catch (e) {
             console.error(e);
         } finally {
@@ -201,6 +220,10 @@ const DataResults = () => {
             return;
         }
         const sampleColumns = payload.sampleColumns || [];
+        // The plain-language status, in the user's language (the Status column keeps the system code).
+        for (const profile of payload.profiles || []) for (const row of profile.rows) {
+            if (row.values['Status description']) row.values['Status description'] = stageLabel(row.values['Status description']);
+        }
         const tableOf = profile => [
             [...sampleColumns, ...profile.columns.map(col => col.label)],
             ...profile.rows.map(row => [...sampleColumns.map(col => row.values[col] ?? ''), ...profile.columns.map(col => row.values[col.key] ?? '')])
@@ -271,6 +294,7 @@ const DataResults = () => {
     };
 
     const renderCellContent = (value, col, row) => {
+        if (col.key === 'stage') return <span title={row.status}>{stageLabel(value)}</span>;
         // Handle DRAFT Object — show value with draft indicator
         if (value && typeof value === 'object' && value.status === 'DRAFT') {
             return (
@@ -452,11 +476,17 @@ const DataResults = () => {
                     data-testid="data-results-status"
                     value={statusFilter}
                     onChange={e => setStatusFilter(e.target.value)}
-                    className="input-base border rounded px-3 py-2 text-sm w-48 bg-white"
-                    aria-label={t('dataResults.statusFilter', 'Sample status')}
+                    className="input-base border rounded px-3 py-2 text-sm w-72 bg-white"
+                    aria-label={t('dataResults.statusFilter', 'Result status')}
                 >
                     <option value="">{t('dataResults.allStatuses', 'All statuses')}</option>
-                    {RESULT_STATUSES.map(value => <option key={value} value={value}>{value}</option>)}
+                    {RESULT_STAGE_GROUPS.map(group => (
+                        <optgroup key={group.key} label={t(`dataResults.stageGroups.${group.key}`, RESULT_STAGE_GROUP_LABELS[group.key])}>
+                            {group.stages.map(stage => (
+                                <option key={stage} value={stage}>{`${stageLabel(stage)} (${stageCounts[stage] ?? 0})`}</option>
+                            ))}
+                        </optgroup>
+                    ))}
                 </select>
 
                 <div className="relative ml-auto">

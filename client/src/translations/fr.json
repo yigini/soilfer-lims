@@ -3593,8 +3593,24 @@
     "profileHelp": "Échantillons avec les mêmes analyses, méthodes et unités. Chaque profil est une feuille dans l'export Excel.",
     "allProfiles": "Tous les profils analytiques",
     "searchSamplePlaceholder": "ID laboratoire ou ID terrain...",
-    "statusFilter": "Statut de l'échantillon",
-    "allStatuses": "Tous les statuts"
+    "statusFilter": "Statut des résultats",
+    "allStatuses": "Tous les statuts",
+    "stages": {
+      "WAITING_TO_START": "Reçu – en attente de démarrage",
+      "IN_PREPARATION": "En préparation (séchage / broyage)",
+      "PROCESSING": "En analyse – pas encore de résultats",
+      "SUBMITTED_PARTIAL": "Résultats partiels – en attente de revue",
+      "SUBMITTED_FULL": "Résultats complets – en attente d'approbation",
+      "APPROVED": "Résultats approuvés (définitifs)",
+      "ARCHIVED": "Échantillon archivé",
+      "DISPOSED": "Échantillon éliminé"
+    },
+    "stageGroups": {
+      "noResults": "Pas encore de résultats",
+      "inReview": "Résultats en revue",
+      "final": "Résultats définitifs",
+      "sampleClosed": "Échantillon physique clôturé"
+    }
   },
   "adminSection": {
     "tabs": {
