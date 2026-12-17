@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useRealtimeData, formatLastUpdated } from '../../hooks/useRealtimeData';
 import InfoTooltip from '../common/InfoTooltip';
+import useLabNames from '../../hooks/useLabNames';
 
 // ─── Live Indicator ───
 const LiveBadge = ({ isLive, isStale, lastUpdated }) => {
@@ -71,6 +72,7 @@ const WarningBanner = ({ warnings }) => {
 };
 
 const ManagerDashboard = ({ user }) => {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const { data, loading, isLive, isStale, lastUpdated, refresh } = useRealtimeData('/api/dashboard/live', {
         interval: 15000,
@@ -105,7 +107,7 @@ const ManagerDashboard = ({ user }) => {
                     <h2 className="text-2xl font-black text-sf-text">
                         Manager Command Centre
                     </h2>
-                    <p className="text-sm text-gray-500 mt-0.5">{user.labId || user.countries?.[0] || 'All Labs'}</p>
+                    <p className="text-sm text-gray-500 mt-0.5">{labName(user.labId) || user.countries?.[0] || 'All Labs'}</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <LiveBadge isLive={isLive} isStale={isStale} lastUpdated={lastUpdated} />

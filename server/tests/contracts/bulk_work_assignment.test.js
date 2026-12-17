@@ -55,11 +55,11 @@ describe('multi-sample work assignment', () => {
         .set('Authorization', 'Bearer ' + token)
         .send({ workItemIds: ids, assignee: tech.username, ...options });
 
-    async function addSample(label, labId, items) {
+    async function addSample(label, labId, items, status = 'ACCEPTED') {
         const sampleId = 'bulk-392-' + label;
         await createSampleFixture(prisma, { data: {
             id: sampleId, originalId: sampleId, labId: sampleId, assignedLab: labId,
-            country: labId === labA ? 'GTM' : 'HND', status: 'ACCEPTED', requiredAnalyses: JSON.stringify(['PH_H2O'])
+            country: labId === labA ? 'GTM' : 'HND', status, requiredAnalyses: JSON.stringify(['PH_H2O'])
         } });
         for (const [id, analysis, status] of items) {
             await createWorkItemFixture(prisma, { data: {
@@ -78,6 +78,7 @@ describe('multi-sample work assignment', () => {
         await addSample('a', labA, [['bulk-dry', 'DRYING', 'NOT_ASSIGNED'], ['bulk-finished', 'SOC', 'COMPLETED']]);
         await addSample('b', labA, [['bulk-ph', 'PH_H2O', 'NOT_ASSIGNED'], ['bulk-control', 'SOC', 'NOT_ASSIGNED']]);
         await addSample('foreign', labB, [['bulk-foreign', 'PH_H2O', 'NOT_ASSIGNED']]);
+        await addSample('expected', labA, [['bulk-expected', 'PH_H2O', 'NOT_ASSIGNED']], 'EXPECTED');
     });
 
     test('refuses a user without ASSIGN_WORK and refuses a mixed-lab request before writes', async () => {
@@ -113,5 +114,13 @@ describe('multi-sample work assignment', () => {
             expect(JSON.parse(row.before).status).toBe('NOT_ASSIGNED');
             expect(JSON.parse(row.after).status).toBe('ASSIGNED');
         }
+    });
+
+    test('refuses to assign work for samples that have not been received yet', async () => {
+        const result = await send(manager, ['bulk-expected']).expect(400);
+        expect(result.body).toMatchObject({ success: false, code: 'SAMPLE_NOT_RECEIVED' });
+        expect(result.body.errors).toEqual([expect.objectContaining({ id: 'bulk-expected', code: 'SAMPLE_NOT_RECEIVED' })]);
+        const row = await prisma.workItem.findUnique({ where: { id: 'bulk-expected' } });
+        expect(row).toMatchObject({ status: 'NOT_ASSIGNED', assignedTo: null });
     });
 });

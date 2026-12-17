@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const lifecycleStage = require('../services/sampleLifecycleStage');
 const cataloguePolicy = require('../services/cataloguePolicy');
 const prisma = require('../prisma');
 const { success, error } = require('../i18n/response');
@@ -209,6 +210,12 @@ exports.searchExpectedSamples = async (req, res) => {
 
         // Use canonical coordinateResolver
         const { resolveCoordinates } = require('../utils/coordinateResolver');
+        // A bag whose Kobo record still needs checking is shown so reception can stop before the box is saved.
+        let koboCheckSet = new Set();
+        if (samples.length) {
+            try { koboCheckSet = new Set(await require('../services/fieldRecordCheckService').sampleIdsNeedingCheck(prisma)); }
+            catch (checkError) { console.warn('[searchExpectedSamples] Kobo check list unavailable:', checkError.message); }
+        }
         const results = samples.map(s => {
             const resolved = resolveCoordinates(s);
             return {
@@ -218,6 +225,7 @@ exports.searchExpectedSamples = async (req, res) => {
                 projectCode: s.projectCode,
                 status: s.status,
                 held: sampleHolds.isHeldSnapshot(s),
+                koboCheck: koboCheckSet.has(s.id),
                 country: s.country,
                 coordinates: resolved.isRecorded ? {
                     lat: resolved.lat,
@@ -332,7 +340,8 @@ exports.getSamples = async (req, res) => {
         const EXPECTED_STATUSES = ['EXPECTED', 'COLLECTED'];
 
         if (qStatus) {
-            where.status = { in: qStatus.split(',').map(s => s.trim()) };
+            // ACCEPTED samples with work started count as "Ongoing" on the samples page.
+            where.AND = [...(where.AND || []), lifecycleStage.statusFilterWhere(qStatus.split(','))];
         } else if (qView === 'daily') {
             where.status = { in: ACTIVE_LAB_STATUSES };
         } else if (qView === 'expected') {
@@ -376,7 +385,7 @@ exports.getSamples = async (req, res) => {
         // For attention sort, we need work item statuses to compute rank
         const needsAttentionSort = safeSort === 'attention';
 
-        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount, koboCheckCount] = await Promise.all([
+        const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount, koboCheckCount, startedAcceptedCount] = await Promise.all([
             prisma.sample.count({ where }),
             // --- Phase 1: Lightweight ranking query (ALL matching rows, minimal fields) ---
             prisma.sample.findMany({
@@ -406,7 +415,8 @@ exports.getSamples = async (req, res) => {
                 _count: true
             }),
             heldIds.length ? prisma.sample.count({ where: heldCountWhere }) : 0,
-            koboCheckIds.length ? prisma.sample.count({ where: koboCheckCountWhere }) : 0
+            koboCheckIds.length ? prisma.sample.count({ where: koboCheckCountWhere }) : 0,
+            prisma.sample.count({ where: { AND: [baseWhere, lifecycleStage.startedAcceptedWhere()] } })
         ]);
 
         // --- 3. BUILD FACETS & VIEW COUNTS ---
@@ -436,6 +446,11 @@ exports.getSamples = async (req, res) => {
                 lifecycle.HISTORY += sc._count;
             }
         });
+
+        // ACCEPTED samples with work started (drying, preparation...) are shown as Ongoing.
+        const movedToOngoing = Math.min(startedAcceptedCount || 0, lifecycle.ACCEPTED);
+        lifecycle.ACCEPTED -= movedToOngoing;
+        lifecycle.ONGOING += movedToOngoing;
 
         // P1: Project/Country/Lab facets for advanced filters
         const projects = {};
@@ -532,6 +547,7 @@ exports.getSamples = async (req, res) => {
             try {
                 metadata = typeof s.metadata === 'string' ? JSON.parse(s.metadata) : s.metadata;
             } catch (e) { }
+            if (!siteId && metadata?.notInKobo?.siteId) siteId = metadata.notInKobo.siteId;
 
             const workItems = s.workItems || [];
             const categorizeWI = (analysis) => {
@@ -581,6 +597,8 @@ exports.getSamples = async (req, res) => {
                 hasInProgressWork, hasAssignedWork, hasReanalysisWork, pendingReview, attentionRank,
                 held,
                 koboCheck,
+                // Registered by a lab manager without a Kobo record: its field data must still be added in Kobo.
+                notInKobo: metadata?.notInKobo?.status === 'OPEN' ? { reason: metadata.notInKobo.reason, registeredBy: metadata.notInKobo.registeredBy } : null,
                 holds: s.holds.map(sampleHolds.presentHold),
                 gatesComplete: s.dryingStatus === 'DONE' && s.preparationStatus === 'DONE',
                 nextAction: held ? 'Reconcile' : koboCheck ? 'Check Kobo record' : s.status === 'EXPECTED' ? 'Receive' :
@@ -1639,6 +1657,7 @@ exports.updateSampleMetadata = async (req, res) => {
 exports.updateSampleProject = async (req, res) => {
     const { id } = req.params;
     const { projectId, projectCode } = req.body;
+    const reason = typeof req.body.reason === 'string' ? req.body.reason.trim().slice(0, 500) : '';
     const user = req.user;
 
     try {
@@ -1679,7 +1698,7 @@ exports.updateSampleProject = async (req, res) => {
             status: sample.status,
             timestamp: now,
             user: user.username,
-            note: `Project changed from ${sample.projectId || sample.projectCode} to ${projectId || projectCode}`
+            note: `Project changed from ${sample.projectCode || sample.projectId || 'none'} to ${targetProject.code}${reason ? `: ${reason}` : ''}`
         });
 
         const field = typeof sample.fieldMetadata === 'string' ? JSON.parse(sample.fieldMetadata) : sample.fieldMetadata || {};
@@ -1694,7 +1713,7 @@ exports.updateSampleProject = async (req, res) => {
                 entity: 'SAMPLE',
                 entityId: id,
                 action: 'PROJECT_CHANGE',
-                details: JSON.stringify({from:sample.projectCode,to:targetProject.code,profilePreservation:preserved.profileCompatibility || null}),
+                details: JSON.stringify({from:sample.projectCode,to:targetProject.code,reason:reason || null,profilePreservation:preserved.profileCompatibility || null}),
                 performedBy: user.username,
                 timestamp: now,
                 sampleId: String(id)

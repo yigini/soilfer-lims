@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useRealtimeData, formatLastUpdated } from '../../hooks/useRealtimeData';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import useLabNames from '../../hooks/useLabNames';
 
 // ─── Live Indicator ───
 const LiveBadge = ({ isLive, isStale, lastUpdated }) => {
@@ -29,6 +30,7 @@ const LiveBadge = ({ isLive, isStale, lastUpdated }) => {
 };
 
 const OversightDashboard = ({ user }) => {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const { data, loading, isLive, isStale, lastUpdated, refresh } = useRealtimeData('/api/dashboard/live', {
         interval: 15000,
@@ -51,7 +53,7 @@ const OversightDashboard = ({ user }) => {
     // Determine scope label
     const scopeLabel = user.role === 'SUPER_ADMIN' ? 'All Labs' :
         user.countries?.length > 0 ? user.countries.join(', ') :
-            user.labId || 'Your Scope';
+            labName(user.labId) || 'Your Scope';
 
     return (
         <div className="space-y-6 pb-12">

@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import NewProjectModal from '../components/projects/NewProjectModal';
 import LegacyBackfillModal from '../components/projects/LegacyBackfillModal';
+import useLabNames from '../hooks/useLabNames';
 
 export const getProjectLabIds = (p) => {
     if (!p) return [];
@@ -24,6 +25,7 @@ export const getProjectLabIds = (p) => {
 };
 
 export default function Projects() {
+    const labName = useLabNames();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { user, hasPermission } = useAuth();
@@ -296,7 +298,7 @@ export default function Projects() {
                                         <p className="text-xs text-sf-muted font-medium">
                                             <span className="font-mono font-bold text-sf-primary">{p.code}</span>
                                             {p.client ? ` · ${p.client}` : ''}
-                                            {p.labId ? ` · ${p.labId}` : ''}
+                                            {p.labId ? ` · ${labName(p.labId)}` : ''}
                                         </p>
                                     </div>
 

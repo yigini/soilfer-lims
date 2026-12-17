@@ -79,14 +79,20 @@ const holdFlag = (sample, t) => {
 const koboCheckFlag = (sample, t) => ({ key: 'kobo_check', badge: true, icon: AlertTriangle, danger: true,
     label: t('samples.attention.koboCheck', 'Kobo record to check'),
     title: t('samples.attention.koboCheckHelp', 'Fix or confirm this Kobo record in Check Kobo records before the bag is received.'),
-    href: `/reception/field-check?project=${encodeURIComponent(sample.projectCode || '')}` });
+    href: `/reception/field-check?project=${encodeURIComponent(sample.projectCode || '')}&sample=${encodeURIComponent(sample.id)}` });
 
 // The only open holds are the ones the Kobo sync raised, and Check Kobo records reports the same problem.
 const isKoboHoldOnly = sample => Boolean(sample.held && sample.koboCheck &&
     (sample.holds || []).filter(hold => !hold.resolvedAt).every(hold => hold.compatMarker === 'KOBO_PROVENANCE'));
 
+// Added to a Kobo project without a Kobo record: the field data must be added in Kobo, then synced.
+const notInKoboFlag = (sample, t) => ({ key: 'not_in_kobo', badge: true, info: true, icon: AlertTriangle,
+    label: t('samples.attention.notInKobo', 'Not in Kobo'),
+    title: `${t('samples.attention.notInKoboHelp', 'Registered without a Kobo record. Add its field data in Kobo, then use "Sync from Kobo" on the sample page.')}\n${sample.notInKobo?.registeredBy || ''}: ${sample.notInKobo?.reason || ''}` });
+
 const computeAttention = (sample, t = (k, d) => d) => {
     const st = sample.status;
+    const notInKobo = sample.notInKobo ? [notInKoboFlag(sample, t)] : [];
     // One problem, one badge: a hold raised by the Kobo sync for a duplicate barcode is the same finding
     // as "Kobo record to check". It is shown once, with the hold in the tooltip, and is released when the
     // record is fixed in Check Kobo records. Any other hold keeps its own badge.
@@ -95,7 +101,7 @@ const computeAttention = (sample, t = (k, d) => d) => {
     if (koboFlag && koboHoldOnly) {
         koboFlag.title = `${koboFlag.title}\n${t('samples.attention.koboHoldHelp', 'Another Kobo submission used the same barcode, so the sample is also held. Fixing the record in Check Kobo records releases the hold.')}`;
     }
-    const held = [...(sample.held && !koboHoldOnly ? [holdFlag(sample, t)] : []), ...(koboFlag ? [koboFlag] : [])];
+    const held = [...(sample.held && !koboHoldOnly ? [holdFlag(sample, t)] : []), ...(koboFlag ? [koboFlag] : []), ...notInKobo];
     if (['EXPECTED', 'ARCHIVED', 'DISPOSED', 'APPROVED', 'SUBMITTED_FULL', 'RECEIVED_REJECTED', 'REJECTED'].includes(st)) return held.length ? held : null;
     const flags = [...held];
     if (st === 'Draft Intake' || st === 'DRAFT')
@@ -395,11 +401,16 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
 
     const handleSort = (field) => { const newOrder = sort === field && order === 'asc' ? 'desc' : 'asc'; onSort(field, newOrder); };
     const SortIcon = ({ field }) => { if (sort !== field) return null; return order === 'asc' ? <ArrowUp size={12} className="inline ml-1" /> : <ArrowDown size={12} className="inline ml-1" />; };
-    const handleRowClick = (e, id) => { if (e.target.closest('button') || e.target.closest('input[type="checkbox"]')) return; navigate(`/samples/${id}`); };
-    const handleRowKeyDown = (e, id) => {
+    // An expected sample whose Kobo record still needs checking cannot be received yet, so its row opens
+    // Check Kobo records on that record instead of the sample workspace.
+    const rowTarget = sample => (sample.status === 'EXPECTED' && sample.koboCheck
+        ? `/reception/field-check?project=${encodeURIComponent(sample.projectCode || '')}&sample=${encodeURIComponent(sample.id)}`
+        : `/samples/${sample.id}`);
+    const handleRowClick = (e, sample) => { if (e.target.closest('button') || e.target.closest('input[type="checkbox"]')) return; navigate(rowTarget(sample)); };
+    const handleRowKeyDown = (e, sample) => {
         if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
-            navigate(`/samples/${id}`);
+            navigate(rowTarget(sample));
         }
     };
 
@@ -445,7 +456,7 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                             const progress = computeProgress(sample);
 
                             return (
-                                <tr key={sample.id} onClick={(e) => handleRowClick(e, sample.id)} onKeyDown={(e) => handleRowKeyDown(e, sample.id)} tabIndex={0} role="link" aria-label={`Sample ${sample.labId || sample.originalId || sample.id}`}
+                                <tr key={sample.id} onClick={(e) => handleRowClick(e, sample)} onKeyDown={(e) => handleRowKeyDown(e, sample)} tabIndex={0} role="link" aria-label={`Sample ${sample.labId || sample.originalId || sample.id}`}
                                     className={`border-b border-sf-divider hover:bg-sf-canvas cursor-pointer transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-inset ${selected.includes(sample.id) ? 'bg-emerald-50/30 dark:bg-emerald-950/20' : ''} ${isDeleting ? 'line-through opacity-40 bg-red-50 dark:bg-red-900/10 scale-95' : ''}`}>
 
                                     {/* Checkbox */}
@@ -519,6 +530,12 @@ const SamplesTable = ({ data, sort, order, onSort, selected = [], onSelect, onSe
                                                             className="inline-flex items-center gap-1 self-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap bg-[var(--sf-danger-bg)] text-[var(--sf-danger)] border border-current/30 hover:underline">
                                                             <FlagIcon size={12} />{flag.label}
                                                         </button>
+                                                    );
+                                                    if (flag.badge && flag.info) return (
+                                                        <span key={flag.key} data-testid="not-in-kobo-badge" title={flag.title}
+                                                            className="inline-flex items-center gap-1 self-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200 border border-current/30">
+                                                            <FlagIcon size={12} />{flag.label}
+                                                        </span>
                                                     );
                                                     if (flag.badge) return (
                                                         <span key={flag.key} data-testid="held-badge" title={flag.title}

@@ -31,6 +31,7 @@ function harness(name, { groups, width = 1200, axios, offline } = {}) {
             window: { innerWidth: width }, navigator: { onLine: true },
             require: mod => {
                 if (mod === 'react') return hooks;
+                if (mod.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
                 if (mod === '@lims/result-value-validation') return require('../../../shared/resultValueValidation');
                 if (mod === 'axios') return axios;
                 if (mod === '@lims/number-parse') return require('../../../shared/numberParse');

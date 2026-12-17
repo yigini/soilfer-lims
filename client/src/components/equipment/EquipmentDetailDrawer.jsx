@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import LogEventModal from './LogEventModal';
 import RegisterAssetModal from './RegisterAssetModal';
+import { LabName } from '../../hooks/useLabNames';
 
 const READINESS_COLORS = {
     READY: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20',
@@ -232,7 +233,7 @@ const OverviewTab = ({ asset }) => (
             <div className="p-4 rounded-xl border dark:border-gray-700 bg-gray-50/50 dark:bg-transparent space-y-3">
                 <div className="flex justify-between items-center text-sm">
                     <span className="text-gray-500">Laboratory</span>
-                    <span className="font-bold font-mono">{asset.labId}</span>
+                    <span className="font-bold"><LabName id={asset.labId} fallback="—" /></span>
                 </div>
                 <div className="flex justify-between items-center text-sm">
                     <span className="text-gray-500">Location Tag</span>

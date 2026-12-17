@@ -40,6 +40,7 @@ async function mount(file, props = {}, { locale = 'en', selected = 'default', as
         const code = esbuild.transformSync(source, { loader: 'jsx', format: 'cjs' }).code, module = { exports: {} };
         vm.runInNewContext(code, { module, exports: module.exports, console, Date, require: name => {
             if (name === 'react') return React;
+            if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id, LabName: ({ id, fallback = null }) => id || fallback };
             if (name === 'axios') return axios;
             if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
             if (name.includes('LanguageContext')) return { useLanguage: () => ({ t, language: locale }) };

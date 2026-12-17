@@ -13,8 +13,10 @@ import AccessReviewModal from '../components/staff/AccessReviewModal';
 import RecoveryLinkModal from '../components/staff/RecoveryLinkModal';
 import SuspendUserModal from '../components/staff/SuspendUserModal';
 import UserDialog from '../components/UserDialog';
+import useLabNames from '../hooks/useLabNames';
 
 const Users = () => {
+    const labName = useLabNames();
     const { user } = useAuth();
     const { t } = useLanguage();
     const { showDialog } = useDialog();
@@ -202,7 +204,7 @@ const Users = () => {
                                         <td className="py-3.5 px-4 text-xs text-sf-muted">
                                             {u.labId ? (
                                                 <div className="flex items-center gap-1 font-medium text-sf-text">
-                                                    <MapPin size={13} className="text-sf-muted" /> {u.labId}
+                                                    <MapPin size={13} className="text-sf-muted" /> {labName(u.labId)}
                                                 </div>
                                             ) : (
                                                 u.countries && u.countries.length > 0 ? (

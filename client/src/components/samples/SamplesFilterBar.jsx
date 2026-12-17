@@ -8,17 +8,17 @@ import {
 
 // Quick filters aligned with backend-supported status filters + lifecycle facets
 const QUICK_FILTERS = [
-    { id: 'expected', label: 'Expected', param: 'status', value: 'EXPECTED', icon: CalendarClock, color: 'text-gray-600', activeColor: 'text-white', activeBg: 'bg-gray-600', facetKey: 'EXPECTED' },
-    { id: 'intake', label: 'Intake Queue', param: 'status', value: 'RECEIVED,COLLECTED', icon: Inbox, color: 'text-indigo-600', activeColor: 'text-white', activeBg: 'bg-indigo-600', facetKey: 'RECEIVED' },
-    { id: 'accepted', label: 'Accepted', param: 'status', value: 'ACCEPTED', icon: CheckCircle2, color: 'text-emerald-600', activeColor: 'text-white', activeBg: 'bg-emerald-600', facetKey: 'ACCEPTED' },
-    { id: 'processing', label: 'In Progress', param: 'status', value: 'PROCESSING,SUBMITTED_PARTIAL', icon: Clock, color: 'text-amber-600', activeColor: 'text-white', activeBg: 'bg-amber-600', facetKey: 'ONGOING' },
-    { id: 'completed', label: 'Completed', param: 'status', value: 'SUBMITTED_FULL,APPROVED', icon: PackageCheck, color: 'text-blue-600', activeColor: 'text-white', activeBg: 'bg-blue-600', facetKey: 'COMPLETED' },
-    { id: 'archived', label: 'Archived', param: 'status', value: 'ARCHIVED,DISPOSED', icon: Archive, color: 'text-purple-600', activeColor: 'text-white', activeBg: 'bg-purple-600', facetKey: 'HISTORY' },
+    { id: 'expected', label: 'Expected', labelKey: 'samplesSection.filterBar.expected', param: 'status', value: 'EXPECTED', icon: CalendarClock, color: 'text-gray-600', activeColor: 'text-white', activeBg: 'bg-gray-600', facetKey: 'EXPECTED' },
+    { id: 'intake', label: 'Intake Queue', labelKey: 'samplesSection.filterBar.intake', param: 'status', value: 'RECEIVED,COLLECTED', icon: Inbox, color: 'text-indigo-600', activeColor: 'text-white', activeBg: 'bg-indigo-600', facetKey: 'RECEIVED' },
+    { id: 'accepted', label: 'Accepted', labelKey: 'samplesSection.filterBar.accepted', param: 'status', value: 'ACCEPTED', icon: CheckCircle2, color: 'text-emerald-600', activeColor: 'text-white', activeBg: 'bg-emerald-600', facetKey: 'ACCEPTED' },
+    { id: 'processing', label: 'In Progress', labelKey: 'samplesSection.filterBar.inProgress', param: 'status', value: 'PROCESSING,SUBMITTED_PARTIAL', icon: Clock, color: 'text-amber-600', activeColor: 'text-white', activeBg: 'bg-amber-600', facetKey: 'ONGOING' },
+    { id: 'completed', label: 'Completed', labelKey: 'samplesSection.filterBar.completed', param: 'status', value: 'SUBMITTED_FULL,APPROVED', icon: PackageCheck, color: 'text-blue-600', activeColor: 'text-white', activeBg: 'bg-blue-600', facetKey: 'COMPLETED' },
+    { id: 'archived', label: 'Archived', labelKey: 'samplesSection.filterBar.archived', param: 'status', value: 'ARCHIVED,DISPOSED', icon: Archive, color: 'text-purple-600', activeColor: 'text-white', activeBg: 'bg-purple-600', facetKey: 'HISTORY' },
     // #574: samples with an open hold (for example duplicate Kobo IDs), counted in the current list.
     { id: 'held', label: 'Held / ID conflicts', labelKey: 'samplesSection.filterBar.held', param: 'held', value: 'true', icon: ShieldAlert, color: 'text-amber-600', activeColor: 'text-white', activeBg: 'bg-amber-600', facetKey: 'HELD', alwaysCount: true },
     // Expected samples whose Kobo record still needs checking (Check Kobo records), counted in the current list.
     { id: 'koboCheck', label: 'Kobo record to check', labelKey: 'samplesSection.filterBar.koboCheck', param: 'koboCheck', value: 'true', icon: AlertTriangle, color: 'text-red-600', activeColor: 'text-white', activeBg: 'bg-red-600', facetKey: 'KOBO_CHECK', alwaysCount: true },
-    { id: 'rejected', label: 'Rejected', param: 'status', value: 'RECEIVED_REJECTED', icon: AlertTriangle, color: 'text-rose-600', activeColor: 'text-white', activeBg: 'bg-rose-600', facetKey: 'REJECTED' },
+    { id: 'rejected', label: 'Rejected', labelKey: 'samplesSection.filterBar.rejected', param: 'status', value: 'RECEIVED_REJECTED', icon: AlertTriangle, color: 'text-rose-600', activeColor: 'text-white', activeBg: 'bg-rose-600', facetKey: 'REJECTED' },
 ];
 
 const SamplesFilterBar = ({
@@ -222,7 +222,7 @@ const SamplesFilterBar = ({
                                         onReset();
                                     }}
                                     className="shrink-0 ml-0.5 p-1.5 text-sf-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200"
-                                    title={t('samplesSection.filterBar.clearAll', 'Clear all filters')}
+                                    title={t('samplesSection.filterBar.clearAllFilters', 'Clear all filters')}
                                 >
                                     <X size={14} />
                                 </button>
@@ -239,7 +239,7 @@ const SamplesFilterBar = ({
                         className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-sf-text hover:bg-sf-canvas rounded-lg transition-colors whitespace-nowrap"
                     >
                         <SlidersHorizontal size={16} />
-                        <span>{t('samplesSection.filterBar.filters', 'Filters')}</span>
+                        <span>{t('samplesSection.filterBar.filtersButton', 'Filters')}</span>
                     </button>
 
                     {/* Top Pagination */}

@@ -30,8 +30,8 @@ function parse(raw) {
 // blockReception: a bag whose Kobo record still needs checking cannot be received (#580 step 3).
 // photoBlocksReception (#585): a missing bag photo is a warning about the evidence, not an ID error.
 // It only counts as "needs checking" (and so can block reception) when the project says so.
-const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false, bagPhotoQuestion: null, correctionsNeedApproval: false });
-const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true, photoBlocksReception: false, bagPhotoQuestion: null, correctionsNeedApproval: false });
+const EMPTY_RULES = Object.freeze({ suffixes: {}, requireSitePrefix: false, pattern: null, requireBagPhoto: false, blockReception: false, photoBlocksReception: false, bagPhotoQuestion: null, correctionsNeedApproval: false, notInKoboNeedsManager: false });
+const SOILFER_RULES = Object.freeze({ suffixes: { D1: '-T', D2: '-S' }, requireSitePrefix: true, pattern: null, requireBagPhoto: true, blockReception: true, photoBlocksReception: false, bagPhotoQuestion: null, correctionsNeedApproval: false, notInKoboNeedsManager: false });
 
 /** Validate and normalise saved rules. Returns null when value is null (= use template defaults). */
 function normalizeFieldIdRules(value) {
@@ -73,7 +73,10 @@ function normalizeFieldIdRules(value) {
         blockReception: Boolean(value.blockReception),
         photoBlocksReception: Boolean(value.photoBlocksReception),
         bagPhotoQuestion,
-        correctionsNeedApproval: Boolean(value.correctionsNeedApproval)
+        correctionsNeedApproval: Boolean(value.correctionsNeedApproval),
+        // Samples not in Kobo: reception registers them with a warning and a reason, unless the project
+        // says a lab manager must.
+        notInKoboNeedsManager: Boolean(value.notInKoboNeedsManager)
     };
 }
 

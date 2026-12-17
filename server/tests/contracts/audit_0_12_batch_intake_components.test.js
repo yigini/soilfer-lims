@@ -74,9 +74,18 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
         await settle(); tree = h.render(props);
         const picker = elements(tree, node => node.props?.id === 'batch-receiving-lab')[0];
         expect(elements(picker, node => node.type === 'option').map(node => node.props.value)).toEqual(['', 'active']);
-        expect(button(tree, 'batchReception.submit').props.disabled).toBe(true);
-        picker.props.onChange({ target: { value: 'active' } });
+        // Without a lab the button stays clickable: it marks the lab in red and says what is missing, and nothing is sent.
+        expect(button(tree, 'batchReception.submit').props['aria-disabled']).toBe(true);
+        await button(tree, 'batchReception.submit').props.onClick();
+        tree = h.render(props);
+        expect(elements(tree, node => node.props?.id === 'batch-receiving-lab')[0].props['aria-invalid']).toBe(true);
+        expect(elements(tree, node => node.props?.['data-testid'] === 'box-missing-fields')).toHaveLength(1);
+        expect(h.axios.post).not.toHaveBeenCalledWith('/api/reception/consignments', expect.anything());
+        elements(tree, node => node.props?.id === 'batch-receiving-lab')[0].props.onChange({ target: { value: 'active' } });
         tree = h.render(props); await settle();
+        expect(elements(tree, node => node.props?.id === 'batch-receiving-lab')[0].props['aria-invalid']).toBe(false);
+        // Render again once the box's sample-ID check (already received / not in Kobo) has answered.
+        tree = h.render(props);
         expect(h.axios.post).toHaveBeenCalledWith('/api/reception/mass-check', expect.objectContaining({ assignedLab: 'active' }));
         h.axios.post.mockRejectedValueOnce({ response: { data: { message: 'Choose an active lab.', error: 'GENERIC' } }, message: '403' });
         jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -237,4 +246,44 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
         expect(rows['GHA-2-T'].depthTopCm).toBeUndefined();   // recorded Kobo depth stays on the sample; nothing overrides it
         for (const row of payload.samples) for (const key of ['held', 'depthLayer', 'depthSource']) expect(row).not.toHaveProperty(key);
     });
+    test('a bag whose Kobo record needs checking blocks the box until it is taken out', async () => {
+        const projects = [{ id: 'p1', code: 'KOBOTEST' }];
+        const h = harness('BatchIntake'), props = { user: { role: 'SAMPLE_RECEPTION', labId: 'lab' }, availableProjects: projects, initialProjectCode: 'KOBOTEST' };
+        let tree = h.render(props);
+        elements(tree, node => node.props?.['data-testid'] === 'open-awaiting-picker')[0].props.onClick(); tree = h.render(props);
+        elements(tree, node => node.type === h.children.AwaitingArrivalPicker)[0].props.onAdd([
+            { id: 's1', originalId: 'GHA-1-T', depthLayer: 'D1', held: false, koboCheck: false },
+            { id: 's2', originalId: 'GHA-2-T', depthLayer: 'D1', held: false, koboCheck: true }
+        ]);
+        h.render(props); await settle(); tree = h.render(props);
+        expect(text(elements(tree, node => node.props?.['data-testid'] === 'box-kobo-check')[0])).toContain('GHA-2-T');
+        expect(elements(tree, node => node.props?.['data-testid'] === 'box-row-kobo-check')).toHaveLength(1);
+
+        h.alert.mockClear();
+        await button(tree, 'batchReception.submit').props.onClick();
+        expect(h.alert).toHaveBeenCalledWith(expect.stringContaining('batchReception.koboCheckBlock'));
+        expect(h.axios.post.mock.calls.some(([url]) => url === '/api/reception/consignments')).toBe(false);
+
+        elements(tree, node => node.props?.['data-testid'] === 'remove-kobo-check-rows')[0].props.onClick();
+        h.render(props); await settle(); tree = h.render(props);
+        expect(elements(tree, node => node.props?.['data-testid'] === 'box-kobo-check')).toHaveLength(0);
+        h.axios.post.mockResolvedValueOnce({ data: { success: false } });
+        await button(tree, 'batchReception.submit').props.onClick();
+        const payload = h.axios.post.mock.calls.find(([url]) => url === '/api/reception/consignments')[1];
+        expect(payload.samples.map(row => row.originalId)).toEqual(['GHA-1-T']);
+        expect(payload.samples[0]).not.toHaveProperty('koboCheck');
+    });
+    test("the box takes the project's analysis bundle as its default, and keeps a bundle picked by hand", async () => {
+        const groups = [{ id: 'BASIC', name: 'Basic', analyses: ['PH_H2O'] }, { id: 'SOILFER4', name: 'Soilfer4', analyses: ['PH_H2O', 'SOC'] }];
+        const projects = [{ id: 'p1', code: 'KOBOTEST', defaultAnalysisBundle: 'SOILFER4' }];
+        const h = harness('BatchIntake'), props = { user: { role: 'SAMPLE_RECEPTION', labId: 'lab' }, availableProjects: projects, analysisGroups: groups, initialProjectCode: 'KOBOTEST' };
+        let tree = h.render(props); await settle(); tree = h.render(props); await settle(); tree = h.render(props);
+        const bundleSelect = () => elements(tree, node => node.type === 'select' && node.props?.value !== undefined && groups.some(group => group.id === node.props.value)
+            && elements(node, child => child.type === 'option' && child.props?.value === 'SOILFER4').length)[0];
+        expect(bundleSelect().props.value).toBe('SOILFER4');
+        bundleSelect().props.onChange({ target: { value: 'BASIC' } });
+        tree = h.render(props); await settle(); tree = h.render(props);
+        expect(bundleSelect().props.value).toBe('BASIC');
+    });
 });
+

@@ -54,11 +54,11 @@ export default function ProjectActionsModal({
         let saved = null;
         try { saved = JSON.parse(value?.policyConfig || '{}').sample?.fieldIds || null; } catch { saved = null; }
         return { custom: Boolean(saved), d1: saved?.suffixes?.D1 || '', d2: saved?.suffixes?.D2 || '', requireSitePrefix: Boolean(saved?.requireSitePrefix),
-            requireBagPhoto: Boolean(saved?.requireBagPhoto), blockReception: Boolean(saved?.blockReception), photoBlocksReception: Boolean(saved?.photoBlocksReception), pattern: saved?.pattern || '', bagPhotoQuestion: saved?.bagPhotoQuestion || '', correctionsNeedApproval: Boolean(saved?.correctionsNeedApproval) };
+            requireBagPhoto: Boolean(saved?.requireBagPhoto), blockReception: Boolean(saved?.blockReception), photoBlocksReception: Boolean(saved?.photoBlocksReception), pattern: saved?.pattern || '', bagPhotoQuestion: saved?.bagPhotoQuestion || '', correctionsNeedApproval: Boolean(saved?.correctionsNeedApproval), notInKoboNeedsManager: Boolean(saved?.notInKoboNeedsManager) };
     };
     const [editFieldIds, setEditFieldIds] = useState(() => fieldIdSetting(project));
     const fieldIdPayload = value => value.custom ? { suffixes: { D1: value.d1.trim(), D2: value.d2.trim() }, requireSitePrefix: value.requireSitePrefix,
-        requireBagPhoto: value.requireBagPhoto, blockReception: value.blockReception, photoBlocksReception: value.photoBlocksReception, pattern: value.pattern.trim() || null, bagPhotoQuestion: value.bagPhotoQuestion.trim() || null, correctionsNeedApproval: value.correctionsNeedApproval } : null;
+        requireBagPhoto: value.requireBagPhoto, blockReception: value.blockReception, photoBlocksReception: value.photoBlocksReception, pattern: value.pattern.trim() || null, bagPhotoQuestion: value.bagPhotoQuestion.trim() || null, correctionsNeedApproval: value.correctionsNeedApproval, notInKoboNeedsManager: value.notInKoboNeedsManager } : null;
     // #478: the language this client's certificates are written in ('' = the lab's language).
     const reportLanguageSetting = value => { try { return JSON.parse(value?.policyConfig || '{}').report?.language || ''; } catch { return ''; } };
     const [editReportLanguage, setEditReportLanguage] = useState(() => reportLanguageSetting(project));
@@ -934,6 +934,11 @@ export default function ProjectActionsModal({
                                         <input type="checkbox" checked={editFieldIds.correctionsNeedApproval} data-testid="field-ids-approval"
                                             onChange={e => setEditFieldIds(prev => ({ ...prev, correctionsNeedApproval: e.target.checked }))}/>
                                         {t('projects.fieldIds.correctionsNeedApproval', 'Kobo corrections need a lab manager (otherwise reception fixes them, with a reason and an audit entry)')}
+                                    </label>
+                                    <label className="flex items-center gap-2">
+                                        <input type="checkbox" checked={editFieldIds.notInKoboNeedsManager} data-testid="field-ids-not-in-kobo-manager"
+                                            onChange={e => setEditFieldIds(prev => ({ ...prev, notInKoboNeedsManager: e.target.checked }))}/>
+                                        {t('projects.fieldIds.notInKoboNeedsManager', 'Samples not in Kobo need a lab manager (otherwise reception adds them, after a warning and with a reason)')}
                                     </label>
                                     <label className="block">
                                         {t('projects.fieldIds.bagPhotoQuestion', 'Kobo question with the bag photo (optional; empty = recognised by its name)')}

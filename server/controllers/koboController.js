@@ -1708,6 +1708,14 @@ exports.syncSample = async (req, res) => {
                 }
             }
 
+            // A sample registered "not in Kobo" now has its field data: close the flag, with an audit entry.
+            const closedNotInKobo = require('../services/notInKoboService').resolvedAfterKoboSync(mergedMeta, req.user);
+            if (closedNotInKobo) {
+                Object.assign(mergedMeta, closedNotInKobo);
+                await tx.auditLog.create({ data: { id: crypto.randomUUID(), entity: 'SAMPLE', entityId: sample.id,
+                    action: 'SAMPLE_NOT_IN_KOBO_RESOLVED', details: `Field data synced from Kobo form ${config.formId}; "Not in Kobo" closed for ${sample.originalId}`,
+                    performedBy: req.user?.username || 'SYSTEM', timestamp: new Date() } });
+            }
             await tx.sample.update({
                 where: { id: sampleId },
                 data: {
@@ -1877,6 +1885,39 @@ exports.getFieldCheckSummary = async (req, res) => {
     } catch (error) {
         console.error('[KOBO] Field check summary error:', error.message);
         res.status(500).json({ error: 'FIELD_CHECK_FAILED', message: 'Field check failed' });
+    }
+};
+
+/**
+ * POST /api/kobo/not-in-kobo/check-ids { projectCode, sampleIds: [...] }
+ * Before reception adds samples not in Kobo to a Kobo project (project session or delivery box): is
+ * each ID free in the LIMS and in the project's Kobo records, and does it follow the project's ID
+ * rules? Also says whether this user may add them. The intake checks everything again.
+ */
+exports.checkNotInKoboIds = async (req, res) => {
+    try {
+        const notInKobo = require('../services/notInKoboService');
+        const projectCode = String(req.body?.projectCode || '').trim();
+        // No project (walk-in box): only the "already received" check applies.
+        const project = projectCode ? await prisma.project.findFirst({ where: { OR: [{ code: projectCode }, { id: projectCode }] }, include: { projectLabs: true } }) : null;
+        if (projectCode && (!project || !projectPolicyService.canReadProject(req.user, project, { memberLabIds: project.projectLabs.map(l => l.labId) }))) {
+            return res.status(404).json({ error: 'PROJECT_NOT_FOUND', message: 'Project not found.' });
+        }
+        const sampleIds = Array.isArray(req.body?.sampleIds) ? req.body.sampleIds.map(id => String(id ?? '')) : [];
+        if (!sampleIds.length || sampleIds.length > 500) return res.status(422).json({ error: 'NOT_IN_KOBO_IDS_INVALID', message: 'Send 1 to 500 sample IDs.' });
+        const isKoboProject = project ? await notInKobo.isKoboProject(prisma, project) : false;
+        const results = isKoboProject ? await notInKobo.checkSampleIds(prisma, { project, sampleIds }) : [];
+        res.json({
+            projectCode: project?.code || null, isKoboProject,
+            canRegister: notInKobo.canRegister(req.user, project), needsManager: notInKobo.needsManager(project),
+            alreadyReceived: await notInKobo.alreadyReceived(prisma, { project, sampleIds }),
+            results: results.map(({ id, problems, expectedSampleId }) => expectedSampleId
+                ? { sampleId: id, expected: true, expectedSampleId, available: false, problems: [] }
+                : { sampleId: id, available: problems.length === 0, problems })
+        });
+    } catch (error) {
+        console.error('[KOBO] Not-in-Kobo ID check error:', error.message);
+        res.status(500).json({ error: 'NOT_IN_KOBO_CHECK_FAILED', message: 'The ID check failed.' });
     }
 };
 

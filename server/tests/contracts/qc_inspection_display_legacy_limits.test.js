@@ -65,6 +65,7 @@ function loadBatchInspectionModalModule() {
         exports: moduleObj.exports,
         require: (mod) => {
             if (mod === 'react') return React;
+            if (mod.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
             if (mod === 'lucide-react') return mockLucide;
             if (mod.includes('LanguageContext')) return mockLanguage;
             if (mod.includes('AuthContext')) return mockAuth;

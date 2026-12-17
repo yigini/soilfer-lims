@@ -1204,6 +1204,10 @@
     "registration": 1
   },
   {
+    "key": "POST /api/kobo/not-in-kobo/check-ids",
+    "registration": 1
+  },
+  {
     "key": "POST /api/kobo/sync-all",
     "registration": 1
   },

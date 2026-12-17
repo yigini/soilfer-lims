@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -68,6 +68,9 @@ const Samples = () => {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [selection, setSelection] = useState(() => new Map());
     const selected = [...selection.keys()];
+    // Sample ID and project of each selected row, to open a box reception for samples still expected.
+    const selectedRows = useRef(new Map());
+    const navigate = useNavigate();
     const selectedDeletableIds = selected.filter(id => deletableSampleStatuses.includes(selection.get(id)));
     const [assignmentSelection, setAssignmentSelection] = useState(null);
     const [options, setOptions] = useState({
@@ -359,12 +362,34 @@ const Samples = () => {
     const handleSelect = (id, checked) => {
         setSelection(previous => {
             const next = new Map(previous);
-            if (checked) next.set(id, data.find(sample => sample.id === id)?.status);
-            else next.delete(id);
+            const row = data.find(sample => sample.id === id);
+            if (checked) { next.set(id, row?.status); if (row) selectedRows.current.set(id, row); }
+            else { next.delete(id); selectedRows.current.delete(id); }
             return next;
         });
     };
-    const handleSelectAll = (checked) => setSelection(new Map(checked ? data.map(sample => [sample.id, sample.status]) : []));
+    const handleSelectAll = (checked) => {
+        selectedRows.current = new Map(checked ? data.map(sample => [sample.id, sample]) : []);
+        setSelection(new Map(checked ? data.map(sample => [sample.id, sample.status]) : []));
+    };
+    // Expected samples have not arrived: they are received (as a box), not given to technicians.
+    const isExpectedView = view === 'expected';
+    // A sample with a Kobo record to check, or on hold, can't be received until that is resolved.
+    const blockedForReceipt = selected.map(id => selectedRows.current.get(id)).filter(row => row && (row.koboCheck || row.held));
+    const handleReceiveSelected = () => {
+        const rows = selected.map(id => selectedRows.current.get(id)).filter(Boolean);
+        if (rows.some(row => row.koboCheck || row.held)) return;
+        const projects = [...new Set(rows.map(row => row.projectCode).filter(Boolean))];
+        if (!rows.length) return;
+        // Always the batch window, also for one sample (a box of one bag): one way to receive expected samples.
+        if (projects.length !== 1 || rows.some(row => !row.projectCode)) {
+            showDialog({ title: t('samples.receiveExpected.oneProjectTitle', 'One project per box'),
+                message: t('samples.receiveExpected.oneProject', 'A box is received for one project. Select expected samples of a single project.'), type: 'info' });
+            return;
+        }
+        const params = new URLSearchParams({ mode: 'CONSIGNMENT', project: projects[0], expected: rows.map(row => row.originalId).join(',') });
+        navigate(`/reception?${params.toString()}`);
+    };
 
     // --- Delete Flow ---
 
@@ -541,7 +566,30 @@ const Samples = () => {
                 views={facets.views}
             />
 
-            {hasPermission('ASSIGN_WORK') && (
+            {isExpectedView && hasPermission('RECEIVE_SAMPLE') && (
+                <div className="mb-3 flex flex-wrap items-center gap-3" data-testid="expected-receive-bar">
+                    <button type="button" disabled={!selected.length || loading || blockedForReceipt.length > 0} data-testid="receive-expected-selected"
+                        className="rounded bg-sf-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={handleReceiveSelected}>
+                        {t('samples.receiveExpected.button', { count: selected.length }, `Receive ${selected.length} samples awaiting arrival`)}
+                    </button>
+                    {blockedForReceipt.length > 0 ? (
+                        <div role="alert" data-testid="receive-expected-blocked" className="flex flex-wrap items-center gap-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+                            <AlertTriangle size={14} />
+                            <span>{t('samples.receiveExpected.blocked', { count: blockedForReceipt.length, ids: blockedForReceipt.map(row => row.originalId).join(', ') },
+                                `Can't be received yet (Kobo record to check or on hold): ${blockedForReceipt.map(row => row.originalId).join(', ')}`)}</span>
+                            <button type="button" className="font-bold underline" onClick={() => navigate('/reception/field-check')}>
+                                {t('batchReception.openKoboCheck', 'Open Check Kobo records')}</button>
+                            <button type="button" data-testid="unselect-blocked" className="font-bold underline" onClick={() => {
+                                for (const row of blockedForReceipt) handleSelect(row.id, false);
+                            }}>{t('samples.receiveExpected.unselectBlocked', 'Unselect them')}</button>
+                        </div>
+                    ) : (
+                        <span className="text-xs text-sf-muted">{t('samples.receiveExpected.help', 'Opens a box reception with these samples. Work is assigned once the samples are received.')}</span>
+                    )}
+                </div>
+            )}
+            {!isExpectedView && hasPermission('ASSIGN_WORK') && (
                 <div className="mb-3 flex flex-wrap items-center gap-3">
                     <button type="button" disabled={!selected.length || loading}
                         className="rounded bg-sf-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"

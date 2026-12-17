@@ -32,6 +32,7 @@ function harness(page, { offline, axios = {}, search = '', user = { role: 'SAMPL
         window: { addEventListener() {}, removeEventListener() {} }, document: {}, localStorage: { getItem: () => null, removeItem() {} },
         require: name => {
             if (name === 'react') return hooks;
+            if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
             if (name === 'axios') return axios;
             if (name === 'react-router-dom') return { useNavigate: () => navigate, useLocation: () => ({ search }) };
             if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });

@@ -4,6 +4,7 @@ import { Upload, Smartphone, Database, CheckCircle2, AlertTriangle, ArrowRight, 
 import { useLanguage } from '../../context/LanguageContext';
 import KoboProfileMappingEditor from './KoboProfileMappingEditor';
 import KoboConnectionSettings from './KoboConnectionSettings';
+import useLabNames from '../../hooks/useLabNames';
 
 export default function DataConnectionsTab({
     project,
@@ -13,6 +14,7 @@ export default function DataConnectionsTab({
     capabilities = {},
     userRole = ''
 }) {
+    const labName = useLabNames();
     const { t } = useLanguage();
     // F12 FIX: Enforce exact server-provided capability without role-based override
     const canImport = Boolean(capabilities.canImport);
@@ -58,7 +60,7 @@ export default function DataConnectionsTab({
                         'Some sample IDs already belong to another project or lab. Check whether this Kobo form was copied or barcodes were reused. Use new barcodes for new samples.'));
                     for (const owner of owners) {
                         if (!owner.projectCode || !owner.labId) continue;
-                        const values = { count: owner.count, project: owner.projectCode, lab: owner.labId };
+                        const values = { count: owner.count, project: owner.projectCode, lab: labName(owner.labId) };
                         parts.push(owner.examples?.length
                             ? t('projects.connections.syncCollisionOwnerExamples', { ...values, examples: owner.examples.join(', ') },
                                 '{count, plural, one {# sample ID is} other {# sample IDs are}} in project {project}, lab {lab} (for example {examples}).')
@@ -188,7 +190,7 @@ export default function DataConnectionsTab({
                         </div>
                         <div className="flex justify-between py-2 border-b border-sf-divider">
                             <span className="text-sf-muted">{t('projects.connections.destinationLab', 'Destination lab')}</span>
-                            <strong className="font-semibold text-sf-text">{destinationLab || '—'}</strong>
+                            <strong className="font-semibold text-sf-text">{labName(destinationLab) || '—'}</strong>
                         </div>
                         <div className="flex justify-between py-2 border-b border-sf-divider">
                             <span className="text-sf-muted">{t('projects.connections.koboForm', 'Form / asset ID')}</span>
@@ -204,7 +206,7 @@ export default function DataConnectionsTab({
                             <div className="space-y-1">
                                 {koboConfig.configs.map(c => (
                                     <div key={c.configId || c.labId} className="flex justify-between text-sf-muted">
-                                        <span className="font-mono text-sf-text">{c.labId}</span>
+                                        <span className="text-sf-text">{labName(c.labId)}</span>
                                         <span className="font-mono">{c.formId ? `${c.formId.substring(0, 8)}…` : '—'}</span>
                                         <span className={c.isActive ? 'text-emerald-600' : 'text-amber-600'}>{c.status}</span>
                                     </div>

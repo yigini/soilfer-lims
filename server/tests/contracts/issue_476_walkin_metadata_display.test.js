@@ -78,6 +78,7 @@ function loadFieldMetadataCard() {
     const icons = makeIcons();
     const exported = loadModule('components/sample/FieldMetadataCard.jsx', name => {
         if (name === 'react') return hooks;
+        if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
         if (name === 'lucide-react') return icons;
         if (name.includes('useKoboMediaUrls')) return () => (...urls) => urls.find(Boolean) || '';
         if (name.includes('utils/sampleDepth')) return loadModule('utils/sampleDepth.js');
@@ -99,6 +100,7 @@ function loadSampleDetail(search = '?tab=request') {
     const icons = makeIcons();
     const exported = loadModule('pages/SampleDetail.jsx', name => {
         if (name === 'react') return hooks;
+        if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
         if (name === 'lucide-react') return icons;
         if (name === 'axios') return { get: jest.fn(), post: jest.fn() };
         if (name === 'react-router-dom') {
@@ -136,6 +138,7 @@ function hostStorageMovementModal(translate) {
     const icons = makeIcons();
     const exported = loadModule('components/sample/StorageMovementModal.jsx', name => {
         if (name === 'react') return hooks;
+        if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
         if (name === 'axios') return { get: jest.fn().mockResolvedValue({ data: [] }), post: jest.fn().mockResolvedValue({ data: {} }) };
         if (name === 'lucide-react') return icons;
         if (name.includes('LanguageContext')) return { useLanguage: () => ({ t: translate }) };
