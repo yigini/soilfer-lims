@@ -3592,7 +3592,9 @@
     "profileFilter": "Perfil analítico",
     "profileHelp": "Amostras com as mesmas análises, métodos e unidades. Cada perfil é uma folha na exportação para Excel.",
     "allProfiles": "Todos os perfis analíticos",
-    "searchSamplePlaceholder": "ID de laboratório ou ID de campo..."
+    "searchSamplePlaceholder": "ID de laboratório ou ID de campo...",
+    "statusFilter": "Estado da amostra",
+    "allStatuses": "Todos os estados"
   },
   "adminSection": {
     "tabs": {

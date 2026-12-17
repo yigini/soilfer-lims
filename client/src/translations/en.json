@@ -3592,7 +3592,9 @@
     "profileFilter": "Analysis profile",
     "profileHelp": "Samples with the same analyses, methods and units. Each profile is one sheet in the Excel export.",
     "allProfiles": "All analysis profiles",
-    "searchSamplePlaceholder": "Lab ID or field sample ID..."
+    "searchSamplePlaceholder": "Lab ID or field sample ID...",
+    "statusFilter": "Sample status",
+    "allStatuses": "All statuses"
   },
   "adminSection": {
     "tabs": {

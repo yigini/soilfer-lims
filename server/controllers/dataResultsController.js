@@ -11,11 +11,14 @@ const parseJson = value => { try { return typeof value === 'string' ? JSON.parse
 
 exports.getAnalyticalResults = async (req, res) => {
     try {
-        const { project, country, startDate, endDate, analysisType } = req.query;
+        const { project, country, startDate, endDate, analysisType, status } = req.query;
         if (!hasPermission(req.user, 'VIEW_ANALYTICAL_RESULTS')) {
             return res.status(403).json({ error: 'Access denied: Analytical results are outside your permissions.', code: 'PERMISSION_DENIED', data: [], columns: [] });
         }
         const filters = { status: { notIn: ['EXPECTED', 'RECEIVED', 'DRAFT', 'RECEIVED_REJECTED'] } };
+        // Status filter of the page (comma-separated), also applied to the CSV / Excel downloads.
+        const statuses = String(status || '').split(',').map(value => value.trim().toUpperCase()).filter(Boolean);
+        if (statuses.length) filters.status.in = statuses;
         if (project) filters.projectCode = { in: project.toUpperCase().split(',') };
         if (country) filters.countryName = country;
         if (startDate || endDate) {
@@ -128,7 +131,7 @@ exports.getAnalyticalResults = async (req, res) => {
             return { key: code, label: `${name}${definition?.units ? ` (${definition.units})` : ''}`,
                 shortLabel: name, unit: definition?.units || null, isResult: true };
         }));
-        res.json({ profiles: profiles.map(({ id, name, sampleCount }) => ({ id, name, sampleCount })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
+        res.json({ profiles: profiles.map(({ id, name, sampleCount, columns }) => ({ id, name, sampleCount, analysisCodes: columns.map(column => column.analysisCode) })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
             { key: 'labId', label: 'Lab ID', frozen: true }, { key: 'originalId', label: 'Original ID' },
             { key: 'project', label: 'Project' }, { key: 'country', label: 'Country' }, { key: 'status', label: 'Status' },
             { key: 'latitude', label: 'Latitude' }, { key: 'longitude', label: 'Longitude' },

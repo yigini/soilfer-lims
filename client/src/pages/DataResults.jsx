@@ -9,6 +9,10 @@ import { useLanguage } from '../context/LanguageContext';
 import * as XLSX from 'xlsx';
 import SpectraViewer from '../components/SpectraViewer';
 import InfoTooltip from '../components/common/InfoTooltip';
+import { resultRowsBySample } from '../utils/resultRowsBySample';
+
+// Sample states that can have analytical results (the server leaves out Expected, Received and Draft).
+const RESULT_STATUSES = ['ACCEPTED', 'PROCESSING', 'SUBMITTED_PARTIAL', 'SUBMITTED_FULL', 'APPROVED', 'ARCHIVED', 'DISPOSED'];
 
 const DataResults = () => {
     const { user } = useAuth();
@@ -103,6 +107,7 @@ const DataResults = () => {
     const [analysisType, setAnalysisType] = useState('ALL'); // 'ALL', 'SPECTRAL', 'WET_CHEM'
     const [search, setSearch] = useState('');
     const [profileFilter, setProfileFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
     const [profiles, setProfiles] = useState([]);
     const [projects, setProjects] = useState([]);
 
@@ -123,7 +128,7 @@ const DataResults = () => {
 
     useEffect(() => {
         fetchData();
-    }, [projectFilter, countryFilter, analysisType]);
+    }, [projectFilter, countryFilter, analysisType, statusFilter]);
 
     // Real-time: subscribe to WORKITEM_CHANGED + SPECTRAL_UPDATE for instant refresh
     const refetchTimerRef = useRef(null);
@@ -150,9 +155,10 @@ const DataResults = () => {
             if (projectFilter) params.project = projectFilter;
             if (countryFilter) params.country = countryFilter;
             if (analysisType !== 'ALL') params.analysisType = analysisType;
+            if (statusFilter) params.status = statusFilter;
 
             const res = await axios.get('/api/data-results', { params });
-            setData(res.data.data);
+            setData(resultRowsBySample(res.data.data));   // one row per sample
             setColumns(res.data.columns);
             setProfiles(res.data.profiles || []);
         } catch (e) {
@@ -180,6 +186,7 @@ const DataResults = () => {
         if (countryFilter) params.country = countryFilter;
         if (analysisType !== 'ALL') params.analysisType = analysisType;
         if (profileFilter) params.profile = profileFilter;
+        if (statusFilter) params.status = statusFilter;
         if (search) params.search = search;
         let payload;
         try {
@@ -246,15 +253,20 @@ const DataResults = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
-    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, itemsPerPage]);
+    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, statusFilter, itemsPerPage]);
 
     const handlePageChange = (newPage) => {
         if (newPage >= 1 && newPage <= totalPages) setCurrentPage(newPage);
     };
 
-    // Helper: Is column visible?
+    // Analysis columns: those of the chosen profile, otherwise those with a value or a pending
+    // analysis in at least one row shown (a project's table does not list every analysis in the LIMS).
+    const profileCodes = profileFilter ? new Set(profiles.find(profile => profile.id === profileFilter)?.analysisCodes || []) : null;
     const isColVisible = (key, isResult) => {
-        if (isResult) return true; // Always show result columns if they exist in the set
+        if (isResult) {
+            if (profileCodes && profileCodes.size) return profileCodes.has(key);
+            return filteredData.some(row => row[key] !== undefined && row[key] !== null && row[key] !== '');
+        }
         return visibleColumns[key] !== false; // Default true if undefined
     };
 
@@ -434,6 +446,17 @@ const DataResults = () => {
                     {profiles.map(profile => (
                         <option key={profile.id} value={profile.id}>{`${profile.name} (${profile.sampleCount})`}</option>
                     ))}
+                </select>
+
+                <select
+                    data-testid="data-results-status"
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                    className="input-base border rounded px-3 py-2 text-sm w-48 bg-white"
+                    aria-label={t('dataResults.statusFilter', 'Sample status')}
+                >
+                    <option value="">{t('dataResults.allStatuses', 'All statuses')}</option>
+                    {RESULT_STATUSES.map(value => <option key={value} value={value}>{value}</option>)}
                 </select>
 
                 <div className="relative ml-auto">

@@ -3592,7 +3592,9 @@
     "profileFilter": "Profil analytique",
     "profileHelp": "Échantillons avec les mêmes analyses, méthodes et unités. Chaque profil est une feuille dans l'export Excel.",
     "allProfiles": "Tous les profils analytiques",
-    "searchSamplePlaceholder": "ID laboratoire ou ID terrain..."
+    "searchSamplePlaceholder": "ID laboratoire ou ID terrain...",
+    "statusFilter": "Statut de l'échantillon",
+    "allStatuses": "Tous les statuts"
   },
   "adminSection": {
     "tabs": {
