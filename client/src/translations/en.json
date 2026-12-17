@@ -3610,6 +3610,19 @@
       "inReview": "Results under review",
       "final": "Results final",
       "sampleClosed": "Physical sample closed"
+    },
+    "columnLabels": {
+      "labId": "Lab ID",
+      "originalId": "Original ID",
+      "project": "Project",
+      "country": "Country",
+      "stage": "Status",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "depth": "Depth",
+      "depthCm": "Depth (cm)",
+      "collectionDate": "Collected",
+      "receptionDate": "Received"
     }
   },
   "adminSection": {

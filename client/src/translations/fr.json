@@ -3610,6 +3610,19 @@
       "inReview": "Résultats en revue",
       "final": "Résultats définitifs",
       "sampleClosed": "Échantillon physique clôturé"
+    },
+    "columnLabels": {
+      "labId": "ID laboratoire",
+      "originalId": "ID d'origine",
+      "project": "Projet",
+      "country": "Pays",
+      "stage": "Statut",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "depth": "Profondeur",
+      "depthCm": "Profondeur (cm)",
+      "collectionDate": "Prélevé",
+      "receptionDate": "Reçu"
     }
   },
   "adminSection": {

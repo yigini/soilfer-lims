@@ -3610,6 +3610,19 @@
       "inReview": "Resultados en revisión",
       "final": "Resultados definitivos",
       "sampleClosed": "Muestra física cerrada"
+    },
+    "columnLabels": {
+      "labId": "ID de laboratorio",
+      "originalId": "ID original",
+      "project": "Proyecto",
+      "country": "País",
+      "stage": "Estado",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "depth": "Profundidad",
+      "depthCm": "Profundidad (cm)",
+      "collectionDate": "Recolectada",
+      "receptionDate": "Recibida"
     }
   },
   "adminSection": {

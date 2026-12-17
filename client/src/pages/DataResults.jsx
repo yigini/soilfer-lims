@@ -125,6 +125,8 @@ const DataResults = () => {
     const [profileFilter, setProfileFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
     const [stageCounts, setStageCounts] = useState({});
+    // Sample columns come from the server in English; analysis columns keep their analysis names.
+    const columnLabel = col => col.isResult ? col.label : t(`dataResults.columnLabels.${col.key}`, col.label);
     const stageLabel = stage => stage ? t(`dataResults.stages.${stage}`, RESULT_STAGE_LABELS[stage] || stage) : '';
     const [profiles, setProfiles] = useState([]);
     const [projects, setProjects] = useState([]);
@@ -294,7 +296,6 @@ const DataResults = () => {
     };
 
     const renderCellContent = (value, col, row) => {
-        if (col.key === 'stage') return <span title={row.status}>{stageLabel(value)}</span>;
         // Handle DRAFT Object — show value with draft indicator
         if (value && typeof value === 'object' && value.status === 'DRAFT') {
             return (
@@ -408,7 +409,7 @@ const DataResults = () => {
                                             onChange={() => toggleColumn(col.key)}
                                             className="rounded text-emerald-600 focus:ring-emerald-500"
                                         />
-                                        {col.label}
+                                        {columnLabel(col)}
                                     </label>
                                 ))}
                             </div>
@@ -508,7 +509,7 @@ const DataResults = () => {
                                 <tr>
                                     {columns.filter(c => !['country', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).map((col) => (
                                         <th key={col.key} className={`px-4 py-3 font-semibold text-sf-muted uppercase tracking-wider border-b dark:border-gray-600 whitespace-nowrap ${col.frozen ? 'sticky left-0 z-20 bg-gray-100 dark:bg-gray-750 border-r shadow-sm' : ''} ${col.isResult ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-900/10' : ''}`} style={col.frozen ? { left: 0 } : {}}>
-                                            {col.label}
+                                            {columnLabel(col)}
                                         </th>
                                     ))}
                                 </tr>
@@ -532,7 +533,9 @@ const DataResults = () => {
                                                             <Link to={`/samples/${row.sampleId || row.id}`} className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline font-medium">
                                                                 {row[col.key]}
                                                             </Link>
-                                                        ) : (row[col.key] || '-')
+                                                        ) : col.key === 'stage'
+                                                            ? <span title={row.status}>{stageLabel(row.stage) || '-'}</span>
+                                                            : (row[col.key] || '-')
                                                     )}
                                                 </td>
                                             ))}

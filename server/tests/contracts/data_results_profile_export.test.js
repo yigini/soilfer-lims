@@ -116,6 +116,13 @@ describe('Data Results page', () => {
         expect(stage.resultStageWhere(['IN_PREPARATION', 'APPROVED']).OR).toEqual([stage.startedAcceptedWhere(), { status: { in: ['APPROVED'] } }]);
         expect(require('../../services/resultProfileExport').SAMPLE_COLUMNS).toEqual(expect.arrayContaining(['Status', 'Status description']));
         expect(page).toContain('<optgroup');
+        // The Status cells and the sample column headers are written in the user's language.
+        expect(page).toContain("? <span title={row.status}>{stageLabel(row.stage) || '-'}</span>");
+        expect(page).toContain('{columnLabel(col)}');
+        for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
+            for (const key of ['labId', 'originalId', 'project', 'stage', 'latitude', 'longitude', 'depth', 'depthCm', 'collectionDate'])
+                expect(typeof read(locale).dataResults.columnLabels[key]).toBe('string');
+        }
         expect(page).toContain('stageCounts[stage] ?? 0');
         for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
             const labels = read(locale).dataResults;
