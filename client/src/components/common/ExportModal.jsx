@@ -126,7 +126,7 @@ const ExportModal = ({ isOpen, onClose, currentFilters, searchQuery }) => {
                                         </div>
                                     </div>
                                     <div className="text-[11px] text-sf-muted pl-[52px]">
-                                        Based on active filters: {searchQuery ? `"${searchQuery}"` : 'No search text'}, {Object.keys(currentFilters || {}).length} active filters.
+                                        Based on active filters: {searchQuery ? `"${searchQuery}"` : 'No search text'}, {Object.keys(currentFilters || {}).filter(key => key !== 'view').length} active filters.
                                     </div>
                                 </div>
                             </div>
