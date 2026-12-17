@@ -2291,7 +2291,8 @@
       "syncFailed": "A sincronização falhou",
       "toggledOn": "A ligação está agora ativa.",
       "toggledOff": "A ligação está agora desativada.",
-      "toggleFailed": "A alteração falhou"
+      "toggleFailed": "A alteração falhou",
+      "syncNotInKoboLinked": "{count, plural, one {# amostra recebida como «Não está no Kobo» já tem o seu registo do Kobo} other {# amostras recebidas como «Não está no Kobo» já têm o seu registo do Kobo}}: dados de campo adicionados e alerta fechado."
     },
     "activity": {
       "title": "Project activity & audit history",

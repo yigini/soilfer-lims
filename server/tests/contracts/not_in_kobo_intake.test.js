@@ -162,6 +162,49 @@ describe('adding samples not in Kobo to a Kobo project', () => {
         await prisma.project.update({ where: { id: project.id }, data: { policyConfig: rules() } });
     });
 
+    test('a regular Kobo sync that finds the record closes "Not in Kobo" and adds the field data', async () => {
+        // site(3)-T was received as "Not in Kobo" above; the field team now submits its record.
+        const before = await stored(site(3) + '-T');
+        koboService.fetchSubmissions.mockResolvedValueOnce([{ _id: 7, _uuid: 'u-7', _submission_time: '2026-12-16T09:00:00', _attachments: [] }]);
+        koboService.transformSubmission.mockReturnValueOnce([{ original_id: site(3) + '-T', depth: 'D1', site_id: site(3), lat: 9.5, lng: -1.5, collected_at: '2026-12-15', kobo_submission_id: 7 }]);
+        const current = await prisma.koboConfig.findUnique({ where: { id: config.id } });
+        const result = await koboController._syncLabSubmissions(current, 'TEST_SYNC');
+        expect(result.notInKoboLinked).toBe(1);
+        expect(result.newSamples).toBe(0);
+        expect(result.lastSubmissionId).toBe('7');   // no longer a collision that stops the cursor
+        const after = await stored(site(3) + '-T');
+        expect(after.status).toBe(before.status);
+        const meta = JSON.parse(after.metadata);
+        expect(meta.notInKobo).toMatchObject({ status: 'RESOLVED', resolvedVia: 'KOBO_SYNC', koboSubmissionId: '7', reason: 'Kobo form lost on the tablet' });
+        expect(meta).toMatchObject({ kobo_id: 7, kobo_uuid: 'u-7', site_id: site(3), lat: 9.5 });
+        expect(after.latitude).toBe(9.5);
+        expect(await prisma.auditLog.count({ where: { action: 'SAMPLE_NOT_IN_KOBO_RESOLVED', entityId: after.id } })).toBe(1);
+
+        // A second sync of the same record changes nothing more.
+        koboService.fetchSubmissions.mockResolvedValueOnce([{ _id: 7, _uuid: 'u-7', _submission_time: '2026-12-16T09:00:00', _attachments: [] }]);
+        koboService.transformSubmission.mockReturnValueOnce([{ original_id: site(3) + '-T', depth: 'D1', site_id: site(3), lat: 9.5, lng: -1.5, collected_at: '2026-12-15', kobo_submission_id: 7 }]);
+        const again = await koboController._syncLabSubmissions(await prisma.koboConfig.findUnique({ where: { id: config.id } }), 'TEST_SYNC');
+        expect(again.notInKoboLinked).toBeUndefined();
+        expect(await prisma.auditLog.count({ where: { action: 'SAMPLE_NOT_IN_KOBO_RESOLVED', entityId: after.id } })).toBe(1);
+    });
+
+    test('the IDs of a box are looked up in a few queries, not one per ID', async () => {
+        const notInKoboService = require('../../services/notInKoboService');
+        const ids = [`  ${(site(3) + '-t').toLowerCase()} `, ...Array.from({ length: 449 }, (_, i) => `${site(100 + i)}-T`)];
+        const spy = jest.spyOn(prisma, '$queryRawUnsafe');
+        try {
+            const found = await notInKoboService.samplesByIds(prisma, ids);
+            expect(spy).toHaveBeenCalledTimes(2);   // 450 IDs, 400 per query
+            expect(found.get((site(3) + '-T').toUpperCase()).map(r => r.originalId)).toEqual([site(3) + '-T']);
+            spy.mockClear();
+            const received = await notInKoboService.alreadyReceived(prisma, { project, sampleIds: ids });
+            expect(spy).toHaveBeenCalledTimes(2);
+            expect(received.map(r => r.sampleId)).toEqual([(site(3) + '-t').toLowerCase()]);
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
     test('a lab that does not work on the project cannot add samples not in Kobo to it', async () => {
         const otherLab = await prisma.lab.create({ data: { id: 'LABB-' + SUFFIX, code: 'B' + SUFFIX.slice(-4), name: 'Other lab ' + SUFFIX, country: 'Ghana', isActive: true } });
         const outsider = (id, role) => prisma.user.create({ data: { id, username: id, email: id + '@x.test', password: 'h',

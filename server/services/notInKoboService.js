@@ -40,8 +40,32 @@ function canRegister(actor, project) {
     return !needsManager(project) || hasPermission(actor, 'APPROVE_RESULTS');
 }
 
+/**
+ * Samples whose ID or originalId equals one of the given IDs (case and spaces ignored), read in a few
+ * queries instead of one per ID: Map(normalised ID -> up to 3 rows).
+ */
+const LOOKUP_CHUNK = 400;   // two lists per query stay under SQLite's 999 bound parameters
+async function samplesByIds(prisma, sampleIds) {
+    const keys = [...new Set(sampleIds.map(norm).filter(Boolean))];
+    const found = new Map(keys.map(key => [key, []]));
+    for (let i = 0; i < keys.length; i += LOOKUP_CHUNK) {
+        const chunk = keys.slice(i, i + LOOKUP_CHUNK);
+        const marks = chunk.map(() => '?').join(',');
+        const rows = await prisma.$queryRawUnsafe(
+            `SELECT "id", "originalId", "projectCode", "status" FROM "Sample" WHERE UPPER(TRIM("originalId")) IN (${marks}) OR UPPER(TRIM("id")) IN (${marks})`,
+            ...chunk, ...chunk);
+        for (const row of rows) {
+            for (const key of new Set([norm(row.originalId), norm(row.id)])) {
+                const list = found.get(key);
+                if (list && list.length < 3 && !list.some(r => r.id === row.id)) list.push(row);
+            }
+        }
+    }
+    return found;
+}
+
 /** Every reason the ID can't be used. An empty list means the ID is free. */
-async function checkSampleId(prisma, { project, sampleId, siteId = null, depth = null, allowSampleId = null, koboRows = null }) {
+async function checkSampleId(prisma, { project, sampleId, siteId = null, depth = null, allowSampleId = null, koboRows = null, lookup = null }) {
     const id = String(sampleId ?? '').trim();
     const problems = [];
     const add = (code, message, extra = {}) => problems.push({ code, message, ...extra });
@@ -52,8 +76,7 @@ async function checkSampleId(prisma, { project, sampleId, siteId = null, depth =
     if (depth && !DEPTHS.includes(depth)) add('DEPTH_INVALID', 'Depth must be D1 (topsoil) or D2 (subsoil).');
 
     // 1. Any sample in the LIMS, any project and status, ignoring case and spaces.
-    const clash = await prisma.$queryRawUnsafe(
-        'SELECT "id", "originalId", "projectCode", "status" FROM "Sample" WHERE UPPER(TRIM("originalId")) = ? OR UPPER(TRIM("id")) = ? LIMIT 3', norm(id), norm(id));
+    const clash = (lookup || await samplesByIds(prisma, [id])).get(norm(id)) || [];
     for (const row of clash) {
         if (allowSampleId && row.id === allowSampleId) continue;
         // Details only for a sample of the same project: other projects may belong to other labs.
@@ -94,11 +117,12 @@ async function checkSampleId(prisma, { project, sampleId, siteId = null, depth =
 }
 
 /** Check many IDs at once (a delivery box): the project's Kobo records are read once. */
-async function checkSampleIds(prisma, { project, sampleIds }) {
+async function checkSampleIds(prisma, { project, sampleIds, lookup = null }) {
     const koboRows = project?.code ? (await require('./fieldRecordCheckService').checkProject(prisma, { projectCode: project.code, project })).rows : [];
+    lookup = lookup || await samplesByIds(prisma, sampleIds.map(id => String(id ?? '').trim()));
     const results = [];
     for (const sampleId of sampleIds) {
-        const result = await checkSampleId(prisma, { project, sampleId, koboRows });
+        const result = await checkSampleId(prisma, { project, sampleId, koboRows, lookup });
         // A bag the project already expects (from Kobo) is not a conflict: it is received normally.
         const expected = result.problems.length && result.problems.every(p => p.expected) ? result.problems[0].sampleId : null;
         results.push(expected ? { ...result, problems: [], expectedSampleId: expected } : result);
@@ -111,13 +135,13 @@ async function checkSampleIds(prisma, { project, sampleIds }) {
  * any status except EXPECTED, which is a bag the project is still waiting for).
  * Details only for samples of the box's own project: other projects may belong to other labs.
  */
-async function alreadyReceived(prisma, { project = null, sampleIds }) {
+async function alreadyReceived(prisma, { project = null, sampleIds, lookup = null }) {
     const found = [];
-    for (const sampleId of sampleIds) {
-        const id = String(sampleId ?? '').trim();
+    const ids = sampleIds.map(sampleId => String(sampleId ?? '').trim());
+    const byId = lookup || await samplesByIds(prisma, ids);
+    for (const id of ids) {
         if (!id) continue;
-        const rows = await prisma.$queryRawUnsafe(
-            'SELECT "id", "originalId", "projectCode", "status" FROM "Sample" WHERE UPPER(TRIM("originalId")) = ? OR UPPER(TRIM("id")) = ? LIMIT 3', norm(id), norm(id));
+        const rows = byId.get(norm(id)) || [];
         const row = rows.find(r => r.status !== 'EXPECTED');
         if (!row) continue;
         const here = project?.code && row.projectCode === project.code;
@@ -169,4 +193,43 @@ function resolvedAfterKoboSync(meta, actor) {
 
 const isOpen = meta => parse(meta)?.notInKobo?.status === 'OPEN';
 
-module.exports = { NotInKoboError, isKoboProject, canRegister, needsManager, checkSampleId, checkSampleIds, alreadyReceived, prepareRegistration, resolvedAfterKoboSync, isOpen };
+const MANUAL_SOURCES = ['MANUAL', 'MANUAL_EDIT', 'CLERICAL_AMENDMENT', 'INTAKE', 'DRAFT'];
+
+/**
+ * A regular Kobo sync found the record of a sample received as "Not in Kobo" (same ID, same project):
+ * store the record's field data on the sample and close the flag, with an audit entry. Values a person
+ * entered by hand are kept. Returns false when the sample is no longer open (nothing changed).
+ */
+async function linkFromKoboSync(tx, { sampleId, projectCode, koboMeta, actor = 'system:kobo-sync' }) {
+    const sample = await tx.sample.findUnique({ where: { id: sampleId } });
+    if (!sample || sample.projectCode !== projectCode) return false;
+    const meta = parse(sample.metadata);
+    if (meta?.notInKobo?.status !== 'OPEN') return false;
+    const now = new Date().toISOString();
+    const fresh = Object.fromEntries(Object.entries(koboMeta).filter(([, value]) => value !== undefined));
+    const merged = { ...meta, ...fresh };
+    merged.notInKobo = { ...meta.notInKobo, status: 'RESOLVED', resolvedBy: actor, resolvedAt: now, resolvedVia: 'KOBO_SYNC', koboSubmissionId: String(koboMeta.kobo_id) };
+    const fieldMeta = parse(sample.fieldMetadata);
+    const set = (key, value) => {
+        if (value === undefined || value === null) return;
+        const previous = fieldMeta[key];
+        if (previous && (MANUAL_SOURCES.includes(previous.source) || previous.isManualOverride || previous.manuallyOverridden)) return;
+        fieldMeta[key] = { value, source: 'KOBO', lastUpdatedAt: now, lastUpdatedBy: 'SYNC' };
+    };
+    set('site_id', koboMeta.site_id); set('depth', koboMeta.depth); set('latitude', koboMeta.lat); set('longitude', koboMeta.lng);
+    set('collectionDate', koboMeta.collected_at); set('kobo_submission_id', koboMeta.kobo_id); set('surveyor', koboMeta.surveyor);
+    set('province', koboMeta.province); set('attachments', koboMeta.attachments);
+    const data = { metadata: JSON.stringify(merged), fieldMetadata: JSON.stringify(fieldMeta) };
+    if (sample.latitude == null && koboMeta.lat != null) data.latitude = Number(koboMeta.lat);
+    if (sample.longitude == null && koboMeta.lng != null) data.longitude = Number(koboMeta.lng);
+    const changed = await tx.sample.updateMany({ where: { id: sample.id, updatedAt: sample.updatedAt }, data });
+    if (changed.count !== 1) throw new Error('SAMPLE_CHANGED_DURING_SYNC');
+    await tx.auditLog.create({ data: {
+        id: require('node:crypto').randomUUID(), entity: 'SAMPLE', entityId: sample.id, sampleId: sample.id,
+        action: 'SAMPLE_NOT_IN_KOBO_RESOLVED', performedBy: actor, timestamp: new Date(), labId: sample.assignedLab || null,
+        details: `Kobo record ${koboMeta.kobo_id} (form ${koboMeta.sourceFormId}) found by the regular sync; "Not in Kobo" closed for ${sample.originalId}`
+    } });
+    return true;
+}
+
+module.exports = { NotInKoboError, isKoboProject, canRegister, needsManager, checkSampleId, checkSampleIds, alreadyReceived, prepareRegistration, resolvedAfterKoboSync, isOpen, linkFromKoboSync, samplesByIds };

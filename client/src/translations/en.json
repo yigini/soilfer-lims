@@ -2291,7 +2291,8 @@
       "syncFailed": "Sync failed",
       "toggledOn": "Connection status updated to Active.",
       "toggledOff": "Connection status updated to Disabled.",
-      "toggleFailed": "Toggle failed"
+      "toggleFailed": "Toggle failed",
+      "syncNotInKoboLinked": "{count, plural, one {# sample received as \"Not in Kobo\" now has its Kobo record} other {# samples received as \"Not in Kobo\" now have their Kobo records}}: field data added and the flag closed."
     },
     "activity": {
       "title": "Project activity & audit history",
