@@ -161,4 +161,19 @@ describe('adding samples not in Kobo to a Kobo project', () => {
         expect((await box([notInKobo(site(5) + '-T')], manager)).status).toBe(201);
         await prisma.project.update({ where: { id: project.id }, data: { policyConfig: rules() } });
     });
+
+    test('a lab that does not work on the project cannot add samples not in Kobo to it', async () => {
+        const otherLab = await prisma.lab.create({ data: { id: 'LABB-' + SUFFIX, code: 'B' + SUFFIX.slice(-4), name: 'Other lab ' + SUFFIX, country: 'Ghana', isActive: true } });
+        const outsider = (id, role) => prisma.user.create({ data: { id, username: id, email: id + '@x.test', password: 'h',
+            role, labId: otherLab.id, isActive: true, mustChangePassword: false, tokenVersion: 1 } });
+        for (const user of [await outsider('recB-' + SUFFIX, 'SAMPLE_RECEPTION'), await outsider('mgrB-' + SUFFIX, 'LAB_MANAGER')]) {
+            const id = `${site(6)}-${user.role === 'LAB_MANAGER' ? 'S' : 'T'}`;
+            expect((await checkIds([id], user)).status).toBe(404);
+            const refused = await box([notInKobo(id)], user);
+            expect(refused.status).toBeGreaterThanOrEqual(400);
+            expect(JSON.stringify(refused.body)).toContain('NOT_IN_KOBO_PROJECT_FORBIDDEN');
+            expect(await stored(id)).toBeNull();
+            expect(await prisma.sample.count({ where: { projectCode: project.code, assignedLab: otherLab.id } })).toBe(0);
+        }
+    });
 });

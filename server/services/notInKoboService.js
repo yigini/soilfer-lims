@@ -135,6 +135,9 @@ async function alreadyReceived(prisma, { project = null, sampleIds }) {
  */
 async function prepareRegistration(prisma, { body, user, project, existingSample = null }) {
     if (!project) throw new NotInKoboError(422, 'NOT_IN_KOBO_PROJECT_REQUIRED', 'Open the project reception session to register a sample not in Kobo.');
+    // Same rule as the ID check (POST /api/kobo/not-in-kobo/check-ids): only a lab that works on the project may add to it.
+    const memberLabIds = (await prisma.projectLab.findMany({ where: { projectCode: project.code }, select: { labId: true } })).map(row => row.labId);
+    if (!require('./projectPolicyService').canReadProject(user, project, { memberLabIds })) throw new NotInKoboError(403, 'NOT_IN_KOBO_PROJECT_FORBIDDEN', `Your laboratory does not work on project ${project.code}.`);
     if (!await isKoboProject(prisma, project)) throw new NotInKoboError(422, 'NOT_IN_KOBO_NOT_KOBO_PROJECT', `Project ${project.code} doesn't use Kobo: register the sample normally.`);
     if (!canRegister(user, project)) throw new NotInKoboError(403, 'NOT_IN_KOBO_MANAGER_ONLY', `In project ${project.code}, only a lab manager can add a sample not in Kobo.`);
     const reason = String(body.notInKoboReason ?? '').trim();
