@@ -9,6 +9,26 @@ import { useLanguage } from '../context/LanguageContext';
 import * as XLSX from 'xlsx';
 import SpectraViewer from '../components/SpectraViewer';
 import InfoTooltip from '../components/common/InfoTooltip';
+import { resultRowsBySample } from '../utils/resultRowsBySample';
+
+// Where a sample's results stand (server: sampleLifecycleStage.resultStage), grouped for the status filter.
+const RESULT_STAGE_GROUPS = [
+    { key: 'noResults', stages: ['WAITING_TO_START', 'IN_PREPARATION', 'PROCESSING'] },
+    { key: 'inReview', stages: ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'] },
+    { key: 'final', stages: ['APPROVED'] },
+    { key: 'sampleClosed', stages: ['ARCHIVED', 'DISPOSED'] }
+];
+const RESULT_STAGE_LABELS = {
+    WAITING_TO_START: 'Received – waiting to start',
+    IN_PREPARATION: 'In preparation (drying / grinding)',
+    PROCESSING: 'In analysis – no results yet',
+    SUBMITTED_PARTIAL: 'Some results submitted – awaiting review',
+    SUBMITTED_FULL: 'All results submitted – awaiting approval',
+    APPROVED: 'Results approved (final)',
+    ARCHIVED: 'Sample archived',
+    DISPOSED: 'Sample disposed'
+};
+const RESULT_STAGE_GROUP_LABELS = { noResults: 'No results yet', inReview: 'Results under review', final: 'Results final', sampleClosed: 'Physical sample closed' };
 
 const DataResults = () => {
     const { user } = useAuth();
@@ -103,6 +123,11 @@ const DataResults = () => {
     const [analysisType, setAnalysisType] = useState('ALL'); // 'ALL', 'SPECTRAL', 'WET_CHEM'
     const [search, setSearch] = useState('');
     const [profileFilter, setProfileFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
+    const [stageCounts, setStageCounts] = useState({});
+    // Sample columns come from the server in English; analysis columns keep their analysis names.
+    const columnLabel = col => col.isResult ? col.label : t(`dataResults.columnLabels.${col.key}`, col.label);
+    const stageLabel = stage => stage ? t(`dataResults.stages.${stage}`, RESULT_STAGE_LABELS[stage] || stage) : '';
     const [profiles, setProfiles] = useState([]);
     const [projects, setProjects] = useState([]);
 
@@ -115,7 +140,7 @@ const DataResults = () => {
         labId: true,
         originalId: true,
         project: true,
-        status: true,
+        stage: true,
         replicateNo: true
         // Dynamic results default to true (handled in render)
     });
@@ -123,7 +148,7 @@ const DataResults = () => {
 
     useEffect(() => {
         fetchData();
-    }, [projectFilter, countryFilter, analysisType]);
+    }, [projectFilter, countryFilter, analysisType, statusFilter]);
 
     // Real-time: subscribe to WORKITEM_CHANGED + SPECTRAL_UPDATE for instant refresh
     const refetchTimerRef = useRef(null);
@@ -150,11 +175,13 @@ const DataResults = () => {
             if (projectFilter) params.project = projectFilter;
             if (countryFilter) params.country = countryFilter;
             if (analysisType !== 'ALL') params.analysisType = analysisType;
+            if (statusFilter) params.status = statusFilter;
 
             const res = await axios.get('/api/data-results', { params });
-            setData(res.data.data);
+            setData(resultRowsBySample(res.data.data));   // one row per sample
             setColumns(res.data.columns);
             setProfiles(res.data.profiles || []);
+            setStageCounts(res.data.stageCounts || {});
         } catch (e) {
             console.error(e);
         } finally {
@@ -180,6 +207,7 @@ const DataResults = () => {
         if (countryFilter) params.country = countryFilter;
         if (analysisType !== 'ALL') params.analysisType = analysisType;
         if (profileFilter) params.profile = profileFilter;
+        if (statusFilter) params.status = statusFilter;
         if (search) params.search = search;
         let payload;
         try {
@@ -194,6 +222,10 @@ const DataResults = () => {
             return;
         }
         const sampleColumns = payload.sampleColumns || [];
+        // The plain-language status, in the user's language (the Status column keeps the system code).
+        for (const profile of payload.profiles || []) for (const row of profile.rows) {
+            if (row.values['Status description']) row.values['Status description'] = stageLabel(row.values['Status description']);
+        }
         const tableOf = profile => [
             [...sampleColumns, ...profile.columns.map(col => col.label)],
             ...profile.rows.map(row => [...sampleColumns.map(col => row.values[col] ?? ''), ...profile.columns.map(col => row.values[col.key] ?? '')])
@@ -246,15 +278,20 @@ const DataResults = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
-    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, itemsPerPage]);
+    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, statusFilter, itemsPerPage]);
 
     const handlePageChange = (newPage) => {
         if (newPage >= 1 && newPage <= totalPages) setCurrentPage(newPage);
     };
 
-    // Helper: Is column visible?
+    // Analysis columns: those of the chosen profile, otherwise those with a value or a pending
+    // analysis in at least one row shown (a project's table does not list every analysis in the LIMS).
+    const profileCodes = profileFilter ? new Set(profiles.find(profile => profile.id === profileFilter)?.analysisCodes || []) : null;
     const isColVisible = (key, isResult) => {
-        if (isResult) return true; // Always show result columns if they exist in the set
+        if (isResult) {
+            if (profileCodes && profileCodes.size) return profileCodes.has(key);
+            return filteredData.some(row => row[key] !== undefined && row[key] !== null && row[key] !== '');
+        }
         return visibleColumns[key] !== false; // Default true if undefined
     };
 
@@ -372,7 +409,7 @@ const DataResults = () => {
                                             onChange={() => toggleColumn(col.key)}
                                             className="rounded text-emerald-600 focus:ring-emerald-500"
                                         />
-                                        {col.label}
+                                        {columnLabel(col)}
                                     </label>
                                 ))}
                             </div>
@@ -436,6 +473,23 @@ const DataResults = () => {
                     ))}
                 </select>
 
+                <select
+                    data-testid="data-results-status"
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                    className="input-base border rounded px-3 py-2 text-sm w-72 bg-white"
+                    aria-label={t('dataResults.statusFilter', 'Result status')}
+                >
+                    <option value="">{t('dataResults.allStatuses', 'All statuses')}</option>
+                    {RESULT_STAGE_GROUPS.map(group => (
+                        <optgroup key={group.key} label={t(`dataResults.stageGroups.${group.key}`, RESULT_STAGE_GROUP_LABELS[group.key])}>
+                            {group.stages.map(stage => (
+                                <option key={stage} value={stage}>{`${stageLabel(stage)} (${stageCounts[stage] ?? 0})`}</option>
+                            ))}
+                        </optgroup>
+                    ))}
+                </select>
+
                 <div className="relative ml-auto">
                     <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
                     <input type="text" data-testid="data-results-search"
@@ -455,7 +509,7 @@ const DataResults = () => {
                                 <tr>
                                     {columns.filter(c => !['country', 'receptionDate'].includes(c.key)).filter(c => isColVisible(c.key, c.isResult)).map((col) => (
                                         <th key={col.key} className={`px-4 py-3 font-semibold text-sf-muted uppercase tracking-wider border-b dark:border-gray-600 whitespace-nowrap ${col.frozen ? 'sticky left-0 z-20 bg-gray-100 dark:bg-gray-750 border-r shadow-sm' : ''} ${col.isResult ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-900/10' : ''}`} style={col.frozen ? { left: 0 } : {}}>
-                                            {col.label}
+                                            {columnLabel(col)}
                                         </th>
                                     ))}
                                 </tr>
@@ -479,7 +533,9 @@ const DataResults = () => {
                                                             <Link to={`/samples/${row.sampleId || row.id}`} className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline font-medium">
                                                                 {row[col.key]}
                                                             </Link>
-                                                        ) : (row[col.key] || '-')
+                                                        ) : col.key === 'stage'
+                                                            ? <span title={row.status}>{stageLabel(row.stage) || '-'}</span>
+                                                            : (row[col.key] || '-')
                                                     )}
                                                 </td>
                                             ))}

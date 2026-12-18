@@ -33,4 +33,30 @@ function statusFilterWhere(statuses) {
     return byStatus;
 }
 
-module.exports = { STARTED_WORK_ITEM_STATES, startedAcceptedWhere, statusFilterWhere };
+/**
+ * Result status shown in Data Results: where the sample's results stand. ACCEPTED is split
+ * in two, as on the samples page: waiting to start, or in preparation (work started).
+ * Archived and disposed say what happened to the physical sample; this can happen before
+ * the results are approved.
+ */
+const RESULT_STAGES = ['WAITING_TO_START', 'IN_PREPARATION', 'PROCESSING', 'SUBMITTED_PARTIAL', 'SUBMITTED_FULL', 'APPROVED', 'ARCHIVED', 'DISPOSED'];
+
+function resultStage(sample) {
+    if (sample?.status !== 'ACCEPTED') return sample?.status || null;
+    const started = (sample.workItems || []).some(item => STARTED_WORK_ITEM_STATES.includes(item.status));
+    return started ? 'IN_PREPARATION' : 'WAITING_TO_START';
+}
+
+/** Prisma condition for chosen result statuses (unknown values are ignored); null when none is valid. */
+function resultStageWhere(stages) {
+    const chosen = [...new Set(stages)].filter(stage => RESULT_STAGES.includes(stage));
+    if (!chosen.length) return null;
+    const or = [];
+    if (chosen.includes('WAITING_TO_START')) or.push({ AND: [{ status: 'ACCEPTED' }, { NOT: startedAcceptedWhere() }] });
+    if (chosen.includes('IN_PREPARATION')) or.push(startedAcceptedWhere());
+    const plain = chosen.filter(stage => !['WAITING_TO_START', 'IN_PREPARATION'].includes(stage));
+    if (plain.length) or.push({ status: { in: plain } });
+    return { OR: or };
+}
+
+module.exports = { STARTED_WORK_ITEM_STATES, startedAcceptedWhere, statusFilterWhere, RESULT_STAGES, resultStage, resultStageWhere };
