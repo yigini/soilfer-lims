@@ -368,9 +368,11 @@ const SpectraBatchUpload = ({
             }, showDialog, t);
             if (!res) return;
 
-            setUploadResult(res.data.results);
+            const results = res.data.results || {};
+            setUploadResult(results);
             setStep(3);
-            if (onUploadSuccess) onUploadSuccess();
+            // Only a batch with no failed file counts as a success; otherwise the receipt stays open with the reasons.
+            if (onUploadSuccess && !(results.failed > 0)) onUploadSuccess(results);
         } catch (err) {
             setError(err.response?.data?.error || err.response?.data?.message || 'Upload failed.');
         } finally {
@@ -830,13 +832,29 @@ const SpectraBatchUpload = ({
 
     if (step === 3) {
         const overwriteCount = uploadResult.overwrites?.length || 0;
+        const failures = (uploadResult.errors || []).filter(row => row.error);
+        const noneSaved = uploadResult.failed > 0 && !(uploadResult.success > 0);
+        const someFailed = uploadResult.failed > 0;
+        // Plain reasons for refusals a user can act on; other errors are shown as the server wrote them.
+        const reasonOf = row => ({
+            AMENDMENT_WORKFLOW_REQUIRED: t('spectralUi.failApprovedSample', 'The results of this sample are already approved. Spectra cannot be added to an approved sample without an amendment.')
+        }[row.code] || row.error);
 
         return (
-            <div className="p-8 text-center">
-                <div className="inline-flex p-4 bg-green-100 text-green-600 rounded-full mb-4">
-                    <CheckCircle size={48} />
+            <div className="p-8 text-center" data-testid="spectral-upload-receipt">
+                <div className={`inline-flex p-4 rounded-full mb-4 ${noneSaved ? 'bg-red-100 text-red-600' : someFailed ? 'bg-amber-100 text-amber-600' : 'bg-green-100 text-green-600'}`}>
+                    {noneSaved ? <XCircle size={48} /> : someFailed ? <AlertTriangle size={48} /> : <CheckCircle size={48} />}
                 </div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-2">Batch Processed</h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                    {noneSaved ? t('spectralUi.noneSaved', 'No spectrum was saved')
+                        : someFailed ? t('spectralUi.someNotSaved', 'Some spectra were not saved')
+                            : 'Batch Processed'}
+                </h2>
+                {someFailed && (
+                    <p className="text-sm text-gray-600 mb-4 max-w-md mx-auto">
+                        {t('spectralUi.notSavedHelp', 'The files below were not saved and are not in the library. See the reason for each file.')}
+                    </p>
+                )}
                 <div className="grid grid-cols-3 gap-4 text-sm mb-6 max-w-md mx-auto">
                     <div className="bg-green-50 p-2 rounded">
                         <div className="font-bold text-green-700">{uploadResult.success}</div>
@@ -892,10 +910,10 @@ const SpectraBatchUpload = ({
                     </div>
                 )}
 
-                {uploadResult.errors.length > 0 && (
-                    <div className="text-left text-xs bg-red-50 p-3 rounded max-h-32 overflow-y-auto mb-4 border border-red-100">
-                        {uploadResult.errors.map((e, i) => (
-                            <div key={i} className="text-red-700">{e.filename}: {e.error}</div>
+                {failures.length > 0 && (
+                    <div className="text-left text-xs bg-red-50 p-3 rounded max-h-48 overflow-y-auto mb-4 border border-red-100" data-testid="spectral-upload-failures">
+                        {failures.map((e, i) => (
+                            <div key={i} className="text-red-700 mb-1"><strong>{e.filename}</strong>: {reasonOf(e)}</div>
                         ))}
                     </div>
                 )}
