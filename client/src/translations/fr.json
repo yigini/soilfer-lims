@@ -2292,6 +2292,14 @@
       "toggledOn": "La connexion est maintenant active.",
       "toggledOff": "La connexion est maintenant désactivée.",
       "toggleFailed": "Le changement a échoué",
+      "syncOnHold": "{count, plural, one {# soumission est} other {# soumissions sont}} « On hold » (en attente) dans Kobo et hors de la liste des attendus. Une synchronisation ultérieure les importera une fois approuvées ou sans validation.",
+      "syncNotApproved": "{count, plural, one {# soumission est} other {# soumissions sont}} « Not approved » (non approuvée) dans Kobo et hors de la liste des attendus. Une synchronisation ultérieure les importera si elles sont approuvées.",
+      "syncRecovered": "{count, plural, one {# soumission auparavant} other {# soumissions auparavant}} On hold ou Not approved {count, plural, one {est} other {sont}} maintenant « - » ou « Approved » et {count, plural, one {a été importée} other {ont été importées}}.",
+      "syncWithheld": "{count, plural, one {# échantillon attendu a été retiré} other {# échantillons attendus ont été retirés}} de la liste des attendus car leur enregistrement Kobo est maintenant On hold ou Not approved. Ils reviendront une fois approuvés.",
+      "syncReleased": "{count, plural, one {# échantillon attendu revient} other {# échantillons attendus reviennent}} dans la liste des attendus car leur enregistrement Kobo a été approuvé.",
+      "syncEdited": "{count, plural, one {# échantillon attendu a été mis à jour} other {# échantillons attendus ont été mis à jour}} car leur enregistrement a été modifié dans Kobo (nouvel identifiant de sac, coordonnées ou date). Le changement figure dans l'historique de l'échantillon.",
+      "syncEditedReview": "{count, plural, one {# échantillon a} other {# échantillons ont}} un enregistrement Kobo modifié après l'import que le LIMS n'a pas pu appliquer seul. Vérifiez-les dans le contrôle terrain (« Enregistrement modifié dans Kobo »).",
+      "syncNotSampled": "{count, plural, one {# enregistrement Kobo n'est pas importé} other {# enregistrements Kobo ne sont pas importés}} car « Sampling succeeded » n'est pas « yes » (par exemple, site inaccessible). Ils sont relus s'ils sont modifiés dans Kobo.",
       "syncNotInKoboLinked": "{count, plural, one {# échantillon reçu comme « Pas dans Kobo » a maintenant son enregistrement Kobo} other {# échantillons reçus comme « Pas dans Kobo » ont maintenant leur enregistrement Kobo}} : données de terrain ajoutées et alerte fermée."
     },
     "activity": {
@@ -6910,7 +6918,8 @@
       "NO_BAG_PHOTO": "Pas de photo des sacs",
       "TOP_SUB_SWAPPED": "Surface et profondeur inversées",
       "SITES_SWAPPED": "Étiquettes inversées entre deux sites",
-      "DEPTH_NOT_COLLECTED": "Aucun échantillon à cette profondeur dans Kobo"
+      "DEPTH_NOT_COLLECTED": "Aucun échantillon à cette profondeur dans Kobo",
+      "KOBO_EDITED": "Enregistrement modifié dans Kobo"
     },
     "photo": {
       "sample": "Sacs d'échantillons",
@@ -6955,6 +6964,26 @@
       "pending": "Corrigez ou confirmez l'enregistrement Kobo de l'échantillon {id}. Une fois résolu, vous pourrez passer à l'espace de travail de l'échantillon.",
       "resolved": "L'enregistrement Kobo de l'échantillon {id} n'a plus besoin de vérification. L'échantillon peut maintenant être reçu.",
       "openSample": "Aller à l'espace de travail de l'échantillon"
+    },
+    "koboEdit": {
+      "intro": "Cet enregistrement Kobo a été modifié après son import dans le LIMS. Kobo indique maintenant :",
+      "field": {
+        "id": "Identifiant du sac",
+        "site": "Site",
+        "location": "Coordonnées",
+        "collectedAt": "Date de prélèvement",
+        "removed": "Cette profondeur n'est plus dans l'enregistrement",
+        "added": "Nouvelle profondeur dans l'enregistrement",
+        "samplingSucceeded": "Prélèvement réussi"
+      },
+      "reason": {
+        "NOT_EXPECTED": "L'échantillon n'est plus attendu (déjà reçu) : le LIMS ne l'a pas modifié.",
+        "ID_TAKEN": "Le nouvel identifiant est déjà utilisé par un autre échantillon du LIMS : l'identifiant n'a pas été changé.",
+        "ID_CORRECTED_IN_LIMS": "Cet identifiant a déjà été corrigé dans le LIMS : le LIMS ne l'a pas changé à nouveau.",
+        "NEEDS_REVIEW": "Le site ou les profondeurs ont changé, ce que le LIMS ne modifie pas seul."
+      },
+      "takenBy": "Utilisé par l'échantillon {id} (statut {status}).",
+      "next": "Corrigez ici l'identifiant ou le site, ou confirmez l'enregistrement si le LIMS a raison."
     }
   },
   "notInKobo": {

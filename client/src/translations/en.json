@@ -2292,6 +2292,14 @@
       "toggledOn": "Connection status updated to Active.",
       "toggledOff": "Connection status updated to Disabled.",
       "toggleFailed": "Toggle failed",
+      "syncOnHold": "{count, plural, one {# submission is} other {# submissions are}} \"On hold\" in Kobo and not in the Expected list. {count, plural, one {It} other {They}} will be imported by a later sync once approved or with the validation cleared.",
+      "syncNotApproved": "{count, plural, one {# submission is} other {# submissions are}} \"Not approved\" in Kobo and not in the Expected list. {count, plural, one {It} other {They}} will be imported by a later sync if approved.",
+      "syncRecovered": "{count, plural, one {# submission} other {# submissions}} that {count, plural, one {was} other {were}} On hold or Not approved {count, plural, one {is} other {are}} now \"-\" or \"Approved\" and {count, plural, one {was} other {were}} imported.",
+      "syncWithheld": "{count, plural, one {# expected sample was} other {# expected samples were}} taken out of the Expected list because {count, plural, one {its Kobo record is} other {their Kobo records are}} now On hold or Not approved. They come back when approved.",
+      "syncReleased": "{count, plural, one {# expected sample is} other {# expected samples are}} back in the Expected list because {count, plural, one {its Kobo record was} other {their Kobo records were}} approved.",
+      "syncEdited": "{count, plural, one {# expected sample was} other {# expected samples were}} updated because {count, plural, one {its Kobo record was} other {their Kobo records were}} edited in Kobo (new bag ID, coordinates or date). The change is in the sample history.",
+      "syncEditedReview": "{count, plural, one {# sample has} other {# samples have}} a Kobo record that was edited after import, and the LIMS could not apply the change by itself. Review {count, plural, one {it} other {them}} in the field check (\"Record edited in Kobo\").",
+      "syncNotSampled": "{count, plural, one {# Kobo record is} other {# Kobo records are}} not imported because \"Sampling succeeded\" is not \"yes\" (for example the site was not accessible). {count, plural, one {It is} other {They are}} read again if edited in Kobo.",
       "syncNotInKoboLinked": "{count, plural, one {# sample received as \"Not in Kobo\" now has its Kobo record} other {# samples received as \"Not in Kobo\" now have their Kobo records}}: field data added and the flag closed."
     },
     "activity": {
@@ -6910,7 +6918,8 @@
       "NO_BAG_PHOTO": "No bag photo",
       "TOP_SUB_SWAPPED": "Topsoil and subsoil swapped",
       "SITES_SWAPPED": "Stickers swapped between two sites",
-      "DEPTH_NOT_COLLECTED": "No sample at this depth in Kobo"
+      "DEPTH_NOT_COLLECTED": "No sample at this depth in Kobo",
+      "KOBO_EDITED": "Record edited in Kobo"
     },
     "photo": {
       "sample": "Sample bags",
@@ -6955,6 +6964,26 @@
       "pending": "Fix or confirm the Kobo record of sample {id}. Once it is resolved you can go on to the sample workspace.",
       "resolved": "The Kobo record of sample {id} no longer needs checking. The sample can now be received.",
       "openSample": "Go to the sample workspace"
+    },
+    "koboEdit": {
+      "intro": "This Kobo record was edited after the LIMS imported it. Kobo now says:",
+      "field": {
+        "id": "Bag ID",
+        "site": "Site",
+        "location": "Coordinates",
+        "collectedAt": "Collection date",
+        "removed": "This depth is no longer in the record",
+        "added": "New depth in the record",
+        "samplingSucceeded": "Sampling succeeded"
+      },
+      "reason": {
+        "NOT_EXPECTED": "The sample is no longer expected (already received), so the LIMS did not change it.",
+        "ID_TAKEN": "The new ID is already used by another sample in the LIMS, so the ID was not changed.",
+        "ID_CORRECTED_IN_LIMS": "This ID was corrected in the LIMS before, so the LIMS did not change it again.",
+        "NEEDS_REVIEW": "The site or the depths changed, which the LIMS does not change by itself."
+      },
+      "takenBy": "Used by sample {id} (status {status}).",
+      "next": "Correct the ID or the site here, or confirm the record if the LIMS is right."
     }
   },
   "notInKobo": {
