@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.26.1',
+        date: 'December 18, 2026',
+        tag: 'Auto-close Not in Kobo on regular Kobo sync and faster box checks',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'A regular Kobo sync now stores field data and closes the "Not in Kobo" flag automatically when a matching Kobo record arrives for the same project and lab (keeping hand-entered values and logging SAMPLE_NOT_IN_KOBO_RESOLVED).',
+            'Approved samples are never modified by sync; the Kobo record is noted on the open flag (SAMPLE_NOT_IN_KOBO_RECORD_NOT_APPLIED) so a lab manager can apply it via an amendment.',
+            'Box reception now checks all sample IDs in one or two queries instead of one per ID, making large boxes faster.'
+        ]
+    },
+    {
         version: 'v1.26.0',
         date: 'December 17, 2026',
         tag: 'Register bags not in Kobo, box reception fixes and profile-grouped results export',
