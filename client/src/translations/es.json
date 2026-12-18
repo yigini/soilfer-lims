@@ -2291,7 +2291,8 @@
       "syncFailed": "La sincronización falló",
       "toggledOn": "La conexión ahora está activa.",
       "toggledOff": "La conexión ahora está desactivada.",
-      "toggleFailed": "El cambio falló"
+      "toggleFailed": "El cambio falló",
+      "syncNotInKoboLinked": "{count, plural, one {# muestra recibida como «No está en Kobo» ya tiene su registro de Kobo} other {# muestras recibidas como «No está en Kobo» ya tienen su registro de Kobo}}: se añadieron los datos de campo y se cerró el aviso."
     },
     "activity": {
       "title": "Actividad del proyecto e historial de auditoría",

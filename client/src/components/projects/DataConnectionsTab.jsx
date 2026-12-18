@@ -39,6 +39,8 @@ export default function DataConnectionsTab({
                     'Sync complete: {count, plural, one {# new sample} other {# new samples}} imported.')];
             if (d.message && d.message !== 'No new submissions') parts.push(d.message);
             if (d.fetched === 0 || d.message === 'No new submissions') parts.push(t('projects.connections.syncNoNew', 'Kobo returned no new submissions for this form.'));
+            if (d.notInKoboLinked > 0) parts.push(t('projects.connections.syncNotInKoboLinked', { count: d.notInKoboLinked },
+                '{count, plural, one {# sample received as "Not in Kobo" now has its Kobo record} other {# samples received as "Not in Kobo" now have their Kobo records}}: field data added and the flag closed.'))
             if (d.unrecognized > 0) {
                 parts.push(t('projects.connections.syncUnrecognized', { count: d.unrecognized },
                     '{count, plural, one {# submission has} other {# submissions have}} no site ID or barcode the LIMS recognises (expected fields such as site_id, barcode_d1, barcode_d2). They will be read again on the next sync once the form or the field mapping is fixed.'));

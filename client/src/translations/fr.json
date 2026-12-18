@@ -2291,7 +2291,8 @@
       "syncFailed": "La synchronisation a échoué",
       "toggledOn": "La connexion est maintenant active.",
       "toggledOff": "La connexion est maintenant désactivée.",
-      "toggleFailed": "Le changement a échoué"
+      "toggleFailed": "Le changement a échoué",
+      "syncNotInKoboLinked": "{count, plural, one {# échantillon reçu comme « Pas dans Kobo » a maintenant son enregistrement Kobo} other {# échantillons reçus comme « Pas dans Kobo » ont maintenant leur enregistrement Kobo}} : données de terrain ajoutées et alerte fermée."
     },
     "activity": {
       "title": "Project activity & audit history",

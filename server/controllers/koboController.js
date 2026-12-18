@@ -601,6 +601,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
     }
 
     let newCount = 0;
+    let notInKoboLinked = 0;
     let skippedCount = 0;
     const skippedReasons = [];
     const collisionOwners = new Map();
@@ -694,6 +695,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         const intraSubDuplicates = [];
         const crossSubDuplicates = [];
         const foreignCollisions = [];
+        const notInKoboLinks = [];   // received "Not in Kobo" samples this record now documents
 
         // Rich processed attachments preserving complete download URLs, questions, photo categories, and linkages (Finding 4)
         const processedAttachments = (submission._attachments || []).map(a => ({
@@ -767,6 +769,14 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
 
                 // Historical sample check: if existing sample is already past EXPECTED, mutation disallowed (Finding 3)
                 if (existingEntry.status && existingEntry.status !== workflow.SAMPLE_STATES.EXPECTED) {
+                    // A sample received as "Not in Kobo" whose record has now reached Kobo: link the record
+                    // to it and close the flag, instead of a collision that would stop the cursor here.
+                    await hydrateExistingEntry(existingEntry);
+                    if (require('../services/notInKoboService').isOpen(existingEntry.metadata)) {
+                        skippedCount++;
+                        notInKoboLinks.push({ sampleData, existingEntry });
+                        continue;
+                    }
                     skippedCount++;
                     foreignCollisions.push({
                         sampleData,
@@ -882,6 +892,38 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                 });
             }
             hasRetriableSkip = true;
+        }
+
+        // Received "Not in Kobo" samples documented by this record: field data from Kobo, flag closed.
+        if (notInKoboLinks.length > 0) {
+            const keptReleased = [];
+            try {
+                await prisma.$transaction(async (tx) => {
+                    await verifyCommitGates(tx);
+                    for (const { sampleData, existingEntry } of notInKoboLinks) {
+                        const linked = await require('../services/notInKoboService').linkFromKoboSync(tx, {
+                            sampleId: existingEntry.id, projectCode, actor: 'system:kobo-sync',
+                            koboMeta: {
+                                kobo_id: submission._id, kobo_uuid: submission._uuid,
+                                sourceServerUrl: currentConfig.koboServerUrl, sourceFormId: currentConfig.formId,
+                                depth: sampleData.depth, lat: sampleData.lat, lng: sampleData.lng, collected_at: sampleData.collected_at,
+                                site_id: sampleData.site_id, submission_time: submission._submission_time,
+                                surveyor: koboService.findValue(submission, ['surveyor_name', 'username']),
+                                province: koboService.findValue(submission, ['selected_province', 'provincia']),
+                                attachments: processedAttachments, depthEvidence: sampleData.depthEvidence || undefined
+                            }
+                        });
+                        if (linked === 'LINKED') notInKoboLinked++;
+                        else if (linked === 'KEPT_RELEASED') keptReleased.push(sampleData.original_id);
+                    }
+                });
+                // Not retriable: the cursor moves on; the record is noted on the sample's flag.
+                for (const originalId of keptReleased) skippedReasons.push({ originalId, reason: 'NOT_IN_KOBO_SAMPLE_RELEASED' });
+            } catch (linkErr) {
+                console.error('[KOBO] Could not link a Not-in-Kobo sample:', linkErr.message);
+                for (const { sampleData } of notInKoboLinks) skippedReasons.push({ originalId: sampleData.original_id, reason: 'NOT_IN_KOBO_LINK_FAILED: ' + linkErr.message });
+                hasRetriableSkip = true;
+            }
         }
 
         // Helper to record cross-submission duplicate conflicting provenance inside a transaction
@@ -1399,6 +1441,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
 
     return {
         newSamples: newCount,
+        notInKoboLinked: notInKoboLinked || undefined,
         skipped: skippedCount,
         fetched: submissions.length,
         unrecognized: unrecognized.length,
@@ -1906,11 +1949,13 @@ exports.checkNotInKoboIds = async (req, res) => {
         const sampleIds = Array.isArray(req.body?.sampleIds) ? req.body.sampleIds.map(id => String(id ?? '')) : [];
         if (!sampleIds.length || sampleIds.length > 500) return res.status(422).json({ error: 'NOT_IN_KOBO_IDS_INVALID', message: 'Send 1 to 500 sample IDs.' });
         const isKoboProject = project ? await notInKobo.isKoboProject(prisma, project) : false;
-        const results = isKoboProject ? await notInKobo.checkSampleIds(prisma, { project, sampleIds }) : [];
+        // One read of the Sample table for all the IDs, shared by both checks.
+        const lookup = await notInKobo.samplesByIds(prisma, sampleIds.map(id => id.trim()));
+        const results = isKoboProject ? await notInKobo.checkSampleIds(prisma, { project, sampleIds, lookup }) : [];
         res.json({
             projectCode: project?.code || null, isKoboProject,
             canRegister: notInKobo.canRegister(req.user, project), needsManager: notInKobo.needsManager(project),
-            alreadyReceived: await notInKobo.alreadyReceived(prisma, { project, sampleIds }),
+            alreadyReceived: await notInKobo.alreadyReceived(prisma, { project, sampleIds, lookup }),
             results: results.map(({ id, problems, expectedSampleId }) => expectedSampleId
                 ? { sampleId: id, expected: true, expectedSampleId, available: false, problems: [] }
                 : { sampleId: id, available: problems.length === 0, problems })
