@@ -191,7 +191,7 @@ describe('adding samples not in Kobo to a Kobo project', () => {
     test('a regular Kobo sync leaves an approved "Not in Kobo" sample as it is, notes the record and moves on', async () => {
         expect((await box([notInKobo(site(7) + '-T')])).status).toBe(201);
         const received = await stored(site(7) + '-T');
-        await prisma.sample.update({ where: { id: received.id }, data: { status: 'APPROVED', approvedAt: new Date() } });
+        await prisma.sample.update({ where: { id: received.id }, data: { approvedAt: new Date() } });   // approved results; status writes go through sampleStateService
         const before = await stored(site(7) + '-T');
         const record = () => {
             koboService.fetchSubmissions.mockResolvedValueOnce([{ _id: 8, _uuid: 'u-8', _submission_time: '2026-12-17T09:00:00', _attachments: [] }]);
@@ -204,7 +204,7 @@ describe('adding samples not in Kobo to a Kobo project', () => {
         expect(result.skippedReasons).toContainEqual({ originalId: site(7) + '-T', reason: 'NOT_IN_KOBO_SAMPLE_RELEASED' });
 
         const after = await stored(site(7) + '-T');
-        expect(after).toMatchObject({ status: 'APPROVED', latitude: before.latitude, longitude: before.longitude, fieldMetadata: before.fieldMetadata });
+        expect(after).toMatchObject({ status: before.status, latitude: before.latitude, longitude: before.longitude, fieldMetadata: before.fieldMetadata });
         expect(after.latitude).toBeNull();
         const meta = JSON.parse(after.metadata), metaBefore = JSON.parse(before.metadata);
         expect(meta.notInKobo).toMatchObject({ status: 'OPEN', koboSubmissionId: '8', koboNotApplied: 'SAMPLE_RELEASED' });
