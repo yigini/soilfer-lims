@@ -896,6 +896,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
 
         // Received "Not in Kobo" samples documented by this record: field data from Kobo, flag closed.
         if (notInKoboLinks.length > 0) {
+            const keptReleased = [];
             try {
                 await prisma.$transaction(async (tx) => {
                     await verifyCommitGates(tx);
@@ -912,9 +913,12 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
                                 attachments: processedAttachments, depthEvidence: sampleData.depthEvidence || undefined
                             }
                         });
-                        if (linked) notInKoboLinked++;
+                        if (linked === 'LINKED') notInKoboLinked++;
+                        else if (linked === 'KEPT_RELEASED') keptReleased.push(sampleData.original_id);
                     }
                 });
+                // Not retriable: the cursor moves on; the record is noted on the sample's flag.
+                for (const originalId of keptReleased) skippedReasons.push({ originalId, reason: 'NOT_IN_KOBO_SAMPLE_RELEASED' });
             } catch (linkErr) {
                 console.error('[KOBO] Could not link a Not-in-Kobo sample:', linkErr.message);
                 for (const { sampleData } of notInKoboLinks) skippedReasons.push({ originalId: sampleData.original_id, reason: 'NOT_IN_KOBO_LINK_FAILED: ' + linkErr.message });

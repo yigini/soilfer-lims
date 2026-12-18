@@ -200,12 +200,33 @@ const MANUAL_SOURCES = ['MANUAL', 'MANUAL_EDIT', 'CLERICAL_AMENDMENT', 'INTAKE',
  * store the record's field data on the sample and close the flag, with an audit entry. Values a person
  * entered by hand are kept. Returns false when the sample is no longer open (nothing changed).
  */
+// Same rule as the per-sample "Sync from Kobo": released results keep the field data they were approved with.
+const RELEASED_STATES = ['RELEASED', 'APPROVED', 'ARCHIVED', 'DISPOSED'];
+const isReleased = sample => Boolean(sample.approvedAt) || RELEASED_STATES.includes(sample.status);
+
+// The Kobo record is noted on the flag, which stays open, but nothing of it is applied.
+// A manager can bring the field data in with an amendment.
+async function keepReleased(tx, sample, meta, koboMeta, actor, now) {
+    const koboSubmissionId = String(koboMeta.kobo_id);
+    if (meta.notInKobo.koboSubmissionId === koboSubmissionId) return 'KEPT_RELEASED';   // already noted
+    const merged = { ...meta, notInKobo: { ...meta.notInKobo, koboSubmissionId, koboFoundAt: now, koboNotApplied: 'SAMPLE_RELEASED' } };
+    const changed = await tx.sample.updateMany({ where: { id: sample.id, updatedAt: sample.updatedAt }, data: { metadata: JSON.stringify(merged) } });
+    if (changed.count !== 1) throw new Error('SAMPLE_CHANGED_DURING_SYNC');
+    await tx.auditLog.create({ data: {
+        id: require('node:crypto').randomUUID(), entity: 'SAMPLE', entityId: sample.id, sampleId: sample.id,
+        action: 'SAMPLE_NOT_IN_KOBO_RECORD_NOT_APPLIED', performedBy: actor, timestamp: new Date(), labId: sample.assignedLab || null,
+        details: `Kobo record ${koboSubmissionId} (form ${koboMeta.sourceFormId}) found by the regular sync but not applied: ${sample.originalId} is ${sample.status}${sample.approvedAt ? ' (approved)' : ''}. Use an amendment to bring in the field data.`
+    } });
+    return 'KEPT_RELEASED';
+}
+
 async function linkFromKoboSync(tx, { sampleId, projectCode, koboMeta, actor = 'system:kobo-sync' }) {
     const sample = await tx.sample.findUnique({ where: { id: sampleId } });
     if (!sample || sample.projectCode !== projectCode) return false;
     const meta = parse(sample.metadata);
     if (meta?.notInKobo?.status !== 'OPEN') return false;
     const now = new Date().toISOString();
+    if (isReleased(sample)) return keepReleased(tx, sample, meta, koboMeta, actor, now);
     const fresh = Object.fromEntries(Object.entries(koboMeta).filter(([, value]) => value !== undefined));
     const merged = { ...meta, ...fresh };
     merged.notInKobo = { ...meta.notInKobo, status: 'RESOLVED', resolvedBy: actor, resolvedAt: now, resolvedVia: 'KOBO_SYNC', koboSubmissionId: String(koboMeta.kobo_id) };
@@ -229,7 +250,7 @@ async function linkFromKoboSync(tx, { sampleId, projectCode, koboMeta, actor = '
         action: 'SAMPLE_NOT_IN_KOBO_RESOLVED', performedBy: actor, timestamp: new Date(), labId: sample.assignedLab || null,
         details: `Kobo record ${koboMeta.kobo_id} (form ${koboMeta.sourceFormId}) found by the regular sync; "Not in Kobo" closed for ${sample.originalId}`
     } });
-    return true;
+    return 'LINKED';
 }
 
 module.exports = { NotInKoboError, isKoboProject, canRegister, needsManager, checkSampleId, checkSampleIds, alreadyReceived, prepareRegistration, resolvedAfterKoboSync, isOpen, linkFromKoboSync, samplesByIds };
