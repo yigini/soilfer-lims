@@ -83,6 +83,18 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.26.0',
+        date: 'December 17, 2026',
+        tag: 'Register bags not in Kobo, box reception fixes and profile-grouped results export',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Reception can register a bag not in Kobo with a reason (logged as SAMPLE_REGISTERED_NOT_IN_KOBO) and a blue "Not in Kobo" badge in Samples; projects can optionally require a lab manager.',
+            'Samples → Expected arrivals now opens box reception for samples awaiting arrival, blocks work assignment before reception, and opens Check Kobo records directly for flagged expected samples.',
+            'Data Results adds exports grouped by analytical profile (method and unit per column plus a Methods sheet), field location in the table, and project/profile filters.',
+            'Lab managers can undo intake for accepted samples or move a sample to another project with a reason; includes box reception layout/validation fixes, lab names instead of IDs, and removal of the false pre-acceptance discrepancy warning.'
+        ]
+    },
+    {
         version: 'v1.25.0',
         date: 'December 12, 2026',
         tag: 'Faster restarts, plain first-login password screen and Kobo import fixes',

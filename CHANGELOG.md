@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.26.0] - 2026-12-17
+
+### Added
+- #596 (#595): Reception can register a bag that is not in Kobo. It asks for a reason and writes an audit entry (`SAMPLE_REGISTERED_NOT_IN_KOBO`), and a blue "Not in Kobo" badge appears in Samples. A new project rule, "Samples not in Kobo need a lab manager", is off by default.
+- #596 (#595): Samples -> Expected arrivals: "Receive N samples awaiting arrival" opens box reception with those samples, and replaces "Assign work" on that tab.
+- #596 (#595): A flagged expected sample opens Check Kobo records on its record.
+- #596 (#595): Data Results: export grouped by analytical profile (analysis, method and unit per column, with a Methods sheet), the field location in the table, and project and profile filters.
+- #596 (#595): Sample workspace: Undo intake for accepted samples (lab managers) and Move to project, both with a reason.
+
+### Changed
+- #596: Box reception: the columns are in the right order, the file's depths are shown, already-received samples are flagged, a missing lab is highlighted, the project's bundle is the default, and bags with a Kobo record to check block the box.
+- #596: Work can't be assigned to samples that have not been received (`SAMPLE_NOT_RECEIVED`).
+- #596: Lab names are shown instead of lab IDs. The `/samples` header is translated, and Accepted samples with work started count as Ongoing.
+
+### Fixed
+- #596: The false "Order & Analysis Discrepancy" warning no longer appears before acceptance.
+
 ## [1.25.0] - 2026-12-12
 
 ### Added

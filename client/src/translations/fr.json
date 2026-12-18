@@ -2299,7 +2299,8 @@
       "syncReleased": "{count, plural, one {# échantillon attendu revient} other {# échantillons attendus reviennent}} dans la liste des attendus car leur enregistrement Kobo a été approuvé.",
       "syncEdited": "{count, plural, one {# échantillon attendu a été mis à jour} other {# échantillons attendus ont été mis à jour}} car leur enregistrement a été modifié dans Kobo (nouvel identifiant de sac, coordonnées ou date). Le changement figure dans l'historique de l'échantillon.",
       "syncEditedReview": "{count, plural, one {# échantillon a} other {# échantillons ont}} un enregistrement Kobo modifié après l'import que le LIMS n'a pas pu appliquer seul. Vérifiez-les dans le contrôle terrain (« Enregistrement modifié dans Kobo »).",
-      "syncNotSampled": "{count, plural, one {# enregistrement Kobo n'est pas importé} other {# enregistrements Kobo ne sont pas importés}} car « Sampling succeeded » n'est pas « yes » (par exemple, site inaccessible). Ils sont relus s'ils sont modifiés dans Kobo."
+      "syncNotSampled": "{count, plural, one {# enregistrement Kobo n'est pas importé} other {# enregistrements Kobo ne sont pas importés}} car « Sampling succeeded » n'est pas « yes » (par exemple, site inaccessible). Ils sont relus s'ils sont modifiés dans Kobo.",
+      "syncNotInKoboLinked": "{count, plural, one {# échantillon reçu comme « Pas dans Kobo » a maintenant son enregistrement Kobo} other {# échantillons reçus comme « Pas dans Kobo » ont maintenant leur enregistrement Kobo}} : données de terrain ajoutées et alerte fermée."
     },
     "activity": {
       "title": "Project activity & audit history",

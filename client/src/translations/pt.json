@@ -2299,7 +2299,8 @@
       "syncReleased": "{count, plural, one {# amostra esperada volta} other {# amostras esperadas voltam}} à lista de esperadas porque o seu registo no Kobo foi aprovado.",
       "syncEdited": "{count, plural, one {# amostra esperada foi atualizada} other {# amostras esperadas foram atualizadas}} porque o seu registo foi editado no Kobo (novo ID do saco, coordenadas ou data). A alteração fica no histórico da amostra.",
       "syncEditedReview": "{count, plural, one {# amostra tem} other {# amostras têm}} um registo do Kobo editado após a importação que o LIMS não conseguiu aplicar sozinho. Reveja-as na verificação de campo («Registo editado no Kobo»).",
-      "syncNotSampled": "{count, plural, one {# registo do Kobo não é importado} other {# registos do Kobo não são importados}} porque «Sampling succeeded» não é «yes» (por exemplo, o local não estava acessível). Voltam a ser lidos se forem editados no Kobo."
+      "syncNotSampled": "{count, plural, one {# registo do Kobo não é importado} other {# registos do Kobo não são importados}} porque «Sampling succeeded» não é «yes» (por exemplo, o local não estava acessível). Voltam a ser lidos se forem editados no Kobo.",
+      "syncNotInKoboLinked": "{count, plural, one {# amostra recebida como «Não está no Kobo» já tem o seu registo do Kobo} other {# amostras recebidas como «Não está no Kobo» já têm o seu registo do Kobo}}: dados de campo adicionados e alerta fechado."
     },
     "activity": {
       "title": "Project activity & audit history",
