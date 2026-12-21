@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
 const { beforeGuards } = require('../helpers/legacyWorkflowDatabase');
+const { createSampleFixture } = require('../helpers/workflowFixtures');
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 
@@ -45,6 +46,7 @@ const app = express();
 app.use(express.json());
 app.use('/api/samples', verifyToken, sampleRoutes);
 app.use('/api/kobo', koboRoutes);
+app.use('/api/reception', verifyToken, require('../../routes/receptionRoutes'));
 
 
 const koboValidation = require('../../services/koboValidationStatus');
@@ -140,6 +142,39 @@ describe('Kobo import keeps only "-" and "Approved" submissions', () => {
         const lookup = await request(app).get(`/api/samples/lookup?code=${encodeURIComponent(`F-${SUFFIX}-101`)}`).set('Authorization', token);
         expect(lookup.status).toBe(409);
         expect(lookup.body.code).toBe('KOBO_RECORD_WITHHELD');
+
+        // Every way in is refused: arrival, intake and a draft (which would take it off the Expected list).
+        const attempts = [
+            request(app).post(`/api/samples/${sample.id}/receive`).send({}),
+            request(app).post('/api/reception/intake').send({ sampleId: sample.id, decision: 'ACCEPT' }),
+            request(app).post('/api/reception/intake').send({ sampleId: sample.id, isDraft: true })
+        ];
+        for (const attempt of attempts) {
+            const refused = await attempt.set('Authorization', token);
+            expect(refused.status).toBe(409);
+            expect(refused.body).toMatchObject({ code: 'KOBO_RECORD_WITHHELD', koboValidation: 'not_approved' });
+        }
+        expect(await prisma.sample.findUnique({ where: { id: sample.id } })).toMatchObject({ status: 'EXPECTED', labId: null });
+    });
+
+    test('only Expected samples are hidden: one that was already received stays visible', async () => {
+        const { notWithheldWhere } = require('../../services/koboValidationSync');
+        const visible = data => prisma.sample.count({ where: { id: data.id, ...notWithheldWhere() } });
+        const metadata = JSON.stringify({ koboWithheld: { status: 'not_approved' } });
+        const received = await createSampleFixture(prisma, { data: { id: 'WR-' + SUFFIX, originalId: 'WR-' + SUFFIX, status: 'RECEIVED', assignedLab: lab.id, metadata } });
+        const expected = await createSampleFixture(prisma, { data: { id: 'WE-' + SUFFIX, originalId: 'WE-' + SUFFIX, status: 'EXPECTED', assignedLab: lab.id, metadata } });
+        expect(await visible(received)).toBe(1);
+        expect(await visible(expected)).toBe(0);
+    });
+
+    test('the Validation index is read to the last page even when the server caps the page size', async () => {
+        const real = jest.requireActual('../../services/koboService');
+        const all = [1, 2, 3, 4, 5].map(_id => ({ _id }));
+        const spy = jest.spyOn(real, '_requestWithRetry').mockImplementation(async (_url, { params }) => ({
+            data: { results: all.slice(params.start, params.start + 2), next: params.start + 2 < all.length ? 'https://kobo.fixture.test/next' : null } }));
+        expect((await real.fetchValidationIndex('https://kobo.fixture.test', 'form', 'token')).map(row => row._id)).toEqual([1, 2, 3, 4, 5]);
+        expect(spy).toHaveBeenCalledTimes(3);
+        spy.mockRestore();
     });
 
     test('it comes back when the record is approved again', async () => {
