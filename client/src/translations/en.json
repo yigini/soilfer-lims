@@ -724,7 +724,7 @@
     "reasonPlaceholder": "Explain the complete analysis selection…",
     "reasonRequired": "A reason is required for the order revision.",
     "completeTarget": "The selection is the complete target order, including every analysis to retain. A changed order requires a reason.",
-    "amendmentRequired": "Approved, archived and disposed samples require the amendment workflow before changing their order."
+    "amendmentRequired": "Approved, archived and disposed samples cannot be changed here. To add analyses to an approved sample, request an order amendment from the ⋯ (More actions) menu of the sample."
   },
   "replicateGrid": {
     "rep1": "Rep 1",
@@ -1387,6 +1387,7 @@
       "managerExceptions": "Needs a decision",
       "managerReview": "Submitted work",
       "managerFinalApproval": "Final approval",
+      "managerAmendments": "Amendments to authorise",
       "managerAssign": "Assign work",
       "managerIntake": "Intake acceptance",
       "techReturned": "Returned work",
@@ -4810,6 +4811,25 @@
     }
   },
   "amendment": {
+    "recordOnlyStatus": "Recorded only, adds no analyses",
+    "repeatOpen": "Redo: {reason}",
+    "repeatDone": "Repeated: {reason}",
+    "notice": {
+      "requestedTitle": "Amendment to authorise: {sample}",
+      "requested": "{user} requested an amendment of sample {sample}. Reason: {reason}",
+      "requestedAnalyses": "{user} requested an amendment of sample {sample}. Analyses to add: {analyses}. Reason: {reason}",
+      "authorisedTitle": "Amendment authorised: {sample}",
+      "authorised": "{user} authorised your amendment of sample {sample}.",
+      "assignTitle": "Work to assign: {sample}",
+      "assign": "An amendment added {analyses} to sample {sample}. Assign the work to a technician."
+    },
+    "orderHelp": "Adds analyses to this approved sample. Accepted results are not repeated or changed. Once authorised, the sample goes back to processing for the added analyses only, and the issued report stays valid until you issue the revised one.",
+    "addAnalyses": "Analyses to add",
+    "searchAnalyses": "Search analyses",
+    "noAnalyses": "No analyses to add.",
+    "catalogueFailed": "The list of analyses could not be loaded. Close and open this window again.",
+    "orderRecordOnly": "Recorded only: this request names no analyses, so it does not change the order.",
+    "orderAuthorisedNotice": "Amendment authorised. The added analyses can now be assigned. Review them and approve the sample again before issuing the revised report.",
     "publicWithdrawn": "This report is under amendment and is temporarily unavailable.",
     "limitOverride": "Ask manager for an extra repeat try",
     "limitOverrideHelp": "Approving this extra try records a repeat-limit problem for this work item.",

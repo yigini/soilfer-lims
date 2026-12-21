@@ -724,7 +724,7 @@
     "reasonPlaceholder": "Expliquez la sélection complète des analyses…",
     "reasonRequired": "Un motif est requis pour réviser la commande.",
     "completeTarget": "La sélection constitue la commande complète et inclut toutes les analyses à conserver. Toute modification nécessite un motif.",
-    "amendmentRequired": "Les échantillons approuvés, archivés ou éliminés nécessitent la procédure de modification avant de changer leur commande."
+    "amendmentRequired": "Les échantillons approuvés, archivés ou éliminés ne peuvent pas être modifiés ici. Pour ajouter des analyses à un échantillon approuvé, demandez un amendement de la commande depuis le menu ⋯ (More actions) de l'échantillon."
   },
   "replicateGrid": {
     "rep1": "Rép 1",
@@ -1387,6 +1387,7 @@
       "managerExceptions": "Nécessite une décision",
       "managerReview": "Travail soumis",
       "managerFinalApproval": "Approbation finale",
+      "managerAmendments": "Amendements à autoriser",
       "managerAssign": "Assigner le travail",
       "managerIntake": "Acceptation de réception",
       "techReturned": "Travail retourné",
@@ -4810,6 +4811,25 @@
     }
   },
   "amendment": {
+    "recordOnlyStatus": "Enregistré seulement, n’ajoute aucune analyse",
+    "repeatOpen": "À refaire : {reason}",
+    "repeatDone": "Refait : {reason}",
+    "notice": {
+      "requestedTitle": "Amendement à autoriser : {sample}",
+      "requested": "{user} a demandé un amendement pour l’échantillon {sample}. Motif : {reason}",
+      "requestedAnalyses": "{user} a demandé un amendement pour l’échantillon {sample}. Analyses à ajouter : {analyses}. Motif : {reason}",
+      "authorisedTitle": "Amendement autorisé : {sample}",
+      "authorised": "{user} a autorisé votre amendement pour l’échantillon {sample}.",
+      "assignTitle": "Travail à attribuer : {sample}",
+      "assign": "Un amendement a ajouté {analyses} à l’échantillon {sample}. Attribuez le travail à un technicien."
+    },
+    "orderHelp": "Ajoute des analyses à cet échantillon approuvé. Les résultats acceptés ne sont ni répétés ni modifiés. Une fois l'amendement autorisé, l'échantillon repasse en traitement uniquement pour les analyses ajoutées, et le rapport émis reste valable jusqu'à l'émission du rapport révisé.",
+    "addAnalyses": "Analyses à ajouter",
+    "searchAnalyses": "Rechercher des analyses",
+    "noAnalyses": "Aucune analyse à ajouter.",
+    "catalogueFailed": "La liste des analyses n'a pas pu être chargée. Fermez cette fenêtre et rouvrez-la.",
+    "orderRecordOnly": "Enregistré seulement : cette demande n'indique aucune analyse et ne modifie donc pas la commande.",
+    "orderAuthorisedNotice": "Amendement autorisé. Les analyses ajoutées peuvent maintenant être attribuées. Vérifiez-les et approuvez de nouveau l'échantillon avant d'émettre le rapport révisé.",
     "publicWithdrawn": "Ce rapport est en cours de modification et est temporairement indisponible.",
     "limitOverride": "Demander au responsable un essai de répétition supplémentaire",
     "limitOverrideHelp": "Autoriser cet essai supplémentaire crée une fiche de problème liée à la limite de répétitions pour ce travail.",

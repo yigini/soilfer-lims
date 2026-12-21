@@ -724,7 +724,7 @@
     "reasonPlaceholder": "Explique la selección completa de análisis…",
     "reasonRequired": "Se requiere un motivo para revisar la solicitud.",
     "completeTarget": "La selección es la solicitud completa e incluye todos los análisis que se conservarán. Un cambio requiere un motivo.",
-    "amendmentRequired": "Las muestras aprobadas, archivadas o eliminadas requieren el flujo de enmienda antes de cambiar su solicitud."
+    "amendmentRequired": "Las muestras aprobadas, archivadas o eliminadas no se pueden cambiar aquí. Para añadir análisis a una muestra aprobada, solicite una enmienda de la orden desde el menú ⋯ (More actions) de la muestra."
   },
   "replicateGrid": {
     "rep1": "Rep 1",
@@ -1387,6 +1387,7 @@
       "managerExceptions": "Necesita una decisión",
       "managerReview": "Trabajo enviado",
       "managerFinalApproval": "Aprobación final",
+      "managerAmendments": "Enmiendas por autorizar",
       "managerAssign": "Asignar trabajo",
       "managerIntake": "Aceptación de ingreso",
       "techReturned": "Trabajo devuelto",
@@ -4810,6 +4811,25 @@
     }
   },
   "amendment": {
+    "recordOnlyStatus": "Solo registrada, no añade análisis",
+    "repeatOpen": "Repetir: {reason}",
+    "repeatDone": "Repetido: {reason}",
+    "notice": {
+      "requestedTitle": "Enmienda por autorizar: {sample}",
+      "requested": "{user} ha solicitado una enmienda de la muestra {sample}. Motivo: {reason}",
+      "requestedAnalyses": "{user} ha solicitado una enmienda de la muestra {sample}. Análisis que se añaden: {analyses}. Motivo: {reason}",
+      "authorisedTitle": "Enmienda autorizada: {sample}",
+      "authorised": "{user} ha autorizado su enmienda de la muestra {sample}.",
+      "assignTitle": "Trabajo por asignar: {sample}",
+      "assign": "Una enmienda ha añadido {analyses} a la muestra {sample}. Asigne el trabajo a un técnico."
+    },
+    "orderHelp": "Añade análisis a esta muestra aprobada. Los resultados aceptados no se repiten ni cambian. Al autorizarla, la muestra vuelve a estar en proceso solo para los análisis añadidos, y el informe emitido sigue siendo válido hasta que emita el revisado.",
+    "addAnalyses": "Análisis que se añaden",
+    "searchAnalyses": "Buscar análisis",
+    "noAnalyses": "No hay análisis que añadir.",
+    "catalogueFailed": "No se pudo cargar la lista de análisis. Cierre esta ventana y vuelva a abrirla.",
+    "orderRecordOnly": "Solo registrada: esta solicitud no indica ningún análisis, así que no cambia el pedido.",
+    "orderAuthorisedNotice": "Enmienda autorizada. Ya se pueden asignar los análisis añadidos. Revíselos y apruebe de nuevo la muestra antes de emitir el informe revisado.",
     "publicWithdrawn": "Este informe está en proceso de enmienda y no está disponible temporalmente.",
     "limitOverride": "Solicitar al gerente otro intento de repetición",
     "limitOverrideHelp": "Aprobar este intento extra registra un problema con el límite de repeticiones para esta tarea.",
