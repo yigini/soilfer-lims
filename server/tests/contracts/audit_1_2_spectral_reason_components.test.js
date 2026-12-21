@@ -155,6 +155,32 @@ test('wide CSV upload requires and sends the selected physical quantity', async 
     })]);
 });
 
+const noSample = { filename: 'a.csv', error: 'No matching sample found for Lab ID "X". Spectrum was NOT uploaded.' };
+const qcFailure = { filename: 'b.csv', saved: true, error: 'Saved with QC Failure: SATURATED. Requires manager review.' };
+test.each([
+    ['every file saved', { success: 2, failed: 0, skipped: 0, errors: [] }, 'Batch Processed', 0, 0],
+    ['every file skipped', { success: 0, failed: 0, skipped: 2, errors: [noSample, noSample] }, 'spectralUi.noneSaved', 2, 0],
+    ['some files skipped', { success: 1, failed: 0, skipped: 1, errors: [noSample] }, 'spectralUi.someNotSaved', 1, 0],
+    ['every file refused', { success: 0, failed: 1, skipped: 0, errors: [{ filename: 'c.csv', error: 'SAMPLE_NOT_FOUND' }] }, 'spectralUi.noneSaved', 1, 0],
+    ['saved outside the quality limits', { success: 1, failed: 0, skipped: 0, errors: [qcFailure] }, 'Batch Processed', 0, 1]
+])('the upload receipt with %s', async (_name, results, title, refusedRows, qcRows) => {
+    const axios = { post: jest.fn().mockResolvedValue({ data: { results } }) }, onUploadSuccess = jest.fn();
+    const h = host('components/SpectraBatchUpload.jsx', axios), props = { onUploadSuccess };
+    h.render(props);
+    h.states[0] = 2; h.states[1] = { name: 'a.csv' }; h.states[2] = [h.states[1]]; h.states[9] = 'spectrometer';
+    h.states[5] = { new: [], errors: [], scans: [{ labId: 'X', wavelengths: [4000, 400], values: [0.1, 0.2] }] };
+    elements(h.render(props), node => node.type === 'select' && node.props.required)[0].props.onChange({ target: { value: 'ABSORBANCE' } });
+    await elements(h.render(props), node => node.type === 'button' && node.props.onClick?.name === 'handleConfirm')[0].props.onClick();
+
+    const receipt = h.render(props), part = id => elements(receipt, node => node.props?.['data-testid'] === id)[0];
+    const rows = id => part(id) ? part(id).props.children.length : 0;
+    expect(elements(receipt, node => node.type === 'h2')[0].props.children).toBe(title);
+    expect(rows('spectral-upload-failures')).toBe(refusedRows);
+    expect(rows('spectral-upload-qc')).toBe(qcRows);
+    expect(Boolean(part('spectral-upload-skipped'))).toBe(results.skipped > 0);
+    expect(onUploadSuccess).toHaveBeenCalledTimes(refusedRows ? 0 : 1);
+});
+
 test.each([
     ['NIR', 'UNVERIFIED', 'Not confirmed'],
     ['MIR', undefined, 'Not confirmed'],

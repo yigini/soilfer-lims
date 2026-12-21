@@ -5945,7 +5945,7 @@
     "closeWorkbench": "Fermer et revenir au poste de travail",
     "noneSaved": "Aucun spectre n'a été enregistré",
     "someNotSaved": "Certains spectres n'ont pas été enregistrés",
-    "notSavedHelp": "Les fichiers ci-dessous n'ont pas été enregistrés et ne sont pas dans la bibliothèque. Voir la raison pour chaque fichier.",
+    "notSavedHelp": "Les fichiers ci-dessous n'ont pas été enregistrés. Voir la raison pour chaque fichier.",
     "failApprovedSample": "Les résultats de cet échantillon sont déjà approuvés. Des spectres ne peuvent pas être ajoutés à un échantillon approuvé sans amendement."
   },
   "setupReadiness": {

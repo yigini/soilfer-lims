@@ -8,6 +8,9 @@ import { useDialog } from '../context/DialogContext';
 import { spectralQuantityLabels } from '../utils/spectralQuantity';
 import { requestWithSpectralReopen } from '../utils/spectralWorkflowRequest';
 
+// Files the server refused, and files it skipped (no matching sample, or already in the library).
+const notSavedCount = results => (results.failed || 0) + (results.skipped || 0);
+
 /**
  * @param {object} props
  * @param {() => void} props.onUploadSuccess
@@ -371,8 +374,8 @@ const SpectraBatchUpload = ({
             const results = res.data.results || {};
             setUploadResult(results);
             setStep(3);
-            // Only a batch with no failed file counts as a success; otherwise the receipt stays open with the reasons.
-            if (onUploadSuccess && !(results.failed > 0)) onUploadSuccess(results);
+            // Only a batch where every file was saved counts as a success (skipped files were not); otherwise the receipt stays open with the reasons.
+            if (onUploadSuccess && notSavedCount(results) === 0) onUploadSuccess(results);
         } catch (err) {
             setError(err.response?.data?.error || err.response?.data?.message || 'Upload failed.');
         } finally {
@@ -832,9 +835,12 @@ const SpectraBatchUpload = ({
 
     if (step === 3) {
         const overwriteCount = uploadResult.overwrites?.length || 0;
-        const failures = (uploadResult.errors || []).filter(row => row.error);
-        const noneSaved = uploadResult.failed > 0 && !(uploadResult.success > 0);
-        const someFailed = uploadResult.failed > 0;
+        const failures = (uploadResult.errors || []).filter(row => row.error && !row.saved);
+        // Saved, but outside the quality limits: not a failure.
+        const savedWithQc = (uploadResult.errors || []).filter(row => row.error && row.saved);
+        const notSaved = notSavedCount(uploadResult);
+        const noneSaved = notSaved > 0 && !(uploadResult.success > 0);
+        const someFailed = notSaved > 0;
         // Plain reasons for refusals a user can act on; other errors are shown as the server wrote them.
         const reasonOf = row => ({
             AMENDMENT_WORKFLOW_REQUIRED: t('spectralUi.failApprovedSample', 'The results of this sample are already approved. Spectra cannot be added to an approved sample without an amendment.')
@@ -852,7 +858,7 @@ const SpectraBatchUpload = ({
                 </h2>
                 {someFailed && (
                     <p className="text-sm text-gray-600 mb-4 max-w-md mx-auto">
-                        {t('spectralUi.notSavedHelp', 'The files below were not saved and are not in the library. See the reason for each file.')}
+                        {t('spectralUi.notSavedHelp', 'The files below were not saved. See the reason for each file.')}
                     </p>
                 )}
                 <div className="grid grid-cols-3 gap-4 text-sm mb-6 max-w-md mx-auto">
@@ -864,6 +870,12 @@ const SpectraBatchUpload = ({
                         <div className="font-bold text-red-700">{uploadResult.failed}</div>
                         <div>Failed</div>
                     </div>
+                    {uploadResult.skipped > 0 && (
+                        <div className="bg-amber-50 p-2 rounded" data-testid="spectral-upload-skipped">
+                            <div className="font-bold text-amber-700">{uploadResult.skipped}</div>
+                            <div>{t('spectralUi.skipped', 'Skipped')}</div>
+                        </div>
+                    )}
                     {overwriteCount > 0 && (
                         <div className="bg-amber-50 p-2 rounded">
                             <div className="font-bold text-amber-700">{overwriteCount}</div>
@@ -914,6 +926,14 @@ const SpectraBatchUpload = ({
                     <div className="text-left text-xs bg-red-50 p-3 rounded max-h-48 overflow-y-auto mb-4 border border-red-100" data-testid="spectral-upload-failures">
                         {failures.map((e, i) => (
                             <div key={i} className="text-red-700 mb-1"><strong>{e.filename}</strong>: {reasonOf(e)}</div>
+                        ))}
+                    </div>
+                )}
+
+                {savedWithQc.length > 0 && (
+                    <div className="text-left text-xs bg-amber-50 p-3 rounded max-h-32 overflow-y-auto mb-4 border border-amber-200" data-testid="spectral-upload-qc">
+                        {savedWithQc.map((e, i) => (
+                            <div key={i} className="text-amber-800 mb-1"><strong>{e.filename}</strong>: {e.error}</div>
                         ))}
                     </div>
                 )}

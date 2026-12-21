@@ -5945,7 +5945,7 @@
     "closeWorkbench": "Fechar e voltar à Bancada de trabalho",
     "noneSaved": "Nenhum espectro foi guardado",
     "someNotSaved": "Alguns espectros não foram guardados",
-    "notSavedHelp": "Os ficheiros abaixo não foram guardados e não estão na biblioteca. Veja o motivo de cada um.",
+    "notSavedHelp": "Os ficheiros abaixo não foram guardados. Veja o motivo de cada um.",
     "failApprovedSample": "Os resultados desta amostra já estão aprovados. Não é possível adicionar espectros a uma amostra aprovada sem uma emenda."
   },
   "setupReadiness": {
