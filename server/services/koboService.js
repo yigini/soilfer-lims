@@ -93,8 +93,9 @@ class KoboService {
             });
             const results = response.data.results || [];
             rows.push(...results);
-            if (results.length < PAGE_SIZE || !response.data.next) break;
-            start += PAGE_SIZE;
+            // A server may cap the page below PAGE_SIZE: only `next` says whether the form has more rows.
+            if (!results.length || !response.data.next) break;
+            start += results.length;
         }
         return rows;
     }

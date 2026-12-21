@@ -2299,7 +2299,8 @@
       "syncReleased": "{count, plural, one {# expected sample is} other {# expected samples are}} back in the Expected list because {count, plural, one {its Kobo record was} other {their Kobo records were}} approved.",
       "syncEdited": "{count, plural, one {# expected sample was} other {# expected samples were}} updated because {count, plural, one {its Kobo record was} other {their Kobo records were}} edited in Kobo (new bag ID, coordinates or date). The change is in the sample history.",
       "syncEditedReview": "{count, plural, one {# sample has} other {# samples have}} a Kobo record that was edited after import, and the LIMS could not apply the change by itself. Review {count, plural, one {it} other {them}} in the field check (\"Record edited in Kobo\").",
-      "syncNotSampled": "{count, plural, one {# Kobo record is} other {# Kobo records are}} not imported because \"Sampling succeeded\" is not \"yes\" (for example the site was not accessible). {count, plural, one {It is} other {They are}} read again if edited in Kobo."
+      "syncNotSampled": "{count, plural, one {# Kobo record is} other {# Kobo records are}} not imported because \"Sampling succeeded\" is not \"yes\" (for example the site was not accessible). {count, plural, one {It is} other {They are}} read again if edited in Kobo.",
+      "syncNotInKoboLinked": "{count, plural, one {# sample received as \"Not in Kobo\" now has its Kobo record} other {# samples received as \"Not in Kobo\" now have their Kobo records}}: field data added and the flag closed."
     },
     "activity": {
       "title": "Project activity & audit history",

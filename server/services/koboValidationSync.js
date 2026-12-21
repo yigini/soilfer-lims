@@ -15,9 +15,18 @@ const { validationStatus, exclusionStatus, SAMPLING_QUESTIONS } = require('./kob
 const ENTITY = 'KOBO_SUBMISSION';
 const WITHHELD_KEY = 'koboWithheld';
 
-/** Prisma condition: sample is not withheld because of its Kobo validation. */
+/** Prisma condition: sample is not withheld because of its Kobo validation. Only Expected samples are ever hidden. */
 function notWithheldWhere() {
-    return { OR: [{ metadata: null }, { NOT: { metadata: { contains: `"${WITHHELD_KEY}"` } } }] };
+    return { OR: [{ status: { not: 'EXPECTED' } }, { metadata: null }, { NOT: { metadata: { contains: `"${WITHHELD_KEY}"` } } }] };
+}
+
+/** Why an Expected sample cannot be received while its Kobo record is held: { status, message }, or null. */
+function withheldRefusal(sample) {
+    const withheld = sample?.status === 'EXPECTED' ? parse(sample.metadata)?.[WITHHELD_KEY] : null;
+    if (!withheld) return null;
+    const label = withheld.status === 'on_hold' ? 'On hold' : 'Not approved';
+    return { status: withheld.status,
+        message: `This sample's Kobo record is "${label}". Approve it (or clear the validation) in Kobo and sync again before receiving it.` };
 }
 
 function parse(json) {
@@ -207,4 +216,4 @@ async function markRecovered(prisma, config, ids, actor) {
     for (const id of ids) await writeLog(prisma, config, id, 'KOBO_VALIDATION_RELEASED', { reason: 'imported' }, actor);
 }
 
-module.exports = { prepareBatch, markRecovered, notWithheldWhere, WITHHELD_KEY };
+module.exports = { prepareBatch, markRecovered, notWithheldWhere, withheldRefusal, WITHHELD_KEY };

@@ -56,6 +56,8 @@ export default function DataConnectionsTab({
                 '{count, plural, one {# expected sample was} other {# expected samples were}} updated because {count, plural, one {its Kobo record was} other {their Kobo records were}} edited in Kobo (new bag ID, coordinates or date). The change is in the sample history.'));
             if (held.editedReview > 0) parts.push(t('projects.connections.syncEditedReview', { count: held.editedReview },
                 '{count, plural, one {# sample has} other {# samples have}} a Kobo record that was edited after import, and the LIMS could not apply the change by itself. Review {count, plural, one {it} other {them}} in the field check ("Record edited in Kobo").'));
+            if (d.notInKoboLinked > 0) parts.push(t('projects.connections.syncNotInKoboLinked', { count: d.notInKoboLinked },
+                '{count, plural, one {# sample received as "Not in Kobo" now has its Kobo record} other {# samples received as "Not in Kobo" now have their Kobo records}}: field data added and the flag closed.'))
             if (d.unrecognized > 0) {
                 parts.push(t('projects.connections.syncUnrecognized', { count: d.unrecognized },
                     '{count, plural, one {# submission has} other {# submissions have}} no site ID or barcode the LIMS recognises (expected fields such as site_id, barcode_d1, barcode_d2). They will be read again on the next sync once the form or the field mapping is fixed.'));

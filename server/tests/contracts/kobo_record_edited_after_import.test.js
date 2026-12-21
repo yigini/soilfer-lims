@@ -143,7 +143,8 @@ describe('Kobo records edited after import', () => {
 
     test('a received sample is never changed: only flagged; its Expected sibling is updated', async () => {
         const [d1] = await byKobo(201);
-        await prisma.sample.update({ where: { id: d1.id }, data: { status: 'RECEIVED' } });
+        // Received through the state authority (direct status writes are refused by audit_1_2_state_writes).
+        await require('../../services/sampleStateService').transitionSample(d1.id, 'RECEIVED', jwt.decode(token.slice(7)), 'Bag received at the lab');
         koboService.fetchSubmissions.mockResolvedValueOnce([]);
         index([[201, 'u3'], [202, 'v2']]);
         koboService.fetchSubmissionsByIds.mockImplementationOnce(async () => [

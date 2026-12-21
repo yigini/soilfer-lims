@@ -107,12 +107,8 @@ exports.lookupSample = async (req, res) => {
         }
         if (matches.length > 1) return res.status(409).json({ code: 'SAMPLE_LOOKUP_AMBIGUOUS', error: 'This identifier matches several samples.',
             candidates: matches.map(sample => ({ id: sample.id, displayId: sample.originalId || sample.labId || sample.id, labId: sample.labId, originalId: sample.originalId })) });
-        const withheld = matches[0].status === 'EXPECTED' && (() => { try { return JSON.parse(matches[0].metadata || '{}').koboWithheld; } catch { return null; } })();
-        if (withheld) {
-            const label = withheld.status === 'on_hold' ? 'On hold' : 'Not approved';
-            return res.status(409).json({ code: 'KOBO_RECORD_WITHHELD', koboValidation: withheld.status,
-                error: `This sample's Kobo record is "${label}". Approve it (or clear the validation) in Kobo and sync again before receiving it.` });
-        }
+        const withheld = require('../services/koboValidationSync').withheldRefusal(matches[0]);
+        if (withheld) return res.status(409).json({ code: 'KOBO_RECORD_WITHHELD', koboValidation: withheld.status, error: withheld.message });
         return res.json({ ...matches[0], held: await sampleHolds.isHeld(prisma, matches[0]) });
     } catch (err) {
         console.error('[Sample lookup]', err);

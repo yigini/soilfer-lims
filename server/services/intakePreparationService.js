@@ -102,6 +102,9 @@ async function prepareIntake(prisma, { body: rawBody, user, newSampleId, initial
                 });
             }
 
+            // A draft leaves the Expected list, so a hidden sample must not become one either.
+            if (body.isDraft) require('./fieldRecordResolutionService').assertNotWithheld(sample);
+
             // #580 step 3: a bag whose Kobo record still needs checking (wrong or repeated ID)
             // is received only after the record is resolved, when the project asks for it.
             if (!body.isDraft && !['REJECT', 'REJECTED'].includes(body.decision)) {
