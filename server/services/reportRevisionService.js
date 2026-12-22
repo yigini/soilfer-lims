@@ -36,6 +36,10 @@ async function resolveRevisionAmendment(tx,{sample,amendmentId}){
   predecessor=binding?.report;
   if(!predecessor||predecessor.status!=='WITHDRAWN')throw conflict('REPORT_AMENDMENT_INVALID','The withdrawn report for this amendment is unavailable.');
  }else{
+  // #607: added analyses must be reviewed and the sample approved again first.
+  if(require('./orderAmendmentService').addsAnalyses(amendment)&&(sample.status!=='APPROVED'||!sample.approvedAt||
+   !amendment.authorizedAt||new Date(sample.approvedAt)<=new Date(amendment.authorizedAt)))
+   throw conflict('AMENDMENT_NOT_COMPLETE','Review and approve the added analyses before issuing the revision.');
   predecessor=lineage.find(row=>row.status==='PUBLISHED');
   if(!predecessor)throw conflict('REPORT_AMENDMENT_INVALID','A non-scientific revision replaces the current issued report.');
  }

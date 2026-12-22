@@ -179,4 +179,4 @@ async function reviseAnalyses(sampleId, changes, actor, options = {}) {
     }
 }
 
-module.exports = { reviseAnalyses, createInitialOrder };
+module.exports = { reviseAnalyses, createInitialOrder, currentAnalyses };

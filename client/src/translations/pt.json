@@ -724,7 +724,7 @@
     "reasonPlaceholder": "Explique a seleção completa de análises…",
     "reasonRequired": "É necessário um motivo para revisar o pedido.",
     "completeTarget": "A seleção é o pedido completo e inclui todas as análises a manter. Uma alteração exige um motivo.",
-    "amendmentRequired": "As amostras aprovadas, arquivadas ou descartadas exigem o fluxo de alteração antes de mudar seu pedido."
+    "amendmentRequired": "As amostras aprovadas, arquivadas ou eliminadas não podem ser alteradas aqui. Para adicionar análises a uma amostra aprovada, solicite uma emenda do pedido no menu ⋯ (More actions) da amostra."
   },
   "replicateGrid": {
     "rep1": "Rep 1",
@@ -1387,6 +1387,7 @@
       "managerExceptions": "Precisa de uma decisão",
       "managerReview": "Trabalho enviado",
       "managerFinalApproval": "Aprovação final",
+      "managerAmendments": "Emendas a autorizar",
       "managerAssign": "Atribuir trabalho",
       "managerIntake": "Aceitação de entrada",
       "techReturned": "Trabalho devolvido",
@@ -4849,6 +4850,25 @@
     }
   },
   "amendment": {
+    "recordOnlyStatus": "Apenas registrada, não adiciona análises",
+    "repeatOpen": "Refazer: {reason}",
+    "repeatDone": "Refeito: {reason}",
+    "notice": {
+      "requestedTitle": "Emenda a autorizar: {sample}",
+      "requested": "{user} solicitou uma emenda da amostra {sample}. Motivo: {reason}",
+      "requestedAnalyses": "{user} solicitou uma emenda da amostra {sample}. Análises a adicionar: {analyses}. Motivo: {reason}",
+      "authorisedTitle": "Emenda autorizada: {sample}",
+      "authorised": "{user} autorizou a sua emenda da amostra {sample}.",
+      "assignTitle": "Trabalho a atribuir: {sample}",
+      "assign": "Uma emenda adicionou {analyses} à amostra {sample}. Atribua o trabalho a um técnico."
+    },
+    "orderHelp": "Adiciona análises a esta amostra aprovada. Os resultados aceitos não são repetidos nem alterados. Depois de autorizada a emenda, a amostra volta a estar em processamento apenas para as análises adicionadas, e o relatório emitido continua válido até que o revisado seja emitido.",
+    "addAnalyses": "Análises a adicionar",
+    "searchAnalyses": "Pesquisar análises",
+    "noAnalyses": "Não há análises para adicionar.",
+    "catalogueFailed": "Não foi possível carregar a lista de análises. Feche esta janela e abra-a novamente.",
+    "orderRecordOnly": "Apenas registrada: esta solicitação não indica nenhuma análise, por isso não altera o pedido.",
+    "orderAuthorisedNotice": "Emenda autorizada. As análises adicionadas já podem ser atribuídas. Revise-as e aprove novamente a amostra antes de emitir o relatório revisado.",
     "publicWithdrawn": "Este relatório está em processo de alteração e está temporariamente indisponível.",
     "limitOverride": "Pedir ao responsável uma tentativa extra de repetição",
     "limitOverrideHelp": "Aprovar esta tentativa extra regista um problema com o limite de repetições para este trabalho.",

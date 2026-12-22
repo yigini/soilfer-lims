@@ -262,6 +262,15 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         }
     }, [activeTab, location.search, navigate]);
 
+    // A notice or the dashboard opens the amendments directly (once).
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        if (!params.has('amendments')) return;
+        params.delete('amendments');
+        setAmendmentModal(previous => ({ ...previous, isOpen: true }));
+        navigate({ search: params.toString() }, { replace: true });
+    }, [location.search, navigate]);
+
     // Close More Actions on outside click
     useEffect(() => {
         const handleClickOutside = (e) => {
@@ -537,7 +546,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                     // #211: a revised report must name the approved amendment it issues.
                     if (first.response?.data?.code !== 'REPORT_AMENDMENT_REQUIRED') throw first;
                     const listed = await axios.get(`/api/samples/${id}/amendments`, { headers });
-                    const amendment = (listed.data?.amendments || []).find(row => row.status === 'APPROVED' && row.version > 1 && !row.revisionReportId);
+                    const amendment = (listed.data?.amendments || []).find(row => row.canIssueRevision);
                     if (!amendment) throw Object.assign(new Error(t('amendment.revisionRequiresAmendment')), { response: null });
                     res = await issue(amendment.id);
                 }
@@ -1932,7 +1941,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
 
             {/* Amendment Modal */}
             {profileCorrectionOpen && <ProfileCorrectionDialog sampleId={id} profile={identity?.profileReference} released={!capabilities.canEditProfileReference?.allowed} onClose={closeProfileCorrection} onSaved={()=>{setProfileCorrectionOpen(false); fetchWorkspaceData();}}/>}
-            {amendmentModal.isOpen && <AmendmentDialog sampleId={id} sampleStatus={sample.status} workItems={workItems} initialType={amendmentModal.type} onClose={()=>setAmendmentModal(previous=>({...previous,isOpen:false}))} onChanged={fetchWorkspaceData}/> }
+            {amendmentModal.isOpen && <AmendmentDialog sampleId={id} sampleStatus={sample.status} orderedAnalyses={sample.requiredAnalyses} workItems={workItems} initialType={amendmentModal.type} onClose={()=>setAmendmentModal(previous=>({...previous,isOpen:false}))} onChanged={fetchWorkspaceData}/> }
 
             {/* General Confirm Modal */}
             {confirmModal.isOpen && (
