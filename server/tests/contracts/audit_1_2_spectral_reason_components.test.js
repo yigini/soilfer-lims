@@ -41,6 +41,7 @@ function host(file, axios = {}, translate = t) {
         if (name === 'react') return hooks;
         if (name === 'axios') return axios;
         if (name === 'lucide-react' || name === 'recharts') return icons;
+        if (name === 'react-router-dom') return { useSearchParams: () => [new URLSearchParams()] };
         if (name.includes('AuthContext')) return { useAuth: () => ({ user: { role: 'LAB_MANAGER' } }) };
         if (name.includes('LanguageContext')) return { useLanguage: () => ({ t: translate }) };
         if (name.includes('DialogContext')) return { useDialog: () => ({ showDialog }) };

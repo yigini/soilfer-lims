@@ -188,6 +188,7 @@ export default function Dashboard() {
 
         const unsubs = [
             subscribeToEvent('WORKITEM_UPDATE', handleEvent),
+            subscribeToEvent('SPECTRAL_UPDATE', handleEvent),
             subscribeToEvent('SAMPLE_RECEIVED', handleEvent),
             subscribeToEvent('SAMPLE_ACCEPTED', handleEvent),
             subscribeToEvent('SAMPLE_APPROVED', handleEvent),

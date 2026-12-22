@@ -1367,7 +1367,9 @@
         "draftWithProject": "{project} · Brouillon",
         "sampleRecorded": "{sampleId} · Enregistré",
         "showNotesPanel": "Afficher le panneau de notes",
-        "expandFullWidth": "Étendre le tableau à pleine largeur"
+        "expandFullWidth": "Étendre le tableau à pleine largeur",
+        "spectraBy": "Téléversé par {uploadedBy}",
+        "projectSpectraBy": "{project} · Téléversé par {uploadedBy}"
       },
       "notes": {
         "unassignedAllocation": "{count, plural, =0 {0 éléments de travail non assignés prêts à être alloués aux techniciens de paillasse.} one {1 élément de travail non assigné prêt à être alloué aux techniciens de paillasse.} other {# éléments de travail non assignés prêts à être alloués aux techniciens de paillasse.}}",
@@ -1380,7 +1382,8 @@
         "sampleApprovedWithoutMeasurements": "L'échantillon a été approuvé sans mesures d'essai enregistrées.",
         "readyForEntry": "{count, plural, =0 {0 échantillons assignés, reçus et préparés prêts pour la saisie.} one {1 échantillon assigné, reçu et préparé prêt pour la saisie.} other {# échantillons assignés, reçus et préparés prêts pour la saisie.}}",
         "reviewRecordedEvidence": "Examiner les preuves enregistrées et le CQ avant de soumettre au responsable.",
-        "worksheetLockedPrep": "Feuille de travail verrouillée jusqu'à la fin de l'étape de préparation."
+        "worksheetLockedPrep": "Feuille de travail verrouillée jusqu'à la fin de l'étape de préparation.",
+        "reviewSpectra": "Approuvez ou rejetez les spectres téléversés dans la bibliothèque spectrale."
       }
     },
     "metrics": {
@@ -1420,7 +1423,8 @@
       "adminLabs": "Laboratoires",
       "adminActivity": "Modifications de configuration",
       "auditAuditorOk": "En attente de votre accord",
-      "auditReferences": "Contrôles de référence à regarder"
+      "auditReferences": "Contrôles de référence à regarder",
+      "managerSpectra": "Spectres à examiner"
     },
     "units": {
       "samples": "{count, plural, =0 {échantillons} one {échantillon} other {échantillons}}",
@@ -1454,7 +1458,8 @@
       "items": "{count, plural, =0 {éléments} one {élément} other {éléments}}",
       "item": "{count, plural, =0 {éléments} one {élément} other {éléments}}",
       "analyses": "{count, plural, =0 {analyses} one {analyse} other {analyses}}",
-      "analysis": "{count, plural, =0 {analyses} one {analyse} other {analyses}}"
+      "analysis": "{count, plural, =0 {analyses} one {analyse} other {analyses}}",
+      "spectra": "{count, plural, =0 {spectres} one {spectre} other {spectres}}"
     },
     "simple": {
       "analyst": {
@@ -7189,5 +7194,11 @@
     "assigned": "{user} vous a affecté « {analysis} » pour l’échantillon {sample}.",
     "reassignedTitle": "Réaffecté : {analysis}",
     "reassigned": "{user} vous a réaffecté « {analysis} » pour l’échantillon {sample}."
+  },
+  "spectralReview": {
+    "filterAll": "Tous ceux à examiner",
+    "title": "{count, plural, one {1 échantillon a des spectres à examiner} other {# échantillons ont des spectres à examiner}}",
+    "help": "Ils sont approuvés ou rejetés dans la bibliothèque spectrale.",
+    "openAll": "Tout examiner"
   }
 }

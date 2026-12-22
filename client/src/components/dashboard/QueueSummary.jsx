@@ -34,7 +34,7 @@ export default function QueueSummary({
     };
 
     return (
-        <section aria-label={t('dashboard.queueSummary.workSummaries', 'Work summaries')} className={`grid grid-cols-2 sm:grid-cols-3 ${metrics.length > 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-3.5 mb-6`}>
+        <section aria-label={t('dashboard.queueSummary.workSummaries', 'Work summaries')} className={`grid grid-cols-2 sm:grid-cols-3 ${metrics.length > 6 ? 'lg:grid-cols-4' : metrics.length > 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-3.5 mb-6`}>
             {metrics.map((metric) => {
                 const isActive = activeQueue === metric.queueKey;
                 const displayValue = metric.value !== null && metric.value !== undefined ? metric.value : '—';

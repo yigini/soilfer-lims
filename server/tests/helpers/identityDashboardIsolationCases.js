@@ -29,7 +29,7 @@ add('GET /api/access/project-membership-report', '/api/access/project-membership
 add('GET /api/access/capabilities', '/api/access/capabilities', null, null, 'Global public role and permission names; no laboratory entities or operational data.');
 for (const route of ['home', 'qa', 'live']) add(`GET /api/dashboard/${route}`, `/api/dashboard/${route}`, null, { labId: '{labA}', projectId: '{projectA}' });
 cases.push({ key: 'GET /api/dashboard/stats', path: '/api/dashboard/stats', query: { projectId: '{projectA}' }, emptyDashboard: true });
-for (const queue of ['manager.review', 'manager.exceptions', 'bench.toSubmit']) cases.push({ key: 'GET /api/dashboard/queues/:queueKey',
+for (const queue of ['manager.review', 'manager.spectra', 'manager.exceptions', 'bench.toSubmit']) cases.push({ key: 'GET /api/dashboard/queues/:queueKey',
     path: `/api/dashboard/queues/${queue}`, variant: queue, query: { labId: '{labA}', projectId: '{projectA}' } });
 add('GET /api/audit-final', '/api/audit-final');
 module.exports = cases;
