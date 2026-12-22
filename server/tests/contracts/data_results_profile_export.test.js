@@ -81,6 +81,55 @@ describe('Data Results page', () => {
         expect(page).toContain("XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(methodsTable), 'Methods')");
         expect(page).toContain("type === 'csv' && !profileFilter && profiles.length > 1");
     });
+    test('the table shows one row per sample, with each analysis in its own column', () => {
+        expect(page).toContain('setData(resultRowsBySample(res.data.data))');
+        const helper = fs.readFileSync(path.resolve(__dirname, '../../../client/src/utils/resultRowsBySample.js'), 'utf8');
+        // The client helper is an ES module; run its code as plain JavaScript here.
+        const resultRowsBySample = new Function(helper.replace(/^export default .*$/m, '').replace('export function', 'function') + '\nreturn resultRowsBySample;')();
+        const base = { sampleId: 'S1', labId: 'GHA01-26-0001426' };
+        const rows = resultRowsBySample([
+            { ...base, id: 'S1:a', SAND: 30 }, { ...base, id: 'S1:b', SILT: 40 },
+            { ...base, id: 'S1:c', CLAY: 30, SPEC_MIR: { status: 'PENDING' } }, { ...base, id: 'S1:d', SPEC_MIR: 'Spectrum Uploaded' },
+            { sampleId: 'S2', id: 'S2', SOC: { status: 'PENDING' } }
+        ]);
+        expect(rows).toHaveLength(2);
+        expect(rows[0]).toMatchObject({ id: 'S1', labId: 'GHA01-26-0001426', SAND: 30, SILT: 40, CLAY: 30, SPEC_MIR: 'Spectrum Uploaded' });
+        expect(rows[1]).toMatchObject({ id: 'S2', SOC: { status: 'PENDING' } });
+    });
+    test('a status filter subsets the samples, in the table and in the downloads; a profile shows only its analyses', () => {
+        const controller = fs.readFileSync(path.resolve(__dirname, '../../controllers/dataResultsController.js'), 'utf8');
+        expect(controller).toContain('stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere');
+        expect(controller).toContain('analysisCodes: columns.map(column => column.analysisCode)');
+        expect(page).toContain('data-testid="data-results-status"');
+        expect(page.match(/if \(statusFilter\) params\.status = statusFilter;/g)).toHaveLength(2);   // table and export
+        expect(page).toContain('if (profileCodes && profileCodes.size) return profileCodes.has(key);');
+        for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
+            expect(read(locale).dataResults).toEqual(expect.objectContaining({ statusFilter: expect.any(String), allStatuses: expect.any(String) }));
+        }
+    });
+    test('result status: clear names in every language, grouped, with counts; the download keeps the code and adds the name', () => {
+        const stage = require('../../services/sampleLifecycleStage');
+        expect(stage.resultStage({ status: 'ACCEPTED', workItems: [] })).toBe('WAITING_TO_START');
+        expect(stage.resultStage({ status: 'ACCEPTED', workItems: [{ status: 'IN_PROGRESS' }] })).toBe('IN_PREPARATION');
+        expect(stage.resultStage({ status: 'SUBMITTED_FULL', workItems: [] })).toBe('SUBMITTED_FULL');
+        expect(stage.resultStageWhere(['NOT_A_STATUS'])).toBeNull();
+        expect(stage.resultStageWhere(['IN_PREPARATION', 'APPROVED']).OR).toEqual([stage.startedAcceptedWhere(), { status: { in: ['APPROVED'] } }]);
+        expect(require('../../services/resultProfileExport').SAMPLE_COLUMNS).toEqual(expect.arrayContaining(['Status', 'Status description']));
+        expect(page).toContain('<optgroup');
+        // The Status cells and the sample column headers are written in the user's language.
+        expect(page).toContain("? <span title={row.status}>{stageLabel(row.stage) || '-'}</span>");
+        expect(page).toContain('{columnLabel(col)}');
+        for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
+            for (const key of ['labId', 'originalId', 'project', 'stage', 'latitude', 'longitude', 'depth', 'depthCm', 'collectionDate'])
+                expect(typeof read(locale).dataResults.columnLabels[key]).toBe('string');
+        }
+        expect(page).toContain('stageCounts[stage] ?? 0');
+        for (const locale of ['en', 'es', 'es-419', 'fr', 'pt']) {
+            const labels = read(locale).dataResults;
+            for (const code of stage.RESULT_STAGES) expect(typeof labels.stages[code]).toBe('string');
+            for (const group of ['noResults', 'inReview', 'final', 'sampleClosed']) expect(typeof labels.stageGroups[group]).toBe('string');
+        }
+    });
     test('project is a dropdown of existing projects; sample search is plain text; table shows field columns; analysis codes are real', () => {
         expect(page).toContain("axios.get('/api/projects')");
         expect(page).toContain('data-testid="data-results-project"');

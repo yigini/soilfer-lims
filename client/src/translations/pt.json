@@ -3593,7 +3593,38 @@
     "profileFilter": "Perfil analítico",
     "profileHelp": "Amostras com as mesmas análises, métodos e unidades. Cada perfil é uma folha na exportação para Excel.",
     "allProfiles": "Todos os perfis analíticos",
-    "searchSamplePlaceholder": "ID de laboratório ou ID de campo..."
+    "searchSamplePlaceholder": "ID de laboratório ou ID de campo...",
+    "statusFilter": "Estado dos resultados",
+    "allStatuses": "Todos os estados",
+    "stages": {
+      "WAITING_TO_START": "Recebida – a aguardar início",
+      "IN_PREPARATION": "Em preparação (secagem / moagem)",
+      "PROCESSING": "Em análise – sem resultados",
+      "SUBMITTED_PARTIAL": "Resultados parciais – a aguardar revisão",
+      "SUBMITTED_FULL": "Resultados completos – a aguardar aprovação",
+      "APPROVED": "Resultados aprovados (definitivos)",
+      "ARCHIVED": "Amostra arquivada",
+      "DISPOSED": "Amostra eliminada"
+    },
+    "stageGroups": {
+      "noResults": "Sem resultados",
+      "inReview": "Resultados em revisão",
+      "final": "Resultados definitivos",
+      "sampleClosed": "Amostra física encerrada"
+    },
+    "columnLabels": {
+      "labId": "ID do laboratório",
+      "originalId": "ID original",
+      "project": "Projeto",
+      "country": "País",
+      "stage": "Estado",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "depth": "Profundidade",
+      "depthCm": "Profundidade (cm)",
+      "collectionDate": "Colhida",
+      "receptionDate": "Recebida"
+    }
   },
   "adminSection": {
     "tabs": {
