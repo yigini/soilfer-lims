@@ -8,6 +8,8 @@ import { useDialog } from '../context/DialogContext';
 import { spectralQuantityLabels } from '../utils/spectralQuantity';
 import { requestWithSpectralReopen } from '../utils/spectralWorkflowRequest';
 
+const TRANSLATED_REASONS = new Set(['SPECTRUM_ALREADY_SAVED', 'SPECTRUM_REPEATED_IN_FILE', 'SPECTRUM_NO_SAMPLE', 'SPECTRUM_OTHER_SAMPLE',
+    'SPECTRUM_OTHER_LAB', 'SPECTRA_NOT_REQUESTED', 'SPECTRUM_SAVED_QC_FAIL']);
 // Files the server refused, and files it skipped (no matching sample, or already in the library).
 const notSavedCount = results => (results.failed || 0) + (results.skipped || 0);
 
@@ -101,7 +103,7 @@ const SpectraBatchUpload = ({
         const errors = [];
 
         if (totalLines === 0) {
-            errors.push({ labId: 'File', message: 'The file appears to be empty. Please check your CSV file.' });
+            errors.push({ labId: t('spectralUpload.fileLabel'), message: t('spectralUpload.emptyFile') });
             return { scans: [], errors, format: null, detectedModality: null };
         }
 
@@ -120,7 +122,7 @@ const SpectraBatchUpload = ({
             detectedModality = detectModality(wavelengths);
 
             if (wavelengths.length < 10) {
-                errors.push({ labId: 'Format', message: 'Wide-format detected but fewer than 10 valid wavelength columns found in header.' });
+                errors.push({ labId: t('spectralUpload.fileLabel'), message: t('spectralUpload.fewColumns') });
                 return { scans: [], errors, format, detectedModality };
             }
 
@@ -149,7 +151,7 @@ const SpectraBatchUpload = ({
                 }
 
                 if (validValues.length < 10) {
-                    errors.push({ labId, message: `Only ${validValues.length} valid data points found (${invalidCount} invalid). Skipped.` });
+                    errors.push({ labId, message: t('spectralUpload.fewPoints', { valid: validValues.length, invalid: invalidCount }) });
                     continue;
                 }
 
@@ -203,7 +205,7 @@ const SpectraBatchUpload = ({
             scans = Object.keys(grouped).map(labId => {
                 const g = grouped[labId];
                 if (g.wavelengths.length === 0) {
-                    errors.push({ labId, message: 'No valid numeric data found.' });
+                    errors.push({ labId, message: t('spectralUpload.noNumbers') });
                     return null;
                 }
                 const autoMod = detectModality(g.wavelengths);
@@ -218,7 +220,7 @@ const SpectraBatchUpload = ({
             detectedModality = allModalities.length > 0 ? allModalities[0] : null;
 
             if (invalidValueRows > 0 && scans.length > 0) {
-                errors.push({ labId: 'Warning', message: `${invalidValueRows} row(s) skipped (non-numeric data).` });
+                errors.push({ labId: t('spectralUpload.warningLabel'), message: t('spectralUpload.rowsSkipped', { count: invalidValueRows }) });
             }
         }
 
@@ -252,7 +254,7 @@ const SpectraBatchUpload = ({
                     }
 
                     if (scans.length === 0 && errors.length === 0) {
-                        setError('No data found in file.');
+                        setError(t('spectralUpload.noDataInFile'));
                     } else {
                         setPreviewData({ scans, errors, isRawInstrumentFiles: false });
 
@@ -273,7 +275,7 @@ const SpectraBatchUpload = ({
                             const uniqueLabIds = [...new Set(scans.map(s => s.labId).filter(Boolean))];
                             try {
                                 // Reset progress for API call
-                                setParsingProgress({ current: scans.length, total: scans.length, message: 'Verifying sample matches...' });
+                                setParsingProgress({ current: scans.length, total: scans.length, message: t('spectralUpload.checkingSamples') });
                                 const matchRes = await axios.post('/api/spectral/check-matches', { labIds: uniqueLabIds });
                                 setMatchCheckResult(matchRes.data);
                             } catch (err) {
@@ -286,7 +288,7 @@ const SpectraBatchUpload = ({
                     }
                 } catch (err) {
                     console.error(err);
-                    setError('Failed to parse CSV client-side.');
+                    setError(t('spectralUpload.csvUnreadable'));
                 } finally {
                     setLoading(false);
                     setParsingProgress(null);
@@ -327,7 +329,7 @@ const SpectraBatchUpload = ({
                 setStep(2);
             } catch (err) {
                 console.error(err);
-                setError('Failed to inspect selected files.');
+                setError(t('spectralUpload.filesUnreadable'));
             } finally {
                 setLoading(false);
                 setParsingProgress(null);
@@ -338,7 +340,7 @@ const SpectraBatchUpload = ({
     const handleConfirm = async () => {
         if (!previewData || !spectralQuantityLabels.has(quantity)) return;
         if (!selectedEquipmentId) {
-            setError('Please select a spectrometer before uploading.');
+            setError(t('spectralUpload.chooseSpectrometer'));
             return;
         }
         setLoading(true);
@@ -377,7 +379,7 @@ const SpectraBatchUpload = ({
             // Only a batch where every file was saved counts as a success (skipped files were not); otherwise the receipt stays open with the reasons.
             if (onUploadSuccess && notSavedCount(results) === 0) onUploadSuccess(results);
         } catch (err) {
-            setError(err.response?.data?.error || err.response?.data?.message || 'Upload failed.');
+            setError(err.response?.data?.error || err.response?.data?.message || t('spectralUpload.uploadFailed'));
         } finally {
             setLoading(false);
         }
@@ -389,20 +391,20 @@ const SpectraBatchUpload = ({
         return (
             <div className="p-6">
                 <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                    <Upload className="text-blue-600" /> Batch Upload Spectra
+                    <Upload className="text-blue-600" /> {t('spectralUpload.title')}
                 </h2>
 
                 {currentSampleLabId && (
                     <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 mb-4 text-xs text-indigo-900 flex items-center justify-between">
-                        <span>Context Target: <strong>{currentSampleLabId}</strong> ({targetAnalysis || 'Spectral Acquisition'})</span>
-                        <span className="font-mono text-indigo-600">{targetWorkItemId ? `Task #${targetWorkItemId.slice(-6)}` : ''}</span>
+                        <span className="font-semibold">{t('spectralUpload.contextTarget', { sample: currentSampleLabId, analysis: targetAnalysis || t('spectralUpload.spectralAcquisition') })}</span>
+                        <span className="font-mono text-indigo-600">{targetWorkItemId ? t('spectralUpload.task', { id: targetWorkItemId.slice(-6) }) : ''}</span>
                     </div>
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                            Spectrometer Equipment <span className="text-red-500">*</span>
+                            {t('spectralUpload.spectrometer')} <span className="text-red-500">*</span>
                         </label>
                         <select
                             value={selectedEquipmentId}
@@ -410,7 +412,7 @@ const SpectraBatchUpload = ({
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white font-medium focus:ring-2 focus:ring-blue-500 outline-none"
                         >
                             {instruments.length === 0 && (
-                                <option value="">No spectrometers in service</option>
+                                <option value="">{t('spectralUpload.noSpectrometers')}</option>
                             )}
                             {instruments.map(inst => (
                                 <option key={inst.id} value={inst.id}>
@@ -422,12 +424,12 @@ const SpectraBatchUpload = ({
 
                     <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                            Modality
+                            {t('spectralUpload.modality')}
                         </label>
                         {targetModality ? (
                             <div className="px-3 py-2 bg-indigo-50 border border-indigo-200 text-indigo-800 rounded-lg text-sm font-bold flex items-center justify-between">
                                 <span>{targetModality}</span>
-                                <span className="text-xs font-normal text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded">Task Enforced</span>
+                                <span className="text-xs font-normal text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded">{t('spectralUpload.taskEnforced')}</span>
                             </div>
                         ) : (
                             <div className="flex gap-2 h-10 items-center">
@@ -451,13 +453,13 @@ const SpectraBatchUpload = ({
                 </div>
 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-sm text-blue-800">
-                    <p className="font-semibold mb-1">Upload instrument spectral files or CSV table (SL-06 & SL-13):</p>
+                    <p className="font-semibold mb-1">{t('spectralUpload.formatsTitle')}</p>
                     <ul className="mt-1 ml-4 list-disc space-y-0.5">
-                        <li><strong>Raw Instrument Files</strong> — JCAMP-DX (.dx, .jcamp), Bruker OPUS (.opus), Galactic SPC (.spc), ASD (.asd)</li>
-                        <li><strong>Wide-format CSV</strong> — wavelengths as column headers, one row per sample</li>
-                        <li><strong>Long-format CSV</strong> — columns: LabID, Wavelength, Value</li>
+                        <li><strong>{t('spectralUpload.formatRaw')}</strong> — JCAMP-DX (.dx, .jcamp), Bruker OPUS (.opus), Galactic SPC (.spc), ASD (.asd)</li>
+                        <li><strong>{t('spectralUpload.formatWide')}</strong> — {t('spectralUpload.formatWideHelp')}</li>
+                        <li><strong>{t('spectralUpload.formatLong')}</strong> — {t('spectralUpload.formatLongHelp')}</li>
                     </ul>
-                    <p className="mt-2 text-xs text-blue-700">Raw instrument files are persisted byte-identically on disk and parsed server-side.</p>
+                    <p className="mt-2 text-xs text-blue-700">{t('spectralUpload.rawKept')}</p>
                 </div>
 
                 <div className="border-2 border-dashed border-gray-300 rounded-xl h-48 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 hover:border-blue-400 transition-colors relative">
@@ -471,9 +473,9 @@ const SpectraBatchUpload = ({
                     {files.length > 1 ? (
                         <div className="text-center">
                             <FileText className="mx-auto text-blue-500 mb-2" size={40} />
-                            <p className="font-medium text-gray-700">{files.length} files selected</p>
+                            <p className="font-medium text-gray-700">{t('spectralUpload.filesSelected', { count: files.length })}</p>
                             <p className="text-xs text-gray-400">
-                                Total: {(files.reduce((acc, f) => acc + f.size, 0) / 1024).toFixed(1)} KB
+                                {t('spectralUpload.totalSize', { size: (files.reduce((acc, f) => acc + f.size, 0) / 1024).toFixed(1) })}
                             </p>
                         </div>
                     ) : file ? (
@@ -485,8 +487,8 @@ const SpectraBatchUpload = ({
                     ) : (
                         <div className="text-center">
                             <Upload className="mx-auto text-gray-400 mb-2" size={40} />
-                            <p className="font-medium text-gray-600">Drag & Drop Instrument Files or CSV</p>
-                            <p className="text-xs text-gray-400 mt-1">Select one or multiple files (.dx, .jcamp, .opus, .spc, .asd, .csv)</p>
+                            <p className="font-medium text-gray-600">{t('spectralUpload.drop')}</p>
+                            <p className="text-xs text-gray-400 mt-1">{t('spectralUpload.dropHelp')}</p>
                         </div>
                     )}
                 </div>
@@ -503,13 +505,13 @@ const SpectraBatchUpload = ({
                         />
                         <label htmlFor="autoApprove" className="text-sm text-green-800 flex items-center gap-2 cursor-pointer">
                             <ShieldCheck size={16} className="text-green-600" />
-                            <span><strong>Auto-Approve</strong> — Skip review queue and mark spectra as approved immediately</span>
+                            <span><strong>{t('spectralUpload.autoApprove')}</strong> — {t('spectralUpload.autoApproveHelp')}</span>
                         </label>
                     </div>
                 )}
 
                 <div className="mt-6 flex justify-end gap-3">
-                    <button onClick={onClose} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+                    <button onClick={onClose} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">{t('spectralUpload.cancel')}</button>
                     <button
                         onClick={handlePreview}
                         disabled={(!file && files.length === 0) || loading}
@@ -517,8 +519,8 @@ const SpectraBatchUpload = ({
                     >
                         {loading ? <RefreshCw className="animate-spin" size={18} /> : null}
                         {loading && parsingProgress
-                            ? (parsingProgress.message || `Parsing... (${parsingProgress.current}/${parsingProgress.total})`)
-                            : 'Parse & Preview'}
+                            ? (parsingProgress.message || t('spectralUpload.reading', { current: parsingProgress.current, total: parsingProgress.total }))
+                            : t('spectralUpload.readPreview')}
                     </button>
                 </div>
                 {error && <div className="mt-4 text-red-600 bg-red-50 p-3 rounded flex items-center gap-2"><AlertCircle size={18} />{error}</div>}
@@ -534,22 +536,22 @@ const SpectraBatchUpload = ({
         return (
             <div className="p-6">
                 <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                    Validate Data
+                    {t('spectralUpload.checkData')}
                     {detectedModality && (
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black ${detectedModality === 'NIR' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'
                             }`}>
                             <Zap size={12} />
-                            {detectedModality} Auto-detected
+                            {t('spectralUpload.autoDetected', { modality: detectedModality })}
                         </span>
                     )}
                     {detectedFormat && (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">
-                            {detectedFormat === 'wide' ? 'Wide Format' : (detectedFormat === 'instrument_files' ? 'Raw Instrument Files' : 'Long Format')}
+                            {detectedFormat === 'wide' ? t('spectralUpload.formatWide') : (detectedFormat === 'instrument_files' ? t('spectralUpload.formatRaw') : t('spectralUpload.formatLong'))}
                         </span>
                     )}
                     {autoApprove && (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
-                            <ShieldCheck size={12} /> Auto-Approve
+                            <ShieldCheck size={12} /> {t('spectralUpload.autoApprove')}
                         </span>
                     )}
                 </h2>
@@ -557,11 +559,11 @@ const SpectraBatchUpload = ({
                 <div className="grid grid-cols-2 gap-4 mb-6">
                     <div className="bg-green-50 p-4 rounded-lg border border-green-200">
                         <div className="text-2xl font-bold text-green-700">{scanCount}</div>
-                        <div className="text-sm text-green-800">Scans Detected</div>
+                        <div className="text-sm text-green-800">{t('spectralUpload.scansDetected')}</div>
                     </div>
                     <div className="bg-red-50 p-4 rounded-lg border border-red-200">
                         <div className="text-2xl font-bold text-red-700">{errorCount}</div>
-                        <div className="text-sm text-red-800">Errors</div>
+                        <div className="text-sm text-red-800">{t('spectralUpload.errors')}</div>
                     </div>
                 </div>
 
@@ -589,9 +591,9 @@ const SpectraBatchUpload = ({
                             <div className="bg-green-100 border border-green-400 rounded-lg p-4 flex items-start gap-3">
                                 <CheckCircle2 className="text-green-600 mt-0.5" size={22} />
                                 <div>
-                                    <div className="font-bold text-green-800">✓ All Lab IDs Match Existing Samples</div>
+                                    <div className="font-bold text-green-800">✓ {t('spectralUpload.allMatch')}</div>
                                     <div className="text-sm text-green-700">
-                                        All {matchCheckResult.matchedCount} unique Lab ID(s) found existing sample records. All spectra will be uploaded and linked.
+                                        {t('spectralUpload.allMatchHelp', { count: matchCheckResult.matchedCount })}
                                     </div>
                                 </div>
                             </div>
@@ -601,17 +603,16 @@ const SpectraBatchUpload = ({
                             <div className="bg-amber-50 border border-amber-400 rounded-lg p-4 flex items-start gap-3">
                                 <AlertOctagon className="text-amber-600 mt-0.5" size={22} />
                                 <div>
-                                    <div className="font-bold text-amber-800">⚠ Partial Match — Some Lab IDs Not Found</div>
+                                    <div className="font-bold text-amber-800">⚠ {t('spectralUpload.partialMatch')}</div>
                                     <div className="text-sm text-amber-700 mt-1">
-                                        <strong>{matchCheckResult.matchedCount}</strong> Lab ID(s) matched and will be uploaded.
-                                        <strong className="text-red-700"> {matchCheckResult.unmatchedCount}</strong> Lab ID(s) have no matching sample and will be <strong>skipped</strong>:
+                                        {t('spectralUpload.partialMatchHelp', { matched: matchCheckResult.matchedCount, unmatched: matchCheckResult.unmatchedCount })}
                                     </div>
                                     <div className="mt-2 bg-amber-100 rounded p-2 text-sm max-h-24 overflow-y-auto">
                                         {matchCheckResult.unmatched.slice(0, 10).map((id, i) => (
                                              <span key={i} className="inline-block mr-2 mb-1 px-2 py-0.5 bg-red-100 text-red-800 rounded font-mono text-xs">{id}</span>
                                         ))}
                                         {matchCheckResult.unmatched.length > 10 && (
-                                            <span className="text-amber-600 italic text-xs">...and {matchCheckResult.unmatched.length - 10} more</span>
+                                            <span className="text-amber-600 italic text-xs">{t('spectralUpload.andMore', { count: matchCheckResult.unmatched.length - 10 })}</span>
                                         )}
                                     </div>
                                 </div>
@@ -622,9 +623,9 @@ const SpectraBatchUpload = ({
                             <div className="bg-red-50 border border-red-400 rounded-lg p-4 flex items-start gap-3">
                                 <XCircle className="text-red-600 mt-0.5" size={22} />
                                 <div>
-                                    <div className="font-bold text-red-800">✗ No Matching Samples Found</div>
+                                    <div className="font-bold text-red-800">✗ {t('spectralUpload.noMatch')}</div>
                                     <div className="text-sm text-red-700 mt-1">
-                                        None of the {matchCheckResult.unmatchedCount} Lab ID(s) in this file match existing samples in the database.
+                                        {t('spectralUpload.noMatchHelp', { count: matchCheckResult.unmatchedCount })}
                                     </div>
                                 </div>
                             </div>
@@ -639,9 +640,9 @@ const SpectraBatchUpload = ({
                             <div className="bg-green-100 border border-green-400 rounded-lg p-4 flex items-start gap-3">
                                 <CheckCircle2 className="text-green-600 mt-0.5" size={22} />
                                 <div>
-                                    <div className="font-bold text-green-800">✓ Lab ID Match Confirmed</div>
+                                    <div className="font-bold text-green-800">✓ {t('spectralUpload.sampleMatch')}</div>
                                     <div className="text-sm text-green-700">
-                                        All {labIdMatchInfo.matched.length} spectrum(s) match this sample's Lab ID: <strong>{currentSampleLabId}</strong>
+                                        {t('spectralUpload.sampleMatchHelp', { count: labIdMatchInfo.matched.length, sample: currentSampleLabId })}
                                     </div>
                                 </div>
                             </div>
@@ -651,26 +652,26 @@ const SpectraBatchUpload = ({
                             <div className="bg-amber-50 border border-amber-400 rounded-lg p-4 flex items-start gap-3">
                                 <AlertOctagon className="text-amber-600 mt-0.5" size={22} />
                                 <div>
-                                    <div className="font-bold text-amber-800">⚠ Warning: Spectra for Other Samples Detected</div>
+                                    <div className="font-bold text-amber-800">⚠ {t('spectralUpload.otherSamples')}</div>
                                     <div className="text-sm text-amber-700 mt-1">
-                                        You are viewing sample <strong>{currentSampleLabId}</strong>, but the uploaded file contains spectra for different Lab IDs:
+                                        {t('spectralUpload.otherSamplesHelp', { sample: currentSampleLabId })}
                                     </div>
                                     <div className="mt-2 bg-amber-100 rounded p-2 text-sm">
                                         {labIdMatchInfo.unmatched.slice(0, 5).map((s, i) => (
                                             <div key={i} className="font-mono text-amber-800">
-                                                • {s.labId} ({s.wavelengths.length} points)
+                                                • {s.labId} ({t('spectralUpload.points', { count: s.wavelengths.length })})
                                             </div>
                                         ))}
                                         {labIdMatchInfo.unmatched.length > 5 && (
-                                            <div className="text-amber-600 italic">...and {labIdMatchInfo.unmatched.length - 5} more</div>
+                                            <div className="text-amber-600 italic">{t('spectralUpload.andMore', { count: labIdMatchInfo.unmatched.length - 5 })}</div>
                                         )}
                                     </div>
                                     <div className="text-sm text-amber-800 mt-2">
-                                        <strong>These spectra will still be saved</strong>, but they will be linked to their respective samples, not this one.
+                                        <strong>{t('spectralUpload.otherSamplesNotSaved')}</strong>
                                     </div>
                                     {labIdMatchInfo.matched.length > 0 && (
                                         <div className="text-sm text-green-700 mt-2 bg-green-50 rounded p-2">
-                                            ✓ {labIdMatchInfo.matched.length} spectrum(s) do match this sample and will be linked correctly.
+                                            ✓ {t('spectralUpload.someMatch', { count: labIdMatchInfo.matched.length })}
                                         </div>
                                     )}
                                 </div>
@@ -680,15 +681,15 @@ const SpectraBatchUpload = ({
                 )}
 
                 {/* Sample List Preview */}
-                <h4 className="font-semibold text-gray-700 mb-2">Detected Samples</h4>
+                <h4 className="font-semibold text-gray-700 mb-2">{t('spectralUpload.detectedSamples')}</h4>
                 <div className="max-h-60 overflow-y-auto bg-gray-50 border rounded-lg p-2 mb-6">
                     <table className="w-full text-left text-sm">
                         <thead>
                             <tr className="border-b">
-                                {currentSampleLabId && <th className="p-2 w-8">Match</th>}
-                                <th className="p-2">Lab ID</th>
-                                <th className="p-2">Points / Format</th>
-                                <th className="p-2">Range / Size</th>
+                                {currentSampleLabId && <th className="p-2 w-8">{t('spectralUpload.match')}</th>}
+                                <th className="p-2">{t('spectralUpload.labId')}</th>
+                                <th className="p-2">{t('spectralUpload.pointsFormat')}</th>
+                                <th className="p-2">{t('spectralUpload.rangeSize')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -714,7 +715,7 @@ const SpectraBatchUpload = ({
                                         <td className={`p-2 font-mono ${isMatch ? 'text-green-700 font-bold' : ''} ${isMismatch ? 'text-amber-700' : ''}`}>
                                             {s.labId}
                                         </td>
-                                        <td className="p-2">{s.wavelengths ? `${s.wavelengths.length} pts` : (s.format || 'Raw File')}</td>
+                                        <td className="p-2">{s.wavelengths ? t('spectralUpload.points', { count: s.wavelengths.length }) : (s.format || t('spectralUpload.rawFile'))}</td>
                                         <td className="p-2 text-gray-500">
                                             {s.wavelengths && s.wavelengths.length > 0 ? `${Math.min(...s.wavelengths)}-${Math.max(...s.wavelengths)}` : (s.size ? `${(s.size / 1024).toFixed(1)} KB` : '-')}
                                         </td>
@@ -725,7 +726,7 @@ const SpectraBatchUpload = ({
                                 );
                             })}
                             {previewData.scans.length > 20 && (
-                                <tr><td colSpan={currentSampleLabId ? 5 : 4} className="p-2 text-center text-gray-500 italic">...and {previewData.scans.length - 20} more</td></tr>
+                                <tr><td colSpan={currentSampleLabId ? 5 : 4} className="p-2 text-center text-gray-500 italic">{t('spectralUpload.andMore', { count: previewData.scans.length - 20 })}</td></tr>
                             )}
                         </tbody>
                     </table>
@@ -736,7 +737,7 @@ const SpectraBatchUpload = ({
                     <div className="mb-6 bg-white border rounded-lg p-4">
                         <h4 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
                             <Eye size={16} className="text-blue-600" />
-                            Preview: {previewScan.labId} ({previewScan.wavelengths.length} points)
+                            {t('spectralUpload.preview', { sample: previewScan.labId, count: previewScan.wavelengths.length })}
                         </h4>
                         <div className="h-48">
                             <ResponsiveContainer width="100%" height="100%">
@@ -751,7 +752,7 @@ const SpectraBatchUpload = ({
                                     <XAxis
                                         dataKey="wavelength"
                                         tick={{ fontSize: 10, fill: 'var(--sf-chart-axis, var(--sf-muted))' }}
-                                        label={{ value: 'Wavelength (nm)', position: 'insideBottom', offset: -5, fontSize: 10, fill: 'var(--sf-chart-axis, var(--sf-muted))' }}
+                                        label={{ value: t('spectralUpload.wavelengthAxis'), position: 'insideBottom', offset: -5, fontSize: 10, fill: 'var(--sf-chart-axis, var(--sf-muted))' }}
                                         stroke="var(--sf-chart-axis, var(--sf-muted))"
                                     />
                                     <YAxis
@@ -786,12 +787,12 @@ const SpectraBatchUpload = ({
                 {errorCount > 0 && (
                     <div className="mb-6">
                         <h4 className="font-semibold text-red-700 mb-2 flex items-center gap-2">
-                            <AlertCircle size={16} /> Parsing Errors ({errorCount})
+                            <AlertCircle size={16} /> {t('spectralUpload.readErrors', { count: errorCount })}
                         </h4>
                         <div className="max-h-40 overflow-y-auto bg-red-50 border border-red-200 rounded-lg p-3 text-sm">
                             {previewData.errors.map((e, i) => (
                                 <div key={i} className="text-red-700 py-1 border-b border-red-100 last:border-0">
-                                    <span className="font-mono font-bold">{e.labId || 'Unknown'}:</span> {e.message}
+                                    <span className="font-mono font-bold">{e.labId || t('spectralUpload.unknown')}:</span> {e.message}
                                 </div>
                             ))}
                         </div>
@@ -802,30 +803,30 @@ const SpectraBatchUpload = ({
                 {scanCount === 0 && (
                     <div className="mb-6 bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800">
                         <div className="font-bold mb-2 flex items-center gap-2">
-                            <AlertTriangle size={16} /> No valid data detected
+                            <AlertTriangle size={16} /> {t('spectralUpload.noData')}
                         </div>
-                        <p className="mb-2">Your CSV file format may not match the expected structure.</p>
+                        <p className="mb-2">{t('spectralUpload.noDataHelp')}</p>
                         <div className="bg-white/50 rounded p-2 font-mono text-xs">
-                            <div className="font-bold mb-1">Expected format (Long-Format CSV):</div>
+                            <div className="font-bold mb-1">{t('spectralUpload.expectedFormat')}</div>
                             <div>LabID,Wavelength,Value</div>
                             <div className="text-gray-500">S002,350,0.123</div>
                             <div className="text-gray-500">S002,351,0.125</div>
                             <div className="text-gray-500">S002,352,0.128</div>
                             <div className="text-gray-500">...</div>
                         </div>
-                        <p className="mt-2 text-xs">Each row should contain the sample Lab ID, wavelength number, and absorbance/reflectance value.</p>
+                        <p className="mt-2 text-xs">{t('spectralUpload.expectedHelp')}</p>
                     </div>
                 )}
 
                 <div className="flex justify-end gap-3">
-                    <button onClick={() => setStep(1)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Back</button>
+                    <button onClick={() => setStep(1)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">{t('spectralUpload.back')}</button>
                     <button
                         onClick={handleConfirm}
                         disabled={loading || !spectralQuantityLabels.has(quantity) || scanCount === 0 || (matchCheckResult && matchCheckResult.matchedCount === 0 && !currentSampleId)}
                         className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
                     >
                         {loading ? <RefreshCw className="animate-spin" size={18} /> : null}
-                        Upload Data
+                        {t('spectralUpload.upload')}
                     </button>
                 </div>
                 {error && <div className="mt-4 text-red-600 bg-red-50 p-3 rounded flex items-center gap-2"><AlertCircle size={18} />{error}</div>}
@@ -842,9 +843,11 @@ const SpectraBatchUpload = ({
         const noneSaved = notSaved > 0 && !(uploadResult.success > 0);
         const someFailed = notSaved > 0;
         // Plain reasons for refusals a user can act on; other errors are shown as the server wrote them.
-        const reasonOf = row => ({
-            AMENDMENT_WORKFLOW_REQUIRED: t('spectralUi.failApprovedSample', 'The results of this sample are already approved. Spectra cannot be added to an approved sample without an amendment.')
-        }[row.code] || row.error);
+        const reasonOf = row => row.code === 'AMENDMENT_WORKFLOW_REQUIRED'
+            ? t('spectralUi.failApprovedSample', 'The results of this sample are already approved. Spectra cannot be added to an approved sample without an amendment.')
+            : TRANSLATED_REASONS.has(row.code) ? t(`spectralUpload.reason.${row.code}`, row.error) : row.error;
+        // The rows of one table share the file name, so the Lab ID says which row it is.
+        const rowName = row => row.labId || row.filename;
 
         return (
             <div className="p-8 text-center" data-testid="spectral-upload-receipt">
@@ -854,7 +857,7 @@ const SpectraBatchUpload = ({
                 <h2 className="text-2xl font-bold text-gray-800 mb-2">
                     {noneSaved ? t('spectralUi.noneSaved', 'No spectrum was saved')
                         : someFailed ? t('spectralUi.someNotSaved', 'Some spectra were not saved')
-                            : 'Batch Processed'}
+                            : t('spectralUpload.allSaved')}
                 </h2>
                 {someFailed && (
                     <p className="text-sm text-gray-600 mb-4 max-w-md mx-auto">
@@ -864,11 +867,11 @@ const SpectraBatchUpload = ({
                 <div className="grid grid-cols-3 gap-4 text-sm mb-6 max-w-md mx-auto">
                     <div className="bg-green-50 p-2 rounded">
                         <div className="font-bold text-green-700">{uploadResult.success}</div>
-                        <div>Saved</div>
+                        <div>{t('spectralUpload.saved')}</div>
                     </div>
                     <div className="bg-red-50 p-2 rounded">
                         <div className="font-bold text-red-700">{uploadResult.failed}</div>
-                        <div>Failed</div>
+                        <div>{t('spectralUpload.failed')}</div>
                     </div>
                     {uploadResult.skipped > 0 && (
                         <div className="bg-amber-50 p-2 rounded" data-testid="spectral-upload-skipped">
@@ -879,29 +882,29 @@ const SpectraBatchUpload = ({
                     {overwriteCount > 0 && (
                         <div className="bg-amber-50 p-2 rounded">
                             <div className="font-bold text-amber-700">{overwriteCount}</div>
-                            <div>Replaced</div>
+                            <div>{t('spectralUpload.replaced')}</div>
                         </div>
                     )}
                 </div>
 
                 {/* Sample Linked Confirmation */}
-                {uploadResult.linkedToSample && uploadResult.success > 0 && (
+                {uploadResult.linkedToSample && uploadResult.success === 1 && (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-left">
                         <div className="flex items-start gap-3">
                             <CheckCircle2 className="text-blue-600 mt-0.5" size={22} />
                             <div>
-                                <div className="font-bold text-blue-800">✓ Spectra Linked to Sample</div>
+                                <div className="font-bold text-blue-800">✓ {t('spectralUpload.linked')}</div>
                                 <div className="text-sm text-blue-700 mt-1">
-                                    Sample ID: <strong>{uploadResult.linkedToSample.originalId || uploadResult.linkedToSample.id}</strong>
+                                    {t('spectralUpload.linkedSample', { sample: uploadResult.linkedToSample.labId || uploadResult.linkedToSample.originalId || uploadResult.linkedToSample.id })}
                                 </div>
                                 <div className="text-sm text-green-700 mt-2 bg-green-50 rounded p-2">
-                                    📋 The work item status has been updated. Ready for submission to manager for approval.
+                                    {t('spectralUpload.linkedHelp')}
                                 </div>
                                 <a
                                     href={`/samples/${uploadResult.linkedToSample.id}`}
                                     className="inline-block mt-2 text-sm text-blue-600 hover:text-blue-800 underline"
                                 >
-                                    View Sample Details →
+                                    {t('spectralUpload.viewSample')} →
                                 </a>
                             </div>
                         </div>
@@ -912,11 +915,11 @@ const SpectraBatchUpload = ({
                 {overwriteCount > 0 && (
                     <div className="text-left text-sm bg-amber-50 p-3 rounded mb-4 border border-amber-200">
                         <div className="font-bold text-amber-800 mb-1 flex items-center gap-2">
-                            <AlertTriangle size={16} /> Previous Data Replaced
+                            <AlertTriangle size={16} /> {t('spectralUpload.replacedTitle')}
                         </div>
                         <div className="text-amber-700 text-xs">
                             {uploadResult.overwrites.map((o, i) => (
-                                <div key={i}>• {o.labId}: {o.modality} spectrum replaced ({o.count} previous)</div>
+                                <div key={i}>• {t('spectralUpload.replacedRow', { sample: o.labId, modality: o.modality, count: o.count })}</div>
                             ))}
                         </div>
                     </div>
@@ -925,7 +928,7 @@ const SpectraBatchUpload = ({
                 {failures.length > 0 && (
                     <div className="text-left text-xs bg-red-50 p-3 rounded max-h-48 overflow-y-auto mb-4 border border-red-100" data-testid="spectral-upload-failures">
                         {failures.map((e, i) => (
-                            <div key={i} className="text-red-700 mb-1"><strong>{e.filename}</strong>: {reasonOf(e)}</div>
+                            <div key={i} className="text-red-700 mb-1"><strong>{rowName(e)}</strong>: {reasonOf(e)}</div>
                         ))}
                     </div>
                 )}
@@ -933,7 +936,7 @@ const SpectraBatchUpload = ({
                 {savedWithQc.length > 0 && (
                     <div className="text-left text-xs bg-amber-50 p-3 rounded max-h-32 overflow-y-auto mb-4 border border-amber-200" data-testid="spectral-upload-qc">
                         {savedWithQc.map((e, i) => (
-                            <div key={i} className="text-amber-800 mb-1"><strong>{e.filename}</strong>: {e.error}</div>
+                            <div key={i} className="text-amber-800 mb-1"><strong>{rowName(e)}</strong>: {reasonOf(e)}{e.flags?.length > 0 && ` (${e.flags.join(', ')})`}</div>
                         ))}
                     </div>
                 )}
@@ -942,7 +945,7 @@ const SpectraBatchUpload = ({
                     onClick={onClose}
                     className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                    Close
+                    {t('spectralUpload.close')}
                 </button>
             </div>
         );

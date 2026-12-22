@@ -23,6 +23,9 @@ async function sampleReference(db, sampleId) {
     const code = sample?.labId || sample?.originalId || sampleId;
     return sample?.originalId && sample.originalId !== code ? `${code} (${sample.originalId})` : code;
 }
+// The bell shows the notice in the reader's language; the English text stays as the stored fallback.
+const assignmentNotice = (kind, params) => ({ titleCode: `assignmentNotice.${kind}Title`, titleParams: params,
+    messageCode: `assignmentNotice.${kind}`, messageParams: params });
 const getEffectiveAnalyses = (sample) => {
     return typeof sample.requiredAnalyses === 'string' ? JSON.parse(sample.requiredAnalyses) : (sample.requiredAnalyses || []);
 };
@@ -283,7 +286,8 @@ exports.assignWork = async (req, res) => {
                     'INFO',
                     `New Assignment: ${analysis}`,
                     `${getDisplayName(user)} assigned you "${analysis}" for sample ${sampleRef}.`,
-                    `/samples/${item.sampleId}`
+                    `/samples/${item.sampleId}`,
+                    assignmentNotice('assigned', { user: getDisplayName(user), analysis, sample: sampleRef })
                 );
 
                 // Send internal message to assignee
@@ -504,7 +508,8 @@ exports.reassignWork = async (req, res) => {
             'INFO',
             `📋 Reassigned: ${analysis}`,
             `${getDisplayName(user)} reassigned "${analysis}" for sample ${sampleRef} to you.`,
-            `/samples/${item.sampleId}`
+            `/samples/${item.sampleId}`,
+            assignmentNotice('reassigned', { user: getDisplayName(user), analysis, sample: sampleRef })
         );
 
         await prisma.message.create({

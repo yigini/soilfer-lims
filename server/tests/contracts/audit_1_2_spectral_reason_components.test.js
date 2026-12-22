@@ -158,11 +158,11 @@ test('wide CSV upload requires and sends the selected physical quantity', async 
 const noSample = { filename: 'a.csv', error: 'No matching sample found for Lab ID "X". Spectrum was NOT uploaded.' };
 const qcFailure = { filename: 'b.csv', saved: true, error: 'Saved with QC Failure: SATURATED. Requires manager review.' };
 test.each([
-    ['every file saved', { success: 2, failed: 0, skipped: 0, errors: [] }, 'Batch Processed', 0, 0],
+    ['every file saved', { success: 2, failed: 0, skipped: 0, errors: [] }, 'spectralUpload.allSaved', 0, 0],
     ['every file skipped', { success: 0, failed: 0, skipped: 2, errors: [noSample, noSample] }, 'spectralUi.noneSaved', 2, 0],
     ['some files skipped', { success: 1, failed: 0, skipped: 1, errors: [noSample] }, 'spectralUi.someNotSaved', 1, 0],
     ['every file refused', { success: 0, failed: 1, skipped: 0, errors: [{ filename: 'c.csv', error: 'SAMPLE_NOT_FOUND' }] }, 'spectralUi.noneSaved', 1, 0],
-    ['saved outside the quality limits', { success: 1, failed: 0, skipped: 0, errors: [qcFailure] }, 'Batch Processed', 0, 1]
+    ['saved outside the quality limits', { success: 1, failed: 0, skipped: 0, errors: [qcFailure] }, 'spectralUpload.allSaved', 0, 1]
 ])('the upload receipt with %s', async (_name, results, title, refusedRows, qcRows) => {
     const axios = { post: jest.fn().mockResolvedValue({ data: { results } }) }, onUploadSuccess = jest.fn();
     const h = host('components/SpectraBatchUpload.jsx', axios), props = { onUploadSuccess };
@@ -179,6 +179,38 @@ test.each([
     expect(rows('spectral-upload-qc')).toBe(qcRows);
     expect(Boolean(part('spectral-upload-skipped'))).toBe(results.skipped > 0);
     expect(onUploadSuccess).toHaveBeenCalledTimes(refusedRows ? 0 : 1);
+});
+
+test('the receipt names each row of a table by its Lab ID and translates the reason', async () => {
+    const errors = [{ filename: 'table.csv', labId: 'LAB-2', code: 'SPECTRUM_ALREADY_SAVED', error: 'server text' }];
+    const axios = { post: jest.fn().mockResolvedValue({ data: { results: { success: 2, failed: 0, skipped: 1, errors } } }) };
+    const h = host('components/SpectraBatchUpload.jsx', axios);
+    h.render(); h.states[0] = 2; h.states[1] = { name: 'table.csv' }; h.states[2] = [h.states[1]]; h.states[9] = 'spectrometer';
+    h.states[5] = { errors: [], scans: [{ labId: 'LAB-1', wavelengths: [4000, 400], values: [0.1, 0.2] }] };
+    elements(h.render(), node => node.type === 'select' && node.props.required)[0].props.onChange({ target: { value: 'ABSORBANCE' } });
+    await elements(h.render(), node => node.type === 'button' && node.props.onClick?.name === 'handleConfirm')[0].props.onClick();
+    const [row] = elements(h.render(), node => node.props?.['data-testid'] === 'spectral-upload-failures')[0].props.children;
+    expect(row.props.children[0].props.children).toBe('LAB-2');
+    expect(row.props.children).toContain('spectralUpload.reason.SPECTRUM_ALREADY_SAVED');
+});
+
+test('every text of the upload window and of the assignment notice exists in all five locales', () => {
+    const fs = require('fs'), path = require('path'), client = path.join(__dirname, '../../../client/src');
+    const used = ['components/SpectraBatchUpload.jsx', 'pages/SpectralLibrary.jsx', 'components/sample/WorkItemsTable.jsx']
+        .flatMap(file => [...fs.readFileSync(path.join(client, file), 'utf8').matchAll(/'spectralUpload\.(\w+)'/g)].map(match => match[1]));
+    const english = require('../../../client/src/translations/en.json');
+    expect(new Set([...used, 'reason'])).toEqual(new Set(Object.keys(english.spectralUpload)));
+    const parameters = text => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort();
+    for (const locale of ['es', 'es-419', 'fr', 'pt']) {
+        const messages = require(`../../../client/src/translations/${locale}.json`);
+        for (const read of [pack => pack.spectralUpload, pack => pack.spectralUpload.reason, pack => pack.assignmentNotice]) {
+            expect(Object.keys(read(messages))).toEqual(Object.keys(read(english)));
+            for (const [key, text] of Object.entries(read(english))) if (typeof text === 'string') {
+                expect(read(messages)[key].trim()).not.toBe('');
+                expect(parameters(read(messages)[key])).toEqual(parameters(text));
+            }
+        }
+    }
 });
 
 test.each([
