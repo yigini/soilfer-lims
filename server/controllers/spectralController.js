@@ -1859,6 +1859,7 @@ exports.uploadBatch = async (req, res) => {
                 results.success++;
                 results.errors.push({
                     filename: scanItem.filename,
+                    saved: true,
                     error: `Saved with QC Failure: ${validation.flags.join(', ')}. Requires manager review.`
                 });
             } else {

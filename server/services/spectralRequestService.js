@@ -78,9 +78,17 @@ async function notifyRefused(db, user, refused) {
     const { createNotification } = require('../controllers/notificationController');
     const samples = [...new Set(refused.map(row => row.sampleDisplayId))];
     const link = refused.length === 1 || samples.length === 1 ? `/samples/${refused[0].sampleId}` : '/spectral-library';
+    // An approved sample only takes new analyses through an order amendment.
+    const approved = [...new Set((await db.sample.findMany({ where: { id: { in: refused.map(row => row.sampleId) }, status: 'APPROVED' }, select: { id: true } }))
+        .map(row => refused.find(item => item.sampleId === row.id).sampleDisplayId))];
+    const advice = [
+        ...(approved.length < samples.length ? ['If the scan is wanted, add the analysis or upload it yourself with a reason.'] : []),
+        ...(approved.length ? [`Already approved: ${approved.slice(0, 10).join(', ')}${approved.length > 10 ? ` and ${approved.length - 10} more` : ''}. `
+            + 'To add spectroscopy to an approved sample, request an order amendment from its More actions menu.'] : [])
+    ].join(' ');
     const message = `${user.username} tried to upload ${refused.length} spectrum file(s) for ${samples.slice(0, 10).join(', ')}`
         + `${samples.length > 10 ? ` and ${samples.length - 10} more` : ''}, but spectroscopy is not requested for `
-        + `${samples.length === 1 ? 'this sample' : 'these samples'}. Nothing was saved. If the scan is wanted, add the analysis or upload it yourself with a reason.`;
+        + `${samples.length === 1 ? 'this sample' : 'these samples'}. Nothing was saved. ${advice}`;
     for (const manager of managers) {
         await createNotification(manager.id, 'WARNING', 'Spectrum not requested', message, link, { senderId: user.id });
     }

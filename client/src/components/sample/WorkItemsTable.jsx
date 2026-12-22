@@ -586,9 +586,13 @@ const WorkItemsTable = ({
                                                     </div>
                                                 ))}
                                                 {item.reanalysisReason && (
-                                                    <div className="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold">
-                                                        <AlertTriangle size={10} /> Redo: {item.reanalysisReason}
-                                                    </div>
+                                                    item.status === 'ACCEPTED' ? (
+                                                        <div className="text-xs text-sf-muted mt-1">{t('amendment.repeatDone', { reason: item.reanalysisReason })}</div>
+                                                    ) : (
+                                                        <div className="text-xs text-red-500 mt-1 flex items-center gap-1 font-bold">
+                                                            <AlertTriangle size={10} /> {t('amendment.repeatOpen', { reason: item.reanalysisReason })}
+                                                        </div>
+                                                    )
                                                 )}
                                             </td>
                                             <td className="px-4 py-3 text-gray-500 font-mono text-xs border-b border-sf-divider">

@@ -724,7 +724,7 @@
     "reasonPlaceholder": "Expliquez la sélection complète des analyses…",
     "reasonRequired": "Un motif est requis pour réviser la commande.",
     "completeTarget": "La sélection constitue la commande complète et inclut toutes les analyses à conserver. Toute modification nécessite un motif.",
-    "amendmentRequired": "Les échantillons approuvés, archivés ou éliminés nécessitent la procédure de modification avant de changer leur commande."
+    "amendmentRequired": "Les échantillons approuvés, archivés ou éliminés ne peuvent pas être modifiés ici. Pour ajouter des analyses à un échantillon approuvé, demandez un amendement de la commande depuis le menu ⋯ (More actions) de l'échantillon."
   },
   "replicateGrid": {
     "rep1": "Rép 1",
@@ -1387,6 +1387,7 @@
       "managerExceptions": "Nécessite une décision",
       "managerReview": "Travail soumis",
       "managerFinalApproval": "Approbation finale",
+      "managerAmendments": "Amendements à autoriser",
       "managerAssign": "Assigner le travail",
       "managerIntake": "Acceptation de réception",
       "techReturned": "Travail retourné",
@@ -3601,7 +3602,38 @@
     "profileFilter": "Profil analytique",
     "profileHelp": "Échantillons avec les mêmes analyses, méthodes et unités. Chaque profil est une feuille dans l'export Excel.",
     "allProfiles": "Tous les profils analytiques",
-    "searchSamplePlaceholder": "ID laboratoire ou ID terrain..."
+    "searchSamplePlaceholder": "ID laboratoire ou ID terrain...",
+    "statusFilter": "Statut des résultats",
+    "allStatuses": "Tous les statuts",
+    "stages": {
+      "WAITING_TO_START": "Reçu – en attente de démarrage",
+      "IN_PREPARATION": "En préparation (séchage / broyage)",
+      "PROCESSING": "En analyse – pas encore de résultats",
+      "SUBMITTED_PARTIAL": "Résultats partiels – en attente de revue",
+      "SUBMITTED_FULL": "Résultats complets – en attente d'approbation",
+      "APPROVED": "Résultats approuvés (définitifs)",
+      "ARCHIVED": "Échantillon archivé",
+      "DISPOSED": "Échantillon éliminé"
+    },
+    "stageGroups": {
+      "noResults": "Pas encore de résultats",
+      "inReview": "Résultats en revue",
+      "final": "Résultats définitifs",
+      "sampleClosed": "Échantillon physique clôturé"
+    },
+    "columnLabels": {
+      "labId": "ID laboratoire",
+      "originalId": "ID d'origine",
+      "project": "Projet",
+      "country": "Pays",
+      "stage": "Statut",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "depth": "Profondeur",
+      "depthCm": "Profondeur (cm)",
+      "collectionDate": "Prélevé",
+      "receptionDate": "Reçu"
+    }
   },
   "adminSection": {
     "tabs": {
@@ -4818,6 +4850,25 @@
     }
   },
   "amendment": {
+    "recordOnlyStatus": "Enregistré seulement, n’ajoute aucune analyse",
+    "repeatOpen": "À refaire : {reason}",
+    "repeatDone": "Refait : {reason}",
+    "notice": {
+      "requestedTitle": "Amendement à autoriser : {sample}",
+      "requested": "{user} a demandé un amendement pour l’échantillon {sample}. Motif : {reason}",
+      "requestedAnalyses": "{user} a demandé un amendement pour l’échantillon {sample}. Analyses à ajouter : {analyses}. Motif : {reason}",
+      "authorisedTitle": "Amendement autorisé : {sample}",
+      "authorised": "{user} a autorisé votre amendement pour l’échantillon {sample}.",
+      "assignTitle": "Travail à attribuer : {sample}",
+      "assign": "Un amendement a ajouté {analyses} à l’échantillon {sample}. Attribuez le travail à un technicien."
+    },
+    "orderHelp": "Ajoute des analyses à cet échantillon approuvé. Les résultats acceptés ne sont ni répétés ni modifiés. Une fois l'amendement autorisé, l'échantillon repasse en traitement uniquement pour les analyses ajoutées, et le rapport émis reste valable jusqu'à l'émission du rapport révisé.",
+    "addAnalyses": "Analyses à ajouter",
+    "searchAnalyses": "Rechercher des analyses",
+    "noAnalyses": "Aucune analyse à ajouter.",
+    "catalogueFailed": "La liste des analyses n'a pas pu être chargée. Fermez cette fenêtre et rouvrez-la.",
+    "orderRecordOnly": "Enregistré seulement : cette demande n'indique aucune analyse et ne modifie donc pas la commande.",
+    "orderAuthorisedNotice": "Amendement autorisé. Les analyses ajoutées peuvent maintenant être attribuées. Vérifiez-les et approuvez de nouveau l'échantillon avant d'émettre le rapport révisé.",
     "publicWithdrawn": "Ce rapport est en cours de modification et est temporairement indisponible.",
     "limitOverride": "Demander au responsable un essai de répétition supplémentaire",
     "limitOverrideHelp": "Autoriser cet essai supplémentaire crée une fiche de problème liée à la limite de répétitions pour ce travail.",
@@ -5951,7 +6002,11 @@
     "stageInspect": "Préparer et examiner les spectres",
     "reviewImport": "Examiner l’importation ({{count}})",
     "commitScans": "Enregistrer {{count}} spectres dans la bibliothèque",
-    "closeWorkbench": "Fermer et revenir au poste de travail"
+    "closeWorkbench": "Fermer et revenir au poste de travail",
+    "noneSaved": "Aucun spectre n'a été enregistré",
+    "someNotSaved": "Certains spectres n'ont pas été enregistrés",
+    "notSavedHelp": "Les fichiers ci-dessous n'ont pas été enregistrés. Voir la raison pour chaque fichier.",
+    "failApprovedSample": "Les résultats de cet échantillon sont déjà approuvés. Des spectres ne peuvent pas être ajoutés à un échantillon approuvé sans amendement."
   },
   "setupReadiness": {
     "title": "Votre laboratoire est-il prêt ?",

@@ -60,7 +60,14 @@ async function listAmendments(db,sampleId,actor){
   // #211: one amendment issues one revision; show which ones are already used.
   const issued=new Map((await tx.report.findMany({where:{sampleId:sample.id,amendmentId:{not:null}},select:{id:true,amendmentId:true}}))
    .map(row=>[row.amendmentId,row.id]));
-  const amendments=rows.map(row=>({...row,revisionReportId:issued.get(row.id)||null}));
+  // A revision replaces the latest issued report: when a scientific amendment
+  // withdrew it, only that amendment can issue; otherwise a non-scientific one.
+  const latest=await tx.report.findFirst({where:{sampleId:sample.id,status:{in:['PUBLISHED','SUPERSEDED','WITHDRAWN']},publishedAt:{not:null}},
+   orderBy:{version:'desc'},select:{id:true,status:true}});
+  const withdrawal=latest?.status==='WITHDRAWN'?await tx.reportAmendmentWithdrawal.findUnique({where:{reportId:latest.id},select:{amendmentId:true}}):null;
+  const canIssue=row=>row.status==='APPROVED'&&row.version>1&&!issued.has(row.id)&&
+   (withdrawal?row.id===withdrawal.amendmentId:latest?.status==='PUBLISHED'&&row.type!=='SCIENTIFIC');
+  const amendments=rows.map(row=>({...row,revisionReportId:issued.get(row.id)||null,canIssueRevision:canIssue(row)}));
   const requiresSecondPerson=await require('./policyService').get(sample.assignedLab,'report.amendmentRequiresSecondPerson',{db:tx});
   return{amendments,requiresSecondPerson};
  });

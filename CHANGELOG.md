@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.26.1] - 2026-12-18
+
+### Changed
+- #600 (#601): A regular Kobo sync now closes "Not in Kobo". When a Kobo record has the ID of a sample received as "Not in Kobo" in the same project and lab, the sync stores the record's field data on the sample (hand-entered values are kept) and closes the flag with an audit entry (`SAMPLE_NOT_IN_KOBO_RESOLVED`). The sync result and the connections tab show how many were linked.
+- #600 (#601): An approved sample is never changed by this. The Kobo record is only noted on its flag, which stays open, with an audit entry (`SAMPLE_NOT_IN_KOBO_RECORD_NOT_APPLIED`). The field data can be brought in with an amendment.
+- #600 (#601): Box reception checks all the sample IDs in one or two queries instead of one per ID, which makes large boxes faster. Results are the same.
+
 ## [1.26.0] - 2026-12-17
 
 ### Added

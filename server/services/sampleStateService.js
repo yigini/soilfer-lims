@@ -43,15 +43,17 @@ async function transitionSample(sampleId, nextStatus, actor, reason = null, extr
                 !hasPermission(actor, 'RECEIVE_SAMPLE'))) {
                 throw new TransitionError('Saving an expected specimen as a draft requires the authorized intake action.', 409, 'ILLEGAL_STATUS_TRANSITION');
             }
-            const scientificReopen = audit.action === 'SCIENTIFIC_AMENDMENT_AUTHORISED';
-            if (scientificReopen) {
+            const orderReopen = audit.action === 'ORDER_AMENDMENT_AUTHORISED';
+            const amendmentReopen = orderReopen || audit.action === 'SCIENTIFIC_AMENDMENT_AUTHORISED';
+            if (amendmentReopen) {
                 if (!workflow.isScientificAmendmentTransition('Sample', currentStatus, nextStatus)) {
                     throw new TransitionError('The amendment cannot reopen this sample.', 409, 'AMENDMENT_SAMPLE_UNAVAILABLE');
                 }
-                require('./scientificAmendmentService').assertScientificReopenCapability(client, audit.amendmentCapability, sample, actor);
+                if (orderReopen) require('./orderAmendmentService').assertOrderReopenCapability(client, audit.amendmentCapability, sample, actor);
+                else require('./scientificAmendmentService').assertScientificReopenCapability(client, audit.amendmentCapability, sample, actor);
                 rules.requireReason(reason);
             }
-            if (!scientificReopen && !workflow.isValidSampleTransition(currentStatus, nextStatus)) {
+            if (!amendmentReopen && !workflow.isValidSampleTransition(currentStatus, nextStatus)) {
                 throw new TransitionError(`Illegal transition from '${currentStatus}' to '${nextStatus}'.`, 409, 'ILLEGAL_STATUS_TRANSITION', {
                     currentStatus, attemptedStatus: nextStatus, allowedTransitions: workflow.SAMPLE_TRANSITIONS[currentStatus] || []
                 });

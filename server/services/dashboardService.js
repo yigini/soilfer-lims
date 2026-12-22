@@ -22,14 +22,14 @@ const { QC_RUN_INCLUDE, batchApiView } = require('./qcRunViewService');
 const ALLOWED_ROLE_QUEUES = {
     SAMPLE_RECEPTION: ['reception.attention', 'reception.drafts', 'reception.expected', 'reception.receivedToday'],
     LAB_TECHNICIAN: ['bench.returned', 'bench.continue', 'bench.ready', 'bench.toSubmit', 'bench.waiting', 'bench.submittedToday'],
-    LAB_MANAGER: ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history'],
+    LAB_MANAGER: ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history'],
     MASTER_USER: ['master.exceptions', 'master.active', 'master.released', 'audit.exceptions', 'audit.qc', 'audit.history'],
     PROJECT_MANAGER: ['project.attention', 'project.active', 'project.expected', 'project.released'],
     AUDIT_USER: ['audit.auditorOk', 'audit.references', 'audit.exceptions', 'audit.qc', 'audit.history'],
     SURVEYOR: ['surveyor.incomplete', 'surveyor.expected', 'surveyor.received'],
     EXTERNAL_VIEWER: ['external.released'],
     VIEWER: ['viewer.active', 'viewer.expected', 'viewer.released'],
-    SUPER_ADMIN: ['admin.configuration', 'admin.labs', 'admin.activity', 'manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history']
+    SUPER_ADMIN: ['admin.configuration', 'admin.labs', 'admin.activity', 'manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history']
 };
 
 /**
@@ -93,6 +93,18 @@ async function checkDryingApplicable(labId) {
  * #561: what the auditor of a simple-version laboratory has to do. Null on the full
  * version, when the auditor step is switched off, or without one active laboratory.
  */
+// Amendments this person can authorise: their own are left out when the
+// laboratory needs a second person (always, across several laboratories).
+async function pendingAmendmentWhere(actorScope, search = '') {
+    const second = !actorScope.activeLabId ||
+        await require('./policyService').get(actorScope.activeLabId, 'report.amendmentRequiresSecondPerson', { db: prisma }) !== false;
+    const text = String(search || '').trim();
+    return { status: 'PENDING', version: { not: null }, sample: scopedWhere(buildSampleScopeWhere(actorScope), {}),
+        ...(second && { createdBy: { not: actorScope.username } }),
+        ...(text && { OR: [{ reason: { contains: text } }, { createdBy: { contains: text } },
+            { sample: { labId: { contains: text } } }, { sample: { originalId: { contains: text } } }] }) };
+}
+
 async function simpleAuditorWork(actorScope) {
     const labId = actorScope.activeLabId;
     if (!labId || !await require('./labModeService').isSimple(labId)) return null;
@@ -268,7 +280,7 @@ async function getDashboardHome(user, options = {}) {
 
     // ── 3. LAB_MANAGER / SUPER_ADMIN ──
     else if (role === 'LAB_MANAGER' || (role === 'SUPER_ADMIN' && actorScope.activeLabId)) {
-        priorityQueues = ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.assign', 'manager.intake'];
+        priorityQueues = ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake'];
         capabilities = { openManagerQueue: true, approveResults: true, assignWork: true, manageAnalyses: true };
 
         // 1. Exceptions (QC batches failed/pending in lab without disposition)
@@ -351,6 +363,8 @@ async function getDashboardHome(user, options = {}) {
             })
         });
 
+        const pendingAmendmentCount = await prisma.sampleAmendment.count({ where: await pendingAmendmentWhere(actorScope) });
+
         // 5. Intake acceptance
         const pendingIntakeCount = await prisma.sample.count({
             where: scopedWhere(sampleWhere, {
@@ -362,6 +376,7 @@ async function getDashboardHome(user, options = {}) {
             { key: 'manager.exceptions', label: 'Needs a decision', labelKey: 'dashboard.metrics.managerExceptions', value: exceptionBatchCount, unit: 'exceptions', unitKey: 'dashboard.units.exceptions', availability: 'available', queueKey: 'manager.exceptions', tone: exceptionBatchCount > 0 ? 'problem' : '' },
             { key: 'manager.review', label: 'Submitted work', labelKey: 'dashboard.metrics.managerReview', value: reviewCount, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'manager.review' },
             { key: 'manager.finalApproval', label: 'Final approval', labelKey: 'dashboard.metrics.managerFinalApproval', value: approvalEligibleCount, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'manager.finalApproval' },
+            { key: 'manager.amendments', label: 'Amendments to authorise', labelKey: 'dashboard.metrics.managerAmendments', value: pendingAmendmentCount, unit: 'amendments', unitKey: 'dashboard.units.amendments', availability: 'available', queueKey: 'manager.amendments', tone: pendingAmendmentCount > 0 ? 'problem' : '' },
             { key: 'manager.assign', label: 'Assign work', labelKey: 'dashboard.metrics.managerAssign', value: unassignedTasksCount, unit: 'tasks', unitKey: 'dashboard.units.tasks', availability: 'available', queueKey: 'manager.assign' },
             { key: 'manager.intake', label: 'Intake acceptance', labelKey: 'dashboard.metrics.managerIntake', value: pendingIntakeCount, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'manager.intake' }
         ];
@@ -721,7 +736,8 @@ async function getDashboardHome(user, options = {}) {
 
     // ── 10. SUPER_ADMIN (Global View) ──
     else if (role === 'SUPER_ADMIN' && !actorScope.activeLabId) {
-        priorityQueues = ['admin.configuration', 'admin.labs', 'admin.activity'];
+        const pendingAmendmentCount = await prisma.sampleAmendment.count({ where: await pendingAmendmentWhere(actorScope) });
+        priorityQueues = [...(pendingAmendmentCount ? ['manager.amendments'] : []), 'admin.configuration', 'admin.labs', 'admin.activity'];
         capabilities = { superAdmin: true, manageLabs: true, manageUsers: true, viewAudit: true };
 
         const labs = await prisma.lab.findMany({ select: { id: true, name: true, country: true, timezone: true } });
@@ -730,6 +746,7 @@ async function getDashboardHome(user, options = {}) {
         const totalAudit = await prisma.auditLog.count();
 
         metrics = [
+            ...(pendingAmendmentCount ? [{ key: 'manager.amendments', label: 'Amendments to authorise', labelKey: 'dashboard.metrics.managerAmendments', value: pendingAmendmentCount, unit: 'amendments', unitKey: 'dashboard.units.amendments', availability: 'available', queueKey: 'manager.amendments', tone: 'problem' }] : []),
             { key: 'admin.configuration', label: 'Configuration issues', labelKey: 'dashboard.metrics.adminConfiguration', value: invalidTzCount, unit: 'issues', unitKey: 'dashboard.units.issues', availability: 'available', queueKey: 'admin.configuration', tone: invalidTzCount > 0 ? 'problem' : '' },
             { key: 'admin.labs', label: 'Laboratories', labelKey: 'dashboard.metrics.adminLabs', value: totalLabs, unit: 'laboratories', unitKey: 'dashboard.units.laboratories', availability: 'available', queueKey: 'admin.labs' },
             { key: 'admin.activity', label: 'Configuration changes', labelKey: 'dashboard.metrics.adminActivity', value: totalAudit, unit: 'events', unitKey: 'dashboard.units.events', availability: 'available', queueKey: 'admin.activity' }
@@ -1391,6 +1408,29 @@ async function getQueueRowsInternal(actorScope, queueKey, options = {}) {
             page,
             pageSize,
             hasMore: skip + pagedSamples.length < total
+        };
+    }
+
+    if (queueKey === 'manager.amendments') {
+        const where = await pendingAmendmentWhere(actorScope, search);
+        const [total, rows] = await Promise.all([
+            prisma.sampleAmendment.count({ where }),
+            prisma.sampleAmendment.findMany({ where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], skip, take: pageSize,
+                include: { sample: { select: { id: true, labId: true, originalId: true } } } })
+        ]);
+        return {
+            queueKey, unit: 'amendments', unitKey: 'dashboard.units.amendments',
+            rows: rows.map(row => {
+                // An order amendment that names no analyses changes nothing when authorised.
+                const recordOnly = row.type === 'ORDER' && !require('./orderAmendmentService').addsAnalyses(row);
+                return ({
+                key: row.id, title: row.sample.labId || row.sample.originalId || row.sample.id, context: `${row.reason} · ${row.createdBy}`,
+                status: recordOnly ? 'Recorded only, adds no analyses' : 'Pending authorisation',
+                statusKey: recordOnly ? 'amendment.recordOnlyStatus' : 'amendment.status.PENDING', count: 1, unit: 'amendment', unitKey: 'dashboard.units.amendment',
+                action: 'Review', actionKey: 'dashboard.workQueue.action.review', route: `/samples/${row.sampleId}?amendments=1`, tone: recordOnly ? '' : 'waiting'
+                });
+            }),
+            total, page, pageSize, hasMore: skip + rows.length < total
         };
     }
 

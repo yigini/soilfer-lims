@@ -113,6 +113,8 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
                 }[key], value])),
                 'Received': sample.receptionDate ? new Date(sample.receptionDate).toISOString().slice(0, 10) : '',
                 'Status': text(sample.status),
+                // Plain-language status; the page writes it in the user's language in the download.
+                'Status description': require('./sampleLifecycleStage').resultStage(sample) || '',
                 'Results accepted': `${accepted}/${entries.length}`
             };
             for (const entry of entries) row[entry.code] = entry.result ? valueOf(entry.result) : '';
@@ -123,6 +125,6 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
 }
 
 const SAMPLE_COLUMNS = ['Project', 'Origin', 'Lab', 'Field sample ID', 'Lab ID', 'Latitude', 'Longitude', 'Depth', 'Depth (cm)',
-    'Sampling date', 'Received', 'Status', 'Results accepted'];
+    'Sampling date', 'Received', 'Status', 'Status description', 'Results accepted'];
 
 module.exports = { buildProfiles, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };

@@ -3,8 +3,9 @@ const rules=require('./workflowStateRules');
 const {hasPermission}=require('../config/roles');
 const profile=require('./profileIdentityService');
 const policy=require('./policyService');
+const orderAdditions=require('./orderAmendmentService');
 const TYPES=Object.freeze(['CLERICAL','ORDER','REPORT']);
-const fields=new Set(['type','reason','affectedOrderLines','affectedResults','affectedReports','impactAssessment','profileCorrection','expectedProfileRevision']);
+const fields=new Set(['type','reason','affectedOrderLines','affectedResults','affectedReports','impactAssessment','profileCorrection','expectedProfileRevision','addAnalyses']);
 const fail=(code,message,status=409)=>new rules.TransitionError(message,status,code);
 
 async function scopedSample(tx,id,actor){
@@ -57,15 +58,17 @@ async function requestNonScientificAmendment(db,sampleId,actor,input){
    throw fail('AMENDMENT_INPUT_INVALID','The impact assessment must be text.',400);
   if(input.profileCorrection!==undefined&&type!=='CLERICAL')throw fail('AMENDMENT_INPUT_INVALID','Profile corrections require a clerical amendment.',400);
   if(input.expectedProfileRevision!==undefined&&input.profileCorrection===undefined)throw fail('AMENDMENT_INPUT_INVALID','A profile revision requires its correction.',400);
+  if(input.addAnalyses!==undefined&&type!=='ORDER')throw fail('AMENDMENT_INPUT_INVALID','Added analyses require an order amendment.',400);
+  const addAnalyses=input.addAnalyses===undefined?null:(await orderAdditions.planAdditions(tx,sample,input.addAnalyses)).additions;
   const proposed=input.profileCorrection===undefined?null:profilePlan(sample,input.profileCorrection,input.expectedProfileRevision,actor,now,'PROFILE_REVISION_CONFLICT');
   const evidence=await affectedEvidence(tx,sample,input);
-  const payload={contract:'210-v1',...(proposed&&{profileCorrection:input.profileCorrection,expectedProfileRevision:input.expectedProfileRevision})};
+  const payload={contract:'210-v1',...(addAnalyses&&{addAnalyses}),...(proposed&&{profileCorrection:input.profileCorrection,expectedProfileRevision:input.expectedProfileRevision})};
   const amendment=await tx.sampleAmendment.create({data:{id:randomUUID(),sampleId:sample.id,type,status:'PENDING',reason,...evidence,
    impactAssessment:input.impactAssessment??null,requestPayload:JSON.stringify(payload),selectedWorkItemIds:'[]',version:1,
    createdBy:rules.actorName(actor),createdAt:now,updatedAt:now}});
   await tx.auditLog.create({data:{id:randomUUID(),entity:'SAMPLE',entityId:sample.id,sampleId:sample.id,labId:sample.assignedLab||null,
    action:'SAMPLE_AMENDMENT_CREATED',performedBy:rules.actorName(actor),performedByName:actor.name||rules.actorName(actor),timestamp:now,
-   details:JSON.stringify({amendmentId:amendment.id,type,reason,status:'PENDING',applied:false,...(proposed&&{old:proposed.old,new:proposed.next})}),
+   details:JSON.stringify({amendmentId:amendment.id,type,reason,status:'PENDING',applied:false,...(addAnalyses&&{addAnalyses}),...(proposed&&{old:proposed.old,new:proposed.next})}),
    after:JSON.stringify({amendmentId:amendment.id,status:'PENDING',version:1})}});
   return{success:true,amendment};
  });
@@ -82,12 +85,14 @@ async function authoriseNonScientificAmendment(db,sampleId,amendmentId,actor,inp
   if(amendment.status!=='PENDING'||amendment.version===null||amendment.version!==input.expectedVersion)
    throw fail('AMENDMENT_STATE_CHANGED','The amendment request changed. Reload before authorising it.');
   let payload;try{payload=JSON.parse(amendment.requestPayload);}catch{/* Historical or foreign evidence is never adopted. */}
-  if(!payload||payload.contract!=='210-v1'||Object.keys(payload).some(key=>!['contract','profileCorrection','expectedProfileRevision'].includes(key))||
-   amendment.selectedWorkItemIds!=='[]'||payload.profileCorrection!==undefined&&amendment.type!=='CLERICAL')
+  if(!payload||payload.contract!=='210-v1'||Object.keys(payload).some(key=>!['contract','profileCorrection','expectedProfileRevision','addAnalyses'].includes(key))||
+   amendment.selectedWorkItemIds!=='[]'||payload.profileCorrection!==undefined&&amendment.type!=='CLERICAL'||payload.addAnalyses!==undefined&&amendment.type!=='ORDER')
    throw fail('AMENDMENT_REQUEST_INVALID','The amendment request evidence is unavailable.');
   const requiresSecondPerson=await policy.get(sample.assignedLab,'report.amendmentRequiresSecondPerson',{db:tx});
   const selfAuthorised=amendment.createdBy===rules.actorName(actor);
   if(requiresSecondPerson&&selfAuthorised)throw fail('AMENDMENT_SECOND_PERSON_REQUIRED','Another authorised user must authorise this amendment.');
+  // #607: an order amendment that names analyses reopens the sample for them only.
+  const additions=payload.addAnalyses===undefined?null:await orderAdditions.planAdditions(tx,sample,payload.addAnalyses);
   const now=new Date(),correction=payload.profileCorrection===undefined?null:
    profilePlan(sample,payload.profileCorrection,payload.expectedProfileRevision,actor,now,'AMENDMENT_PROFILE_CHANGED');
   const changed=await tx.sampleAmendment.updateMany({where:{id:amendment.id,sampleId:sample.id,status:'PENDING',version:input.expectedVersion},
@@ -98,6 +103,7 @@ async function authoriseNonScientificAmendment(db,sampleId,amendmentId,actor,inp
    const updated=await tx.sample.updateMany({where:{id:sample.id,fieldMetadata:sample.fieldMetadata},data:{fieldMetadata:JSON.stringify(correction.field)}});
    if(updated.count!==1)throw fail('AMENDMENT_PROFILE_CHANGED','The soil profile reference changed. Review it before authorising this correction.');
   }
+  const order=additions?await orderAdditions.applyAdditions(tx,sample,amendment,additions,actor):null;
   const approved=await tx.sampleAmendment.findUnique({where:{id:amendment.id}});
   await tx.auditLog.create({data:{id:randomUUID(),entity:'SAMPLE',entityId:sample.id,sampleId:sample.id,labId:sample.assignedLab||null,
    action:'SAMPLE_AMENDMENT_AUTHORISED',performedBy:rules.actorName(actor),performedByName:actor.name||rules.actorName(actor),timestamp:now,
@@ -105,8 +111,8 @@ async function authoriseNonScientificAmendment(db,sampleId,amendmentId,actor,inp
    after:JSON.stringify({amendmentId:amendment.id,status:'APPROVED',version:approved.version,priorApprovedBy:approved.priorApprovedBy,
     priorApprovedAt:approved.priorApprovedAt,selfAuthorised,requiresSecondPerson}),
    details:JSON.stringify({amendmentId:amendment.id,type:amendment.type,reason:amendment.reason,selfAuthorised,requiresSecondPerson,
-    ...(correction&&{old:correction.old,new:correction.next})})}});
-  return{success:true,amendment:approved,...(correction&&{profileReference:correction.next})};
+    ...(order&&{addAnalyses:order.added,revisionId:order.revision.id}),...(correction&&{old:correction.old,new:correction.next})})}});
+  return{success:true,amendment:approved,...(order&&{addedAnalyses:order.added}),...(correction&&{profileReference:correction.next})};
  });
 }
 module.exports={requestNonScientificAmendment,authoriseNonScientificAmendment};

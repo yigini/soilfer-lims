@@ -266,6 +266,14 @@ describe('Spectral Library Stage B (SL-06 to SL-12)', () => {
         expect(hasDupError).toBe(true);
     });
 
+    test('a scan saved outside the quality limits is reported as saved, not as refused', async () => {
+        const res = await request(app).post('/api/spectral/batch').set('Authorization', `Bearer ${mgrGtmToken}`).send({ scans: [{
+            filename: 'saturated.csv', labId: sampleGtmId, modality: 'MIR', quantity: 'ABSORBANCE', replicateNo: 9, equipmentId: spectrometerId,
+            wavelengths: [4000, 3600, 3200, 2800, 2400, 2000, 1600, 1200, 800, 400], values: [0.1, 0.2, 0.3, 1.5, 1.5, 1.5, 1.5, 1.5, 0.4, 0.2] }] });
+        expect(res.body.results).toMatchObject({ success: 1, failed: 0, skipped: 0,
+            errors: [{ filename: 'saturated.csv', saved: true, error: expect.stringContaining('Saved with QC Failure') }] });
+    });
+
     test('SL-12: Supersession marks prior scan isCurrent: false and supersedes', async () => {
         // Upload a new determination/rescan for the same sample, modality, and replicateNo
         const rescanWavelengths = [4000, 3500, 3000, 2500, 2000, 1500, 1000, 500, 400];
