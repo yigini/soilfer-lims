@@ -544,7 +544,31 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         submissions = submissions.filter(s => Number(s._id) <= Number(maxSubId));
     }
 
+    // Kobo "Validation" column: only "-" and "Approved" submissions go into the Expected list.
+    // Held ones are remembered and imported by a later sync once approved; Expected samples whose
+    // submission becomes "On hold" / "Not approved" are withheld (see koboValidationSync).
+    const koboValidation = require('../services/koboValidationSync');
+    const originalCursor = Number(currentConfig.lastSubmissionId || 0);
+    const validationActor = (options.actor || performedBy)?.username || (typeof performedBy === 'string' ? performedBy : undefined);
+    let recoveredIds = [];
+    let maxExcludedId = 0;
+    let validationSummary;
+    if (Array.isArray(submissions)) {
+        const prepared = await koboValidation.prepareBatch(prisma, koboService, currentConfig, submissions, { actor: validationActor });
+        submissions = prepared.submissions;
+        recoveredIds = prepared.recoveredIds;
+        maxExcludedId = prepared.maxExcludedId || 0;
+        const v = prepared.summary;
+        validationSummary = (v.onHold || v.notApproved || v.notSampled || v.recovered || v.withheld || v.released || v.edited || v.editedReview) ? v : undefined;
+    }
+
     if (!submissions || submissions.length === 0) {
+        if (validationSummary) {
+            // Every new submission was left out and remembered: the cursor moves past them.
+            const cursor = maxExcludedId > originalCursor ? String(maxExcludedId) : currentConfig.lastSubmissionId;
+            await prisma.koboConfig.update({ where: { id: currentConfig.id }, data: { lastSyncAt: new Date(), ...(cursor !== currentConfig.lastSubmissionId && { lastSubmissionId: cursor }) } });
+            return { newSamples: 0, skipped: 0, message: 'No new submissions', fetched: 0, lastSubmissionId: cursor, excludedByValidation: validationSummary };
+        }
         await prisma.koboConfig.update({
             where: { id: currentConfig.id },
             data: { lastSyncAt: new Date() }
@@ -1389,13 +1413,26 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
     // Never move the cursor past an unrecognised submission, even when a later
     // submission in the same batch committed: cap it just below the lowest one so
     // it is read again (already-imported later submissions are matched as existing).
-    if (unrecognized.length > 0 && lastCommittedSubmissionId) {
-        const lowest = Math.min(...unrecognized.map(Number).filter(n => !isNaN(n)));
+    // Recovered (re-approved) submissions sit below the cursor and never move it.
+    const unrecognizedAhead = unrecognized.map(Number).filter(n => !isNaN(n) && n > originalCursor);
+    if (unrecognizedAhead.length > 0 && lastCommittedSubmissionId) {
+        const lowest = Math.min(...unrecognizedAhead);
         const cursorNum = Number(lastCommittedSubmissionId);
         if (Number.isFinite(lowest) && !isNaN(cursorNum) && cursorNum >= lowest) {
             const floor = Number(currentConfig.lastSubmissionId || 0);
             lastCommittedSubmissionId = lowest - 1 > floor ? String(lowest - 1) : (currentConfig.lastSubmissionId || null);
         }
+    }
+
+    // Submissions left out by the Validation column or "sampling succeeded" are remembered, so the cursor
+    // may pass them, unless something in this batch has to be read again.
+    if (maxExcludedId > Number(lastCommittedSubmissionId || 0) && maxExcludedId > originalCursor
+        && !hasRetriableSkip && !hasHoldRepairSkip && !unrecognizedAhead.length) {
+        lastCommittedSubmissionId = String(maxExcludedId);
+    }
+
+    if (recoveredIds.length && !hasRetriableSkip && !hasHoldRepairSkip) {
+        await koboValidation.markRecovered(prisma, currentConfig, recoveredIds, validationActor);
     }
 
     // Update last sync info: only advance lastSubmissionId if it successfully progressed
@@ -1449,6 +1486,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
         lastSubmissionId: lastCommittedSubmissionId || currentConfig.lastSubmissionId,
         skippedReasons: skippedReasons.length > 0 ? skippedReasons : undefined,
         collisionOwners: collisionOwners.size ? [...collisionOwners.values()].sort((a, b) => b.count - a.count) : undefined,
+        excludedByValidation: validationSummary,
         fieldCheck
     };
 }

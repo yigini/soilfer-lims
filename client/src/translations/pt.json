@@ -2292,6 +2292,14 @@
       "toggledOn": "A ligação está agora ativa.",
       "toggledOff": "A ligação está agora desativada.",
       "toggleFailed": "A alteração falhou",
+      "syncOnHold": "{count, plural, one {# submissão está} other {# submissões estão}} \"On hold\" (em espera) no Kobo e fora da lista de esperadas. Uma sincronização posterior irá importá-las quando aprovadas ou sem validação.",
+      "syncNotApproved": "{count, plural, one {# submissão está} other {# submissões estão}} \"Not approved\" (não aprovada) no Kobo e fora da lista de esperadas. Uma sincronização posterior irá importá-las se forem aprovadas.",
+      "syncRecovered": "{count, plural, one {# submissão que estava} other {# submissões que estavam}} On hold ou Not approved {count, plural, one {está} other {estão}} agora em \"-\" ou \"Approved\" e {count, plural, one {foi importada} other {foram importadas}}.",
+      "syncWithheld": "{count, plural, one {# amostra esperada saiu} other {# amostras esperadas saíram}} da lista de esperadas porque o seu registo no Kobo está agora On hold ou Not approved. Voltam quando forem aprovadas.",
+      "syncReleased": "{count, plural, one {# amostra esperada volta} other {# amostras esperadas voltam}} à lista de esperadas porque o seu registo no Kobo foi aprovado.",
+      "syncEdited": "{count, plural, one {# amostra esperada foi atualizada} other {# amostras esperadas foram atualizadas}} porque o seu registo foi editado no Kobo (novo ID do saco, coordenadas ou data). A alteração fica no histórico da amostra.",
+      "syncEditedReview": "{count, plural, one {# amostra tem} other {# amostras têm}} um registo do Kobo editado após a importação que o LIMS não conseguiu aplicar sozinho. Reveja-as na verificação de campo («Registo editado no Kobo»).",
+      "syncNotSampled": "{count, plural, one {# registo do Kobo não é importado} other {# registos do Kobo não são importados}} porque «Sampling succeeded» não é «yes» (por exemplo, o local não estava acessível). Voltam a ser lidos se forem editados no Kobo.",
       "syncNotInKoboLinked": "{count, plural, one {# amostra recebida como «Não está no Kobo» já tem o seu registo do Kobo} other {# amostras recebidas como «Não está no Kobo» já têm o seu registo do Kobo}}: dados de campo adicionados e alerta fechado."
     },
     "activity": {
@@ -6945,7 +6953,8 @@
       "NO_BAG_PHOTO": "Sem foto dos sacos",
       "TOP_SUB_SWAPPED": "Superfície e subsolo trocados",
       "SITES_SWAPPED": "Etiquetas trocadas entre dois locais",
-      "DEPTH_NOT_COLLECTED": "Sem amostra a esta profundidade no Kobo"
+      "DEPTH_NOT_COLLECTED": "Sem amostra a esta profundidade no Kobo",
+      "KOBO_EDITED": "Registo editado no Kobo"
     },
     "photo": {
       "sample": "Sacos de amostra",
@@ -6990,6 +6999,26 @@
       "pending": "Corrija ou confirme o registo Kobo da amostra {id}. Depois de resolvido, pode passar ao espaço de trabalho da amostra.",
       "resolved": "O registo Kobo da amostra {id} já não precisa de verificação. A amostra já pode ser recebida.",
       "openSample": "Ir para o espaço de trabalho da amostra"
+    },
+    "koboEdit": {
+      "intro": "Este registo do Kobo foi editado depois de o LIMS o importar. O Kobo indica agora:",
+      "field": {
+        "id": "ID do saco",
+        "site": "Local",
+        "location": "Coordenadas",
+        "collectedAt": "Data de colheita",
+        "removed": "Esta profundidade já não está no registo",
+        "added": "Nova profundidade no registo",
+        "samplingSucceeded": "Amostragem realizada"
+      },
+      "reason": {
+        "NOT_EXPECTED": "A amostra já não está esperada (já foi recebida), por isso o LIMS não a alterou.",
+        "ID_TAKEN": "O novo ID já é usado por outra amostra do LIMS, por isso o ID não foi alterado.",
+        "ID_CORRECTED_IN_LIMS": "Este ID já foi corrigido antes no LIMS, por isso o LIMS não o voltou a alterar.",
+        "NEEDS_REVIEW": "O local ou as profundidades mudaram, e isso o LIMS não altera sozinho."
+      },
+      "takenBy": "Usado pela amostra {id} (estado {status}).",
+      "next": "Corrija aqui o ID ou o local, ou confirme o registo se o LIMS estiver certo."
     }
   },
   "notInKobo": {

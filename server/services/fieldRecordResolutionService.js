@@ -51,7 +51,17 @@ async function hiddenOccurrenceKeys(db, projectCode) {
 }
 
 /** Throws when a sample's own Kobo record still needs checking and the project blocks reception for it. */
+// A sample hidden because its Kobo record is "On hold" / "Not approved" is refused whatever the project's
+// rules say. The field check skips hidden samples, so it cannot be the one to stop them.
+function assertNotWithheld(sample) {
+    const withheld = require('./koboValidationSync').withheldRefusal(sample);
+    if (!withheld) return;
+    const { IntakeError } = require('./intakeErrors');
+    throw new IntakeError(409, { error: 'KOBO_RECORD_WITHHELD', code: 'KOBO_RECORD_WITHHELD', koboValidation: withheld.status, message: withheld.message });
+}
+
 async function assertReceivable(db, sample) {
+    assertNotWithheld(sample);
     const meta = parse(sample?.metadata);
     if (!sample?.projectCode || !meta || meta.kobo_id == null) return;
     const project = await db.project.findFirst({ where: { code: sample.projectCode } });
@@ -390,4 +400,4 @@ async function assertIntakeAllowed(db, sample) {
     }
 }
 
-module.exports = { ACTIONS, AUDIT_ACTION, resolveRecord, resolvedOccurrenceKeys, hiddenOccurrenceKeys, assertReceivable, assertIntakeAllowed, correctionsCsv };
+module.exports = { ACTIONS, AUDIT_ACTION, resolveRecord, resolvedOccurrenceKeys, hiddenOccurrenceKeys, assertNotWithheld, assertReceivable, assertIntakeAllowed, correctionsCsv };

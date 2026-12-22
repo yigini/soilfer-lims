@@ -2292,6 +2292,14 @@
       "toggledOn": "La conexión ahora está activa.",
       "toggledOff": "La conexión ahora está desactivada.",
       "toggleFailed": "El cambio falló",
+      "syncOnHold": "{count, plural, one {# envío está} other {# envíos están}} \"On hold\" (en espera) en Kobo y no {count, plural, one {está} other {están}} en la lista de esperadas. Una sincronización posterior {count, plural, one {lo importará} other {los importará}} cuando se apruebe o se quite la validación.",
+      "syncNotApproved": "{count, plural, one {# envío está} other {# envíos están}} \"Not approved\" (no aprobado) en Kobo y no {count, plural, one {está} other {están}} en la lista de esperadas. Una sincronización posterior {count, plural, one {lo importará} other {los importará}} si se aprueba.",
+      "syncRecovered": "{count, plural, one {# envío que estaba} other {# envíos que estaban}} On hold o Not approved {count, plural, one {está} other {están}} ahora en \"-\" o \"Approved\" y se {count, plural, one {ha importado} other {han importado}}.",
+      "syncWithheld": "{count, plural, one {# muestra esperada salió} other {# muestras esperadas salieron}} de la lista de esperadas porque su registro de Kobo está ahora On hold o Not approved. Volverán cuando se aprueben.",
+      "syncReleased": "{count, plural, one {# muestra esperada vuelve} other {# muestras esperadas vuelven}} a la lista de esperadas porque su registro de Kobo se aprobó.",
+      "syncEdited": "{count, plural, one {# muestra esperada se actualizó} other {# muestras esperadas se actualizaron}} porque su registro se editó en Kobo (nuevo ID de bolsa, coordenadas o fecha). El cambio queda en el historial de la muestra.",
+      "syncEditedReview": "{count, plural, one {# muestra tiene} other {# muestras tienen}} un registro de Kobo editado después de la importación que el LIMS no pudo aplicar por sí solo. {count, plural, one {Revísala} other {Revísalas}} en la comprobación de campo («Registro editado en Kobo»).",
+      "syncNotSampled": "{count, plural, one {# registro de Kobo no se importa} other {# registros de Kobo no se importan}} porque «Sampling succeeded» no es «yes» (por ejemplo, el sitio no era accesible). Se vuelven a leer si se editan en Kobo.",
       "syncNotInKoboLinked": "{count, plural, one {# muestra recibida como «No está en Kobo» ya tiene su registro de Kobo} other {# muestras recibidas como «No está en Kobo» ya tienen su registro de Kobo}}: se añadieron los datos de campo y se cerró el aviso."
     },
     "activity": {
@@ -6945,7 +6953,8 @@
       "NO_BAG_PHOTO": "Sin foto de las bolsas",
       "TOP_SUB_SWAPPED": "Suelo superficial y subsuelo intercambiados",
       "SITES_SWAPPED": "Etiquetas intercambiadas entre dos sitios",
-      "DEPTH_NOT_COLLECTED": "Sin muestra a esta profundidad en Kobo"
+      "DEPTH_NOT_COLLECTED": "Sin muestra a esta profundidad en Kobo",
+      "KOBO_EDITED": "Registro editado en Kobo"
     },
     "photo": {
       "sample": "Bolsas de muestra",
@@ -6990,6 +6999,26 @@
       "pending": "Corrija o confirme el registro de Kobo de la muestra {id}. Cuando esté resuelto podrá pasar al espacio de trabajo de la muestra.",
       "resolved": "El registro de Kobo de la muestra {id} ya no necesita revisión. La muestra ya se puede recibir.",
       "openSample": "Ir al espacio de trabajo de la muestra"
+    },
+    "koboEdit": {
+      "intro": "Este registro de Kobo se editó después de que el LIMS lo importara. Kobo dice ahora:",
+      "field": {
+        "id": "ID de la bolsa",
+        "site": "Sitio",
+        "location": "Coordenadas",
+        "collectedAt": "Fecha de muestreo",
+        "removed": "Esta profundidad ya no está en el registro",
+        "added": "Nueva profundidad en el registro",
+        "samplingSucceeded": "Muestreo realizado"
+      },
+      "reason": {
+        "NOT_EXPECTED": "La muestra ya no está esperada (ya se recibió), así que el LIMS no la cambió.",
+        "ID_TAKEN": "El nuevo ID ya lo usa otra muestra del LIMS, así que no se cambió el ID.",
+        "ID_CORRECTED_IN_LIMS": "Este ID ya se corrigió antes en el LIMS, así que el LIMS no lo volvió a cambiar.",
+        "NEEDS_REVIEW": "Cambiaron el sitio o las profundidades, y eso el LIMS no lo cambia por sí solo."
+      },
+      "takenBy": "Lo usa la muestra {id} (estado {status}).",
+      "next": "Corrige aquí el ID o el sitio, o confirma el registro si el LIMS tiene razón."
     }
   },
   "notInKobo": {

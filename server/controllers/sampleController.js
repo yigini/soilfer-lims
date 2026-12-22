@@ -107,6 +107,8 @@ exports.lookupSample = async (req, res) => {
         }
         if (matches.length > 1) return res.status(409).json({ code: 'SAMPLE_LOOKUP_AMBIGUOUS', error: 'This identifier matches several samples.',
             candidates: matches.map(sample => ({ id: sample.id, displayId: sample.originalId || sample.labId || sample.id, labId: sample.labId, originalId: sample.originalId })) });
+        const withheld = require('../services/koboValidationSync').withheldRefusal(matches[0]);
+        if (withheld) return res.status(409).json({ code: 'KOBO_RECORD_WITHHELD', koboValidation: withheld.status, error: withheld.message });
         return res.json({ ...matches[0], held: await sampleHolds.isHeld(prisma, matches[0]) });
     } catch (err) {
         console.error('[Sample lookup]', err);
@@ -155,6 +157,7 @@ exports.searchExpectedSamples = async (req, res) => {
 
         // 1. Status Filter
         andConditions.push({ status: 'EXPECTED' });
+        andConditions.push(require('../services/koboValidationSync').notWithheldWhere());
 
         // 2. Lab Scope
         console.log(`[DEBUG] Building scope for user: ${user?.username}`);
@@ -324,6 +327,9 @@ exports.getSamples = async (req, res) => {
                 ]
             });
         }
+
+        // Expected samples withheld because their Kobo record is On hold / Not approved only show in the registry.
+        if (qView !== 'registry') baseWhere.AND = [...(baseWhere.AND || []), require('../services/koboValidationSync').notWithheldWhere()];
 
         let where = { ...baseWhere };
 
