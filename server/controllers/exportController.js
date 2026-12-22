@@ -69,7 +69,8 @@ exports.getExportData = async (req, res) => {
             return res.status(403).json({ error: 'Export laboratory is outside your scope.' });
         }
         const projectPolicy = require('../services/projectPolicyService');
-        const projects = [...new Set([project, ...Object.keys(viewFilters?.projects || {})].filter(Boolean))];
+        const listFilter = require('../services/sampleListWhere');
+        const projects = [...new Set([project, ...listFilter.asList(viewFilters?.projects).split(',').map(code => code.trim())].filter(Boolean))];
         for (const reference of projects) {
             const target = await projectPolicy.resolveProject(reference, prisma);
             if (!target) continue;
@@ -113,14 +114,16 @@ exports.getExportData = async (req, res) => {
         }
 
         // Facet Filters
-        if (vf.projects && Object.keys(vf.projects).length > 0) {
-            filterWhere.projectCode = { in: Object.keys(vf.projects) };
+        // Page filters are comma-separated strings ("PROCESSING,SUBMITTED_PARTIAL"); older callers sent objects.
+        const listOf = value => listFilter.asList(value).split(',').map(item => item.trim()).filter(Boolean);
+        if (listOf(vf.projects).length > 0) {
+            filterWhere.projectCode = { in: listOf(vf.projects) };
         } else if (project) {
             filterWhere.projectCode = project;
         }
 
-        if (vf.countries && Object.keys(vf.countries).length > 0) {
-            filterWhere.country = { in: Object.keys(vf.countries) };
+        if (listOf(vf.countries).length > 0) {
+            filterWhere.country = { in: listOf(vf.countries) };
         }
 
         if (lab) filterWhere.labId = lab;
@@ -133,8 +136,8 @@ exports.getExportData = async (req, res) => {
         }
 
         // Status Filter
-        if (vf.status && Object.keys(vf.status).length > 0) {
-            filterWhere.status = { in: Object.keys(vf.status) };
+        if (listOf(vf.status).length > 0) {
+            filterWhere.status = { in: listOf(vf.status) };
         }
 
         // 3. COMBINE Securely
@@ -156,8 +159,14 @@ exports.getExportData = async (req, res) => {
         const reportedValueErrors = [];
 
         if (type === 'LIST') {
+            // The sample list: exactly the samples the Samples page shows with the same view and filters.
+            const listWhere = (await listFilter.build(prisma, user, { ...vf, view: vf.view || 'registry' })).where;
+            const extra = {};
+            if (project) extra.projectCode = project;
+            if (lab) extra.labId = lab;
+            if (filterWhere.createdAt) extra.createdAt = filterWhere.createdAt;
             const samples = await prisma.sample.findMany({
-                where,
+                where: { AND: [scopeWhere, listWhere, extra] },
                 include: {
                     workItems: true // Needed for progress calculation if we want it in export?
                 },

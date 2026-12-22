@@ -57,6 +57,25 @@ test('the Accepted filter lists only samples with no work started', async () => 
     expect(ids(both)).toEqual(['ASG', 'DRY', 'NEW', 'PRC']);
 });
 
+test('the CSV export holds the samples the list shows with the same filters (Ongoing + one lab)', async () => {
+    const exportRows = viewFilters => request(app).post('/api/exports/data')
+        .send({ type: 'LIST', includeUnapproved: false, viewFilters: { search: tag, ...viewFilters } })
+        .set('Authorization', `Bearer ${token}`);
+    const exported = res => res.body.data.map(row => row.ID.replace(`FLD-${tag}-`, '')).sort();
+
+    // The page keeps its filters as comma-separated strings and passes its view.
+    const ongoing = await exportRows({ view: 'daily', status: 'PROCESSING,SUBMITTED_PARTIAL', labs: labId });
+    expect(ongoing.status).toBe(200);
+    expect(exported(ongoing)).toEqual(['DRY', 'PRC']);
+    const listed = await list({ view: 'daily', status: 'PROCESSING,SUBMITTED_PARTIAL', labs: labId });
+    expect(exported(ongoing)).toEqual(ids(listed));
+
+    expect(exported(await exportRows({ view: 'daily', status: 'ACCEPTED' }))).toEqual(['ASG', 'NEW']);
+    expect(exported(await exportRows({ view: 'daily' }))).toEqual(['ASG', 'DRY', 'NEW', 'PRC']);
+    // Another lab: nothing.
+    expect(exported(await exportRows({ view: 'daily', labs: 'LAB-NOT-THIS-ONE' }))).toEqual([]);
+});
+
 test('filter rule without the database', () => {
     expect(statusFilterWhere(['RECEIVED'])).toEqual({ status: { in: ['RECEIVED'] } });
     expect(statusFilterWhere(['PROCESSING']).OR).toHaveLength(2);
