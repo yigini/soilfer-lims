@@ -18,6 +18,7 @@ process.env.NODE_ENV = 'test';
 
 const prisma = require('../../prisma');
 const koboValidationSync = require('../../services/koboValidationSync');
+const { createSampleFixture } = require('../helpers/workflowFixtures');
 
 describe('Kobo sync reads a light index of the project samples', () => {
     const SUFFIX = 'KLI-' + Date.now();
@@ -25,7 +26,7 @@ describe('Kobo sync reads a light index of the project samples', () => {
     let lab, project, config;
     const filler = {};
     for (let i = 0; i < 40; i++) filler[`group_${i}/question_${i}`] = 'x'.repeat(40);
-    const sample = (n, metadata, extra = {}) => prisma.sample.create({ data: {
+    const sample = (n, metadata, extra = {}) => createSampleFixture(prisma, { data: {
         id: `smp-${SUFFIX}-${n}`, originalId: `F-${SUFFIX}-${n}`, projectCode: project.code, assignedLab: lab.id,
         status: 'EXPECTED', metadata: metadata === undefined ? null : (typeof metadata === 'string' ? metadata : JSON.stringify(metadata)), ...extra } });
 
@@ -41,7 +42,7 @@ describe('Kobo sync reads a light index of the project samples', () => {
         await sample(5, 'not json');
         await sample(6);
         await sample(7, { kobo_id: 503, sourceFormId: FORM, koboWithheld: { status: 'on_hold', submissionId: '503' }, ...filler }, { status: 'RECEIVED' });
-        await prisma.sample.create({ data: { id: `smp-${SUFFIX}-other`, originalId: `F-${SUFFIX}-other`, projectCode: 'OTHER-' + SUFFIX,
+        await createSampleFixture(prisma, { data: { id: `smp-${SUFFIX}-other`, originalId: `F-${SUFFIX}-other`, projectCode: 'OTHER-' + SUFFIX,
             assignedLab: lab.id, status: 'EXPECTED', metadata: JSON.stringify({ kobo_id: 504, sourceFormId: FORM }) } });
     });
 

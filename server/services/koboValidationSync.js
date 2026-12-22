@@ -83,23 +83,6 @@ async function writeLog(prisma, config, id, action, details, actor) {
     } });
 }
 
-// Metadata keys read for every sample of the project (see koboIdIndex). koboEditSync uses
-// kobo_uuid, depth and koboEdited.uuid; the withheld step uses koboWithheld. Scalars come back as
-// text so every row has the same type (the ids are only used as text: String(kobo_id) as before).
-const INDEX_SQL = `
-    SELECT "id", "originalId", "status",
-           CAST(json_extract("metadata", '$.kobo_id') AS TEXT) AS "koboId",
-           CAST(json_extract("metadata", '$.sourceFormId') AS TEXT) AS "sourceFormId",
-           CAST(json_extract("metadata", '$.kobo_uuid') AS TEXT) AS "koboUuid",
-           CAST(json_extract("metadata", '$.depth') AS TEXT) AS "depth",
-           json_extract("metadata", '$.${WITHHELD_KEY}') AS "withheld",
-           CAST(json_extract("metadata", '$.koboEdited.uuid') AS TEXT) AS "editedUuid"
-      FROM "Sample"
-     WHERE %SCOPE% = ?
-       AND json_valid("metadata")
-       AND json_type("metadata") = 'object'
-       AND json_extract("metadata", '$.kobo_id') IS NOT NULL`;
-
 const scalar = value => (typeof value === 'bigint' ? Number(value) : value);
 // json_extract gives objects back as JSON text.
 const jsonValue = value => { if (typeof value !== 'string') return scalar(value); try { return JSON.parse(value); } catch { return value; } };
@@ -111,8 +94,22 @@ const textOf = value => (value == null ? null : String(scalar(value)));
  * SQLite reads those keys itself, so the full metadata of the project never enters the Node heap.
  */
 async function koboIdIndex(prisma, config) {
+    // koboEditSync uses kobo_uuid, depth and koboEdited.uuid; the withheld step uses koboWithheld.
+    // Scalars come back as text so every row has the same type (ids are only used as text, as before).
     const [column, value] = config.projectCode ? ['"projectCode"', config.projectCode] : ['"assignedLab"', config.labId];
-    const rows = await prisma.$queryRawUnsafe(INDEX_SQL.replace('%SCOPE%', column), value);
+    const rows = await prisma.$queryRawUnsafe(`
+    SELECT "id", "originalId", "status",
+           CAST(json_extract("metadata", '$.kobo_id') AS TEXT) AS "koboId",
+           CAST(json_extract("metadata", '$.sourceFormId') AS TEXT) AS "sourceFormId",
+           CAST(json_extract("metadata", '$.kobo_uuid') AS TEXT) AS "koboUuid",
+           CAST(json_extract("metadata", '$.depth') AS TEXT) AS "depth",
+           json_extract("metadata", '$.${WITHHELD_KEY}') AS "withheld",
+           CAST(json_extract("metadata", '$.koboEdited.uuid') AS TEXT) AS "editedUuid"
+      FROM "Sample"
+     WHERE ${column} = ?
+       AND json_valid("metadata")
+       AND json_type("metadata") = 'object'
+       AND json_extract("metadata", '$.kobo_id') IS NOT NULL`, value);
     const byKoboId = new Map();
     for (const row of rows) {
         const sourceFormId = textOf(row.sourceFormId);
