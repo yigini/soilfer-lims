@@ -48,6 +48,21 @@ function sheetSafe(name) {
     return text(name).replace(/[[\]:*?/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31).trim() || 'Profile';
 }
 
+/** The columns that describe the sample, the same in every download. */
+function sampleValues(sample, labNames = new Map()) {
+    return {
+        'Project': text(sample.projectCode), 'Origin': originOf(sample), 'Lab': labNames.get(sample.assignedLab) || text(sample.assignedLab),
+        'Field sample ID': text(sample.originalId), 'Lab ID': text(sample.labId),
+        ...Object.fromEntries(Object.entries(fieldLocation(sample)).map(([key, value]) => [{
+            latitude: 'Latitude', longitude: 'Longitude', depth: 'Depth', depthCm: 'Depth (cm)', collectionDate: 'Sampling date'
+        }[key], value])),
+        'Received': sample.receptionDate ? new Date(sample.receptionDate).toISOString().slice(0, 10) : '',
+        'Status': text(sample.status),
+        // Plain-language status; the page writes it in the user's language in the download.
+        'Status description': require('./sampleLifecycleStage').resultStage(sample) || ''
+    };
+}
+
 /**
  * @param samples   samples with workItems
  * @param reported  Map sampleId -> { values } from readSampleReportedValues
@@ -106,15 +121,7 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
         const rows = profile.samples.map(({ sample, entries }) => {
             const accepted = entries.filter(entry => entry.result).length;
             const row = {
-                'Project': text(sample.projectCode), 'Origin': originOf(sample), 'Lab': labNames.get(sample.assignedLab) || text(sample.assignedLab),
-                'Field sample ID': text(sample.originalId), 'Lab ID': text(sample.labId),
-                ...Object.fromEntries(Object.entries(fieldLocation(sample)).map(([key, value]) => [{
-                    latitude: 'Latitude', longitude: 'Longitude', depth: 'Depth', depthCm: 'Depth (cm)', collectionDate: 'Sampling date'
-                }[key], value])),
-                'Received': sample.receptionDate ? new Date(sample.receptionDate).toISOString().slice(0, 10) : '',
-                'Status': text(sample.status),
-                // Plain-language status; the page writes it in the user's language in the download.
-                'Status description': require('./sampleLifecycleStage').resultStage(sample) || '',
+                ...sampleValues(sample, labNames),
                 'Results accepted': `${accepted}/${entries.length}`
             };
             for (const entry of entries) row[entry.code] = entry.result ? valueOf(entry.result) : '';
@@ -127,4 +134,4 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
 const SAMPLE_COLUMNS = ['Project', 'Origin', 'Lab', 'Field sample ID', 'Lab ID', 'Latitude', 'Longitude', 'Depth', 'Depth (cm)',
     'Sampling date', 'Received', 'Status', 'Status description', 'Results accepted'];
 
-module.exports = { buildProfiles, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };
+module.exports = { buildProfiles, sampleValues, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };

@@ -4,6 +4,7 @@ const { hasPermission } = require('../config/roles');
 const { measuredValue } = require('../services/reportedValueService');
 const { readSampleReportedValues, reportedValueText } = require('../services/reportedValueReadService');
 const resultProfiles = require('../services/resultProfileExport');
+const spectralExport = require('../services/spectralResultExport');
 
 const EXCLUDED_ANALYSES = new Set(['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING']);
 const SPECTRAL_ANALYSES = new Set(['SPEC_VIS_NIR', 'SPEC_MIR', 'Vis-NIR Soil Spectra', 'MIR Soil Spectra']);
@@ -11,7 +12,10 @@ const parseJson = value => { try { return typeof value === 'string' ? JSON.parse
 
 exports.getAnalyticalResults = async (req, res) => {
     try {
-        const { project, country, startDate, endDate, analysisType, status } = req.query;
+        const { project, country, startDate, endDate, status } = req.query;
+        // The spectra download holds the approved spectra with all the chemistry of their samples.
+        const spectraDownload = req.query.format === 'spectra';
+        const analysisType = spectraDownload ? 'ALL' : req.query.analysisType;
         if (!hasPermission(req.user, 'VIEW_ANALYTICAL_RESULTS')) {
             return res.status(403).json({ error: 'Access denied: Analytical results are outside your permissions.', code: 'PERMISSION_DENIED', data: [], columns: [] });
         }
@@ -31,21 +35,29 @@ exports.getAnalyticalResults = async (req, res) => {
                 return res.status(400).json({ error: 'Invalid reception date filter.', code: 'INVALID_DATE_FILTER' });
             }
         }
+        // "Spectral only" and the spectra download: only samples that have a spectrum.
+        if (spectraDownload || analysisType === 'SPECTRAL') {
+            filters.id = { in: await spectralExport.sampleIdsWithSpectra({ approvedOnly: spectraDownload }) };
+        }
         const scopedWhere = scopeGuard.buildScopedWhere(req.user, filters, { labField: 'labId', altLabField: 'assignedLab' });
         // How many samples are in each result status with the other filters, for the status dropdown.
-        const [statusGroups, startedAccepted] = await Promise.all([
+        const [statusGroups, startedAccepted, partlyAccepted] = await Promise.all([
             prisma.sample.groupBy({ by: ['status'], where: scopedWhere, _count: true }),
-            prisma.sample.count({ where: { AND: [scopedWhere, lifecycleStage.startedAcceptedWhere()] } })
+            prisma.sample.count({ where: { AND: [scopedWhere, lifecycleStage.startedAcceptedWhere()] } }),
+            prisma.sample.count({ where: { AND: [scopedWhere, lifecycleStage.partlyAcceptedWhere()] } })
         ]);
         const stageCounts = Object.fromEntries(lifecycleStage.RESULT_STAGES.map(stage => [stage, 0]));
         for (const group of statusGroups) if (group.status in stageCounts) stageCounts[group.status] = group._count;
         const acceptedCount = statusGroups.find(group => group.status === 'ACCEPTED')?._count || 0;
+        stageCounts.PARTLY_ACCEPTED = partlyAccepted;
+        stageCounts.PROCESSING = Math.max(stageCounts.PROCESSING - partlyAccepted, 0);
         stageCounts.IN_PREPARATION = startedAccepted;
         stageCounts.WAITING_TO_START = Math.max(acceptedCount - startedAccepted, 0);
         const samples = await prisma.sample.findMany({
             where: stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere,
             include: { workItems: true },
-            orderBy: { receptionDate: 'desc' }, take: 500
+            // The spectra download has its own limit, which refuses instead of cutting the list.
+            orderBy: { receptionDate: 'desc' }, ...(!spectraDownload && { take: 500 })
         });
         const spectralIndex = await prisma.spectralData.findMany({
             where: { sampleId: { in: samples.map(sample => sample.id) }, isCurrent: true },
@@ -117,11 +129,12 @@ exports.getAnalyticalResults = async (req, res) => {
             prisma.analysisGroup.findMany(),
             prisma.lab.findMany({ select: { id: true, name: true } })
         ]);
+        const labNames = new Map(labs.map(lab => [lab.id, lab.name]));
         const profiles = resultProfiles.buildProfiles({
             samples, reported: reportedBySample, groups,
             analyses: new Map(definitions.map(definition => [definition.code, definition])),
             methods: new Map(methodRows.map(method => [method.id, method])),
-            labNames: new Map(labs.map(lab => [lab.id, lab.name])),
+            labNames,
             included: code => included(code) && !SPECTRAL_ANALYSES.has(code),
             valueOf: result => {
                 if (result.mode === 'NOT_REPORTABLE') return reportedValueText(result, req.user.language);
@@ -130,8 +143,15 @@ exports.getAnalyticalResults = async (req, res) => {
         });
         const profileOfSample = new Map(profiles.flatMap(profile => profile.rows.map(row => [row.sampleId, profile.id])));
         for (const row of data) row.profileId = profileOfSample.get(row.sampleId) || null;
+        const term = String(req.query.search || '').trim().toLowerCase();
+        if (spectraDownload) {
+            const chosen = samples.filter(sample => (!req.query.profile || profileOfSample.get(sample.id) === req.query.profile) &&
+                (!term || String(sample.labId || '').toLowerCase().includes(term) || String(sample.originalId || '').toLowerCase().includes(term)));
+            const spectra = await spectralExport.buildSpectra({ user: req.user, samples: chosen, profiles, limit: req.query.limit,
+                sampleValues: sample => resultProfiles.sampleValues(sample, labNames) });
+            return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS.filter(column => column !== 'Results accepted'), ...spectra });
+        }
         if (req.query.format === 'profiles') {
-            const term = String(req.query.search || '').trim().toLowerCase();
             const chosen = profiles.filter(profile => !req.query.profile || profile.id === req.query.profile).map(profile => ({
                 ...profile,
                 rows: term ? profile.rows.filter(row => row.labId.toLowerCase().includes(term) || row.originalId.toLowerCase().includes(term)) : profile.rows
@@ -153,7 +173,7 @@ exports.getAnalyticalResults = async (req, res) => {
             ...resultColumns
         ] });
     } catch (error) {
-        if(error.statusCode) return res.status(error.statusCode).json({error:error.message,code:error.code});
+        if(error.statusCode) return res.status(error.statusCode).json({error:error.message,code:error.code,...(error.count&&{count:error.count,limit:error.limit})});
         console.error('Data Results Error:', error);
         res.status(500).json({ error: 'Failed to load analytical results.' });
     }

@@ -3614,6 +3614,7 @@
       "WAITING_TO_START": "Recebida – a aguardar início",
       "IN_PREPARATION": "Em preparação (secagem / moagem)",
       "PROCESSING": "Em análise – sem resultados",
+      "PARTLY_ACCEPTED": "Em análise – alguns resultados já aceites",
       "SUBMITTED_PARTIAL": "Resultados parciais – a aguardar revisão",
       "SUBMITTED_FULL": "Resultados completos – a aguardar aprovação",
       "APPROVED": "Resultados aprovados (definitivos)",
@@ -3622,6 +3623,7 @@
     },
     "stageGroups": {
       "noResults": "Sem resultados",
+      "incomplete": "Resultados incompletos",
       "inReview": "Resultados em revisão",
       "final": "Resultados definitivos",
       "sampleClosed": "Amostra física encerrada"
@@ -3638,7 +3640,14 @@
       "depthCm": "Profundidade (cm)",
       "collectionDate": "Colhida",
       "receptionDate": "Recebida"
-    }
+    },
+    "exportSpectra": "CSV com espectros",
+    "exportSpectraHelp": "Uma linha por espectro aprovado, com a química da sua amostra e uma coluna por comprimento de onda",
+    "noApprovedSpectra": "Nenhuma amostra com os filtros atuais tem um espectro aprovado.",
+    "tooManySpectra": "{count} espectros são demasiados para este ficheiro (máximo {limit}). Use os filtros para escolher menos amostras ou descarregue o CSV com espectros.",
+    "spectraLeftOutTitle": "O ficheiro não inclui os espectros",
+    "unreadableTitle": "Faltam espectros no ficheiro",
+    "unreadableSpectra": "Não foi possível ler os dados destes espectros: {samples}."
   },
   "adminSection": {
     "tabs": {

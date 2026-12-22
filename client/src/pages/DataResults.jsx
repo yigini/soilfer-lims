@@ -10,10 +10,15 @@ import * as XLSX from 'xlsx';
 import SpectraViewer from '../components/SpectraViewer';
 import InfoTooltip from '../components/common/InfoTooltip';
 import { resultRowsBySample } from '../utils/resultRowsBySample';
+import { spectraTable, spectraCsv } from '../utils/spectraTables';
+
+// A spectrum has thousands of columns; more than this makes the browser run out of memory with Excel.
+const EXCEL_MAX_SPECTRA = 400;
 
 // Where a sample's results stand (server: sampleLifecycleStage.resultStage), grouped for the status filter.
 const RESULT_STAGE_GROUPS = [
     { key: 'noResults', stages: ['WAITING_TO_START', 'IN_PREPARATION', 'PROCESSING'] },
+    { key: 'incomplete', stages: ['PARTLY_ACCEPTED'] },
     { key: 'inReview', stages: ['SUBMITTED_PARTIAL', 'SUBMITTED_FULL'] },
     { key: 'final', stages: ['APPROVED'] },
     { key: 'sampleClosed', stages: ['ARCHIVED', 'DISPOSED'] }
@@ -22,13 +27,14 @@ const RESULT_STAGE_LABELS = {
     WAITING_TO_START: 'Received – waiting to start',
     IN_PREPARATION: 'In preparation (drying / grinding)',
     PROCESSING: 'In analysis – no results yet',
+    PARTLY_ACCEPTED: 'In analysis – some results accepted',
     SUBMITTED_PARTIAL: 'Some results submitted – awaiting review',
     SUBMITTED_FULL: 'All results submitted – awaiting approval',
     APPROVED: 'Results approved (final)',
     ARCHIVED: 'Sample archived',
     DISPOSED: 'Sample disposed'
 };
-const RESULT_STAGE_GROUP_LABELS = { noResults: 'No results yet', inReview: 'Results under review', final: 'Results final', sampleClosed: 'Physical sample closed' };
+const RESULT_STAGE_GROUP_LABELS = { noResults: 'No results yet', incomplete: 'Results incomplete', inReview: 'Results under review', final: 'Results final', sampleClosed: 'Physical sample closed' };
 
 const DataResults = () => {
     const { user } = useAuth();
@@ -193,32 +199,85 @@ const DataResults = () => {
         setVisibleColumns(prev => ({ ...prev, [key]: !prev[key] }));
     };
 
-    // Export by analytical profile: samples with the same analyses, methods and units share one
-    // header; each result column names its analysis, method and unit. Excel: one sheet per profile
-    // plus a "Methods" sheet. CSV: one profile.
-    const handleExport = async (type) => {
-        if (type === 'csv' && !profileFilter && profiles.length > 1) {
-            showDialog({ title: t('dataResults.csvNeedsProfileTitle', 'Choose an analysis profile'),
-                message: t('dataResults.csvNeedsProfile', 'A CSV file holds one table. Choose an analysis profile, or use Excel to get one sheet per profile.'), type: 'info' });
-            return;
-        }
-        const params = { format: 'profiles' };
+    // The page filters, for the downloads.
+    const exportParams = params => {
         if (projectFilter) params.project = projectFilter;
         if (countryFilter) params.country = countryFilter;
         if (analysisType !== 'ALL') params.analysisType = analysisType;
         if (profileFilter) params.profile = profileFilter;
         if (statusFilter) params.status = statusFilter;
         if (search) params.search = search;
-        let payload;
+        return params;
+    };
+    const exportErrorText = e => {
+        const { code, count, limit, error } = e.response?.data || {};
+        return code === 'TOO_MANY_SPECTRA' ? t('dataResults.tooManySpectra', { count, limit }) : error || e.message;
+    };
+    // Approved spectra of the samples shown, with the plain-language status in the user's language.
+    const fetchSpectra = async limit => {
+        const payload = (await axios.get('/api/data-results', { params: exportParams({ format: 'spectra', ...(limit && { limit }) }) })).data;
+        for (const group of payload.groups) for (const row of group.rows) row.sample['Status description'] = stageLabel(row.sample['Status description']);
+        return payload;
+    };
+    const tellUnreadable = payload => {
+        if (!payload?.unreadable?.length) return false;
+        showDialog({ title: t('dataResults.unreadableTitle'), message: t('dataResults.unreadableSpectra', { samples: payload.unreadable.join(', ') }), type: 'info' });
+        return true;
+    };
+    const saveCsv = (csv, filename) => {
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', filename);
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
+    // One row per approved spectrum: sample, scan details, chemistry, and one column per wavelength.
+    // Spectra with another modality, quantity or axis go to their own file.
+    const handleSpectraCsv = async () => {
         try {
-            payload = (await axios.get('/api/data-results', { params })).data;
+            const payload = await fetchSpectra();
+            for (const group of payload.groups) saveCsv(spectraCsv(payload, group), `Chemistry_and_spectra_${group.name.replace(/[^\w-]+/g, '_')}.csv`);
+            if (!tellUnreadable(payload) && !payload.groups.length) {
+                showDialog({ title: t('dataResults.exportEmptyTitle', 'Nothing to export'), message: t('dataResults.noApprovedSpectra'), type: 'info' });
+            }
         } catch (e) {
-            showDialog({ title: t('dataResults.exportFailed', 'Export failed'), message: e.response?.data?.error || e.message, type: 'error' });
+            showDialog({ title: t('dataResults.exportFailed', 'Export failed'), message: exportErrorText(e), type: 'error' });
+        }
+    };
+
+    // Export by analytical profile: samples with the same analyses, methods and units share one
+    // header; each result column names its analysis, method and unit. Excel: one sheet per profile
+    // plus a "Methods" sheet. CSV: one profile.
+    const handleExport = async (type) => {
+        if (type === 'csv' && analysisType === 'SPECTRAL') return handleSpectraCsv();
+        if (type === 'csv' && !profileFilter && profiles.length > 1) {
+            showDialog({ title: t('dataResults.csvNeedsProfileTitle', 'Choose an analysis profile'),
+                message: t('dataResults.csvNeedsProfile', 'A CSV file holds one table. Choose an analysis profile, or use Excel to get one sheet per profile.'), type: 'info' });
+            return;
+        }
+        const withSpectra = type === 'xlsx' && ['ALL', 'SPECTRAL'].includes(analysisType);
+        let payload = {}, spectra = null, spectraLeftOut = null;
+        try {
+            if (analysisType !== 'SPECTRAL') payload = (await axios.get('/api/data-results', { params: exportParams({ format: 'profiles' }) })).data;
+            if (withSpectra) {
+                try {
+                    spectra = await fetchSpectra(EXCEL_MAX_SPECTRA);
+                } catch (e) {
+                    // Too many spectra must not stop the chemistry; the user is told they are not in the file.
+                    if (e.response?.data?.code !== 'TOO_MANY_SPECTRA' || analysisType === 'SPECTRAL') throw e;
+                    spectraLeftOut = exportErrorText(e);
+                }
+            }
+        } catch (e) {
+            showDialog({ title: t('dataResults.exportFailed', 'Export failed'), message: exportErrorText(e), type: 'error' });
             return;
         }
         const chosen = payload.profiles || [];
-        if (!chosen.length) {
-            showDialog({ title: t('dataResults.exportEmptyTitle', 'Nothing to export'), message: t('dataResults.exportEmpty', 'No samples with analyses match the current filters.'), type: 'info' });
+        if (!chosen.length && !spectra?.groups.length) {
+            if (spectraLeftOut) showDialog({ title: t('dataResults.exportFailed', 'Export failed'), message: spectraLeftOut, type: 'error' });
+            else if (!tellUnreadable(spectra)) showDialog({ title: t('dataResults.exportEmptyTitle', 'Nothing to export'), message: t('dataResults.exportEmpty', 'No samples with analyses match the current filters.'), type: 'info' });
             return;
         }
         const sampleColumns = payload.sampleColumns || [];
@@ -244,18 +303,20 @@ const DataResults = () => {
                 used.add(name);
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tableOf(profile)), name);
             }
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(methodsTable), 'Methods');
+            for (const group of spectra?.groups || []) {
+                let name = group.name, n = 2;
+                while (used.has(name)) name = `${group.name.slice(0, 26)} ${n++}`;
+                used.add(name);
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(spectraTable(spectra, group)), name);
+            }
+            if (chosen.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(methodsTable), 'Methods');
             XLSX.writeFile(wb, 'Analytical_Results_by_profile.xlsx');
+            if (spectraLeftOut) showDialog({ title: t('dataResults.spectraLeftOutTitle'), message: spectraLeftOut, type: 'info' });
+            else tellUnreadable(spectra);
         } else {
             const profile = chosen[0];
             const csv = XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(tableOf(profile)));
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            const url = URL.createObjectURL(blob);
-            link.setAttribute('href', url);
-            link.setAttribute('download', `Analytical_Results_${profile.sheetName.replace(/[^\w-]+/g, '_')}.csv`);
-            link.click();
-            URL.revokeObjectURL(url);
+            saveCsv(csv, `Analytical_Results_${profile.sheetName.replace(/[^\w-]+/g, '_')}.csv`);
         }
     };
 
@@ -418,6 +479,9 @@ const DataResults = () => {
                     <button onClick={() => handleExport('csv')} className="bg-sf-surface text-sf-text border border-sf-divider hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm">
                         <Download size={16} /> {t('dataResults.exportCsv', 'CSV')}
                     </button>
+                    <button onClick={handleSpectraCsv} disabled={!['ALL', 'SPECTRAL', 'WET_CHEM'].includes(analysisType)} data-testid="data-results-spectra-csv" title={t('dataResults.exportSpectraHelp')} className="disabled:opacity-50 bg-sf-surface text-sf-text border border-sf-divider hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm">
+                        <Download size={16} /> {t('dataResults.exportSpectra')}
+                    </button>
                     <button onClick={() => handleExport('xlsx')} className="bg-emerald-600 text-white hover:bg-emerald-700 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm">
                         <Download size={16} /> {t('dataResults.exportExcel', 'Excel')}
                     </button>
@@ -433,7 +497,7 @@ const DataResults = () => {
                 {/* Analysis Type Filter */}
                 <select
                     value={analysisType}
-                    onChange={e => setAnalysisType(e.target.value)}
+                    onChange={e => { setAnalysisType(e.target.value); setProfileFilter(''); }}
                     className="input-base border rounded px-3 py-2 text-sm w-40 bg-white"
                 >
                     <option value="ALL">{t('dataResults.allData', 'All Data')}</option>

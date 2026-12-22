@@ -54,6 +54,13 @@ Because particle size and residual moisture strongly affect infrared absorption,
 3. Verify the quality badge (**✓ All quality checks passed**) alongside **Instrument**, **Scan Date**, and **Operator**.
 4. Approve valid spectra so they become **Approved** in **Total Spectra Curves**. If a scan is noisy, reject it so the technician can re-pack the cup and re-scan.
 
+### Download Spectra with Chemistry
+
+In **Data Results**, set the filters you need (project, status, analysis profile), then choose a download. Only approved spectra are included; the **Status** column says whether the sample itself is approved.
+
+- **CSV with spectra**: one row per spectrum, with the sample, the scan details, its chemistry and one column per wavelength. Spectra with a different modality, quantity or wavelengths go to separate files.
+- **Excel**: the chemistry sheets, plus one sheet for each kind of spectrum. For more than 400 spectra, use the CSV.
+
 ---
 
 ## Related Tasks

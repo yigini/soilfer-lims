@@ -3614,6 +3614,7 @@
       "WAITING_TO_START": "Reçu – en attente de démarrage",
       "IN_PREPARATION": "En préparation (séchage / broyage)",
       "PROCESSING": "En analyse – pas encore de résultats",
+      "PARTLY_ACCEPTED": "En analyse – certains résultats déjà acceptés",
       "SUBMITTED_PARTIAL": "Résultats partiels – en attente de revue",
       "SUBMITTED_FULL": "Résultats complets – en attente d'approbation",
       "APPROVED": "Résultats approuvés (définitifs)",
@@ -3622,6 +3623,7 @@
     },
     "stageGroups": {
       "noResults": "Pas encore de résultats",
+      "incomplete": "Résultats incomplets",
       "inReview": "Résultats en revue",
       "final": "Résultats définitifs",
       "sampleClosed": "Échantillon physique clôturé"
@@ -3638,7 +3640,14 @@
       "depthCm": "Profondeur (cm)",
       "collectionDate": "Prélevé",
       "receptionDate": "Reçu"
-    }
+    },
+    "exportSpectra": "CSV avec spectres",
+    "exportSpectraHelp": "Une ligne par spectre approuvé, avec la chimie de son échantillon et une colonne par longueur d'onde",
+    "noApprovedSpectra": "Aucun échantillon correspondant aux filtres actuels n'a de spectre approuvé.",
+    "tooManySpectra": "{count} spectres, c'est trop pour ce fichier ({limit} au maximum). Utilisez les filtres pour choisir moins d'échantillons, ou téléchargez le CSV avec spectres.",
+    "spectraLeftOutTitle": "Le fichier ne contient pas les spectres",
+    "unreadableTitle": "Des spectres manquent dans le fichier",
+    "unreadableSpectra": "Les données de ces spectres n'ont pas pu être lues : {samples}."
   },
   "adminSection": {
     "tabs": {
