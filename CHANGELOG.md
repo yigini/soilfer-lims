@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.27.1] - 2026-12-22
+
+### Fixed
+- The server no longer runs out of memory on the scheduled Kobo sync (1.27.0 restarted about a minute after every start). The Validation step of the sync read and parsed the full metadata of every sample in the project (about 41,000 on the live site) on each sync, even with no new submissions. It now reads only the few Kobo keys it needs, straight from the database, and reads the full metadata only of the samples it withholds or releases.
+
 ## [1.27.0] - 2026-12-22
 
 ### Added

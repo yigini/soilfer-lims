@@ -83,6 +83,15 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.27.1',
+        date: 'December 22, 2026',
+        tag: 'Kobo sync memory fix',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'The scheduled Kobo sync no longer loads the full metadata of every sample in the project, which made the server run out of memory and restart in 1.27.0.'
+        ]
+    },
+    {
         version: 'v1.27.0',
         date: 'December 22, 2026',
         tag: 'Order amendments adding analyses, Kobo validation sync, Data Results & spectral upload fixes',
