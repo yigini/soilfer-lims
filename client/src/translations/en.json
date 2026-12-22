@@ -5974,7 +5974,11 @@
     "stageInspect": "Stage & Inspect Scans",
     "reviewImport": "Review Import ({{count}})",
     "commitScans": "Commit {{count}} Scans to Library",
-    "closeWorkbench": "Close & Return to Workbench"
+    "closeWorkbench": "Close & Return to Workbench",
+    "noneSaved": "No spectrum was saved",
+    "someNotSaved": "Some spectra were not saved",
+    "notSavedHelp": "The files below were not saved. See the reason for each file.",
+    "failApprovedSample": "The results of this sample are already approved. Spectra cannot be added to an approved sample without an amendment."
   },
   "setupReadiness": {
     "title": "Is your lab ready?",

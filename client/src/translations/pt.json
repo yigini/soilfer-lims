@@ -5974,7 +5974,11 @@
     "stageInspect": "Preparar e inspecionar espectros",
     "reviewImport": "Rever importação ({{count}})",
     "commitScans": "Registar {{count}} espectros na biblioteca",
-    "closeWorkbench": "Fechar e voltar à Bancada de trabalho"
+    "closeWorkbench": "Fechar e voltar à Bancada de trabalho",
+    "noneSaved": "Nenhum espectro foi guardado",
+    "someNotSaved": "Alguns espectros não foram guardados",
+    "notSavedHelp": "Os ficheiros abaixo não foram guardados. Veja o motivo de cada um.",
+    "failApprovedSample": "Os resultados desta amostra já estão aprovados. Não é possível adicionar espectros a uma amostra aprovada sem uma emenda."
   },
   "setupReadiness": {
     "title": "O seu laboratório está pronto?",
