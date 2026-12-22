@@ -53,7 +53,7 @@ function loadSampleDetailComponent(initialSearch = '?tab=work&returnTo=%2Fmanage
 
     const mockLanguage = {
         useLanguage: () => ({
-            t: (k, fallback) => fallback || k,
+            t: (k, fallback) => (typeof fallback === 'string' ? fallback : k),
             language: 'en'
         })
     };
@@ -782,7 +782,7 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
                 if (Array.isArray(val) && val.length === 0) selectionResetCalled = true;
             };
 
-            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', body);
+            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', 't', body);
             await invoke(
                 'synthetic-tech',
                 ['SAMPLE-A-TASK'],
@@ -795,7 +795,8 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
                 },
                 () => {},
                 mockSetSelection,
-                () => {}
+                () => {},
+                key => key
             );
 
             expect(calls).toHaveLength(0);
@@ -809,7 +810,7 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
             const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 
             const calls = [];
-            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', body);
+            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', 't', body);
             await invoke(
                 'synthetic-tech',
                 ['TASK-ELIGIBLE', 'TASK-ACCEPTED', 'TASK-COMPLETED', 'TASK-ABSENT'],
@@ -826,7 +827,8 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
                 },
                 () => {},
                 () => {},
-                () => {}
+                () => {},
+                key => key
             );
 
             expect(calls).toHaveLength(1);
@@ -844,7 +846,7 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
             const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 
             const calls = [];
-            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', body);
+            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', 't', body);
             
             await invoke(
                 'synthetic-tech',
@@ -861,7 +863,8 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
                 },
                 () => {},
                 () => {},
-                () => {}
+                () => {},
+                key => key
             );
 
             expect(calls).toHaveLength(0);
@@ -992,8 +995,8 @@ describe('Contract & Component Regression: Manager Queue Assignment Route (#119)
             const mockSetSelection = (val) => { selection = val; };
             const mockOnSuccess = jest.fn();
 
-            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', body);
-            await invoke(selectedTech, selection, refreshedWorkItems, mockAxios, mockShowDialog, mockSetSelection, mockOnSuccess);
+            const invoke = new AsyncFunction('selectedTech', 'selection', 'workItems', 'axios', 'showDialog', 'setSelection', 'onAssignmentSuccess', 't', body);
+            await invoke(selectedTech, selection, refreshedWorkItems, mockAxios, mockShowDialog, mockSetSelection, mockOnSuccess, key => key);
 
             // Assert intercepted mock received ONLY the eligible item WI-1
             expect(interceptedCalls).toHaveLength(1);

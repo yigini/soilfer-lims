@@ -35,11 +35,12 @@ function mountUi(filename, props = {}, { canEdit = true, user = null, responses 
                 if (name === 'react') return react;
                 if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
                 if (name === 'axios') return axios;
-                if (name === 'react-router-dom') return { useParams: () => routeParams, useNavigate: () => navigate };
+                if (name === 'react-router-dom') return { useParams: () => routeParams, useNavigate: () => navigate, useSearchParams: () => [new URLSearchParams(), jest.fn()] };
                 if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
                 if (name.includes('LanguageContext')) return { useLanguage: () => ({ t: translateOverride }) };
                 if (name.includes('DialogContext')) return { useDialog: () => ({ showDialog: jest.fn() }) };
                 if (name.includes('AuthContext')) return { useAuth: () => ({ user, hasPermission: () => canEdit }) };
+                if (name.includes('NotificationContext')) return { useNotifications: () => ({}) };
                 if (name.includes('useFocusTrap')) return { useFocusTrap: () => react.useRef(null) };
                 if (name.includes('AnalysisCatalogueContext')) return { useAnalysisNames: () => code => code };
                 if (name.includes('HelpContext')) return { useHelp: () => ({ registerBlockers() {}, clearBlockers() {} }) };
@@ -49,9 +50,9 @@ function mountUi(filename, props = {}, { canEdit = true, user = null, responses 
                 if (name === '@lims/soil-calculation') return require('../../../shared/soilCalculation');
                 if (name === '@lims/workflow-contract') return require('../../workflowContract');
                 if (['./entryReadiness', './qcWorksheetNavigation', './worksheetReady', '../../utils/soilCalculations', './useRunBarcodeScan', './BarcodeSafeInput',
-                    './QcRunHistory', '../qc/BatchInspectionModal', '../../utils/audioCues'].includes(name))
+                    './QcRunHistory', '../qc/BatchInspectionModal', '../../utils/audioCues', '../../utils/i18nHelper'].includes(name))
                     return load(path.resolve(path.dirname(file), name +
-                        (/Navigation$|Readiness$|worksheetReady$|soilCalculations$|useRunBarcodeScan$|audioCues$/.test(name) ? '.js' : '.jsx')));
+                        (/Navigation$|Readiness$|worksheetReady$|soilCalculations$|useRunBarcodeScan$|audioCues$|i18nHelper$/.test(name) ? '.js' : '.jsx')));
                 return children[name] || (children[name] = () => null);
             } });
         return cache[file] = module.exports;

@@ -11,6 +11,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useDialog } from '../../context/DialogContext';
 import InfoTooltip from '../common/InfoTooltip';
 import { assignmentErrorText } from '../../utils/assignmentRefusal';
+import { getStatusLabel } from '../../utils/i18nHelper';
+
+// Categories of the workflow itself. The others come from the analysis catalogue.
+const CATEGORY_KEYS = { 'Operational Gates': 'gates', 'Post-Analytical': 'post', Analysis: 'other' };
+const TABLE_STATES = ['NOT_ASSIGNED', 'AWAITING_VERIFICATION', 'REPEAT_REQUIRED', 'CANCELLED'];
 
 const WorkItemsTable = ({
     workItems,
@@ -30,6 +35,8 @@ const WorkItemsTable = ({
     const { user } = useAuth();
     const { t } = useLanguage();
     const { showDialog } = useDialog();
+    const categoryLabel = category => CATEGORY_KEYS[category] ? t(`workItemsTable.category.${CATEGORY_KEYS[category]}`) : category;
+    const stateLabel = status => TABLE_STATES.includes(status) ? t(`workItemsTable.state.${status}`) : getStatusLabel(status, t);
     const isTech = user.role === 'LAB_TECHNICIAN';
     const isManager = ['LAB_MANAGER', 'SUPER_ADMIN'].includes(user.role);
 
@@ -63,22 +70,22 @@ const WorkItemsTable = ({
             setAssigning(itemId);
             const res = await axios.post(`/api/work/${itemId}/assign`, { technicianUserId: techUsername });
             if (res.data?.errors?.length) {
-                showDialog({ type: 'error', title: 'Assignment Failed',
+                showDialog({ type: 'error', title: t('workItemsTable.assignFailed'),
                     message: res.data.errors.map(row => assignmentErrorText(row, t)).join('\n') });
                 return;
             }
 
             showDialog({
                 type: 'success',
-                title: 'Assignment Successful',
-                message: `Task assigned to ${techUsername}.`
+                title: t('workItemsTable.assignDone'),
+                message: t('workItemsTable.assignDoneOne', { name: techUsername })
             });
 
             if (onAssignmentSuccess) onAssignmentSuccess();
         } catch (e) {
             showDialog({
                 type: 'error',
-                title: 'Assignment Failed',
+                title: t('workItemsTable.assignFailed'),
                 message: e.response?.data?.error || e.message
             });
         } finally {
@@ -178,23 +185,23 @@ const WorkItemsTable = ({
                 assignee: selectedTech
             });
             if (res.data?.errors?.length) {
-                showDialog({ type: 'error', title: 'Bulk Assignment Failed',
+                showDialog({ type: 'error', title: t('workItemsTable.assignFailed'),
                     message: res.data.errors.map(row => assignmentErrorText(row, t)).join('\n') });
                 if (res.data.assigned > 0 && onAssignmentSuccess) onAssignmentSuccess();
                 return;
             }
 
             // Specific message for post-analytical
-            let msg = `Assigned ${eligibleItemIds.length} items to ${selectedTech}.`;
+            let msg = t('workItemsTable.assignDoneMany', { count: eligibleItemIds.length, name: selectedTech });
             if (eligibleItemIds.length === 1) {
                 const item = eligibleItems[0];
-                if (item?.analysis === 'ARCHIVING') msg = `Archiving task assigned to ${selectedTech}.`;
-                if (item?.analysis === 'DISPOSAL') msg = `Disposal task assigned to ${selectedTech}.`;
+                if (item?.analysis === 'ARCHIVING') msg = t('workItemsTable.archiveAssigned', { name: selectedTech });
+                if (item?.analysis === 'DISPOSAL') msg = t('workItemsTable.disposalAssigned', { name: selectedTech });
             }
 
             showDialog({
                 type: 'success',
-                title: 'Bulk Assignment Successful',
+                title: t('workItemsTable.assignDone'),
                 message: msg
             });
 
@@ -204,7 +211,7 @@ const WorkItemsTable = ({
         } catch (e) {
             showDialog({
                 type: 'error',
-                title: 'Bulk Assignment Failed',
+                title: t('workItemsTable.assignFailed'),
                 message: e.response?.data?.error || e.message
             });
         }
@@ -243,7 +250,7 @@ const WorkItemsTable = ({
                 const searchRes = await axios.get('/api/spectral', { params: searchParams });
                 const scans = searchRes.data.data;
                 if (!scans || scans.length === 0) {
-                    showDialog({ title: 'No Data', message: `No spectral data found for ${getAnalysisDisplayName(item.analysis, item.analysisName)} (${modality}). Please upload spectral data first.`, type: 'info' });
+                    showDialog({ title: t('workItemsTable.noSpectraTitle'), message: t('workItemsTable.noSpectra', { analysis: getAnalysisDisplayName(item.analysis, item.analysisName), modality }), type: 'info' });
                     return;
                 }
                 const exactScan = scans.find(s => s.workItemId === item.id) || scans[0];
@@ -262,7 +269,7 @@ const WorkItemsTable = ({
             setSelectedScan({ ...detailRes.data, chartData });
         } catch (e) {
             console.error(e);
-            showDialog({ title: 'Load Failed', message: 'Failed to load spectral data: ' + e.message, type: 'error' });
+            showDialog({ title: t('common.error'), message: `${t('spectralLibrary.scanLoadFailed')} ${e.message}`, type: 'error' });
         } finally {
             setViewerLoading(false);
         }
@@ -321,12 +328,12 @@ const WorkItemsTable = ({
             <div className="p-3 bg-sf-canvas border-b border-sf-divider flex items-center justify-between">
                 <div className="flex items-center gap-4">
                     <h3 className="font-bold text-sf-muted uppercase text-xs tracking-wider">
-                        Analytical Results ({filteredWorkItems.length})
+                        {t('workItemsTable.title', { count: filteredWorkItems.length })}
                     </h3>
 
                     {methodContext && (
                         <span className="text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/40 px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
-                            Method: {getAnalysisDisplayName(methodContext)}
+                            {t('workItemsTable.methodFilter', { method: getAnalysisDisplayName(methodContext) })}
                         </span>
                     )}
 
@@ -339,12 +346,12 @@ const WorkItemsTable = ({
                                 : 'bg-sf-surface text-gray-500 dark:text-gray-400 border-sf-divider hover:bg-sf-raised'
                                 }`}
                         >
-                            {showMyAssignedOnly ? 'Showing: My Assignments' : 'Showing: All'}
+                            {showMyAssignedOnly ? t('workItemsTable.showingMine') : t('workItemsTable.showingEvery')}
                         </button>
                     )}
                 </div>
 
-                {isGateOpen === false && <span className="text-xs font-bold text-orange-500 bg-orange-50 px-2 py-1 rounded">Results Locked</span>}
+                {isGateOpen === false && <span className="text-xs font-bold text-orange-500 bg-orange-50 px-2 py-1 rounded">{t('workItemsTable.locked')}</span>}
             </div>
 
             {/* BULK ACTIONS BAR (Sticky) */}
@@ -362,7 +369,7 @@ const WorkItemsTable = ({
                 return (
                     <div className="sticky top-0 left-0 right-0 bg-blue-50 dark:bg-blue-900/40 p-2 z-20 flex items-center gap-4 px-4 border-b border-blue-100 dark:border-blue-800 animate-in slide-in-from-top-2 shadow-md">
                         <span className="font-bold text-sm text-blue-800 dark:text-blue-200">
-                            {selection.length} Selected{eligibleAssignSelected.length !== selection.length ? ` (${eligibleAssignSelected.length} assignable)` : ''}
+                            {t('workItemsTable.selected', { count: selection.length })}{eligibleAssignSelected.length !== selection.length ? ` ${t('workItemsTable.assignable', { count: eligibleAssignSelected.length })}` : ''}
                         </span>
 
                         <div className="flex items-center gap-2 ml-auto">
@@ -371,7 +378,7 @@ const WorkItemsTable = ({
                                 onChange={e => setSelectedTech(e.target.value)}
                                 className="text-xs p-1.5 rounded border border-sf-divider dark:bg-gray-800 shadow-sm"
                             >
-                                <option value="">Assign to...</option>
+                                <option value="">{t('workItemsTable.assignTo')}</option>
                                 {technicians.map(t => <option key={t.id} value={t.username}>{t.name || t.username}</option>)}
                             </select>
                             <button
@@ -379,7 +386,7 @@ const WorkItemsTable = ({
                                 disabled={!canAssignBulk}
                                 className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded disabled:opacity-50 transition-colors shadow-sm"
                             >
-                                Assign Selected
+                                {t('workItemsTable.assignSelected')}
                             </button>
                             <button
                                 onClick={() => {
@@ -388,7 +395,7 @@ const WorkItemsTable = ({
                                 }}
                                 className="text-gray-500 hover:text-gray-700 text-xs font-medium px-2"
                             >
-                                Cancel
+                                {t('common.cancel')}
                             </button>
                             <div className="w-px h-4 bg-gray-300 mx-2"></div>
                             {(() => {
@@ -408,13 +415,13 @@ const WorkItemsTable = ({
                                         onClick={async () => {
                                             if (hasUnsubmitted) {
                                                 showDialog({
-                                                    title: 'Cannot Approve Uncompleted Analysis',
-                                                    message: 'One or more selected analyses have not been completed and submitted by a technician. Only submitted analyses can be approved.',
+                                                    title: t('workItemsTable.cannotApproveTitle'),
+                                                    message: t('workItemsTable.cannotApproveMessage'),
                                                     type: 'alert'
                                                 });
                                                 return;
                                             }
-                                            if (!confirm(`Approve ${submittedItems.length} submitted item(s)?`)) return;
+                                            if (!confirm(t('workItemsTable.approveConfirm', { count: submittedItems.length }))) return;
                                             if (onReviewBulk) {
                                                 await onReviewBulk(submittedItems, 'ACCEPTED');
                                             } else {
@@ -425,14 +432,14 @@ const WorkItemsTable = ({
                                             setSelection([]);
                                         }}
                                         disabled={submittedItems.length === 0 || hasUnsubmitted}
-                                        title={hasUnsubmitted ? 'Cannot approve: selected items include uncompleted/unsubmitted analyses' : `Approve ${submittedItems.length} submitted analyses`}
+                                        title={hasUnsubmitted ? t('workItemsTable.cannotApproveHelp') : t('workItemsTable.approveSelectedHelp', { count: submittedItems.length })}
                                         className={`text-white text-xs font-bold px-3 py-1.5 rounded shadow-sm transition-colors ${
                                             submittedItems.length === 0 || hasUnsubmitted
                                                 ? 'bg-gray-400 cursor-not-allowed opacity-60'
                                                 : 'bg-green-600 hover:bg-green-700'
                                         }`}
                                     >
-                                        Approve Selected ({submittedItems.length})
+                                        {t('workItemsTable.approveSelected', { count: submittedItems.length })}
                                     </button>
                                 );
                             })()}
@@ -457,41 +464,41 @@ const WorkItemsTable = ({
                             )}
                             <th className="px-4 py-3 border-b border-sf-divider bg-sf-canvas w-1/4">
                                 <div className="flex items-center gap-1">
-                                    Analysis
-                                    <InfoTooltip text="Technical test or operational task required for this sample." position="bottom" />
+                                    {t('workItemsTable.colAnalysis')}
+                                    <InfoTooltip text={t('workItemsTable.colAnalysisHelp')} position="bottom" />
                                 </div>
                             </th>
                             <th className="px-4 py-3 border-b border-sf-divider bg-sf-canvas w-24">
                                 <div className="flex items-center gap-1">
-                                    Method
-                                    <InfoTooltip text="Standard Operating Procedure (SOP) or analytical method used." position="bottom" />
+                                    {t('workItemsTable.colMethod')}
+                                    <InfoTooltip text={t('workItemsTable.colMethodHelp')} position="bottom" />
                                 </div>
                             </th>
                             <th className="px-4 py-3 border-b border-sf-divider bg-sf-canvas w-32">
                                 <div className="flex items-center gap-1">
-                                    Assigned To
-                                    <InfoTooltip text="The laboratory technician responsible for performing this test." position="bottom" />
+                                    {t('workItemsTable.colAssigned')}
+                                    <InfoTooltip text={t('workItemsTable.colAssignedHelp')} position="bottom" />
                                 </div>
                             </th>
                             <th className="px-4 py-3 border-b border-sf-divider bg-sf-canvas w-24">
                                 <div className="flex items-center gap-1">
-                                    Status
-                                    <InfoTooltip text="Current progress of the task. Managers must approve 'Submitted' results." position="bottom" />
+                                    {t('workItemsTable.colStatus')}
+                                    <InfoTooltip text={t('workItemsTable.colStatusHelp')} position="bottom" />
                                 </div>
                             </th>
                             <th className="px-4 py-3 border-b border-sf-divider bg-sf-canvas w-40">
                                 <div className="flex items-center gap-1">
-                                    Result
-                                    <InfoTooltip text="Quantitative or qualitative output of the analysis." position="bottom" />
+                                    {t('workItemsTable.colResult')}
+                                    <InfoTooltip text={t('workItemsTable.colResultHelp')} position="bottom" />
                                 </div>
                             </th>
                             <th className="px-4 py-3 border-b border-sf-divider bg-sf-canvas hidden md:table-cell w-32">
                                 <div className="flex items-center gap-1">
-                                    Updated
-                                    <InfoTooltip text="Timestamp of the most recent change to this task." position="bottom" />
+                                    {t('workItemsTable.colUpdated')}
+                                    <InfoTooltip text={t('workItemsTable.colUpdatedHelp')} position="bottom" />
                                 </div>
                             </th>
-                            <th className="px-4 py-3 text-right border-b border-sf-divider bg-sf-canvas w-24">Actions</th>
+                            <th className="px-4 py-3 text-right border-b border-sf-divider bg-sf-canvas w-24">{t('common.actions')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-sf-divider">
@@ -506,7 +513,7 @@ const WorkItemsTable = ({
                                         <div className="transform transition-transform duration-200">
                                             {collapsedCategories[category] ? '▶' : '▼'}
                                         </div>
-                                        {category} ({grouped[category].length})
+                                        {categoryLabel(category)} ({grouped[category].length})
                                     </td>
                                 </tr>
 
@@ -529,18 +536,18 @@ const WorkItemsTable = ({
                                     if (item.analysis === 'PREPARATION') {
                                         if (!isDryingComplete) {
                                             isBlockedByWorkflow = true;
-                                            lockReason = "Requires Drying Complete";
+                                            lockReason = t('workItemsTable.requiresDrying');
                                         }
                                     } else if (!isOpsGate && !isPostAnalytical) {
                                         // General Analysis
                                         if (!isPrepComplete) {
                                             isBlockedByWorkflow = true;
-                                            lockReason = "Requires Preparation Complete";
+                                            lockReason = t('workItemsTable.requiresPreparation');
                                         }
                                     } else if (isPostAnalytical) {
                                         if (!allAnalysesApproved) {
                                             isBlockedByWorkflow = true;
-                                            lockReason = "Final Approval Required";
+                                            lockReason = t('workItemsTable.requiresApproval');
                                         }
                                     }
 
@@ -563,22 +570,22 @@ const WorkItemsTable = ({
                                                     {getAnalysisDisplayName(item.analysis, item.analysisName)}
                                                 </div>
                                                 <div className="text-[10px] text-gray-400 font-mono flex items-center gap-1.5 mt-0.5">
-                                                    <span>• TASK: {String(item.id).split('-').pop()}</span>
+                                                    <span>• {t('workItemsTable.task')}: {String(item.id).split('-').pop()}</span>
                                                 </div>
                                                 {(item.isDerived || item.derivedFrom || ['SAND', 'SILT', 'CLAY'].includes(item.analysis)) && (
                                                     <div className="mt-1">
                                                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-[10px] font-medium border border-blue-200 dark:border-blue-800">
-                                                            Derived ({item.derivedFrom || 'TEXTURE'})
+                                                            {t('workItemsTable.derived', { source: item.derivedFrom || 'TEXTURE' })}
                                                         </span>
                                                     </div>
                                                 )}
                                                 {!isPrepComplete && !isOpsGate && !isPostAnalytical && !isCompleted && !isSealed ? (
                                                     <div 
-                                                        title="Sample preparation has not been completed. This analysis can be pre-assigned, but the technician cannot start work or enter results until preparation is complete."
+                                                        title={t('workItemsTable.prepPendingHelp')}
                                                         className="inline-flex items-center gap-1 px-1.5 py-0.5 mt-1 rounded bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 text-[10px] font-medium"
                                                     >
                                                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                                                        prep pending
+                                                        {t('workItemsTable.prepPending')}
                                                     </div>
                                                 ) : (effectiveBlocked && (
                                                     <div className="text-[9px] text-amber-600 font-bold mt-1 uppercase flex items-center gap-1">
@@ -602,7 +609,7 @@ const WorkItemsTable = ({
                                                 {isManager ? (
                                                     <div className="relative flex items-center gap-2">
                                                         <select
-                                                            title={isPostAnalytical && !allAnalysesApproved ? lockReason : "Assign Technician"}
+                                                            title={isPostAnalytical && !allAnalysesApproved ? lockReason : t('workItemsTable.assignTechnician')}
                                                             className={`bg-transparent border-none text-xs text-sf-muted focus:ring-0 cursor-pointer hover:bg-sf-raised rounded px-1 -ml-1 w-full ${assigning === item.id ? 'opacity-30' : ''}`}
                                                             value={item.assignedTo || ''}
                                                             onChange={(e) => handleAssign(item.id, e.target.value)}
@@ -612,7 +619,7 @@ const WorkItemsTable = ({
                                                                 (item.analysis === 'DISPOSAL' && workItems.some(wi => wi.analysis === 'ARCHIVING' && wi.assignedTo))
                                                             )}
                                                         >
-                                                            <option value="">Unassigned</option>
+                                                            <option value="">{t('workItemsTable.unassigned')}</option>
                                                             {technicians.map(t => (
                                                                 <option key={t.id} value={t.username}>{t.name || t.username}</option>
                                                             ))}
@@ -621,12 +628,12 @@ const WorkItemsTable = ({
                                                     </div>
                                                 ) : (
                                                     <span className={`text-xs ${!item.assignedTo ? 'text-red-400 italic' : 'text-gray-600'}`}>
-                                                        {item.assignedTo ? technicians.find(t => t.username === item.assignedTo)?.name || item.assignedTo : 'Unassigned'}
+                                                        {item.assignedTo ? technicians.find(t => t.username === item.assignedTo)?.name || item.assignedTo : t('workItemsTable.unassigned')}
                                                     </span>
                                                 )}
                                                 {isManager && item.status === 'NOT_ASSIGNED' && !isSealed && (
                                                     <div className="text-[9px] text-orange-600 font-bold uppercase mt-1 animate-pulse">
-                                                        Please assign a tech
+                                                        {t('workItemsTable.pleaseAssign')}
                                                     </div>
                                                 )}
                                             </td>
@@ -642,7 +649,7 @@ const WorkItemsTable = ({
                                                                             item.status === 'ASSIGNED' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
                                                                                 'bg-gray-50 text-gray-500 border-gray-200'
                                                         }`}>
-                                                    {item.status.replace(/_/g, ' ')}
+                                                    {stateLabel(item.status)}
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 border-b border-sf-divider">
@@ -658,7 +665,7 @@ const WorkItemsTable = ({
                                                                 return (
                                                                     <div className="flex flex-col">
                                                                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                                                            <CheckCircle size={13} /> Checklist verified
+                                                                            <CheckCircle size={13} /> {t('workItemsTable.checklistVerified')}
                                                                         </span>
                                                                         <span className="text-[10px] text-gray-400 font-mono">
                                                                             {parsed.receiptId || 'operational-checklist-v1'}
@@ -669,10 +676,10 @@ const WorkItemsTable = ({
                                                                 return (
                                                                     <div className="flex flex-col">
                                                                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                                                                            <AlertTriangle size={13} /> Legacy "Done" — Evidence gap
+                                                                            <AlertTriangle size={13} /> {t('workItemsTable.legacyDone')}
                                                                         </span>
                                                                         <span className="text-[10px] text-amber-600 dark:text-amber-500">
-                                                                            Verification required
+                                                                            {t('workItemsTable.verificationRequired')}
                                                                         </span>
                                                                     </div>
                                                                 );
@@ -680,7 +687,7 @@ const WorkItemsTable = ({
                                                         }
                                                         return (
                                                             <span className="text-xs text-gray-400 italic">
-                                                                {item.status === 'AWAITING_VERIFICATION' ? 'Awaiting verification' : 'Pending gate confirmation'}
+                                                                {item.status === 'AWAITING_VERIFICATION' ? t('workItemsTable.state.AWAITING_VERIFICATION') : t('workItemsTable.pendingGate')}
                                                             </span>
                                                         );
                                                     })()
@@ -689,19 +696,19 @@ const WorkItemsTable = ({
                                                         {['COMPLETED', 'SUBMITTED', 'ACCEPTED'].includes(item.status) ? (
                                                             <>
                                                                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                                                    <CheckCircle size={13} /> Spectra recorded
+                                                                    <CheckCircle size={13} /> {t('workItemsTable.spectraRecorded')}
                                                                 </span>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleViewSpectra(item)}
                                                                     className="flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border border-sf-divider hover:bg-sf-raised text-sf-muted transition-colors"
                                                                 >
-                                                                    <FileText size={11} /> View
+                                                                    <FileText size={11} /> {t('common.view')}
                                                                 </button>
                                                             </>
                                                         ) : (
                                                             <span className="text-xs text-gray-400 italic">
-                                                                Pending spectra upload
+                                                                {t('workItemsTable.pendingSpectra')}
                                                             </span>
                                                         )}
                                                     </div>
@@ -709,7 +716,7 @@ const WorkItemsTable = ({
                                                     <div className="flex flex-col">
                                                         {item.result ? (
                                                             <span className="font-mono text-xs font-bold text-sf-text">
-                                                                {workItemEvidenceText(item)}
+                                                                {workItemEvidenceText(item, t)}
                                                                 {item.unit && <span className="text-[10px] text-gray-400 font-normal ml-1">{item.unit}</span>}
                                                             </span>
                                                         ) : null}
@@ -721,7 +728,7 @@ const WorkItemsTable = ({
                                                         )}
                                                         {item.result ? null : (
                                                             <span className="text-xs text-gray-400 italic">
-                                                                {item.status === 'IN_PROGRESS' ? 'In progress in Workbench' : 'Pending result entry'}
+                                                                {item.status === 'IN_PROGRESS' ? t('workItemsTable.inWorkbench') : t('workItemsTable.pendingResult')}
                                                             </span>
                                                         )}
                                                     </div>
@@ -733,7 +740,7 @@ const WorkItemsTable = ({
                                                         <span className="text-[10px] text-gray-500">
                                                             {(() => {
                                                                 const d = new Date(item.history[item.history.length - 1].timestamp);
-                                                                return isNaN(d.getTime()) ? 'Not recorded' : d.toLocaleDateString();
+                                                                return isNaN(d.getTime()) ? t('common.notRecorded') : d.toLocaleDateString();
                                                             })()}
                                                         </span>
                                                         <span className="text-[10px] text-gray-400">{item.history[item.history.length - 1].changedBy}</span>
@@ -764,7 +771,7 @@ const WorkItemsTable = ({
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => onReview && onReview(item.id, 'ACCEPTED')}
-                                                                            title="Approve submitted result"
+                                                                            title={t('workItemsTable.approveResult')}
                                                                             className="p-1 rounded text-green-600 hover:bg-green-50 hover:border-green-200 transition-colors"
                                                                         >
                                                                             <CheckCircle size={15} />
@@ -772,7 +779,7 @@ const WorkItemsTable = ({
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => onReview && onReview(item.id, 'REANALYSIS_REQUIRED')}
-                                                                            title="Reject (Request Reanalysis)"
+                                                                            title={t('workItemsTable.rejectResult')}
                                                                             className="p-1 rounded text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
                                                                         >
                                                                             <AlertTriangle size={15} />
@@ -792,7 +799,7 @@ const WorkItemsTable = ({
                         {filteredWorkItems.length === 0 && (
                             <tr><td colSpan={isManager ? 8 : 7} className="text-center py-12 text-gray-400">
                                 <FileText size={48} className="mx-auto mb-2 opacity-20" />
-                                No work items {showMyAssignedOnly ? 'assigned to you' : 'found'}.
+                                {showMyAssignedOnly ? t('workItemsTable.emptyMine') : t('workItemsTable.empty')}
                             </td></tr>
                         )}
                     </tbody>
@@ -813,7 +820,7 @@ const WorkItemsTable = ({
                                     <p className="text-xs text-gray-500">{selectedScan.id}</p>
                                 </div>
                                 <div className="flex gap-2">
-                                    <button onClick={handleDownload} className="p-2 hover:bg-sf-raised rounded-full text-blue-600 dark:text-blue-400" title="Download CSV">
+                                    <button onClick={handleDownload} className="p-2 hover:bg-sf-raised rounded-full text-blue-600 dark:text-blue-400" title={t('spectralLibrary.downloadCsv')}>
                                         <Download size={20} />
                                     </button>
                                     <button onClick={() => setSelectedScan(null)} className="p-2 hover:bg-sf-raised rounded-full">
@@ -831,39 +838,39 @@ const WorkItemsTable = ({
                                 {/* Sidebar Info */}
                                 <div className="w-80 border-l border-sf-divider bg-sf-canvas/50 p-6 overflow-y-auto">
                                     <h3 className="font-bold text-gray-700 dark:text-gray-200 mb-4 flex items-center gap-2">
-                                        <FileText size={16} /> Metadata
+                                        <FileText size={16} /> {t('spectralLibrary.metadata')}
                                     </h3>
                                     <div className="space-y-4 text-sm">
                                         <div>
-                                            <label className="text-xs text-gray-400 uppercase">Instrument</label>
+                                            <label className="text-xs text-gray-400 uppercase">{t('spectralLibrary.instrument')}</label>
                                             <div className="font-medium">{selectedScan.metadata?.instrument || 'N/A'}</div>
                                         </div>
                                         <div>
-                                            <label className="text-xs text-gray-400 uppercase">Scan Date</label>
+                                            <label className="text-xs text-gray-400 uppercase">{t('spectralLibrary.scanDate')}</label>
                                             <div className="font-medium">{selectedScan.metadata?.scanDate ? new Date(selectedScan.metadata.scanDate).toLocaleString() : (selectedScan.timestamp ? new Date(selectedScan.timestamp).toLocaleString() : 'N/A')}</div>
                                         </div>
                                         <div>
-                                            <label className="text-xs text-gray-400 uppercase">Operator</label>
+                                            <label className="text-xs text-gray-400 uppercase">{t('spectralLibrary.operator')}</label>
                                             <div className="font-medium">{selectedScan.metadata?.operator || selectedScan.uploadedBy || 'N/A'}</div>
                                         </div>
                                         <div>
-                                            <label className="text-xs text-gray-400 uppercase">Filename</label>
+                                            <label className="text-xs text-gray-400 uppercase">{t('spectralLibrary.filename')}</label>
                                             <div className="break-all text-xs text-gray-600">{selectedScan.metadata?.filename || selectedScan.filename || 'N/A'}</div>
                                         </div>
 
                                         <hr className="border-sf-divider" />
 
                                         <h3 className="font-bold text-gray-700 dark:text-gray-200 mb-2 flex items-center gap-2">
-                                            <CheckCircle size={16} /> QC Report
+                                            <CheckCircle size={16} /> {t('spectralLibrary.qcReport')}
                                         </h3>
                                         <div className={`p-3 rounded-lg border ${selectedScan.qcStatus === 'PASS' ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-300' : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300'}`}>
-                                            <div className="font-bold mb-1">Status: {selectedScan.qcStatus}</div>
+                                            <div className="font-bold mb-1">{t('workItemsTable.colStatus')}: {selectedScan.qcStatus && t(`spectralLibrary.qc.${selectedScan.qcStatus}`)}</div>
                                             {selectedScan.qcFlags && selectedScan.qcFlags.length > 0 ? (
                                                 <ul className="list-disc pl-4 text-xs">
                                                     {selectedScan.qcFlags.map(f => <li key={f}>{f}</li>)}
                                                 </ul>
                                             ) : (
-                                                <div className="text-xs opacity-75">No flags detected.</div>
+                                                <div className="text-xs opacity-75">{t('workItemsTable.noFlags')}</div>
                                             )}
                                         </div>
                                     </div>

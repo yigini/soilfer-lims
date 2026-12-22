@@ -7,12 +7,16 @@ export function operationalEvidence(item) {
     return null;
 }
 
-export function workItemEvidenceText(item) {
+// Callers without a translator keep the English text.
+const say = (t, key, english, params = {}) => t ? t(key, params, english) : english;
+
+export function workItemEvidenceText(item, t) {
     if (['DRYING', 'PREPARATION'].includes(item?.analysis)) {
         const evidence = operationalEvidence(item);
-        if (evidence) return `${evidence.checks.filter(c => c === true).length}/${evidence.steps.length} checks confirmed`;
-        return item?.result ? 'Legacy operational record' : 'Not recorded';
+        const confirmed = evidence?.checks.filter(c => c === true).length;
+        if (evidence) return say(t, 'workItemsTable.checksConfirmed', `${confirmed}/${evidence.steps.length} checks confirmed`, { count: confirmed, total: evidence.steps.length });
+        return item?.result ? say(t, 'workItemsTable.legacyOperational', 'Legacy operational record') : say(t, 'common.notRecorded', 'Not recorded');
     }
     const result = item?.result;
-    return result === null || result === undefined || result === '' ? 'Not recorded' : typeof result === 'object' ? String(result.value ?? '') : String(result);
+    return result === null || result === undefined || result === '' ? say(t, 'common.notRecorded', 'Not recorded') : typeof result === 'object' ? String(result.value ?? '') : String(result);
 }

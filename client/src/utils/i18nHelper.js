@@ -70,6 +70,9 @@ const STATUS_KEYS = {
     // Submission statuses
     PENDING: 'status.PENDING',
     SUBMITTED: 'status.SUBMITTED',
+    WAIVED: 'status.WAIVED',
+    ON_HOLD: 'status.ON_HOLD',
+    REANALYSIS_REQUIRED: 'status.REANALYSIS_REQUIRED',
 };
 
 /**
