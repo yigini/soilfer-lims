@@ -6,20 +6,17 @@ const { readSampleReportedValues, reportedValueText } = require('../services/rep
 const resultProfiles = require('../services/resultProfileExport');
 const spectralExport = require('../services/spectralResultExport');
 const { historicalValues } = require('../services/historicalImportService');
+const sampleDownload = require('../services/sampleDownload');
 
 const TABLE_SAMPLES = 500;       // the table on the page; it says when there are more
-const DOWNLOAD_SAMPLES = 5000;   // the chemistry downloads hold every sample, or are refused
-const PIECE = 500;               // samples loaded at once
 
 const EXCLUDED_ANALYSES = new Set(['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING']);
 const SPECTRAL_ANALYSES = new Set(['SPEC_VIS_NIR', 'SPEC_MIR', 'Vis-NIR Soil Spectra', 'MIR Soil Spectra']);
 const parseJson = value => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return null; } };
 
-// One download at a time: each may use a large part of the memory of the server.
-let downloadQueue = Promise.resolve();
 exports.getAnalyticalResults = (req, res) => {
     if (!['spectra', 'profiles'].includes(req.query.format)) return getResults(req, res);
-    return downloadQueue = downloadQueue.then(() => (res.destroyed ? null : getResults(req, res)));
+    return sampleDownload.oneAtATime(res, () => getResults(req, res));
 };
 
 /** How many samples are in each result status, for the status dropdown; added to `counts`. */
@@ -115,16 +112,9 @@ async function getResults(req, res) {
             totalSamples = await prisma.sample.count({ where: profilesDownload ? searched : where });
             if (profilesDownload) {
                 // Checked before anything is loaded; then every sample, in pieces.
-                if (totalSamples > DOWNLOAD_SAMPLES) {
-                    return res.status(413).json({ error: `Too many samples for one file: ${totalSamples} (at most ${DOWNLOAD_SAMPLES}). Use the filters to choose fewer samples.`,
-                        code: 'TOO_MANY_SAMPLES', count: totalSamples, limit: DOWNLOAD_SAMPLES });
-                }
+                sampleDownload.checkSize(totalSamples);
                 samples = [];
-                const ids = (await prisma.sample.findMany({ where: searched, select: { id: true }, orderBy: newest.orderBy })).map(sample => sample.id);
-                for (let start = 0; start < ids.length; start += PIECE) {
-                    await spectralExport.letOthersIn();
-                    samples.push(...await prisma.sample.findMany({ where: { id: { in: ids.slice(start, start + PIECE) } }, include: { workItems: true }, orderBy: newest.orderBy }));
-                }
+                for await (const piece of sampleDownload.samplePieces(prisma, { where: searched, orderBy: newest.orderBy })) samples.push(...piece);
             } else samples = await prisma.sample.findMany({ where, include: { workItems: true }, ...newest });
         }
         const spectralIndex = await prisma.spectralData.findMany({

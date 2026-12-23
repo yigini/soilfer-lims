@@ -161,6 +161,40 @@ test('a chemistry download with too many samples is refused before any sample is
     } finally { count.mockRestore(); load.mockRestore(); }
 });
 
+const exported = (body, status = 200) => post('/api/exports/data', { type: 'WET_CHEM', ...body }, manager, status);
+
+test('the export of the Reports page has the same limit, checked before any sample is loaded', async () => {
+    const count = jest.spyOn(prisma.sample, 'count').mockResolvedValue(5001), load = jest.spyOn(prisma.sample, 'findMany');
+    try {
+        for (const type of ['WET_CHEM', 'SPECTRAL']) expect(await exported({ type }, 413)).toMatchObject({ code: 'TOO_MANY_SAMPLES', count: 5001, limit: 5000 });
+        expect(load).not.toHaveBeenCalled();
+    } finally { count.mockRestore(); load.mockRestore(); }
+});
+
+test('the export reads the samples in pieces and holds every one with its imported value', async () => {
+    const lab = await prisma.lab.findUnique({ where: { id: LAB } }), ids = Array.from({ length: 620 }, (_, i) => `${P}-PIECE-${i}`);
+    const load = jest.spyOn(prisma.sample, 'findMany');
+    try {
+        await prisma.sample.createMany({ data: ids.map(id => ({ id, originalId: id, projectCode: 'HISTPIECE', country: lab.country, assignedLab: LAB, status: 'APPROVED' })) });
+        await prisma.result.createMany({ data: ids.map((id, i) => ({ id: `${id}-R`, sampleId: id, param: 'HIST_OC', value: String(i + 1), numericValue: i + 1, unit: '%',
+            provenance: 'IMPORTED', isCurrent: true })) });
+        load.mockClear();
+        const { data, meta } = await exported({ viewFilters: { projects: { HISTPIECE: true } } });
+        expect(meta.recordCount).toBe(620);
+        expect(new Set(data.map(row => row['Sample ID'])).size).toBe(620);
+        expect(data.every(row => row.HIST_OC !== undefined && row.hist_oc_flag === 'IMPORTED')).toBe(true);
+        // The plain lists have no limit, but are read in pieces too.
+        for (const type of ['LIST', 'REGISTER']) expect((await exported({ type, viewFilters: { projects: { HISTPIECE: true } } })).data).toHaveLength(620);
+        const queries = load.mock.calls.map(([query]) => query);
+        expect(queries.filter(query => !query.where.id?.in).every(query => Object.keys(query.select).join() === 'id')).toBe(true);
+        for (const query of queries.filter(query => query.where.id?.in)) expect(query.where.id.in.length).toBeLessThanOrEqual(500);
+    } finally {
+        load.mockRestore();
+        await prisma.result.deleteMany({ where: { sampleId: { in: ids } } });
+        await prisma.sample.deleteMany({ where: { id: { in: ids } } });
+    }
+});
+
 describe('the page', () => {
     test('the side menu shows it only to the roles that may import', () => {
         const esbuild = require('../../../client/node_modules/esbuild'), module = { exports: {} };
