@@ -217,8 +217,9 @@ async function getResults(req, res) {
         const { getAnalysisName } = require('../services/analysisService');
         const resultColumns = await Promise.all([...analysisKeys].sort().map(async code => {
             const definition = defMap[code], name = definition?.name || await getAnalysisName(code);
-            return { key: code, label: `${name}${definition?.units ? ` (${definition.units})` : ''}`,
-                shortLabel: name, unit: definition?.units || null, isResult: true };
+            // Each spectrum has its own quantity (absorbance, reflectance...), so the column of spectra has no unit.
+            const unit = SPECTRAL_ANALYSES.has(code) ? null : definition?.units || null;
+            return { key: code, label: `${name}${unit ? ` (${unit})` : ''}`, shortLabel: name, unit, isResult: true };
         }));
         res.json({ stageCounts, totalSamples, shownSamples: samples.length, profiles: profiles.map(({ id, name, sampleCount, columns }) => ({ id, name, sampleCount, analysisCodes: columns.map(column => column.analysisCode) })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
             { key: 'labId', label: 'Lab ID', frozen: true }, { key: 'originalId', label: 'Original ID' },

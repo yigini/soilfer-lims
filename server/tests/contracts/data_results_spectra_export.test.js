@@ -118,7 +118,7 @@ describe('spectra with chemistry in Data Results', () => {
         const [header, line, ...more] = tables.spectraCsv(body, group).split('\r\n');
         expect(more).toEqual([]);
         const parsed = XLSX.utils.sheet_to_json(XLSX.read([header, line].join('\n'), { type: 'string', raw: true }).Sheets.Sheet1, { raw: false })[0];
-        expect(parsed).toMatchObject({ 'Lab ID': both.labId, 'Quantity': 'ABSORBANCE', '400': '0.2', '459': '0.259' });
+        expect(parsed).toMatchObject({ 'Lab ID': both.labId, 'Y axis (measured quantity)': 'Absorbance', 'X axis': 'Wavelength (nm)', '400': '0.2', '459': '0.259' });
         const ph = Object.keys(parsed).find(key => /pH/.test(key) && key.includes('|'));
         expect(Number(parsed[ph])).toBeCloseTo(6.2);
 
@@ -126,6 +126,27 @@ describe('spectra with chemistry in Data Results', () => {
         expect((await get(`?format=spectra&search=${both.labId}`)).groups).toHaveLength(1);
         for (const query of ['&status=APPROVED', `&search=${waiting.labId}`, '&profile=none']) expect((await get(`?format=spectra${query}`)).groups).toEqual([]);
         expect((await get('?format=spectra', otherManager)).groups).toEqual([]);
+    });
+
+    test('absorbance and reflectance are never mixed: each row names its own quantity, and the page shows no unit', async () => {
+        const first = await prisma.spectralData.findFirst({ where: { sampleId: both.id } });
+        const extra = ['REFLECTANCE', 'UNVERIFIED'].map((quantity, i) => ({ ...first, workItemId: null, id: `quantity-${i}-${suffix}`, quantity,
+            timestamp: new Date(new Date(first.timestamp).getTime() + 1000 * (i + 1)) }));
+        await prisma.spectralData.createMany({ data: extra });
+        try {
+            const body = await get('?format=spectra');
+            expect(body.groups.map(group => group.name)).toEqual(['NIR absorbance', 'NIR reflectance', 'NIR unverified']);
+            // The same table goes to the CSV and to the sheet of the Excel file.
+            const named = body.groups.map(group => [tables.spectraTable(body, group), XLSX.utils.sheet_to_json(XLSX.read(tables.spectraCsv(body, group), { type: 'string' }).Sheets.Sheet1, { header: 1 })]
+                .map(([header, ...rows]) => rows.map(row => row[header.indexOf('Y axis (measured quantity)')])));
+            expect(plain(named)).toEqual([['Absorbance'], ['Reflectance'], ['Not stated in the source file']].map(rows => [rows, rows]));
+            const column = (await get('?analysisType=SPECTRAL')).columns.find(col => col.key === 'SPEC_VIS_NIR');
+            expect(column.unit).toBeNull();
+            expect(column.label).toBe(column.shortLabel);
+            expect(column.label).not.toMatch(/reflectance|absorbance/i);
+            const ph = (await get('')).columns.find(col => col.key === 'PH_H2O');
+            expect(ph.label).toBe(ph.unit ? `${ph.shortLabel} (${ph.unit})` : ph.shortLabel);
+        } finally { await prisma.spectralData.deleteMany({ where: { id: { in: extra.map(row => row.id) } } }); }
     });
 
     test('different axes stay in separate tables; too many or unreadable spectra are reported', async () => {
