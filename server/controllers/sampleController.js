@@ -255,14 +255,8 @@ exports.searchExpectedSamples = async (req, res) => {
 
 exports.getSamples = async (req, res) => {
     const {
-        page = 1, limit = 50, sort = 'attention', order = 'desc', search: qSearch,
-        status: qStatus, originalId: qOriginalId,
-        view: qView
+        page = 1, limit = 50, sort = 'attention', order = 'desc'
     } = req.query;
-
-    const qProjects = req.query.projects || req.query.project || req.query.projectId;
-    const qLabs = req.query.labs || req.query.lab || req.query.labId || req.query.assignedLab;
-    const qCountries = req.query.countries || req.query.country;
 
     try {
         const user = req.user;
@@ -270,119 +264,10 @@ exports.getSamples = async (req, res) => {
         const limitNum = Math.min(parseInt(limit), 100); // Cap at 100
         const skip = (pageNum - 1) * limitNum;
 
-        // --- 1. BUILD BASE WHERE CLAUSE ---
-        const scopeGuard = require('../utils/scopeGuard');
-
-        // Base lab-scoped query
-        let baseWhere = scopeGuard.buildScopedWhere(user, {}, {
-            entityType: 'Sample',
-            labField: 'labId',
-            altLabField: 'assignedLab'
-        });
-
-        // Lab filter - explicit override (supports labs, lab, labId, assignedLab)
-        if (qLabs) {
-            const list = qLabs.split(',').map(s => s.trim());
-            if (!baseWhere.AND) baseWhere.AND = [];
-            baseWhere.AND.push({
-                OR: [
-                    { assignedLab: { in: list } },
-                    { labId: { in: list } }
-                ]
-            });
-        }
-
-        // Project filter (supports projects, project, projectId)
-        if (qProjects) {
-            const list = qProjects.split(',').map(s => s.trim());
-            if (!baseWhere.AND) baseWhere.AND = [];
-            baseWhere.AND.push({
-                OR: [
-                    { projectCode: { in: list } },
-                    { projectId: { in: list } }
-                ]
-            });
-        }
-
-        // Country filter (supports countries, country)
-        if (qCountries) {
-            const list = qCountries.split(',').map(s => s.trim());
-            baseWhere.country = { in: list };
-        }
-
-        // Original ID exact match
-        if (qOriginalId) {
-            baseWhere.originalId = qOriginalId;
-        }
-
-        // Search by originalId OR labId
-        // SECURITY FIX: Wrap in AND to preserve scope guard OR conditions
-        if (qSearch && qSearch.trim()) {
-            const term = qSearch.trim();
-            if (!baseWhere.AND) baseWhere.AND = [];
-            baseWhere.AND.push({
-                OR: [
-                    { originalId: { contains: term } },
-                    { labId: { contains: term } }
-                ]
-            });
-        }
-
-        // Expected samples withheld because their Kobo record is On hold / Not approved only show in the registry.
-        if (qView !== 'registry') baseWhere.AND = [...(baseWhere.AND || []), require('../services/koboValidationSync').notWithheldWhere()];
-
-        let where = { ...baseWhere };
-
-        // Operational Views vs Status Separation (#120)
-        // Canonical operational views:
-        // - 'daily': Physically received & active lab samples (RECEIVED, ACCEPTED, PROCESSING, etc.)
-        // - 'expected': Field records awaiting reception (EXPECTED, COLLECTED)
-        // - 'registry': Full field registry across all lifecycle stages
-        // Explicit status filter overrides view.
-        const ACTIVE_LAB_STATUSES = [
-            'RECEIVED', 'ACCEPTED', 'PROCESSING',
-            'SUBMITTED_PARTIAL'
-        ];
-        const EXPECTED_STATUSES = ['EXPECTED', 'COLLECTED'];
-
-        if (qStatus) {
-            // ACCEPTED samples with work started count as "Ongoing" on the samples page.
-            where.AND = [...(where.AND || []), lifecycleStage.statusFilterWhere(qStatus.split(','))];
-        } else if (qView === 'daily') {
-            where.status = { in: ACTIVE_LAB_STATUSES };
-        } else if (qView === 'expected') {
-            where.status = { in: EXPECTED_STATUSES };
-        } else if (qView === 'registry') {
-            // Full registry: expose all statuses without filtering
-        } else {
-            // Default when neither status nor view is specified:
-            // Auto-hide uncollected EXPECTED samples (never sampled in field)
-            where.NOT = {
-                AND: [
-                    { status: 'EXPECTED' },
-                    { fieldMetadata: null },
-                    { metadata: null }
-                ]
-            };
-        }
-
-        // #574: samples with an open hold (for example duplicate Kobo IDs) are counted, can be
-        // filtered on their own, and come first in attention order. heldSql also reads the old
-        // Kobo marker in metadata, so it agrees with the "held" flag on each row.
-        const heldIds = (await prisma.$queryRawUnsafe(`SELECT s."id" AS id FROM "Sample" s WHERE ${sampleHolds.heldSql('s')}`)).map(row => row.id);
+        // --- 1. BUILD WHERE CLAUSE (shared with the CSV export, so both show the same samples) ---
+        const { baseWhere, where, heldIds, koboCheckIds, heldCountWhere, koboCheckCountWhere } = await require('../services/sampleListWhere').build(prisma, user, req.query);
         const heldSet = new Set(heldIds);
-        const heldOnly = ['1', 'true', 'yes'].includes(String(req.query.held || '').toLowerCase());
-        const heldCountWhere = { AND: [where, { id: { in: heldIds } }] };
-        if (heldOnly) where = heldCountWhere;
-        // Samples whose Kobo record still needs checking before reception (Check Kobo records).
-        let koboCheckIds = [];
-        try { koboCheckIds = await require('../services/fieldRecordCheckService').sampleIdsNeedingCheck(prisma); }
-        catch (error) { console.error('[SAMPLES] Kobo check flags unavailable:', error.message); }
         const koboCheckSet = new Set(koboCheckIds);
-        const koboCheckOnly = ['1', 'true', 'yes'].includes(String(req.query.koboCheck || '').toLowerCase());
-        const koboCheckCountWhere = { AND: [where, { id: { in: koboCheckIds } }] };
-        if (koboCheckOnly) where = koboCheckCountWhere;
-
         // --- 2. SORT ALLOWLIST & ATTENTION-FIRST ORDERING ---
         const ALLOWED_SORTS = ['labId', 'projectCode', 'status', 'updatedAt', 'createdAt', 'attention'];
         const safeSort = ALLOWED_SORTS.includes(sort) ? sort : 'createdAt';

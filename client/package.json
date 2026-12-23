@@ -1,7 +1,7 @@
 {
   "name": "client",
   "private": true,
-  "version": "1.26.1",
+  "version": "1.27.1",
   "type": "module",
   "scripts": {
     "predev": "node scripts/generate-workflow-contract.cjs",
@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@xyflow/react": "^12.10.0",
-    "axios": "^1.13.2",
+    "axios": "^1.23.0",
     "clsx": "^2.1.1",
     "dagre": "^0.8.5",
     "date-fns": "^3.6.0",
