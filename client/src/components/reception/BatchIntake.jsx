@@ -23,6 +23,7 @@ const BatchIntake = ({
     analysisGroups = [], 
     onBack, 
     onSuccess,
+    onWorkChange,
     initialProjectCode = '',
     initialExpectedIds = []
 }) => {
@@ -116,6 +117,11 @@ const BatchIntake = ({
     const [isManifestModalOpen, setIsManifestModalOpen] = useState(false);
     const [submissionResult, setSubmissionResult] = useState(null);
     const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
+
+    // Tells the page whether leaving this screen would lose something.
+    const hasWork = !submissionResult && (samples.length > 0 || ['deliveryNoteRef', 'deliveredBy', 'declaredExpectedCount', 'notes',
+        'submitterName', 'submitterOrg', 'submitterPhone', 'submitterEmail'].some(field => String(consignment[field] || '').trim()));
+    useEffect(() => { onWorkChange?.(hasWork); }, [hasWork]);
 
     const scanInputRef = useRef(null);
 
