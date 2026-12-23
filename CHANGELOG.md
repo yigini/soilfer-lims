@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.27.1] - 2026-12-22
+
+### Fixed
+- The server no longer runs out of memory on the scheduled Kobo sync (1.27.0 restarted about a minute after every start). The Validation step of the sync read and parsed the full metadata of every sample in the project (about 41,000 on the live site) on each sync, even with no new submissions. It now reads only the few Kobo keys it needs, straight from the database, and reads the full metadata only of the samples it withholds or releases.
+
+## [1.27.0] - 2026-12-22
+
+### Added
+- Order amendments can add analyses to an approved sample (#611, #607). Authorising the amendment reopens the sample for the new analyses only. Accepted results are not touched. The issued report stays valid until the revision replaces it, and the revision can be issued only once the sample is approved again. A request notifies the lab's other managers (or the system administrators), and the home page shows "Amendments to authorise".
+- Kobo import follows the Validation column (#598, #599):
+  - Only "-" and "Approved" submissions are imported. "On hold" and "Not approved" ones are left out and imported later, once approved.
+  - An Expected sample whose record becomes "On hold" or "Not approved" is hidden. It is not deleted, and it can't be received.
+  - When the form asks "sampling succeeded", only "yes" records are imported.
+  - Records edited in Kobo after import update Expected samples (bag ID, coordinates, collection date). Anything that can't be applied is flagged in Check Kobo records as "Record edited in Kobo".
+- Data Results has a status filter, and its downloads follow it (#606, #605).
+
+### Fixed
+- Data Results shows one row per sample, and with a profile chosen only that profile's analyses (#606, #605).
+- Spectral upload says "Success" only when every file was saved. Otherwise it lists each refused or skipped file with its reason, and lists files saved with a QC failure separately (#609, #608).
+- The Samples page CSV export holds exactly the samples the list shows, with the same view and filters (#603, #602).
+
+### Security
+- Updated server runtime dependencies (`papaparse` to `^5.7.1` / `5.7.2` for GHSA-2m3w-6mh6-8j3w, and `mysql2` override to `3.27.0` for GHSA-f763-mv98-7rv9) (#616).
+
 ## [1.26.1] - 2026-12-18
 
 ### Changed
