@@ -51,7 +51,12 @@ function harness(page, { offline, axios = {}, search = '', user = { role: 'SAMPL
             return () => null;
         }
     });
-    return { effects, navigate, showDialog, render() { cursor = 0; effects.length = 0; return module.exports.default(); } };
+    return { effects, navigate, showDialog, render() {
+        cursor = 0; effects.length = 0;
+        const tree = module.exports.default();
+        // Reception's default export only restarts the page (#628); the screen itself is the component it renders.
+        return tree?.props?.workRef && typeof tree.type === 'function' ? tree.type(tree.props) : tree;
+    } };
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
 async function scan(h, code) {
