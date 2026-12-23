@@ -1304,6 +1304,10 @@ exports.uploadBatch = async (req, res) => {
             } catch (e) {}
         }
 
+        // One table can hold many samples, so its rows share one file and one file checksum.
+        const tableRows = new Set();
+        let tableFilePath = null;
+
         // SL-06 & SL-13: True Multipart Binary Raw File Support
         if (req.files && Array.isArray(req.files) && req.files.length > 0) {
             if (Array.isArray(scans) && scans.length > 0) {
@@ -1313,6 +1317,7 @@ exports.uploadBatch = async (req, res) => {
                     if (!s.rawBuffer && !s.rawContent) {
                         s.rawBuffer = firstFile.buffer;
                         s.rawContent = firstFile.buffer;
+                        tableRows.add(s);
                     }
                 });
             } else {
@@ -1359,6 +1364,7 @@ exports.uploadBatch = async (req, res) => {
         const refusesUnrequested = spectralRequest.refusalChecker(prisma);
         async function processScans(preflight) {
         const checks = [];
+        const savedNow = new Set();
         const results = {
             success: 0,
             failed: 0,
@@ -1370,6 +1376,8 @@ exports.uploadBatch = async (req, res) => {
 
         // We process in loop to handle complex dependency logic per scan
         for (const scanItem of scans) {
+            const report = entry => results.errors.push({ filename: scanItem.filename,
+                ...(tableRows.has(scanItem) && { labId: scanItem.labId }), ...entry });
             console.log(`[DEBUG] Processing Scan: Name=${scanItem.filename}, LabID=${scanItem.labId}, Modality=${scanItem.modality}`);
 
             // SL-13 & SL-14: Server-Side Parsing of Raw Files (JCAMP-DX / CSV)
@@ -1389,7 +1397,7 @@ exports.uploadBatch = async (req, res) => {
                     scanItem.sha256 = parsed.sha256;
                 } catch (parseErr) {
                     results.failed++;
-                    results.errors.push({ filename: scanItem.filename, error: `Parse failure: ${parseErr.message}` });
+                    report({ error: `Parse failure: ${parseErr.message}` });
                     continue;
                 }
             }
@@ -1432,7 +1440,7 @@ exports.uploadBatch = async (req, res) => {
                 if (sampleLab && sampleLab !== user.labId) {
                     console.warn(`[SECURITY] User ${user.username} tried to upload scan for Sample ${sample.labId} in Lab ${sampleLab}`);
                     results.failed++;
-                    results.errors.push({ filename: scanItem.filename, error: `Permission Denied: Sample ${scanItem.labId} belongs to another laboratory.` });
+                    report({ code: 'SPECTRUM_OTHER_LAB', error: `Permission Denied: Sample ${scanItem.labId} belongs to another laboratory.` });
                     continue;
                 }
 
@@ -1447,8 +1455,8 @@ exports.uploadBatch = async (req, res) => {
                 if (scanItem.labId && !results.skippedLabIds.includes(scanItem.labId)) {
                     results.skippedLabIds.push(scanItem.labId);
                 }
-                results.errors.push({
-                    filename: scanItem.filename,
+                report({
+                    code: 'SPECTRUM_NO_SAMPLE',
                     error: `No matching sample found for Lab ID "${scanItem.labId || '(empty)'}". Spectrum was NOT uploaded.`
                 });
                 continue;
@@ -1462,8 +1470,8 @@ exports.uploadBatch = async (req, res) => {
                 const normSampleId = (sample.id || '').trim().toUpperCase();
                 if (normInput !== normSampleLab && normInput !== normSampleOrig && normInput !== normSampleId) {
                     results.failed++;
-                    results.errors.push({
-                        filename: scanItem.filename,
+                    report({
+                        code: 'SPECTRUM_OTHER_SAMPLE',
                         error: `Laboratory ID mismatch: File specifies "${scanItem.labId}" but matched sample has "${sample.labId}". Upload refused.`
                     });
                     continue;
@@ -1530,15 +1538,18 @@ exports.uploadBatch = async (req, res) => {
                     labId: effectiveLabId,
                     sha256: sha256Hash,
                     status: { not: 'DELETED' },
+                    // Another sample of the same table is not a duplicate.
+                    ...(tableRows.has(scanItem) && { sampleId: sample?.id ?? null }),
                     ...(replacesUnconfirmedScan && { id: { not: priorScan.id } })
                 }
             });
             if (duplicate) {
                 console.log(`[SPECTRAL] Duplicate detected with sha256=${sha256Hash}. Skipping.`);
                 results.skipped++;
-                results.errors.push({
-                    filename: scanItem.filename,
-                    error: `Duplicate spectrum rejected: identical content hash already exists in this lab (Scan ID: ${duplicate.id}).`
+                report({
+                    ...(savedNow.has(duplicate.id)
+                        ? { code: 'SPECTRUM_REPEATED_IN_FILE', error: `Duplicate spectrum rejected: the file has more than one row for "${scanItem.labId}". Only the first row was saved.` }
+                        : { code: 'SPECTRUM_ALREADY_SAVED', error: `Duplicate spectrum rejected: identical content hash already exists in this lab (Scan ID: ${duplicate.id}).` })
                 });
                 continue;
             }
@@ -1547,6 +1558,11 @@ exports.uploadBatch = async (req, res) => {
             const newScanId = `spec-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
             let sourceFilePath = null;
             const persistRawFile = () => {
+                // The rows of one table share one stored copy of the file.
+                if (tableRows.has(scanItem) && tableFilePath) {
+                    sourceFilePath = tableFilePath;
+                    return;
+                }
                 try {
                     let rawBuffer = scanItem.rawBuffer;
                     if (!rawBuffer) {
@@ -1566,6 +1582,7 @@ exports.uploadBatch = async (req, res) => {
                     const fullFilePath = path.join(UPLOADS_SPECTRA_DIR, `${newScanId}_${safeName}`);
                     fs.writeFileSync(fullFilePath, rawBuffer);
                     sourceFilePath = path.relative(path.join(__dirname, '..'), fullFilePath).replace(/\\/g, '/');
+                    if (tableRows.has(scanItem)) tableFilePath = sourceFilePath;
                 } catch (fsErr) {
                     console.warn('[SPECTRAL] Warning: Failed to persist raw file blob:', fsErr.message);
                 }
@@ -1708,7 +1725,7 @@ exports.uploadBatch = async (req, res) => {
                         continue;
                     }
                     results.failed++;
-                    results.errors.push({ filename: scanItem.filename, code: 'SPECTRA_NOT_REQUESTED',
+                    report({ code: 'SPECTRA_NOT_REQUESTED',
                         error: `${spectralRequest.notRequestedMessage(scanItem.modality)} Ask the lab manager to add the analysis. Spectrum was NOT uploaded.` });
                     if (!preflight) refusedUnrequested.push({ sampleId: sample.id, sampleDisplayId: sample.labId || sample.originalId || sample.id });
                     continue;
@@ -1847,19 +1864,20 @@ exports.uploadBatch = async (req, res) => {
                 const txErr = stateRules.mapStateError(caughtError, 'WORKITEM_STATE_CHANGED');
                 console.error('[SPECTRAL] Transaction error:', txErr.message);
                 results.failed++;
-                results.errors.push({
-                    filename: scanItem.filename,
+                report({
                     error: `Database transaction error: ${txErr.message}`,
                     ...(txErr.code && { code: txErr.code })
                 });
                 continue;
             }
 
+            savedNow.add(newScan.id);
             if (validation.qcStatus === 'FAIL') {
                 results.success++;
-                results.errors.push({
-                    filename: scanItem.filename,
+                report({
                     saved: true,
+                    code: 'SPECTRUM_SAVED_QC_FAIL',
+                    flags: validation.flags,
                     error: `Saved with QC Failure: ${validation.flags.join(', ')}. Requires manager review.`
                 });
             } else {
@@ -1898,7 +1916,7 @@ exports.uploadBatch = async (req, res) => {
         await spectralRequest.notifyRefused(prisma, user, refusedUnrequested)
             .catch(notifyError => console.warn('[SPECTRAL] Manager notice failed:', notifyError.message));
         const skippedMsg = results.skipped > 0
-            ? ` ${results.skipped} skipped (no matching sample).`
+            ? ` ${results.skipped} skipped.`
             : '';
 
         // Broadcast spectral update for all affected samples

@@ -336,6 +336,8 @@ describe('Issue #126: Assignment Message Attribution Contract & Real DB Integrat
             expect(notif).toBeDefined();
             createdIds.notifications.push(notif.id);
             expect(notif.message).toContain('Carlos Morales assigned you');
+            expect(notif).toMatchObject({ titleCode: 'assignmentNotice.assignedTitle', messageCode: 'assignmentNotice.assigned' });
+            expect(JSON.parse(notif.messageParams)).toMatchObject({ user: 'Carlos Morales' });
 
             // 3. Verify real audit log in database
             const audit = await prisma.auditLog.findFirst({

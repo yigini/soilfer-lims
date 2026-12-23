@@ -1045,14 +1045,14 @@ const SpectralLibrary = () => {
                         <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
                             <p className="text-amber-800 dark:text-amber-300 text-sm flex items-center gap-2">
                                 <ClipboardCheck size={18} />
-                                <strong>Note:</strong> Uploaded spectra will require manager approval before being registered in the library.
+                                <strong>{t('spectralUpload.noteLabel')}</strong> {t('spectralUpload.reviewNote')}
                             </p>
                         </div>
                         <SpectraBatchUpload
-                            onUploadSuccess={() => {
+                            onUploadSuccess={(results) => {
                                 setActiveTab('EXPLORER');
                                 fetchLibrary();
-                                showDialog({ type: 'success', title: 'Success', message: 'Spectra uploaded successfully! They are now awaiting manager review.' });
+                                showDialog({ type: 'success', title: t('spectralUpload.successTitle'), message: t('spectralUpload.successMessage', { count: results?.success ?? 0 }) });
                             }}
                             onClose={() => setActiveTab('EXPLORER')}
                         />

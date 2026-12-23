@@ -40,6 +40,9 @@ Because particle size and residual moisture strongly affect infrared absorption,
 3. Select the spectrometer under **Calibrated Spectrometers** (**Instrument**). Confirm that its status in **Equipment** is **In Service** and **Ready / Calibrated**.
 4. Drag and drop your spectrometer files into **Drag and drop raw spectrometer files (.0, .csv, .dpt) or click to browse**.
 5. Match each scan to its sample code and replicate number, then upload.
+   - One CSV file can hold the spectra of many samples: one row per sample, with the **Lab ID** in the first column and one column per wavelength. Use one row for each sample.
+   - Upload a file with many samples in **Spectral Library**. From inside a sample, only the spectra of that sample are saved.
+   - The receipt names each sample that was not saved and gives the reason. You can upload the same file again: spectra already saved are not repeated.
 6. For step-by-step bench instructions, see [Technician: Workbench & Analytical Runs](./technician-workbench.md).
 
 ---

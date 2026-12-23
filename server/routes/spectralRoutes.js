@@ -24,7 +24,8 @@ router.post('/check-matches', verifyToken, checkPermission('ENTER_RESULTS'), spe
 const multer = require('multer');
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 50 * 1024 * 1024 }
+    // The rows of a table are sent in a form field, which multer limits to 1 MB (about 20 samples) by default.
+    limits: { fileSize: 50 * 1024 * 1024, fieldSize: 50 * 1024 * 1024 }
 });
 
 // Staged Ingestion Preview (Amendment 5)
