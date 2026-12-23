@@ -59,7 +59,8 @@ function sampleValues(sample, labNames = new Map()) {
         'Received': sample.receptionDate ? new Date(sample.receptionDate).toISOString().slice(0, 10) : '',
         'Status': text(sample.status),
         // Plain-language status; the page writes it in the user's language in the download.
-        'Status description': require('./sampleLifecycleStage').resultStage(sample) || ''
+        // Historical samples were never approved in the LIMS.
+        'Status description': originOf(sample) === 'Historical' ? 'HISTORICAL' : require('./sampleLifecycleStage').resultStage(sample) || ''
     };
 }
 
@@ -126,7 +127,8 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
             const accepted = entries.filter(entry => entry.result).length;
             const row = {
                 ...sampleValues(sample, labNames),
-                'Results accepted': `${accepted}/${entries.length}`
+                // Historical results were not reviewed in the LIMS.
+                'Results accepted': entries.some(entry => entry.result?.historical) ? '' : `${accepted}/${entries.length}`
             };
             for (const entry of entries) row[entry.code] = entry.result ? valueOf(entry.result) : '';
             return { sampleId: sample.id, labId: text(sample.labId), originalId: text(sample.originalId), values: row };

@@ -1,41 +1,39 @@
 # Import Historical or Legacy Soil Data
 
 > *Time:* 15 minutes.
-> *Who can do this:* Laboratory Administrators, Super Administrators, and Laboratory Managers.
+> *Who can do this:* Sample Reception, Laboratory Managers and Super Administrators.
 
-If your laboratory has past soil test results in Excel spreadsheets or CSV files, you can import them into SoilFER LIMS. They will then be searchable alongside new samples. To keep your database trustworthy, every imported result column must be linked to a real parameter, analytical method, and controlled unit.
+If your laboratory has past soil test results in spreadsheets, you can add them to SoilFER LIMS. They appear in **Data Results** and its downloads, marked as **Historical**. Each result needs a real parameter, method and unit.
 
 ---
 
 ## Before You Start
 
-- Save your historical spreadsheet as a UTF-8 CSV file with one row per sample and a clear header row. Put the sample identifier in the first column and one soil property in each remaining column.
-- Check which analytical method and unit of measure were used for each column in your historical dataset.
+- Save the spreadsheet as CSV: one row per sample, one name per column in the first row. Commas, semicolons and tabs all work.
+- One column must have the sample code. The other columns can be in any order. These are optional: latitude and longitude (decimal degrees), depth (two columns, or one like `0-20`), sampling date (`2015-03-12`, `12/03/2015` as day/month/year, or only the year) and site name.
+- Find out which method and unit were used for each result.
 
 ---
 
 ## Steps
 
-### Step 1: Upload or paste your historical CSV dataset
+### Step 1: Choose the file
 
-1. Open the legacy import tool (**Legacy Historical Data Harmonisation & Import**).
-2. Under **Step 1: Provide Historical CSV Dataset**, if you have access to more than one facility, select your **Target Lab:** in the top right of the card.
-3. Click **Upload CSV File** to choose your CSV file from your computer, or paste the rows into **Or Paste CSV Text**.
-4. Click the button at the bottom of Step 1 to parse and analyze the CSV columns.
+1. In the side menu, open **Import historical data**.
+2. Choose the file, or paste its text. Choose the **Laboratory** if you have more than one.
+3. Click **Read the file**.
 
-### Step 2: Confirm the sample identifier column and map every result column
+### Step 2: Say what each column contains
 
-1. Under **Mandatory Harmonisation Metadata Enforcement**, verify the **Sample Identifier Column:** dropdown points to the column containing your historical sample IDs.
-2. In the column mapping table, inspect each **CSV Column** row:
-   - Under **Analysis Parameter (WP-16)**, select the matching parameter from **-- Select Analysis --**.
-   - Under **Methodology / Standard (WP-18)**, select the analytical method from **-- Select Method --**.
-   - Under **Controlled Unit (WP-17)**, select the reporting unit from **-- Select Unit --**.
-3. Check the **Status** column on the right side of the table. Every row must change from **Incomplete** (amber) to **Ready** (green).
+1. Check the **Column with the sample code** and how the **decimals** are written.
+2. Choose a **Project** if you want one. Projects that take their samples only from KoboToolbox do not accept a file.
+3. For each column, choose the sample data or the analysis it contains. Leave **Do not import** for the others.
+4. For each analysis, choose the **Method** and the **Unit in the file**. The LIMS fills them in only when there is a single possibility. If the unit is not the one the LIMS uses for the analysis, the value is converted and the original is kept with the sample.
 
-### Step 3: Execute the historical import
+### Step 3: Check and save
 
-1. Once every parameter column shows **Ready**, click **Execute Historical Import (Provenance: IMPORTED)** in the bottom right.
-2. A green banner confirms how many samples and results were imported. All imported records are permanently tagged as imported historical data so reviewers, reports, and national data harvesters can distinguish historical spreadsheet imports from live bench runs.
+1. Click **Check the file**. Nothing is saved yet. You see how many samples are ready and why other rows are refused.
+2. Click **Save**. The file is saved in parts. If the connection fails, click **Save** again: nothing is repeated.
 
 ---
 
@@ -43,8 +41,10 @@ If your laboratory has past soil test results in Excel spreadsheets or CSV files
 
 | Problem | What to Do |
 | :--- | :--- |
-| *Execute button is disabled and a row shows* **Incomplete** | Every column (except the **Sample Identifier Column:**) must have an analysis parameter, a method, and a unit selected. If your CSV has extra notes or non-result columns you do not want to import, remove those columns in Excel and re-upload the CSV. |
-| *A historical test parameter or method is missing from the dropdown* | Open **Admin Panel** → **Analysis Configuration**, add or activate the parameter and method first (see [Switch On Analytical Methods, Calculations, and QC Rules](./enable-methods-and-qc-rules.md)), and then return to the import screen. |
+| *A row is not saved* | The list gives the reason: repeated code, code already in the LIMS, wrong coordinates, date or number. Download the list, correct the file and import it again; the samples already saved are refused, not repeated. |
+| *A value is* **Outside the usual limits** | It will be saved. Check first that the unit and the decimals are right. |
+| *A parameter or method is missing from the list* | Add or activate it first (see [Switch On Analytical Methods, Calculations, and QC Rules](./enable-methods-and-qc-rules.md)). |
+| *You imported the wrong file* | An import cannot be undone from this page. Ask your administrator. |
 
 ---
 
@@ -58,5 +58,6 @@ If your laboratory has past soil test results in Excel spreadsheets or CSV files
 
 ### For the QA Person
 
-- *Clear origin labels:* Results brought in through **Legacy Historical Data Harmonisation & Import** are clearly marked as imported historical records rather than new bench measurement tries. Auditors and national soil databases never confuse old spreadsheet numbers with newly measured lab runs.
-- *Mandatory method and unit binding:* Unmapped numbers without a method or unit are rejected before import so historical datasets never pollute national soil maps with ambiguous units.
+- Historical results are never shown as measured or reviewed in the LIMS: the origin is **Historical** and nobody appears as approver. If the same analysis is later ordered for the sample, its own reviewed result is used instead.
+- An import never changes a sample that already exists.
+- Each sample keeps the file name, the row and the original value and unit.

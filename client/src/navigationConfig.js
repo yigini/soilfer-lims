@@ -14,7 +14,7 @@
 // Simple mode (a laboratory's own `workflow.mode` setting) shows a shorter menu.
 // The pages below are only left out of the menu: nothing is removed, the same
 // data is behind both versions, and the full version brings them back at once.
-export const SIMPLE_MODE_HIDDEN_PATHS = Object.freeze(['/data-results', '/spectral-library', '/inventory', '/admin/labs', '/admin']);
+export const SIMPLE_MODE_HIDDEN_PATHS = Object.freeze(['/data-results', '/admin/legacy-import', '/spectral-library', '/inventory', '/admin/labs', '/admin']);
 
 // Wave 1 #15: the desktop menu and the phone menu use the same two rules.
 export const showsSharedWorkbench = (user, simple) => Boolean(simple && user?.labId && ['LAB_MANAGER', 'LAB_TECHNICIAN'].includes(user?.role));
@@ -84,6 +84,11 @@ export function buildNavItems(user, t = (k, d) => d, icons = {}, options = {}) {
     // 7. Data Results (between QA and Result Reports for authorized roles — #115)
     if (['SUPER_ADMIN', 'PROJECT_MANAGER', 'LAB_MANAGER'].includes(user?.role)) {
         navItems.push({ icon: Table, label: t('nav.dataResults', 'Data Results'), path: '/data-results' });
+    }
+
+    // Historical data: the same roles as the RECEIVE_SAMPLE permission that opens the page.
+    if (['SUPER_ADMIN', 'MASTER_USER', 'LAB_MANAGER', 'SAMPLE_RECEPTION'].includes(user?.role)) {
+        navItems.push({ icon: FileSpreadsheet, label: t('nav.historicalImport', 'Import historical data'), path: '/admin/legacy-import' });
     }
 
     // 8. Result Reports

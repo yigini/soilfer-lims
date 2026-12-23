@@ -202,6 +202,7 @@ exports.getExportData = async (req, res) => {
             const analysesMap = {};
             allAnalyses.forEach(a => { analysesMap[a.code] = a; });
 
+            const imported = await require('../services/historicalImportService').historicalValues(prisma, samples);
             data = await Promise.all(samples.map(async sample => {
                 const row = {
                     'Sample ID': sample.originalId || sample.id,
@@ -218,7 +219,7 @@ exports.getExportData = async (req, res) => {
                         const meta = JSON.parse(sample.metadata);
                         row['GPS X'] = meta.gpsX || '';
                         row['GPS Y'] = meta.gpsY || '';
-                        row['Depth'] = meta.depth || '';
+                        row['Depth'] = meta.depth || (meta.origin === 'HISTORICAL' ? require('../services/resultProfileExport').fieldLocation(sample).depthCm : '');
                         row['Sampling Date'] = meta.collectionDate || '';
                         row['Land Use'] = meta.landUse || meta.crop || '';
                     } catch (e) { }
@@ -226,7 +227,7 @@ exports.getExportData = async (req, res) => {
 
                 const reported = await readSampleReportedValues(prisma,sample,{partial:true});
                 reportedValueErrors.push(...reported.errors);
-                for (const r of reported.values) {
+                for (const r of [...reported.values, ...(imported.get(sample.id) || [])]) {
                     const colKey = r.param;
                     const pLower = colKey.toLowerCase();
                     const rawUnit = r.unit || (analysesMap[colKey] ? analysesMap[colKey].units : '');
@@ -236,17 +237,17 @@ exports.getExportData = async (req, res) => {
                     // Wave 1 #1: a value that could not be converted keeps its own unit.
                     let controlledUnit = norm.normalizedValue !== null ? (norm.standardUnit || rawUnit) : rawUnit;
                     let measuredUnit = rawUnit;
-                    selectionPolicies.set(r.selectionId,{labId:sample.assignedLab || sample.labId,analysisCode:colKey,
+                    if(!r.historical)selectionPolicies.set(r.selectionId,{labId:sample.assignedLab || sample.labId,analysisCode:colKey,
                         methodologyId:r.methodologyId,version:r.policyVersion,rule:r.policyRule,source:r.policySource,
                         selectionRule:r.rule,reportedValueSelectionId:r.selectionId});
                     row[`${pLower}_n`] = r.sourceResultIds.length;
                     row[`${pLower}_flag`] = r.mode==='NOT_REPORTABLE'?'NOT_REPORTABLE':r.rule;
-                    row[`${pLower}_selection_id`] = r.selectionId;
+                    row[`${pLower}_selection_id`] = r.selectionId || '';
                     row[`${pLower}_attempt_ids`] = r.attemptIds.join(';');
                     row[`${pLower}_batch_ids`] = r.batchIds.join(';');
                     if(r.numericValue!==null && r.sourceResultIds.length>1)asMeasured='';
                     if(r.mode==='NOT_REPORTABLE') { asMeasured=reportedValueText(r,user.language);normalized=asMeasured;controlledUnit='';measuredUnit=''; }
-                    headerNotes.add('Reported values: saved reviewer selection with its recorded source evidence and policy version.');
+                    headerNotes.add(r.historical ? 'Historical values (flag IMPORTED): imported from a file, not measured or reviewed in the LIMS.' : 'Reported values: saved reviewer selection with its recorded source evidence and policy version.');
 
                     // The headline column is the report value in the analysis's own unit.
                     row[colKey] = reportedExportValue(r,user.language);

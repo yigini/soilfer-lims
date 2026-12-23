@@ -268,6 +268,16 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
                                 </Link>
                             </>
                         )}
+                        {!simple && hasPermission('RECEIVE_SAMPLE') && (
+                            <Link
+                                to="/admin/legacy-import"
+                                onClick={onClose}
+                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
+                            >
+                                <FileSpreadsheet size={18} className="text-sf-muted" />
+                                <span>{t('nav.historicalImport', 'Import historical data')}</span>
+                            </Link>
+                        )}
                     </div>
 
                     {/* Section: Administration (if authorized) */}

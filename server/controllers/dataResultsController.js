@@ -5,16 +5,21 @@ const { measuredValue } = require('../services/reportedValueService');
 const { readSampleReportedValues, reportedValueText } = require('../services/reportedValueReadService');
 const resultProfiles = require('../services/resultProfileExport');
 const spectralExport = require('../services/spectralResultExport');
+const { historicalValues } = require('../services/historicalImportService');
+
+const TABLE_SAMPLES = 500;       // the table on the page; it says when there are more
+const DOWNLOAD_SAMPLES = 5000;   // the chemistry downloads hold every sample, or are refused
+const PIECE = 500;               // samples loaded at once
 
 const EXCLUDED_ANALYSES = new Set(['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING']);
 const SPECTRAL_ANALYSES = new Set(['SPEC_VIS_NIR', 'SPEC_MIR', 'Vis-NIR Soil Spectra', 'MIR Soil Spectra']);
 const parseJson = value => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return null; } };
 
-// One spectra download at a time: each may use a large part of the memory of the server.
-let spectraQueue = Promise.resolve();
+// One download at a time: each may use a large part of the memory of the server.
+let downloadQueue = Promise.resolve();
 exports.getAnalyticalResults = (req, res) => {
-    if (req.query.format !== 'spectra') return getResults(req, res);
-    return spectraQueue = spectraQueue.then(() => (res.destroyed ? null : getResults(req, res)));
+    if (!['spectra', 'profiles'].includes(req.query.format)) return getResults(req, res);
+    return downloadQueue = downloadQueue.then(() => (res.destroyed ? null : getResults(req, res)));
 };
 
 /** How many samples are in each result status, for the status dropdown; added to `counts`. */
@@ -50,6 +55,10 @@ async function getResults(req, res) {
         if (stages.length && !stageWhere) return res.status(400).json({ error: 'Unknown result status.', code: 'INVALID_STATUS_FILTER' });
         if (project) filters.projectCode = { in: project.toUpperCase().split(',') };
         if (country) filters.countryName = country;
+        // Where the results come from: measured in the LIMS, or historical data imported from a file.
+        const historicalOrigin = { metadata: { contains: '"origin":"HISTORICAL"' } };
+        if (req.query.origin === 'HISTORICAL') filters.AND = [historicalOrigin];
+        if (req.query.origin === 'LIMS') filters.AND = [{ OR: [{ metadata: null }, { NOT: historicalOrigin }] }];
         if (startDate || endDate) {
             filters.receptionDate = {};
             if (startDate) filters.receptionDate.gte = new Date(startDate);
@@ -73,8 +82,12 @@ async function getResults(req, res) {
         const inProfiles = code => included(code) && !SPECTRAL_ANALYSES.has(code);
         const term = String(req.query.search || '').trim().toLowerCase();
         const where = stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere;
-        const newest = { orderBy: { receptionDate: 'desc' }, take: 500 };
+        // For the downloads the search is part of the query; the table searches on the page.
+        const searched = term ? { AND: [where, { OR: [{ labId: { contains: term } }, { originalId: { contains: term } }] }] } : where;
+        const profilesDownload = req.query.format === 'profiles';
+        const newest = { orderBy: [{ receptionDate: 'desc' }, { originalId: 'asc' }], take: TABLE_SAMPLES };
         const stageCounts = {};
+        let totalSamples = 0;
         let samples, chosenSpectra = null;
         if (spectraDownload) {
             // The number of spectra is checked first, with ids only. What is loaded afterwards is limited by it.
@@ -87,16 +100,32 @@ async function getResults(req, res) {
                 return matching;
             };
             chosenSpectra = await spectralExport.chooseSpectra({ user: req.user, limit: req.query.limit, inProfile: req.query.profile ? inProfile : null,
-                where: term ? { AND: [where, { OR: [{ labId: { contains: term } }, { originalId: { contains: term } }] }] } : where });
+                where: searched });
             samples = await prisma.sample.findMany({ where: { id: { in: [...chosenSpectra.keys()] } }, include: { workItems: true }, orderBy: newest.orderBy });
         } else if (analysisType === 'SPECTRAL') {
             // "Spectral only": only samples that have a spectrum.
-            const ids = await spectralExport.newestSamplesWithSpectra({ where, take: newest.take, eachPiece: piece => addStageCounts(stageCounts, { AND: [scopedWhere, piece] }) });
+            const ids = await spectralExport.newestSamplesWithSpectra({ where, take: newest.take, eachPiece: async piece => {
+                await addStageCounts(stageCounts, { AND: [scopedWhere, piece] });
+                totalSamples += await prisma.sample.count({ where: { AND: [where, piece] } });
+            } });
             if (!Object.keys(stageCounts).length) for (const stage of lifecycleStage.RESULT_STAGES) stageCounts[stage] = 0;
             samples = await prisma.sample.findMany({ where: { id: { in: ids } }, include: { workItems: true }, orderBy: newest.orderBy });
         } else {
             await addStageCounts(stageCounts, scopedWhere);
-            samples = await prisma.sample.findMany({ where, include: { workItems: true }, ...newest });
+            totalSamples = await prisma.sample.count({ where: profilesDownload ? searched : where });
+            if (profilesDownload) {
+                // Checked before anything is loaded; then every sample, in pieces.
+                if (totalSamples > DOWNLOAD_SAMPLES) {
+                    return res.status(413).json({ error: `Too many samples for one file: ${totalSamples} (at most ${DOWNLOAD_SAMPLES}). Use the filters to choose fewer samples.`,
+                        code: 'TOO_MANY_SAMPLES', count: totalSamples, limit: DOWNLOAD_SAMPLES });
+                }
+                samples = [];
+                const ids = (await prisma.sample.findMany({ where: searched, select: { id: true }, orderBy: newest.orderBy })).map(sample => sample.id);
+                for (let start = 0; start < ids.length; start += PIECE) {
+                    await spectralExport.letOthersIn();
+                    samples.push(...await prisma.sample.findMany({ where: { id: { in: ids.slice(start, start + PIECE) } }, include: { workItems: true }, orderBy: newest.orderBy }));
+                }
+            } else samples = await prisma.sample.findMany({ where, include: { workItems: true }, ...newest });
         }
         const spectralIndex = await prisma.spectralData.findMany({
             where: { sampleId: { in: samples.map(sample => sample.id) }, isCurrent: true },
@@ -104,11 +133,16 @@ async function getResults(req, res) {
         });
         const analysisKeys = new Set();
         const reportedBySample = new Map();
+        const imported = await historicalValues(prisma, samples);
         for (const [index, sample] of samples.entries()) {
             if (index % 50 === 0) await spectralExport.letOthersIn();
-            reportedBySample.set(sample.id, await readSampleReportedValues(prisma, sample, { partial: true }));
+            // Only accepted work has reported values; most samples of a long list have none.
+            const reported = sample.workItems.some(item => item.status === 'ACCEPTED')
+                ? await readSampleReportedValues(prisma, sample, { partial: true }) : { values: [], errors: [] };
+            reportedBySample.set(sample.id, { ...reported, values: [...reported.values, ...(imported.get(sample.id) || [])] });
         }
-        const data = samples.flatMap(sample => {
+        // The rows of the table; the downloads don't use them.
+        const data = (spectraDownload || profilesDownload ? [] : samples).flatMap(sample => {
             const reported = reportedBySample.get(sample.id).values;
             const codes = [...new Set([...(parseJson(sample.requiredAnalyses) || []),
                 ...sample.workItems.map(item => item.analysis), ...reported.map(result => result.param)])].filter(included);
@@ -116,6 +150,7 @@ async function getResults(req, res) {
             const base = {
                 id: sample.id, sampleId: sample.id, labId: sample.labId || sample.originalId || 'N/A', originalId: sample.originalId,
                 project: sample.projectCode, country: sample.countryName, status: sample.status, stage: lifecycleStage.resultStage(sample),
+                historical: resultProfiles.originOf(sample) === 'Historical',
                 submitter: sample.submitter || parseJson(sample.metadata)?.submitterName || '',
                 ...resultProfiles.fieldLocation(sample), receptionDate: sample.receptionDate,
                 reportedValueErrors:reportedBySample.get(sample.id).errors.filter(error=>included(error.analysisCode))
@@ -140,7 +175,7 @@ async function getResults(req, res) {
                 const value = measuredValue(result, defMap[result.param]?.units || '');
                 const pLower = result.param.toLowerCase();
                 const notReportable=result.mode==='NOT_REPORTABLE', text=reportedValueText(result,req.user.language);
-                const row = { ...base, id: `${sample.id}:${result.selectionId}`, reportedValueSelectionId:result.selectionId,
+                const row = { ...base, id: `${sample.id}:${result.selectionId || result.id}`, reportedValueSelectionId:result.selectionId,
                     sourceResultIds:result.sourceResultIds, attemptIds:result.attemptIds, batchIds:result.batchIds,
                     methodologyId: result.methodologyId,
                     [result.param]:notReportable?text:value.value,
@@ -195,7 +230,7 @@ async function getResults(req, res) {
             return { key: code, label: `${name}${definition?.units ? ` (${definition.units})` : ''}`,
                 shortLabel: name, unit: definition?.units || null, isResult: true };
         }));
-        res.json({ stageCounts, profiles: profiles.map(({ id, name, sampleCount, columns }) => ({ id, name, sampleCount, analysisCodes: columns.map(column => column.analysisCode) })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
+        res.json({ stageCounts, totalSamples, shownSamples: samples.length, profiles: profiles.map(({ id, name, sampleCount, columns }) => ({ id, name, sampleCount, analysisCodes: columns.map(column => column.analysisCode) })), data, reportedValueErrors:[...reportedBySample.values()].flatMap(proof=>proof.errors).filter(error=>included(error.analysisCode)), columns: [
             { key: 'labId', label: 'Lab ID', frozen: true }, { key: 'originalId', label: 'Original ID' },
             { key: 'project', label: 'Project' }, { key: 'country', label: 'Country' }, { key: 'stage', label: 'Status' },
             { key: 'latitude', label: 'Latitude' }, { key: 'longitude', label: 'Longitude' },

@@ -1,375 +1,334 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { Upload, CheckCircle2, AlertCircle, Database, Table, RefreshCw, Download } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import {
-    Upload, FileText, CheckCircle2, AlertCircle, ArrowRight,
-    Database, Table, ShieldAlert, Sparkles, RefreshCw
-} from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+
+const SAVE_ROWS = 50;       // rows per save request, so a long file never blocks the LIMS
+const SHOWN_ROWS = 50;      // rows listed on the page; the download has them all
+const FIELDS = ['latitude', 'longitude', 'depthTop', 'depthBottom', 'depthRange', 'collectionDate', 'siteName'];
+const field = 'text-sm border border-sf-divider rounded-md p-1.5 bg-sf-surface text-sf-text';
+const card = 'bg-sf-surface rounded-xl border border-sf-divider p-6 shadow-sm space-y-4';
+const primary = 'inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50';
+
+// Excel often saves CSV files in the Windows alphabet; accents would be lost if read as UTF-8.
+const readText = async file => {
+    const bytes = await file.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
+};
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+const csvCell = value => {
+    const text = String(value ?? '');
+    const safe = /^[=+@\t\r]/.test(text) || (/^-/.test(text) && Number.isNaN(Number(text))) ? `'${text}` : text;
+    return /[",;\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
 
 const LegacyImport = () => {
     const { user } = useAuth();
-
-    // Configuration states
-    const [analyses, setAnalyses] = useState([]);
-    const [methods, setMethods] = useState([]);
-    const [units, setUnits] = useState([]);
+    const { t } = useLanguage();
     const [labs, setLabs] = useState([]);
-    const [selectedLabId, setSelectedLabId] = useState(user?.labId || 'LAB-DEFAULT');
-
-    // Import workflow states
+    const [projects, setProjects] = useState([]);
+    const [labId, setLabId] = useState(user?.labId || '');
+    const [projectCode, setProjectCode] = useState('');
     const [csvText, setCsvText] = useState('');
-    const [previewData, setPreviewData] = useState(null);
-    const [sampleIdCol, setSampleIdCol] = useState('');
-    const [columnMappings, setColumnMappings] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [importing, setImporting] = useState(false);
-    const [message, setMessage] = useState(null);
+    const [fileName, setFileName] = useState('');
+    const [preview, setPreview] = useState(null);
+    const [sampleIdColumn, setSampleIdColumn] = useState('');
+    const [decimal, setDecimal] = useState('.');
+    const [columns, setColumns] = useState([]);      // { column, use: '' | 'field:x' | 'analysis:CODE', methodologyId, unitCode }
+    const [check, setCheck] = useState(null);
+    const [busy, setBusy] = useState('');            // '', 'reading', 'checking', 'saving'
+    const [progress, setProgress] = useState(0);
+    const [done, setDone] = useState(null);
+    const [error, setError] = useState('');
+    const importId = useRef('');
 
-    // Fetch catalogue metadata
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        const headers = { 'Authorization': `Bearer ${token}` };
+        axios.get('/api/labs').then(res => {
+            const list = Array.isArray(res.data) ? res.data : res.data?.data || [];
+            setLabs(list);
+            // The user's laboratory may be stored as its code.
+            setLabId(current => (list.find(lab => lab.id === current || lab.code === current) || list[0])?.id || current);
+        }).catch(() => setLabs([]));
+        axios.get('/api/projects').then(res => setProjects(Array.isArray(res.data) ? res.data : [])).catch(() => setProjects([]));
+    }, []);
 
-        const loadConfig = async () => {
-            try {
-                const [anaRes, methRes, unitRes, labRes] = await Promise.all([
-                    fetch('/api/config/analyses', { headers }),
-                    fetch('/api/config/methodologies', { headers }),
-                    fetch('/api/config/units', { headers }),
-                    fetch('/api/labs', { headers })
-                ]);
+    const errorText = e => {
+        const { code, column, columns: names, error: text, count, limit } = e.response?.data || {};
+        const known = code ? t(`legacyImport.errors.${code}`, { column: column || (names || []).join(', '), count: count ?? '', limit: limit ?? '', defaultValue: '' }) : '';
+        return known && known !== `legacyImport.errors.${code}` ? known : text || e.message;
+    };
+    const reasonText = item => {
+        const text = t(`legacyImport.reasons.${item.code}`);
+        const where = [item.column, item.value].filter(value => value !== undefined && value !== null && value !== '').join(': ');
+        return where ? `${text} (${where})` : text;
+    };
+    // Any change after the check makes it out of date.
+    const change = setter => value => { setter(value); setCheck(null); setError(''); };
+    const newText = (text, name) => { setCsvText(text); setFileName(name); setPreview(null); setCheck(null); setDone(null); setError(''); };
 
-                if (anaRes.ok) setAnalyses(await anaRes.json());
-                if (methRes.ok) setMethods(await methRes.json());
-                if (unitRes.ok) setUnits(await unitRes.json());
-                if (labRes.ok) {
-                    const lData = await labRes.json();
-                    setLabs(lData);
-                    if (!user?.labId && lData.length > 0) setSelectedLabId(lData[0].id);
-                }
-            } catch (err) {
-                console.error('Failed to load catalogue config:', err);
-            }
-        };
-
-        loadConfig();
-    }, [user]);
-
-    const handleFileUpload = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-            setCsvText(evt.target.result);
-        };
-        reader.readAsText(file);
+    const handleFile = async event => {
+        const file = event.target.files?.[0];
+        if (file) newText(await readText(file), file.name);
     };
 
-    const handlePreview = async () => {
-        if (!csvText.trim()) {
-            setMessage({ type: 'error', text: 'Please paste or upload CSV data first.' });
-            return;
-        }
-
-        setLoading(true);
-        setMessage(null);
+    const readFile = async () => {
+        if (!csvText.trim()) { setError(t('legacyImport.noFile')); return; }
+        setBusy('reading'); setError(''); setCheck(null); setDone(null);
         try {
-            const token = localStorage.getItem('token');
-            const res = await fetch('/api/import/preview', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ csvText })
-            });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Preview failed');
-
-            setPreviewData(data);
-            // Default sampleId column to first header or header with 'id'/'sample'
-            const foundId = data.headers.find(h => /sample|id|code/i.test(h)) || data.headers[0];
-            setSampleIdCol(foundId);
-
-            // Initialize mappings for non-ID columns
-            const initialMaps = data.headers
-                .filter(h => h !== foundId)
-                .map(h => {
-                    const suggested = data.suggestedMappings.find(s => s.column === h);
-                    return {
-                        column: h,
-                        analysisCode: suggested?.analysisCode || '',
-                        methodologyId: suggested?.methodologyId || '',
-                        unitCode: suggested?.unitCode || ''
-                    };
-                });
-            setColumnMappings(initialMaps);
-        } catch (err) {
-            setMessage({ type: 'error', text: err.message });
+            const { data } = await axios.post('/api/import/preview', { csvText, labId: labId || undefined });
+            const { suggestions } = data;
+            const fieldOf = Object.fromEntries(Object.entries(suggestions.fields).map(([name, column]) => [column, name]));
+            const taken = new Set();
+            setPreview(data);
+            setDecimal(data.decimal);
+            setSampleIdColumn(suggestions.sampleIdColumn);
+            setColumns(suggestions.columns.map(({ column, analysisCode, methodologyId, unitCode }) => {
+                const repeated = analysisCode && taken.has(analysisCode);
+                if (analysisCode) taken.add(analysisCode);
+                const use = fieldOf[column] ? `field:${fieldOf[column]}` : analysisCode && !repeated ? `analysis:${analysisCode}` : '';
+                return { column, use, methodologyId: repeated ? '' : methodologyId, unitCode: repeated ? '' : unitCode };
+            }));
+        } catch (e) {
+            setPreview(null);
+            setError(errorText(e));
         } finally {
-            setLoading(false);
+            setBusy('');
         }
     };
 
-    const updateMapping = (col, field, val) => {
-        setColumnMappings(prev => prev.map(m => {
-            if (m.column !== col) return m;
-            const updated = { ...m, [field]: val };
-            // If analysis changed, auto-suggest default method and unit
-            if (field === 'analysisCode') {
-                const ana = analyses.find(a => a.code === val);
-                const meth = methods.find(met => met.analysisCode === val && met.isDefault) ||
-                             methods.find(met => met.analysisCode === val);
-                if (meth) updated.methodologyId = meth.id;
-                if (ana?.unitCode) updated.unitCode = ana.unitCode;
-            }
-            return updated;
-        }));
+    const analysisOf = use => preview.analyses.find(analysis => `analysis:${analysis.code}` === use);
+    const methodsOf = use => preview.methods.filter(method => `analysis:${method.analysisCode}` === use);
+    const setColumn = change(patch => setColumns(current => current.map(row => (row.column === patch.column ? { ...row, ...patch } : row))));
+    const chooseUse = (column, use) => {
+        const analysis = analysisOf(use), methods = methodsOf(use);
+        // Never guessed: only filled in when there is a single possibility.
+        setColumn({ column, use, methodologyId: methods.length === 1 ? methods[0].id : '', unitCode: analysis?.fileUnits.length === 1 ? analysis.fileUnits[0].code : '' });
     };
+    const active = columns.filter(row => row.column !== sampleIdColumn && row.use);
+    const measured = active.filter(row => row.use.startsWith('analysis:'));
+    const incomplete = measured.filter(row => !row.methodologyId || !row.unitCode);
+    const ready = Boolean(preview && sampleIdColumn && measured.length && !incomplete.length);
 
-    const handleExecuteImport = async () => {
-        if (!sampleIdCol) {
-            setMessage({ type: 'error', text: 'Please select a Sample ID column.' });
-            return;
-        }
+    const request = extra => axios.post('/api/import/execute', {
+        checked: true, labId, projectCode: projectCode || null, sampleIdColumn, decimal, sourceFile: fileName || null,
+        fieldColumns: Object.fromEntries(active.filter(row => row.use.startsWith('field:')).map(row => [row.use.slice(6), row.column])),
+        columnMappings: measured.map(row => ({ column: row.column, analysisCode: row.use.slice(9), methodologyId: row.methodologyId, unitCode: row.unitCode })),
+        ...extra
+    });
+    const allRows = () => preview.rows.map((row, index) => ({ ...row, __row: index + 2 }));
 
-        // Validate all columns mapped
-        const unmapped = columnMappings.filter(m => !m.analysisCode || !m.methodologyId || !m.unitCode);
-        if (unmapped.length > 0) {
-            setMessage({
-                type: 'error',
-                text: `Mandatory Harmonisation Rule: All ${unmapped.length} parameter column(s) must be mapped to an analysis, a method, and a controlled unit before import.`
-            });
-            return;
-        }
-
-        setImporting(true);
-        setMessage(null);
+    const checkFile = async () => {
+        setBusy('checking'); setError(''); setDone(null);
         try {
-            const token = localStorage.getItem('token');
-            const res = await fetch('/api/import/execute', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    sampleIdColumn: sampleIdCol,
-                    labId: selectedLabId,
-                    columnMappings,
-                    rows: previewData.previewRows
-                })
-            });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Import failed');
-
-            setMessage({
-                type: 'success',
-                text: `Import completed successfully: ${data.importedSamples} samples and ${data.importedResults} results recorded with provenance: IMPORTED.`
-            });
-        } catch (err) {
-            setMessage({ type: 'error', text: err.message });
+            const { data } = await request({ dryRun: true, rows: allRows() });
+            importId.current = newId();
+            setCheck(data);
+        } catch (e) {
+            setError(errorText(e));
         } finally {
-            setImporting(false);
+            setBusy('');
         }
     };
+
+    // Sent in parts. If the connection fails, "Save" again goes on: what was saved is recognised, not repeated.
+    const saveFile = async () => {
+        setBusy('saving'); setError(''); setProgress(0);
+        const wanted = new Set(check.readyRows), rows = allRows().filter(row => wanted.has(row.__row));
+        const total = { samples: 0, results: 0, rejected: [...check.rejected] };
+        try {
+            for (let start = 0; start < rows.length; start += SAVE_ROWS) {
+                const { data } = await request({ importId: importId.current, rows: rows.slice(start, start + SAVE_ROWS) });
+                total.samples += data.importedSamples + data.alreadySaved;
+                total.results += data.importedResults + data.alreadySavedResults;
+                total.rejected.push(...data.rejected);
+                setProgress(Math.min(start + SAVE_ROWS, rows.length));
+            }
+            setDone(total);
+            setCheck(null);
+        } catch (e) {
+            setError(`${t('legacyImport.stopped', { count: total.samples, total: rows.length })} ${errorText(e)}`);
+        } finally {
+            setBusy('');
+        }
+    };
+
+    const downloadRejected = list => {
+        const lines = [[t('legacyImport.row'), t('legacyImport.sample'), t('legacyImport.reason')],
+            ...list.map(item => [item.row, item.originalId, item.errors.map(reasonText).join('; ')])];
+        const url = URL.createObjectURL(new Blob([`\uFEFF${lines.map(line => line.map(csvCell).join(',')).join('\r\n')}`], { type: 'text/csv;charset=utf-8;' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'historical_import_rejected.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
+    const issueTable = (list, key, testId) => (
+        <div className="max-h-64 overflow-y-auto border border-sf-divider rounded-lg" data-testid={testId}>
+            <table className="min-w-full text-sm text-sf-text">
+                <thead className="bg-sf-raised text-left"><tr>
+                    <th className="px-3 py-2">{t('legacyImport.row')}</th><th className="px-3 py-2">{t('legacyImport.sample')}</th><th className="px-3 py-2">{t('legacyImport.reason')}</th>
+                </tr></thead>
+                <tbody>{list.slice(0, SHOWN_ROWS).map(item => (
+                    <tr key={item.row} className="border-t border-sf-divider"><td className="px-3 py-1.5">{item.row}</td><td className="px-3 py-1.5 font-mono">{item.originalId || '-'}</td>
+                        <td className="px-3 py-1.5">{item[key].map(reasonText).join('; ')}</td></tr>
+                ))}</tbody>
+            </table>
+            {list.length > SHOWN_ROWS && <p className="px-3 py-2 text-xs text-sf-muted">{t('legacyImport.moreRows', { count: list.length - SHOWN_ROWS })}</p>}
+        </div>
+    );
+    const rejectedBlock = list => list.length > 0 && (
+        <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-sf-text">{t('legacyImport.rejectedTitle', { count: list.length })}</h3>
+                <button type="button" onClick={() => downloadRejected(list)} data-testid="historical-rejected-csv" className="inline-flex items-center gap-1 text-sm text-emerald-600 hover:underline">
+                    <Download size={14} /> {t('legacyImport.downloadRejected')}
+                </button>
+            </div>
+            {issueTable(list, 'errors', 'historical-rejected')}
+        </div>
+    );
 
     return (
         <div className="p-6 max-w-7xl mx-auto space-y-6">
-            {/* Header */}
-            <div className="flex justify-between items-start">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <Database className="w-7 h-7 text-emerald-600" />
-                        Legacy Historical Data Harmonisation &amp; Import
-                    </h1>
-                    <p className="text-sm text-gray-600 mt-1">
-                        FAO SoilFER National Repositories Harmonisation — Enforces mandatory method and controlled unit bindings on all imported legacy datasets.
-                    </p>
-                </div>
+            <div>
+                <h1 className="text-2xl font-bold text-sf-text flex items-center gap-2"><Database className="w-7 h-7 text-emerald-600" /> {t('legacyImport.title')}</h1>
+                <p className="text-sm text-sf-muted mt-1">{t('legacyImport.subtitle')}</p>
             </div>
 
-            {/* Notification Banner */}
-            {message && (
-                <div className={`p-4 rounded-lg flex items-center gap-3 border ${message.type === 'error' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}`}>
-                    {message.type === 'error' ? <AlertCircle className="w-5 h-5 flex-shrink-0" /> : <CheckCircle2 className="w-5 h-5 flex-shrink-0" />}
-                    <span className="text-sm font-medium">{message.text}</span>
+            {error && (
+                <div role="alert" data-testid="historical-error" className="p-4 rounded-lg flex items-center gap-3 border bg-red-50 text-red-800 border-red-200">
+                    <AlertCircle className="w-5 h-5 flex-shrink-0" /> <span className="text-sm font-medium">{error}</span>
                 </div>
             )}
 
-            {/* Step 1: Upload / Input */}
-            <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-                        <Upload className="w-5 h-5 text-gray-500" />
-                        Step 1: Provide Historical CSV Dataset
-                    </h2>
-                    {labs.length > 1 && (
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-500 font-medium">Target Lab:</span>
-                            <select
-                                className="text-sm border border-gray-300 rounded-md p-1 bg-white"
-                                value={selectedLabId}
-                                onChange={(e) => setSelectedLabId(e.target.value)}
-                            >
-                                {labs.map(l => <option key={l.id} value={l.id}>{l.name} ({l.code})</option>)}
-                            </select>
-                        </div>
-                    )}
-                </div>
-
+            <div className={card}>
+                <h2 className="text-base font-semibold text-sf-text flex items-center gap-2"><Upload className="w-5 h-5 text-sf-muted" /> {t('legacyImport.stepFile')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
-                            Upload CSV File
-                        </label>
-                        <input
-                            type="file"
-                            accept=".csv,text/csv"
-                            onChange={handleFileUpload}
-                            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-2">
-                            Or Paste CSV Text
-                        </label>
-                        <textarea
-                            rows={3}
-                            className="w-full text-xs font-mono border border-gray-300 rounded-md p-2"
-                            placeholder="Sample_ID,pH_H2O,EC_dS_m,Clay_pct&#10;SMP-LEG-01,6.5,1.2,28.4"
-                            value={csvText}
-                            onChange={(e) => setCsvText(e.target.value)}
-                        />
-                    </div>
+                    <label className="block text-xs font-semibold text-sf-muted">
+                        <span className="block mb-2">{t('legacyImport.chooseFile')}</span>
+                        <input type="file" accept=".csv,.txt,text/csv" onChange={handleFile} disabled={Boolean(busy)} className="block w-full text-sm text-sf-text" />
+                    </label>
+                    <label className="block text-xs font-semibold text-sf-muted">
+                        <span className="block mb-2">{t('legacyImport.pasteText')}</span>
+                        <textarea rows={3} disabled={Boolean(busy)} className="w-full text-xs font-mono border border-sf-divider rounded-md p-2 bg-sf-surface text-sf-text"
+                            placeholder={'Sample_ID;Latitude;Longitude;Depth;Date;pH_H2O\nHIST-01;5.61;-0.19;0-20;2015-03-12;6.5'}
+                            value={csvText} onChange={event => newText(event.target.value, '')} />
+                    </label>
                 </div>
-
-                <button
-                    onClick={handlePreview}
-                    disabled={loading}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50"
-                >
-                    {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Table className="w-4 h-4" />}
-                    Parse &amp; Analyze CSV Columns
+                {labs.length > 1 && (
+                    <label className="flex items-center gap-2 text-sm text-sf-text">{t('legacyImport.lab')}
+                        <select className={field} value={labId} disabled={Boolean(busy)} onChange={event => { setLabId(event.target.value); setPreview(null); setCheck(null); }}>
+                            {labs.map(lab => <option key={lab.id} value={lab.id}>{`${lab.name} (${lab.code})`}</option>)}
+                        </select>
+                    </label>
+                )}
+                <button type="button" onClick={readFile} disabled={Boolean(busy)} data-testid="historical-read" className={primary}>
+                    {busy === 'reading' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Table className="w-4 h-4" />} {t('legacyImport.read')}
                 </button>
             </div>
 
-            {/* Step 2: Mapping Mandate */}
-            {previewData && (
-                <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-                    <div className="border-l-4 border-amber-500 bg-amber-50 p-4 rounded-r-lg">
-                        <div className="flex items-start gap-3">
-                            <ShieldAlert className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                            <div>
-                                <h3 className="text-sm font-semibold text-amber-900">Mandatory Harmonisation Metadata Enforcement</h3>
-                                <p className="text-xs text-amber-700 mt-1">
-                                    Every result column must be explicitly bound to a catalogue <strong>Analysis Parameter</strong>, a calibrated <strong>Laboratory Methodology</strong>, and a controlled <strong>Unit of Measure</strong>. Results will be marked with provenance <code>IMPORTED</code>.
-                                </p>
-                            </div>
-                        </div>
+            {preview && !done && (
+                <fieldset className={card} disabled={Boolean(busy)}>
+                    <h2 className="text-base font-semibold text-sf-text">{t('legacyImport.stepColumns')}</h2>
+                    <p className="text-sm text-sf-muted" data-testid="historical-rows">{t('legacyImport.rowsFound', { count: preview.totalRows })}</p>
+                    <div className="flex flex-wrap gap-4 text-sm text-sf-text">
+                        <label className="flex items-center gap-2">{t('legacyImport.sampleColumn')}
+                            <select data-testid="historical-sample-column" className={field} value={sampleIdColumn} onChange={event => change(setSampleIdColumn)(event.target.value)}>
+                                <option value="">{t('legacyImport.choose')}</option>
+                                {preview.headers.map(header => <option key={header} value={header}>{header}</option>)}
+                            </select>
+                        </label>
+                        <label className="flex items-center gap-2">{t('legacyImport.decimal')}
+                            <select data-testid="historical-decimal" className={field} value={decimal} onChange={event => change(setDecimal)(event.target.value)}>
+                                <option value=".">{t('legacyImport.decimalPoint')}</option><option value=",">{t('legacyImport.decimalComma')}</option>
+                            </select>
+                        </label>
+                        <label className="flex items-center gap-2">{t('legacyImport.project')}
+                            <select data-testid="historical-project" className={field} value={projectCode} onChange={event => change(setProjectCode)(event.target.value)}>
+                                <option value="">{t('legacyImport.noProject')}</option>
+                                {projects.map(project => <option key={project.id || project.code} value={project.code}>{project.code}</option>)}
+                            </select>
+                        </label>
                     </div>
-
-                    <div className="flex items-center gap-4">
-                        <label className="text-sm font-semibold text-gray-700">Sample Identifier Column:</label>
-                        <select
-                            className="text-sm border border-gray-300 rounded-md p-1.5 bg-white font-medium"
-                            value={sampleIdCol}
-                            onChange={(e) => {
-                                const newId = e.target.value;
-                                setSampleIdCol(newId);
-                                setColumnMappings(prev => prev.filter(m => m.column !== newId));
-                            }}
-                        >
-                            {previewData.headers.map(h => (
-                                <option key={h} value={h}>{h}</option>
-                            ))}
-                        </select>
-                    </div>
-
+                    <p className="text-xs text-sf-muted">{t('legacyImport.columnsHelp')}</p>
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200 text-sm">
-                            <thead className="bg-gray-50">
-                                <tr>
-                                    <th className="px-4 py-3 text-left font-semibold text-gray-700">CSV Column</th>
-                                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Analysis Parameter (WP-16)</th>
-                                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Methodology / Standard (WP-18)</th>
-                                    <th className="px-4 py-3 text-left font-semibold text-gray-700">Controlled Unit (WP-17)</th>
-                                    <th className="px-4 py-3 text-center font-semibold text-gray-700">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-200 bg-white">
-                                {columnMappings.map(m => {
-                                    const isComplete = m.analysisCode && m.methodologyId && m.unitCode;
-                                    const relevantMethods = methods.filter(met => met.analysisCode === m.analysisCode);
-
+                        <table className="min-w-full text-sm text-sf-text">
+                            <thead className="bg-sf-raised text-left"><tr>
+                                {['column', 'example', 'contains', 'method', 'unit'].map(key => <th key={key} className="px-3 py-2 font-semibold">{t(`legacyImport.${key}`)}</th>)}
+                            </tr></thead>
+                            <tbody>
+                                {columns.filter(row => row.column !== sampleIdColumn).map(row => {
+                                    const analysis = analysisOf(row.use);
                                     return (
-                                        <tr key={m.column} className={isComplete ? 'bg-white' : 'bg-amber-50/30'}>
-                                            <td className="px-4 py-3 font-mono font-medium text-gray-900">{m.column}</td>
-                                            <td className="px-4 py-3">
-                                                <select
-                                                    className="w-full text-xs border border-gray-300 rounded p-1 bg-white"
-                                                    value={m.analysisCode}
-                                                    onChange={(e) => updateMapping(m.column, 'analysisCode', e.target.value)}
-                                                >
-                                                    <option value="">-- Select Analysis --</option>
-                                                    {analyses.map(a => (
-                                                        <option key={a.code} value={a.code}>{a.name} ({a.code})</option>
-                                                    ))}
+                                        <tr key={row.column} className="border-t border-sf-divider">
+                                            <td className="px-3 py-2 font-mono font-medium">{row.column}</td>
+                                            <td className="px-3 py-2 font-mono text-sf-muted">{preview.previewRows.map(item => item[row.column]).find(Boolean) || '-'}</td>
+                                            <td className="px-3 py-2">
+                                                <select data-testid={`historical-use-${row.column}`} aria-label={`${row.column}: ${t('legacyImport.contains')}`} className={`${field} w-full`} value={row.use} onChange={event => chooseUse(row.column, event.target.value)}>
+                                                    <option value="">{t('legacyImport.ignore')}</option>
+                                                    <optgroup label={t('legacyImport.sampleData')}>
+                                                        {FIELDS.map(name => <option key={name} value={`field:${name}`}>{t(`legacyImport.fields.${name}`)}</option>)}
+                                                    </optgroup>
+                                                    <optgroup label={t('legacyImport.analyses')}>
+                                                        {preview.analyses.map(item => <option key={item.code} value={`analysis:${item.code}`}>{`${item.name} (${item.code})`}</option>)}
+                                                    </optgroup>
                                                 </select>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <select
-                                                    className="w-full text-xs border border-gray-300 rounded p-1 bg-white"
-                                                    value={m.methodologyId}
-                                                    onChange={(e) => updateMapping(m.column, 'methodologyId', e.target.value)}
-                                                >
-                                                    <option value="">-- Select Method --</option>
-                                                    {relevantMethods.map(met => (
-                                                        <option key={met.id} value={met.id}>{met.name} ({met.standard || 'Standard'})</option>
-                                                    ))}
+                                            <td className="px-3 py-2">{analysis && (
+                                                <select data-testid={`historical-method-${row.column}`} aria-label={`${row.column}: ${t('legacyImport.method')}`} className={`${field} w-full ${row.methodologyId ? '' : 'border-amber-500'}`} value={row.methodologyId} onChange={event => setColumn({ column: row.column, methodologyId: event.target.value })}>
+                                                    <option value="">{t('legacyImport.choose')}</option>
+                                                    {methodsOf(row.use).map(method => <option key={method.id} value={method.id}>{method.standard ? `${method.name} (${method.standard})` : method.name}</option>)}
+                                                </select>)}
+                                            </td>
+                                            <td className="px-3 py-2">{analysis && (<>
+                                                <select data-testid={`historical-unit-${row.column}`} aria-label={`${row.column}: ${t('legacyImport.unit')}`} className={`${field} w-full ${row.unitCode ? '' : 'border-amber-500'}`} value={row.unitCode} onChange={event => setColumn({ column: row.column, unitCode: event.target.value })}>
+                                                    <option value="">{t('legacyImport.choose')}</option>
+                                                    {analysis.fileUnits.map(unit => <option key={unit.code} value={unit.code}>{unit.display}</option>)}
                                                 </select>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <select
-                                                    className="w-full text-xs border border-gray-300 rounded p-1 bg-white"
-                                                    value={m.unitCode}
-                                                    onChange={(e) => updateMapping(m.column, 'unitCode', e.target.value)}
-                                                >
-                                                    <option value="">-- Select Unit --</option>
-                                                    {units.map(u => (
-                                                        <option key={u.code} value={u.code}>{u.display} ({u.quantityKind})</option>
-                                                    ))}
-                                                </select>
-                                            </td>
-                                            <td className="px-4 py-3 text-center">
-                                                {isComplete ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">
-                                                        Ready
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
-                                                        Incomplete
-                                                    </span>
-                                                )}
-                                            </td>
+                                                {row.unitCode && row.unitCode !== analysis.unitCode && <span className="block mt-1 text-xs text-sf-muted">{t('legacyImport.converted', { unit: analysis.fileUnits.find(unit => unit.code === analysis.unitCode)?.display || analysis.unitCode })}</span>}
+                                            </>)}</td>
                                         </tr>
                                     );
                                 })}
                             </tbody>
                         </table>
                     </div>
+                    {!ready && <p className="text-sm text-amber-700 dark:text-amber-400" data-testid="historical-missing">
+                        {!sampleIdColumn ? t('legacyImport.needSample') : incomplete.length ? t('legacyImport.needMethod', { columns: incomplete.map(row => row.column).join(', ') }) : t('legacyImport.needAnalysis')}
+                    </p>}
+                    <button type="button" onClick={checkFile} disabled={!ready} data-testid="historical-check" className={primary}>
+                        {busy === 'checking' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Table className="w-4 h-4" />} {t('legacyImport.check')}
+                    </button>
+                </fieldset>
+            )}
 
-                    <div className="flex justify-end pt-4 border-t border-gray-200">
-                        <button
-                            onClick={handleExecuteImport}
-                            disabled={importing || columnMappings.some(m => !m.analysisCode || !m.methodologyId || !m.unitCode)}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shadow-sm disabled:opacity-50 text-sm"
-                        >
-                            {importing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                            Execute Historical Import (Provenance: IMPORTED)
-                        </button>
-                    </div>
+            {check && (
+                <div className={card} data-testid="historical-summary">
+                    <h2 className="text-base font-semibold text-sf-text">{t('legacyImport.stepSave')}</h2>
+                    <p className="text-sm text-sf-text">{t('legacyImport.summary', { samples: check.readySamples, results: check.readyResults, rejected: check.rejected.length })}</p>
+                    {rejectedBlock(check.rejected)}
+                    {check.warnings.length > 0 && (
+                        <div className="space-y-2">
+                            <h3 className="text-sm font-semibold text-sf-text">{t('legacyImport.warningsTitle', { count: check.warnings.length })}</h3>
+                            {issueTable(check.warnings, 'warnings', 'historical-warnings')}
+                        </div>
+                    )}
+                    <button type="button" onClick={saveFile} disabled={Boolean(busy) || !check.readySamples} data-testid="historical-save" className={primary}>
+                        {busy === 'saving' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                        {busy === 'saving' ? t('legacyImport.saving', { count: progress, total: check.readySamples }) : t('legacyImport.save', { count: check.readySamples })}
+                    </button>
+                    <p className="text-xs text-sf-muted">{t('legacyImport.noUndo')}</p>
+                </div>
+            )}
+
+            {done && (
+                <div className={card} data-testid="historical-done">
+                    <p role="status" className="flex items-center gap-2 text-sm font-medium text-sf-text"><CheckCircle2 className="w-5 h-5 text-emerald-600" /> {t('legacyImport.done', { samples: done.samples, results: done.results })}</p>
+                    {rejectedBlock(done.rejected)}
+                    <Link to="/data-results" className="text-sm text-emerald-600 hover:underline">{t('legacyImport.seeResults')}</Link>
                 </div>
             )}
         </div>
