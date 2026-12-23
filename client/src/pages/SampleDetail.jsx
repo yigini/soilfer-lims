@@ -1260,25 +1260,25 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                         <div id="ordered-analyses-table" className="bg-sf-surface rounded-2xl shadow-sm border border-sf-divider overflow-hidden">
                             <div className="p-4 border-b border-sf-divider flex flex-wrap items-center justify-between gap-3">
                                 <h3 className="font-bold text-sf-text text-sm flex items-center gap-2">
-                                    <span>Ordered Analyses ({counters.ordered ?? workItems.filter(w => !w.isGate && w.category !== 'Operational Gates').length})</span>
+                                    <span>{t('workItemsTable.ordered', { count: counters.ordered ?? workItems.filter(w => !w.isGate && w.category !== 'Operational Gates').length })}</span>
                                     {counters.derived > 0 && (
                                         <span className="text-xs font-normal text-sf-muted">
-                                            (+{counters.derived} derived fraction{counters.derived > 1 ? 's' : ''})
+                                            {t('workItemsTable.derivedFractions', { count: counters.derived })}
                                         </span>
                                     )}
                                     {activeMethodContext && (
                                         <span className="text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/40 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
-                                            Queue Context: {getAnalysisDisplayName(activeMethodContext)}
+                                            {t('workItemsTable.queueContext', { method: getAnalysisDisplayName(activeMethodContext) })}
                                         </span>
                                     )}
                                 </h3>
                                 <div className="text-xs text-sf-muted flex items-center gap-2">
                                     {counters.unassigned > 0 && (
                                         <span className="text-amber-600 font-semibold bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
-                                            {counters.unassigned} unassigned
+                                            {t('workItemsTable.unassignedCount', { count: counters.unassigned })}
                                         </span>
                                     )}
-                                    <span>{isTech ? 'Showing all analyses (assigned highlighted)' : 'All analytical tasks visible'}</span>
+                                    <span>{isTech ? t('workItemsTable.showingAll') : t('workItemsTable.allVisible')}</span>
                                 </div>
                             </div>
 
@@ -1391,7 +1391,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
 
                                             <div className="flex items-center gap-3">
                                                 <div className="font-mono font-bold text-base text-sf-text">
-                                                    {workItemEvidenceText(item)}
+                                                    {workItemEvidenceText(item, t)}
                                                 </div>
                                                 <button
                                                     onClick={() => setInspectedItem(item)}

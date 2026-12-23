@@ -117,7 +117,7 @@ const SpectralLibrary = () => {
             setTotalPages(res.data.totalPages || 1);
         } catch (e) {
             console.error(e);
-            showDialog({ type: 'error', title: 'Error', message: 'Failed to load spectral library' });
+            showDialog({ type: 'error', title: t('common.error'), message: t('spectralLibrary.loadFailed') });
         } finally {
             setLoading(false);
         }
@@ -160,10 +160,10 @@ const SpectralLibrary = () => {
                 try {
                     await axios.delete(`/api/spectral/${scanId}`, { data: { reason: reason.trim() } });
                     setSpectraList(prev => prev.filter(s => s.id !== scanId));
-                    showDialog({ type: 'success', title: 'Moved to Trash', message: 'Spectrum moved to trash. Restore from the Trash view if needed.' });
+                    showDialog({ type: 'success', title: t('spectralLibrary.trashedTitle'), message: t('spectralLibrary.trashedMessage') });
                 } catch (e) {
                     console.error(e);
-                    showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+                    showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
                 }
             }
         });
@@ -175,9 +175,9 @@ const SpectralLibrary = () => {
             const response = await requestWithSpectralReopen(reopenReason => axios.post(`/api/spectral/${scanId}/restore`, { reopenReason }), showDialog, t);
             if (!response) return;
             setSpectraList(prev => prev.filter(s => s.id !== scanId));
-            showDialog({ type: 'success', title: 'Restored', message: `Spectrum for ${labId} restored successfully.` });
+            showDialog({ type: 'success', title: t('spectralLibrary.restoredTitle'), message: t('spectralLibrary.restoredMessage', { sample: labId }) });
         } catch (e) {
-            showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+            showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
         }
     };
 
@@ -185,15 +185,15 @@ const SpectralLibrary = () => {
     const handlePermanentDelete = async (scanId, labId) => {
         showDialog({
             type: 'confirm',
-            title: 'Permanently Delete',
-            message: `Permanently delete spectrum for ${labId}? This cannot be undone.`,
+            title: t('spectralLibrary.deleteForever'),
+            message: t('spectralLibrary.deleteForeverMessage', { sample: labId }),
             onConfirm: async () => {
                 try {
                     await axios.delete(`/api/spectral/${scanId}/permanent`);
                     setSpectraList(prev => prev.filter(s => s.id !== scanId));
-                    showDialog({ type: 'success', title: 'Deleted', message: 'Spectrum permanently deleted.' });
+                    showDialog({ type: 'success', title: t('spectralLibrary.deletedTitle'), message: t('spectralLibrary.deletedMessage') });
                 } catch (e) {
-                    showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+                    showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
                 }
             }
         });
@@ -206,27 +206,27 @@ const SpectralLibrary = () => {
                 const response = await requestWithSpectralReopen(reopenReason => axios.post(`/api/spectral/${scanId}/review`, { action: 'UNDO', reopenReason }), showDialog, t);
                 if (!response) return;
                 fetchLibrary();
-                showDialog({ type: 'success', title: 'Undone', message: `Rejection of ${labId} undone. Returned to Awaiting Review.` });
+                showDialog({ type: 'success', title: t('spectralLibrary.undoneTitle'), message: t('spectralLibrary.undoneMessage', { sample: labId }) });
             } catch (e) {
-                showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+                showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
             }
             return;
         }
 
-        const actionText = action === 'APPROVE' ? 'approve' : 'reject';
+        const approving = action === 'APPROVE';
         showDialog({
             type: 'confirm',
-            title: `${action === 'APPROVE' ? 'Approve' : 'Reject'} Spectrum`,
-            message: `Are you sure you want to ${actionText} the spectrum for ${labId}?${action === 'APPROVE' ? ' This will mark the work item as COMPLETED.' : ''}`,
+            title: t(approving ? 'spectralLibrary.approve' : 'spectralLibrary.reject'),
+            message: t(approving ? 'spectralLibrary.approveMessage' : 'spectralLibrary.rejectMessage', { sample: labId }),
             onConfirm: async () => {
                 try {
                     const response = await requestWithSpectralReopen(reopenReason => axios.post(`/api/spectral/${scanId}/review`, { action, reopenReason }), showDialog, t);
                     if (!response) return;
                     fetchLibrary();
-                    showDialog({ type: 'success', title: 'Success', message: `Spectrum ${actionText}d successfully.` });
+                    showDialog({ type: 'success', title: t('common.success'), message: t(approving ? 'spectralLibrary.approvedMessage' : 'spectralLibrary.rejectedMessage') });
                 } catch (e) {
                     console.error(e);
-                    showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+                    showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
                 }
             }
         });
@@ -237,8 +237,8 @@ const SpectralLibrary = () => {
         if (selectedIds.size === 0) return;
         showDialog({
             type: 'confirm',
-            title: 'Batch Approve',
-            message: `Approve ${selectedIds.size} selected spectra? This will mark their associated work items as COMPLETED.`,
+            title: t('spectralLibrary.batchApproveTitle'),
+            message: t('spectralLibrary.batchApproveMessage', { count: selectedIds.size }),
             onConfirm: async () => {
                 setBatchLoading(true);
                 try {
@@ -252,10 +252,10 @@ const SpectralLibrary = () => {
                     const errors = res.data.results?.errors || [];
                     setSelectedIds(new Set(errors.map(entry => entry.id)));
                     fetchLibrary();
-                    showDialog({ type: errors.length ? 'error' : 'success', title: errors.length ? t('spectralWorkflow.partialTitle') : 'Batch Approve Complete',
-                        message: [res.data.message, ...errors.map(entry => `${entry.id}: ${entry.error}`)].join('\n') });
+                    showDialog({ type: errors.length ? 'error' : 'success', title: errors.length ? t('spectralWorkflow.partialTitle') : t('spectralLibrary.batchApproveDone'),
+                        message: [t('spectralLibrary.batchApproveResult', { count: payload.ids.length - errors.length, total: payload.ids.length }), ...errors.map(entry => `${entry.id}: ${entry.error}`)].join('\n') });
                 } catch (e) {
-                    showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+                    showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
                 } finally {
                     setBatchLoading(false);
                 }
@@ -280,9 +280,9 @@ const SpectralLibrary = () => {
                     });
                     setSelectedIds(new Set());
                     fetchLibrary();
-                    showDialog({ type: 'success', title: 'Batch Delete Complete', message: res.data.message });
+                    showDialog({ type: 'success', title: t('spectralLibrary.batchTrashDone'), message: t('spectralLibrary.batchTrashResult', { count: res.data.results?.succeeded ?? selectedIds.size, total: selectedIds.size }) });
                 } catch (e) {
-                    showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || e.message });
+                    showDialog({ type: 'error', title: t('common.error'), message: e.response?.data?.error || e.message });
                 } finally {
                     setBatchLoading(false);
                 }
@@ -350,7 +350,7 @@ const SpectralLibrary = () => {
             }));
             setSelectedScan({ ...res.data, chartData });
         } catch (e) {
-            showDialog({ type: 'error', title: 'Error', message: 'Failed to load spectral data' });
+            showDialog({ type: 'error', title: t('common.error'), message: t('spectralLibrary.scanLoadFailed') });
         } finally {
             setViewerLoading(false);
         }
@@ -379,7 +379,7 @@ const SpectralLibrary = () => {
             // Set a dummy selectedScan to trigger the modal
             setSelectedScan({ _overlay: true, labId: group.labId, modality: loaded[0]?.modality });
         } catch (e) {
-            showDialog({ type: 'error', title: 'Error', message: 'Failed to load scans for comparison' });
+            showDialog({ type: 'error', title: t('common.error'), message: t('spectralLibrary.compareLoadFailed') });
         } finally {
             setViewerLoading(false);
         }
@@ -401,12 +401,12 @@ const SpectralLibrary = () => {
         document.body.removeChild(link);
     };
 
-    const getDisplayLabId = (scan) => scan.labId || scan.sampleId || 'Unknown';
+    const getDisplayLabId = (scan) => scan.labId || scan.sampleId || t('spectralLibrary.state.unknown');
     const getInstrumentDisplay = (scan) => {
         if (scan.metadata?.instrument && scan.metadata.instrument !== 'Unknown') return scan.metadata.instrument;
-        if (scan.modality === 'NIR') return 'NIR Spectrometer';
-        if (scan.modality === 'MIR') return 'MIR Spectrometer';
-        return 'Unknown';
+        if (scan.modality === 'NIR') return t('spectralLibrary.nirInstrument');
+        if (scan.modality === 'MIR') return t('spectralLibrary.mirInstrument');
+        return t('spectralLibrary.state.unknown');
     };
     const formatDate = (dateStr) => {
         if (!dateStr) return '-';
@@ -417,17 +417,17 @@ const SpectralLibrary = () => {
     const getStatusBadge = (status) => {
         switch (status) {
             case 'PENDING':
-                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"><Clock size={12} />Pending QC</span>;
+                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"><Clock size={12} />{t('spectralLibrary.state.PENDING')}</span>;
             case 'VALIDATED':
-                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"><ClipboardCheck size={12} />Awaiting Review</span>;
+                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"><ClipboardCheck size={12} />{t('spectralLibrary.state.VALIDATED')}</span>;
             case 'APPROVED':
-                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"><Shield size={12} />Approved</span>;
+                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"><Shield size={12} />{t('spectralLibrary.state.APPROVED')}</span>;
             case 'REJECTED':
-                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"><XCircle size={12} />Rejected</span>;
+                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"><XCircle size={12} />{t('spectralLibrary.state.REJECTED')}</span>;
             case 'DELETED':
-                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-200 text-gray-500 dark:bg-gray-600 dark:text-gray-400"><Trash2 size={12} />Trashed</span>;
+                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-200 text-gray-500 dark:bg-gray-600 dark:text-gray-400"><Trash2 size={12} />{t('spectralLibrary.state.DELETED')}</span>;
             default:
-                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600">{status || 'Unknown'}</span>;
+                return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600">{status || t('spectralLibrary.state.unknown')}</span>;
         }
     };
 
@@ -528,7 +528,7 @@ const SpectralLibrary = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black text-emerald-600">{stats.mir}</div>
-                                    <div className="text-xs text-gray-500 uppercase tracking-wide">MIR Scans</div>
+                                    <div className="text-xs text-gray-500 uppercase tracking-wide">{t('spectralLibrary.mirScans')}</div>
                                 </div>
                             </div>
                         </div>
@@ -539,7 +539,7 @@ const SpectralLibrary = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black text-gray-600">{stats.pending}</div>
-                                    <div className="text-xs text-gray-500 uppercase tracking-wide">Pending</div>
+                                    <div className="text-xs text-gray-500 uppercase tracking-wide">{t('spectralLibrary.pending')}</div>
                                 </div>
                             </div>
                         </div>
@@ -550,7 +550,7 @@ const SpectralLibrary = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black text-amber-600">{stats.validated}</div>
-                                    <div className="text-xs text-gray-500 uppercase tracking-wide">Awaiting Review</div>
+                                    <div className="text-xs text-gray-500 uppercase tracking-wide">{t('spectralLibrary.state.VALIDATED')}</div>
                                 </div>
                             </div>
                         </div>
@@ -561,7 +561,7 @@ const SpectralLibrary = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black text-green-600">{stats.approved}</div>
-                                    <div className="text-xs text-gray-500 uppercase tracking-wide">Approved</div>
+                                    <div className="text-xs text-gray-500 uppercase tracking-wide">{t('spectralLibrary.approved')}</div>
                                 </div>
                             </div>
                         </div>
@@ -577,7 +577,7 @@ const SpectralLibrary = () => {
                         <div className="p-4 bg-red-50 dark:bg-red-900/20 border-b border-red-100 dark:border-red-800 flex items-center gap-3">
                             <Trash2 className="text-red-500" size={20} />
                             <span className="text-sm font-medium text-red-800 dark:text-red-300">
-                                Viewing trashed spectra. You can restore or permanently delete items here.
+                                {t('spectralLibrary.trashNotice')}
                             </span>
                         </div>
                     )}
@@ -588,7 +588,7 @@ const SpectralLibrary = () => {
                             <Search className="absolute left-3 top-2.5 text-gray-400" size={18} />
                             <input
                                 type="text"
-                                placeholder="Search by Lab ID..."
+                                placeholder={t('spectralLibrary.searchPlaceholder')}
                                 value={filters.search}
                                 onChange={e => setFilters(prev => ({ ...prev, search: e.target.value }))}
                                 className="pl-10 pr-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none w-72 bg-white dark:bg-gray-700 dark:text-white transition-shadow shadow-sm focus:shadow-md"
@@ -599,7 +599,7 @@ const SpectralLibrary = () => {
                             onChange={e => setFilters(prev => ({ ...prev, modality: e.target.value }))}
                             className="px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 dark:text-white font-medium shadow-sm"
                         >
-                            <option value="">All Modalities</option>
+                            <option value="">{t('spectralLibrary.allModalities')}</option>
                             <option value="NIR">NIR</option>
                             <option value="MIR">MIR</option>
                         </select>
@@ -609,12 +609,12 @@ const SpectralLibrary = () => {
                                 onChange={e => setFilters(prev => ({ ...prev, status: e.target.value }))}
                                 className="px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 dark:text-white font-medium shadow-sm"
                             >
-                                <option value="">All Workflow Status</option>
+                                <option value="">{t('spectralLibrary.allStates')}</option>
                                 <option value="TO_REVIEW">{t('spectralReview.filterAll')}</option>
-                                <option value="PENDING">Pending QC</option>
-                                <option value="VALIDATED">Awaiting Review</option>
-                                <option value="APPROVED">Approved</option>
-                                <option value="REJECTED">Rejected</option>
+                                <option value="PENDING">{t('spectralLibrary.state.PENDING')}</option>
+                                <option value="VALIDATED">{t('spectralLibrary.state.VALIDATED')}</option>
+                                <option value="APPROVED">{t('spectralLibrary.state.APPROVED')}</option>
+                                <option value="REJECTED">{t('spectralLibrary.state.REJECTED')}</option>
                             </select>
                         )}
                         {!isTrashView && (
@@ -627,7 +627,7 @@ const SpectralLibrary = () => {
                                 <option value="true">{t('spectralWorkflow.linkingFilterUnlinked')}</option>
                             </select>
                         )}
-                        <Tip label="Refresh list">
+                        <Tip label={t('spectralLibrary.refreshList')}>
                             <button
                                 onClick={fetchLibrary}
                                 disabled={loading}
@@ -642,7 +642,7 @@ const SpectralLibrary = () => {
                     {isManager && selectedIds.size > 0 && !isTrashView && (
                         <div className="px-4 py-3 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800 flex items-center gap-4 animate-in slide-in-from-top">
                             <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
-                                {selectedIds.size} selected
+                                {t('spectralLibrary.selected', { count: selectedIds.size })}
                             </span>
                             <button
                                 onClick={handleBatchApprove}
@@ -650,7 +650,7 @@ const SpectralLibrary = () => {
                                 className="px-4 py-1.5 bg-green-600 text-white rounded-lg text-sm font-bold hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50"
                             >
                                 {batchLoading ? <RefreshCw size={14} className="animate-spin" /> : <ThumbsUp size={14} />}
-                                Approve All
+                                {t('spectralLibrary.approveAll')}
                             </button>
                             <button
                                 onClick={handleBatchDelete}
@@ -658,13 +658,13 @@ const SpectralLibrary = () => {
                                 className="px-4 py-1.5 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 transition-colors flex items-center gap-2 disabled:opacity-50"
                             >
                                 {batchLoading ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                                Delete Selected
+                                {t('spectralLibrary.deleteSelected')}
                             </button>
                             <button
                                 onClick={() => setSelectedIds(new Set())}
                                 className="px-3 py-1.5 text-sf-muted hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg text-sm font-medium transition-colors"
                             >
-                                Clear
+                                {t('common.clear')}
                             </button>
                         </div>
                     )}
@@ -674,13 +674,13 @@ const SpectralLibrary = () => {
                         <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-800 flex items-center gap-3">
                             <ClipboardCheck className="text-amber-600" size={20} />
                             <span className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                                {stats.validated} spectrum/spectra awaiting your review and approval
+                                {t('spectralLibrary.awaitingYou', { count: stats.validated })}
                             </span>
                             <button
                                 onClick={() => setFilters(prev => ({ ...prev, status: 'VALIDATED' }))}
                                 className="ml-auto px-3 py-1 bg-amber-600 text-white rounded-lg text-xs font-bold hover:bg-amber-700 transition-colors"
                             >
-                                Review Now
+                                {t('spectralLibrary.reviewNow')}
                             </button>
                         </div>
                     )}
@@ -693,7 +693,7 @@ const SpectralLibrary = () => {
                                     {/* Checkbox column for managers */}
                                     {isManager && !isTrashView && (
                                         <th className="pl-4 pr-2 py-4 border-b border-sf-divider w-10">
-                                            <Tip label="Select all reviewable spectra">
+                                            <Tip label={t('spectralLibrary.selectAll')}>
                                                 <input
                                                     type="checkbox"
                                                     checked={reviewableIds.length > 0 && selectedIds.size === reviewableIds.length}
@@ -704,25 +704,25 @@ const SpectralLibrary = () => {
                                         </th>
                                     )}
                                     <th className="px-6 py-4 font-bold text-xs text-sf-muted uppercase tracking-wider border-b border-sf-divider">
-                                        Sample Lab ID
-                                        <InfoTooltip text="The sample's unique laboratory identifier. Linked IDs are clickable." />
+                                        {t('spectralLibrary.colLabId')}
+                                        <InfoTooltip text={t('spectralLibrary.colLabIdHelp')} />
                                     </th>
                                     <th className="px-6 py-4 font-bold text-xs text-sf-muted uppercase tracking-wider border-b border-sf-divider">
-                                        Modality
+                                        {t('spectralLibrary.colModality')}
                                     </th>
                                     <th className="px-6 py-4 font-bold text-xs text-sf-muted uppercase tracking-wider border-b border-sf-divider">
-                                        QC Status
-                                        <InfoTooltip text="Quality control result from automated validation checks." />
+                                        {t('spectralLibrary.colQc')}
+                                        <InfoTooltip text={t('spectralLibrary.colQcHelp')} />
                                     </th>
                                     <th className="px-6 py-4 font-bold text-xs text-sf-muted uppercase tracking-wider border-b border-sf-divider">
-                                        Workflow Status
-                                        <InfoTooltip text="PENDING: Needs QC. VALIDATED: QC passed, awaiting manager approval. APPROVED: Ready for use. REJECTED: Manager rejected (can be undone)." />
+                                        {t('spectralLibrary.colState')}
+                                        <InfoTooltip text={t('spectralLibrary.colStateHelp')} />
                                     </th>
                                     <th className="px-6 py-4 font-bold text-xs text-sf-muted uppercase tracking-wider border-b border-sf-divider">
-                                        Date
+                                        {t('spectralLibrary.colDate')}
                                     </th>
                                     <th className="px-6 py-4 font-bold text-xs text-sf-muted uppercase tracking-wider border-b border-sf-divider text-right">
-                                        Actions
+                                        {t('common.actions')}
                                     </th>
                                 </tr>
                             </thead>
@@ -732,7 +732,7 @@ const SpectralLibrary = () => {
                                         <td colSpan={isManager && !isTrashView ? 7 : 6} className="p-12 text-center">
                                             <div className="flex flex-col items-center gap-3">
                                                 <RefreshCw size={32} className="text-blue-500 animate-spin" />
-                                                <span className="text-gray-500">{isTrashView ? 'Loading trash...' : 'Loading spectra...'}</span>
+                                                <span className="text-gray-500">{isTrashView ? t('spectralLibrary.loadingTrash') : t('spectralLibrary.loading')}</span>
                                             </div>
                                         </td>
                                     </tr>
@@ -743,17 +743,17 @@ const SpectralLibrary = () => {
                                                 {isTrashView ? (
                                                     <>
                                                         <Trash2 size={48} className="text-gray-300" />
-                                                        <span className="text-gray-500 font-medium">Trash is empty</span>
+                                                        <span className="text-gray-500 font-medium">{t('spectralLibrary.trashEmpty')}</span>
                                                     </>
                                                 ) : (
                                                     <>
                                                         <Database size={48} className="text-gray-300" />
-                                                        <span className="text-gray-500 font-medium">No spectral records found</span>
+                                                        <span className="text-gray-500 font-medium">{t('spectralLibrary.empty')}</span>
                                                         <button
                                                             onClick={() => setActiveTab('UPLOAD')}
                                                             className="text-blue-600 hover:underline text-sm font-bold"
                                                         >
-                                                            Upload your first spectra →
+                                                            {t('spectralLibrary.uploadFirst')}
                                                         </button>
                                                     </>
                                                 )}
@@ -795,12 +795,12 @@ const SpectralLibrary = () => {
                                                             <a
                                                                 href={`/samples/${scan.sampleId}`}
                                                                 className="font-mono font-bold text-blue-600 hover:text-blue-800 hover:underline dark:text-blue-400 dark:hover:text-blue-300"
-                                                                title={`View sample ${scan.sampleId}`}
+                                                                title={t('spectralLibrary.viewSample', { sample: getDisplayLabId(scan) })}
                                                             >
                                                                 {getDisplayLabId(scan)}
                                                             </a>
                                                         ) : (
-                                                            <Tip label="Not linked to a sample record">
+                                                            <Tip label={t('spectralLibrary.noSample')}>
                                                                 <span className="font-mono font-bold text-sf-muted flex items-center gap-1.5">
                                                                     {getDisplayLabId(scan)}
                                                                     <AlertTriangle size={13} className="text-amber-500" />
@@ -821,17 +821,17 @@ const SpectralLibrary = () => {
                                                         <div className="flex items-center gap-2">
                                                             {scan.qcStatus === 'PASS' && (
                                                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                                                                    <CheckCircle size={12} />PASS
+                                                                    <CheckCircle size={12} />{t('spectralLibrary.qc.PASS')}
                                                                 </span>
                                                             )}
                                                             {scan.qcStatus === 'WARN' && (
                                                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-                                                                    <AlertTriangle size={12} />WARN
+                                                                    <AlertTriangle size={12} />{t('spectralLibrary.qc.WARN')}
                                                                 </span>
                                                             )}
                                                             {scan.qcStatus === 'FAIL' && (
                                                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">
-                                                                    <XCircle size={12} />FAIL
+                                                                    <XCircle size={12} />{t('spectralLibrary.qc.FAIL')}
                                                                 </span>
                                                             )}
                                                         </div>
@@ -853,12 +853,12 @@ const SpectralLibrary = () => {
                                                         <div className="flex justify-end gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
                                                             {isTrashView ? (
                                                                 <>
-                                                                    <Tip label="Restore spectrum">
+                                                                    <Tip label={t('spectralLibrary.restore')}>
                                                                         <button onClick={() => handleRestore(scan.id, getDisplayLabId(scan))} className="p-2 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 transition-colors">
                                                                             <RotateCcw size={18} />
                                                                         </button>
                                                                     </Tip>
-                                                                    <Tip label="Permanently delete">
+                                                                    <Tip label={t('spectralLibrary.deleteForever')}>
                                                                         <button onClick={() => handlePermanentDelete(scan.id, getDisplayLabId(scan))} className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 transition-colors">
                                                                             <AlertOctagon size={18} />
                                                                         </button>
@@ -866,7 +866,7 @@ const SpectralLibrary = () => {
                                                                 </>
                                                             ) : (
                                                                 <>
-                                                                    <Tip label="View spectrum chart">
+                                                                    <Tip label={t('spectralLibrary.viewChart')}>
                                                                         <button onClick={() => openViewer(scan.id)} className="p-2 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 transition-colors">
                                                                             <Eye size={18} />
                                                                         </button>
@@ -880,12 +880,12 @@ const SpectralLibrary = () => {
                                                                     )}
                                                                     {isManager && isReviewable && (
                                                                         <>
-                                                                            <Tip label="Approve spectrum">
+                                                                            <Tip label={t('spectralLibrary.approve')}>
                                                                                 <button onClick={() => handleReview(scan.id, 'APPROVE', getDisplayLabId(scan))} className="p-2 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 transition-colors">
                                                                                     <ThumbsUp size={18} />
                                                                                 </button>
                                                                             </Tip>
-                                                                            <Tip label="Reject spectrum">
+                                                                            <Tip label={t('spectralLibrary.reject')}>
                                                                                 <button onClick={() => handleReview(scan.id, 'REJECT', getDisplayLabId(scan))} className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 transition-colors">
                                                                                     <ThumbsDown size={18} />
                                                                                 </button>
@@ -893,14 +893,14 @@ const SpectralLibrary = () => {
                                                                         </>
                                                                     )}
                                                                     {isManager && scan.status === 'REJECTED' && (
-                                                                        <Tip label="Undo rejection">
+                                                                        <Tip label={t('spectralLibrary.undoReject')}>
                                                                             <button onClick={() => handleReview(scan.id, 'UNDO', getDisplayLabId(scan))} className="p-2 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 text-amber-600 transition-colors">
                                                                                 <Undo2 size={18} />
                                                                             </button>
                                                                         </Tip>
                                                                     )}
                                                                     {isManager && (
-                                                                        <Tip label="Move to trash">
+                                                                        <Tip label={t('spectralWorkflow.trashConfirm')}>
                                                                             <button onClick={() => handleDelete(scan.id, getDisplayLabId(scan))} className="p-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 transition-colors">
                                                                                 <Trash size={18} />
                                                                             </button>
@@ -946,7 +946,7 @@ const SpectralLibrary = () => {
                                                                 <span className="font-mono font-bold text-gray-600 dark:text-gray-300">{group.labId}</span>
                                                             )}
                                                             <span className="text-xs text-gray-400 font-medium">
-                                                                ({group.scanCount} scans)
+                                                                ({t('spectralLibrary.scanCount', { count: group.scanCount })})
                                                             </span>
                                                         </div>
                                                     </td>
@@ -980,18 +980,18 @@ const SpectralLibrary = () => {
                                                     <td className="px-6 py-3 text-right">
                                                         <div className="flex items-center justify-end gap-2">
                                                             {group.scanCount > 1 && (
-                                                                <Tip label="Overlay all scans">
+                                                                <Tip label={t('spectralLibrary.overlay')}>
                                                                     <button
                                                                         onClick={(e) => { e.stopPropagation(); handleCompareGroup(group); }}
                                                                         className="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-400 dark:hover:bg-indigo-900/50 transition-colors flex items-center gap-1.5"
                                                                     >
                                                                         <BarChart3 size={13} />
-                                                                        Compare
+                                                                        {t('spectralLibrary.compare')}
                                                                     </button>
                                                                 </Tip>
                                                             )}
                                                             <span className="text-xs text-indigo-400 font-medium">
-                                                                {isExpanded ? 'Collapse' : 'Expand'}
+                                                                {isExpanded ? t('spectralLibrary.collapse') : t('spectralLibrary.expand')}
                                                             </span>
                                                         </div>
                                                     </td>
@@ -1008,9 +1008,9 @@ const SpectralLibrary = () => {
                     {/* Pagination Bar (SL-04) */}
                     <div className="px-6 py-4 bg-sf-canvas/50 border-t border-sf-divider flex flex-wrap items-center justify-between gap-4 text-xs text-sf-muted">
                         <div className="flex items-center gap-2">
-                            <span>Showing {spectraList.length} of {totalRecords} scans</span>
+                            <span>{t('spectralLibrary.showing', { count: spectraList.length, total: totalRecords })}</span>
                             <span className="text-gray-300 dark:text-gray-600">|</span>
-                            <span>Per page:</span>
+                            <span>{t('spectralLibrary.perPage')}</span>
                             <select
                                 value={pageSize}
                                 onChange={e => { setPageSize(Number(e.target.value)); setPage(1); }}
@@ -1023,20 +1023,20 @@ const SpectralLibrary = () => {
                             </select>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span>Page {page} of {totalPages}</span>
+                            <span>{t('spectralLibrary.pageOf', { page, total: totalPages })}</span>
                             <button
                                 disabled={page <= 1 || loading}
                                 onClick={() => setPage(p => Math.max(1, p - 1))}
                                 className="px-3 py-1 rounded bg-white dark:bg-gray-700 border border-sf-divider disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-600 font-medium"
                             >
-                                Previous
+                                {t('common.previous')}
                             </button>
                             <button
                                 disabled={page >= totalPages || loading}
                                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                 className="px-3 py-1 rounded bg-white dark:bg-gray-700 border border-sf-divider disabled:opacity-50 hover:bg-gray-100 dark:hover:bg-gray-600 font-medium"
                             >
-                                Next
+                                {t('common.next')}
                             </button>
                         </div>
                     </div>
@@ -1083,7 +1083,7 @@ const SpectralLibrary = () => {
                                 {getStatusBadge(selectedScan.status)}
                             </div>
                             <div className="flex gap-2">
-                                <Tip label="Download CSV">
+                                <Tip label={t('spectralLibrary.downloadCsv')}>
                                     <button onClick={handleDownload} className="p-2.5 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-xl text-blue-600 transition-colors">
                                         <Download size={20} />
                                     </button>
@@ -1104,26 +1104,26 @@ const SpectralLibrary = () => {
                             {!overlayScans && (
                                 <div className="w-80 border-l border-sf-divider bg-sf-surface p-6 overflow-y-auto">
                                     <h3 className="font-bold text-sf-muted mb-4 flex items-center gap-2 text-sm uppercase tracking-wider">
-                                        <FileText size={16} /> Metadata
+                                        <FileText size={16} /> {t('spectralLibrary.metadata')}
                                     </h3>
                                     <div className="space-y-4 text-sm">
                                         <div className="p-3 bg-sf-canvas/50 rounded-xl">
-                                            <label className="text-xs text-gray-400 uppercase flex items-center gap-1"><Cpu size={12} /> Instrument</label>
+                                            <label className="text-xs text-gray-400 uppercase flex items-center gap-1"><Cpu size={12} /> {t('spectralLibrary.instrument')}</label>
                                             <div className="font-bold text-sf-text mt-1">{getInstrumentDisplay(selectedScan)}</div>
                                         </div>
                                         <div className="p-3 bg-sf-canvas/50 rounded-xl">
-                                            <label className="text-xs text-gray-400 uppercase flex items-center gap-1"><Calendar size={12} /> Scan Date</label>
+                                            <label className="text-xs text-gray-400 uppercase flex items-center gap-1"><Calendar size={12} /> {t('spectralLibrary.scanDate')}</label>
                                             <div className="font-bold text-sf-text mt-1">{formatDate(selectedScan.metadata?.scanDate || selectedScan.timestamp)}</div>
                                         </div>
                                         <div className="p-3 bg-sf-canvas/50 rounded-xl">
-                                            <label className="text-xs text-gray-400 uppercase flex items-center gap-1"><User size={12} /> Operator</label>
-                                            <div className="font-bold text-sf-text mt-1">{selectedScan.metadata?.operator || selectedScan.uploadedBy || 'System'}</div>
+                                            <label className="text-xs text-gray-400 uppercase flex items-center gap-1"><User size={12} /> {t('spectralLibrary.operator')}</label>
+                                            <div className="font-bold text-sf-text mt-1">{selectedScan.metadata?.operator || selectedScan.uploadedBy || t('spectralLibrary.system')}</div>
                                         </div>
 
                                         <hr className="border-sf-divider" />
 
                                         <h3 className="font-bold text-sf-muted flex items-center gap-2 text-sm uppercase tracking-wider">
-                                            <CheckCircle size={16} /> QC Report
+                                            <CheckCircle size={16} /> {t('spectralLibrary.qcReport')}
                                         </h3>
                                         <div className={`p-4 rounded-xl border ${selectedScan.qcStatus === 'PASS' ? 'bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800' :
                                             selectedScan.qcStatus === 'WARN' ? 'bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800' :
@@ -1136,14 +1136,14 @@ const SpectralLibrary = () => {
                                                 {selectedScan.qcStatus === 'PASS' && <CheckCircle size={20} />}
                                                 {selectedScan.qcStatus === 'WARN' && <AlertTriangle size={20} />}
                                                 {selectedScan.qcStatus === 'FAIL' && <XCircle size={20} />}
-                                                {selectedScan.qcStatus}
+                                                {selectedScan.qcStatus && t(`spectralLibrary.qc.${selectedScan.qcStatus}`)}
                                             </div>
                                             {selectedScan.qcFlags && selectedScan.qcFlags.length > 0 ? (
                                                 <ul className="list-disc pl-4 text-xs space-y-1">
                                                     {selectedScan.qcFlags.map(f => <li key={f} className="text-sf-muted">{f}</li>)}
                                                 </ul>
                                             ) : (
-                                                <div className="text-xs text-green-600 dark:text-green-400">✓ All quality checks passed</div>
+                                                <div className="text-xs text-green-600 dark:text-green-400">{t('spectralLibrary.qcAllPassed')}</div>
                                             )}
                                         </div>
 
@@ -1152,10 +1152,10 @@ const SpectralLibrary = () => {
                                             <>
                                                 <hr className="border-sf-divider" />
                                                 <h3 className="font-bold text-sf-muted flex items-center gap-2 text-sm uppercase tracking-wider">
-                                                    <Shield size={16} /> Manager Review
+                                                    <Shield size={16} /> {t('spectralLibrary.managerReview')}
                                                 </h3>
                                                 <div className="p-3 bg-sf-canvas/50 rounded-xl">
-                                                    <div className="text-xs text-gray-400 uppercase">Reviewed By</div>
+                                                    <div className="text-xs text-gray-400 uppercase">{t('spectralLibrary.reviewedBy')}</div>
                                                     <div className="font-bold text-sf-text mt-1">{selectedScan.reviewedBy}</div>
                                                     <div className="text-xs text-gray-500 mt-1">{formatDate(selectedScan.reviewedAt)}</div>
                                                 </div>
@@ -1169,13 +1169,13 @@ const SpectralLibrary = () => {
                                                     onClick={() => { handleReview(selectedScan.id, 'APPROVE', getDisplayLabId(selectedScan)); setSelectedScan(null); }}
                                                     className="flex-1 py-2 bg-green-600 text-white rounded-lg font-bold text-sm hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
                                                 >
-                                                    <ThumbsUp size={16} /> Approve
+                                                    <ThumbsUp size={16} /> {t('spectralLibrary.approveShort')}
                                                 </button>
                                                 <button
                                                     onClick={() => { handleReview(selectedScan.id, 'REJECT', getDisplayLabId(selectedScan)); setSelectedScan(null); }}
                                                     className="flex-1 py-2 bg-red-600 text-white rounded-lg font-bold text-sm hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
                                                 >
-                                                    <ThumbsDown size={16} /> Reject
+                                                    <ThumbsDown size={16} /> {t('spectralLibrary.rejectShort')}
                                                 </button>
                                             </div>
                                         )}
@@ -1187,7 +1187,7 @@ const SpectralLibrary = () => {
                                                     onClick={() => { handleReview(selectedScan.id, 'UNDO', getDisplayLabId(selectedScan)); setSelectedScan(null); }}
                                                     className="w-full py-2 bg-amber-500 text-white rounded-lg font-bold text-sm hover:bg-amber-600 transition-colors flex items-center justify-center gap-2"
                                                 >
-                                                    <Undo2 size={16} /> Undo Rejection
+                                                    <Undo2 size={16} /> {t('spectralLibrary.undoReject')}
                                                 </button>
                                             </div>
                                         )}
