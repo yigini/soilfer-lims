@@ -82,6 +82,7 @@ function freezeCertificatePresentation(content, { approvalPassEvidence = [], aud
         if (label != null) location[key] = label;
     }
     const extras = certificateExtras(content, { labels, dictionary, items, names, uniqueMissing, sentence });
+    const spectroscopy = require('./reportSpectroscopy').present(content.spectroscopy, { labels, names: parameterNames, accreditationClaimed: extras.accreditation.claim });
     content.presentation = {
         version: 2, locale, appVersion, methodNotRecorded: labels.methodNotRecorded, ...(auditorCheck && { auditorCheck }),
         measurementsHeading: extras.measurementsHeading, resultFlagsLabel: labels.certificateResultFlags,
@@ -91,7 +92,7 @@ function freezeCertificatePresentation(content, { approvalPassEvidence = [], aud
             message: sentence('methodsMissingWarning', uniqueMissing.map(row => row.param)) }] : []), ...nameWarnings, ...extras.warnings],
         blocking: extras.blocking, text: extras.text, header: extras.header, accreditation: extras.accreditation,
         showUncertainty: extras.showUncertainty, texture: extras.texture, dates: extras.dates, sampling: extras.sampling,
-        deviations: extras.deviations, opinion: extras.opinion,
+        deviations: extras.deviations, opinion: extras.opinion, ...(spectroscopy && { spectroscopy }),
         qcStatement: sentences.join(' '), basisStatement: content.basisStatement || labels.certificateDefaultBasis,
         approvalName: fullName(signed), approvalRole: dictionary.roles[signed.title] || labels.notRecorded,
         issuerName: fullName(issuer), issuerRole: dictionary.roles[issuer.role] || labels.notRecorded,

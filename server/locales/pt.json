@@ -765,6 +765,22 @@
         "SUPERSEDED": "Substituído",
         "WITHDRAWN": "Retirado",
         "DRAFT": "Rascunho"
+      },
+      "spectroscopyHeading": "Espectroscopia",
+      "spectroscopyTechnique": "Técnica / método",
+      "spectroscopyQuantity": "Grandeza medida",
+      "spectroscopyInstrument": "Instrumento",
+      "spectroscopyRecordedOn": "Data de registo",
+      "spectroscopyCount": "Espectros",
+      "spectroscopyNote": "Os espectros foram revistos e aprovados. São curvas, não um valor único, e o laboratório guarda-os em formato digital.",
+      "spectroscopyQuantities": {
+        "ABSORBANCE": "Absorbância",
+        "REFLECTANCE": "Refletância",
+        "TRANSMITTANCE": "Transmitância",
+        "LOG_1_R": "log(1/R)",
+        "KUBELKA_MUNK": "Kubelka-Munk",
+        "RADIANCE": "Radiância",
+        "UNVERIFIED": "Não indicada no ficheiro de origem"
       }
     },
     "auditorNotAudited": "Não auditado: estes resultados foram aprovados pelo gerente do laboratório sem a verificação independente de um auditor.",

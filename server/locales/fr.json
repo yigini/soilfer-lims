@@ -765,6 +765,22 @@
         "SUPERSEDED": "Remplacé",
         "WITHDRAWN": "Retiré",
         "DRAFT": "Brouillon"
+      },
+      "spectroscopyHeading": "Spectroscopie",
+      "spectroscopyTechnique": "Technique / méthode",
+      "spectroscopyQuantity": "Grandeur mesurée",
+      "spectroscopyInstrument": "Instrument",
+      "spectroscopyRecordedOn": "Date d’enregistrement",
+      "spectroscopyCount": "Spectres",
+      "spectroscopyNote": "Les spectres ont été vérifiés et approuvés. Ce sont des courbes, et non une valeur unique ; le laboratoire les conserve sous forme numérique.",
+      "spectroscopyQuantities": {
+        "ABSORBANCE": "Absorbance",
+        "REFLECTANCE": "Réflectance",
+        "TRANSMITTANCE": "Transmittance",
+        "LOG_1_R": "log(1/R)",
+        "KUBELKA_MUNK": "Kubelka-Munk",
+        "RADIANCE": "Radiance",
+        "UNVERIFIED": "Non indiquée dans le fichier source"
       }
     },
     "auditorNotAudited": "Non audité : ces résultats ont été approuvés par le responsable du laboratoire sans vérification indépendante d'un auditeur.",

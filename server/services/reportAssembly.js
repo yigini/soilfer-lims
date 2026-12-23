@@ -179,6 +179,9 @@ async function assembleReport(sampleId, user, options = {}) {
     const certificateExtras = await require('./certificateExtras').assemble(db, { lab, sample, fieldMeta, receptionData,
         items: Object.values(groupedResults).flatMap(group => group.items), reportableResults });
 
+    // 8a3. Spectra are not values: the certificate states that they were recorded and approved.
+    const spectroscopy = await require('./reportSpectroscopy').assemble(db, sample, analysisMap);
+
     // 8b. Compute comprehensive multi-parameter soil diagnostics
     const soilDiagnostics = evaluateSoilProfile(reportableResults.filter(r=>r.mode!=='NOT_REPORTABLE').map(r => ({
         param: r.param,
@@ -327,6 +330,7 @@ async function assembleReport(sampleId, user, options = {}) {
         labBranding,
         // Results (grouped by category)
         resultGroups: Object.values(groupedResults),
+        ...(spectroscopy.length && { spectroscopy }),
         qcWarnings,
         qcWarningStatement,
         evidence,

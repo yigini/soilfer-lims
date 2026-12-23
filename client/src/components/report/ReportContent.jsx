@@ -345,7 +345,7 @@ const ReportContent = ({ data, publication = {}, withdrawalBanner }) => {
                             )}
                         </div>
                     ))
-                ) : (
+                ) : v2?.spectroscopy ? null : (
                     <p className="report-empty">{T('noResults', 'No analysis results are available for this sample.')}</p>
                 )}
                 {v2?.accreditation?.claim && (
@@ -354,6 +354,27 @@ const ReportContent = ({ data, publication = {}, withdrawalBanner }) => {
                     </p>
                 )}
             </section>
+
+            {/* Spectra have no value to print: the section says what was recorded and approved. */}
+            {v2?.spectroscopy && (
+                <section className="report-section" data-testid="report-spectroscopy">
+                    <h2 className="report-section-title">{v2.spectroscopy.heading}</h2>
+                    <table className="report-results-table">
+                        <thead>
+                            <tr>{v2.spectroscopy.columns.map(column => <th key={column}>{column}</th>)}</tr>
+                        </thead>
+                        <tbody>
+                            {v2.spectroscopy.rows.map((row, i) => (
+                                <tr key={i}>
+                                    <td className="param-name">{row.name}<div style={{ fontSize: '8pt', fontWeight: 400, color: '#4b5563' }}>{row.method}</div></td>
+                                    {row.cells.map((cell, j) => <td key={j}>{cell}</td>)}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <p style={{ fontSize: '8pt', color: '#4b5563', margin: '4px 0 0' }}>{v2.spectroscopy.note}</p>
+                </section>
+            )}
 
             {/* ═══════════════════════════════════════════════════
                 6. SUMMARY & RECOMMENDATIONS
