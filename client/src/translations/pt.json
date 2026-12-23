@@ -1367,7 +1367,9 @@
         "draftWithProject": "{project} · Rascunho",
         "sampleRecorded": "{sampleId} · Registrado",
         "showNotesPanel": "Mostrar painel de notas",
-        "expandFullWidth": "Expandir tabela para largura total"
+        "expandFullWidth": "Expandir tabela para largura total",
+        "spectraBy": "Carregado por {uploadedBy}",
+        "projectSpectraBy": "{project} · Carregado por {uploadedBy}"
       },
       "notes": {
         "unassignedAllocation": "{count, plural, =0 {0 itens de trabalho não atribuídos prontos para alocação aos técnicos de bancada.} one {1 item de trabalho não atribuído pronto para alocação aos técnicos de bancada.} other {# itens de trabalho não atribuídos prontos para alocação aos técnicos de bancada.}}",
@@ -1380,7 +1382,8 @@
         "sampleApprovedWithoutMeasurements": "A amostra foi aprovada sem medições de ensaio registradas.",
         "readyForEntry": "{count, plural, =0 {0 amostras atribuídas, recebidas e preparadas prontas para registro.} one {1 amostra atribuída, recebida e preparada pronta para registro.} other {# amostras atribuídas, recebidas e preparadas prontas para registro.}}",
         "reviewRecordedEvidence": "Revisar evidências registradas e CQ antes de enviar ao gerente.",
-        "worksheetLockedPrep": "Folha de trabalho bloqueada até concluir a etapa de preparação."
+        "worksheetLockedPrep": "Folha de trabalho bloqueada até concluir a etapa de preparação.",
+        "reviewSpectra": "Aprove ou rejeite os espectros carregados na biblioteca espectral."
       }
     },
     "metrics": {
@@ -1420,7 +1423,8 @@
       "adminLabs": "Laboratórios",
       "adminActivity": "Alterações de configuração",
       "auditAuditorOk": "À espera do seu OK",
-      "auditReferences": "Verificações de referência a ver"
+      "auditReferences": "Verificações de referência a ver",
+      "managerSpectra": "Espectros a rever"
     },
     "units": {
       "samples": "{count, plural, =0 {amostras} one {amostra} other {amostras}}",
@@ -1454,7 +1458,8 @@
       "items": "{count, plural, =0 {itens} one {item} other {itens}}",
       "item": "{count, plural, =0 {itens} one {item} other {itens}}",
       "analyses": "{count, plural, =0 {análises} one {análise} other {análises}}",
-      "analysis": "{count, plural, =0 {análises} one {análise} other {análises}}"
+      "analysis": "{count, plural, =0 {análises} one {análise} other {análises}}",
+      "spectra": "{count, plural, =0 {espectros} one {espectro} other {espectros}}"
     },
     "simple": {
       "analyst": {
@@ -7189,5 +7194,11 @@
     "assigned": "{user} atribuiu-lhe «{analysis}» para a amostra {sample}.",
     "reassignedTitle": "Reatribuído: {analysis}",
     "reassigned": "{user} reatribuiu-lhe «{analysis}» da amostra {sample}."
+  },
+  "spectralReview": {
+    "filterAll": "Todos os pendentes de revisão",
+    "title": "{count, plural, one {1 amostra tem espectros a rever} other {# amostras têm espectros a rever}}",
+    "help": "São aprovados ou rejeitados na biblioteca espectral.",
+    "openAll": "Rever todos"
   }
 }

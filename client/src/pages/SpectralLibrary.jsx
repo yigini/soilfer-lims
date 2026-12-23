@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import axios from 'axios';
+import { useSearchParams } from 'react-router-dom';
 import { Search, Upload, Activity, RefreshCw, Eye, FileText, Download, CheckCircle, AlertTriangle, XCircle, Trash, Database, Sparkles, BarChart3, Calendar, User, Cpu, Clock, ThumbsUp, ThumbsDown, Shield, ClipboardCheck, Undo2, Trash2, RotateCcw, AlertOctagon, ChevronDown, ChevronRight, Link2 } from 'lucide-react';
 import SpectraBatchUpload from '../components/SpectraBatchUpload';
 import SpectraViewer from '../components/SpectraViewer';
@@ -19,7 +20,9 @@ const SpectralLibrary = () => {
     const [loading, setLoading] = useState(false);
     const [selectedScan, setSelectedScan] = useState(null);
     const [overlayScans, setOverlayScans] = useState(null); // Array of scan objects for overlay mode
-    const [filters, setFilters] = useState({ search: '', modality: '', qcStatus: '', status: '', unlinked: '' });
+    // The manager's task list opens the library on the spectra of one sample.
+    const [searchParams] = useSearchParams();
+    const [filters, setFilters] = useState({ search: searchParams.get('search') || '', modality: '', qcStatus: '', status: searchParams.get('status') || '', unlinked: '' });
     const [selectedIds, setSelectedIds] = useState(new Set());
     const [batchLoading, setBatchLoading] = useState(false);
     const [expandedGroups, setExpandedGroups] = useState(new Set());
@@ -287,9 +290,10 @@ const SpectralLibrary = () => {
         });
     };
 
+    // Also when the page or its size changes, so spectra after the first page can be reviewed.
     useEffect(() => {
         fetchLibrary();
-    }, [filters]);
+    }, [fetchLibrary]);
 
     // Real-time: auto-refresh on SPECTRAL_UPDATE or WORKITEM_CHANGED events
     const { subscribeToEvent } = useNotifications();
@@ -606,6 +610,7 @@ const SpectralLibrary = () => {
                                 className="px-4 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 dark:text-white font-medium shadow-sm"
                             >
                                 <option value="">All Workflow Status</option>
+                                <option value="TO_REVIEW">{t('spectralReview.filterAll')}</option>
                                 <option value="PENDING">Pending QC</option>
                                 <option value="VALIDATED">Awaiting Review</option>
                                 <option value="APPROVED">Approved</option>

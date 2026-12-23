@@ -1367,7 +1367,9 @@
         "draftWithProject": "{project} · Draft",
         "sampleRecorded": "{sampleId} · Recorded",
         "showNotesPanel": "Show side notes panel",
-        "expandFullWidth": "Expand table to full width"
+        "expandFullWidth": "Expand table to full width",
+        "spectraBy": "Uploaded by {uploadedBy}",
+        "projectSpectraBy": "{project} · Uploaded by {uploadedBy}"
       },
       "notes": {
         "unassignedAllocation": "{count, plural, =0 {0 unassigned work items ready for allocation to bench technicians.} one {1 unassigned work item ready for allocation to bench technicians.} other {# unassigned work items ready for allocation to bench technicians.}}",
@@ -1380,7 +1382,8 @@
         "sampleApprovedWithoutMeasurements": "Sample was approved without recorded test measurements.",
         "readyForEntry": "{count, plural, =0 {0 assigned, received and prepared samples ready for entry.} one {1 assigned, received and prepared sample ready for entry.} other {# assigned, received and prepared samples ready for entry.}}",
         "reviewRecordedEvidence": "Review recorded evidence and QC before submitting to manager.",
-        "worksheetLockedPrep": "Worksheet locked until the required prep step is complete."
+        "worksheetLockedPrep": "Worksheet locked until the required prep step is complete.",
+        "reviewSpectra": "Approve or reject the uploaded spectra in the spectral library."
       }
     },
     "metrics": {
@@ -1420,7 +1423,8 @@
       "adminLabs": "Laboratories",
       "adminActivity": "Configuration changes",
       "auditAuditorOk": "Waiting for your OK",
-      "auditReferences": "Reference checks to look at"
+      "auditReferences": "Reference checks to look at",
+      "managerSpectra": "Spectra to review"
     },
     "units": {
       "samples": "{count, plural, =0 {samples} one {sample} other {samples}}",
@@ -1454,7 +1458,8 @@
       "items": "{count, plural, =0 {items} one {item} other {items}}",
       "item": "{count, plural, =0 {items} one {item} other {items}}",
       "analyses": "{count, plural, =0 {analyses} one {analysis} other {analyses}}",
-      "analysis": "{count, plural, =0 {analyses} one {analysis} other {analyses}}"
+      "analysis": "{count, plural, =0 {analyses} one {analysis} other {analyses}}",
+      "spectra": "{count, plural, =0 {spectra} one {spectrum} other {spectra}}"
     },
     "simple": {
       "analyst": {
@@ -7189,5 +7194,11 @@
     "assigned": "{user} assigned you \"{analysis}\" for sample {sample}.",
     "reassignedTitle": "Reassigned: {analysis}",
     "reassigned": "{user} reassigned \"{analysis}\" for sample {sample} to you."
+  },
+  "spectralReview": {
+    "filterAll": "All to review",
+    "title": "{count, plural, one {1 sample has spectra to review} other {# samples have spectra to review}}",
+    "help": "They are approved or rejected in the spectral library.",
+    "openAll": "Review all"
   }
 }

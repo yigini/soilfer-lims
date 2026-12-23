@@ -1367,7 +1367,9 @@
         "draftWithProject": "{project} · Borrador",
         "sampleRecorded": "{sampleId} · Registrado",
         "showNotesPanel": "Mostrar panel de notas",
-        "expandFullWidth": "Expandir tabla al ancho completo"
+        "expandFullWidth": "Expandir tabla al ancho completo",
+        "spectraBy": "Subido por {uploadedBy}",
+        "projectSpectraBy": "{project} · Subido por {uploadedBy}"
       },
       "notes": {
         "unassignedAllocation": "{count, plural, =0 {0 elementos de trabajo sin asignar listos para su distribución a analistas de mesa.} one {1 elemento de trabajo sin asignar listo para su distribución a analistas de mesa.} other {# elementos de trabajo sin asignar listos para su distribución a analistas de mesa.}}",
@@ -1380,7 +1382,8 @@
         "sampleApprovedWithoutMeasurements": "La muestra fue aprobada sin mediciones de ensayo registradas.",
         "readyForEntry": "{count, plural, =0 {0 muestras asignadas, recibidas y preparadas listas para registro.} one {1 muestra asignada, recibida y preparada lista para registro.} other {# muestras asignadas, recibidas y preparadas listas para registro.}}",
         "reviewRecordedEvidence": "Revisar evidencia registrada y control de calidad antes de enviar al jefe de laboratorio.",
-        "worksheetLockedPrep": "Hoja de trabajo bloqueada hasta completar el paso de preparación."
+        "worksheetLockedPrep": "Hoja de trabajo bloqueada hasta completar el paso de preparación.",
+        "reviewSpectra": "Apruebe o rechace los espectros subidos en la biblioteca espectral."
       }
     },
     "metrics": {
@@ -1420,7 +1423,8 @@
       "adminLabs": "Laboratorios",
       "adminActivity": "Cambios de configuración",
       "auditAuditorOk": "Esperando su visto bueno",
-      "auditReferences": "Controles de referencia por revisar"
+      "auditReferences": "Controles de referencia por revisar",
+      "managerSpectra": "Espectros por revisar"
     },
     "units": {
       "samples": "{count, plural, =0 {muestras} one {muestra} other {muestras}}",
@@ -1454,7 +1458,8 @@
       "items": "{count, plural, =0 {elementos} one {elemento} other {elementos}}",
       "item": "{count, plural, =0 {elementos} one {elemento} other {elementos}}",
       "analyses": "{count, plural, =0 {análisis} one {análisis} other {análisis}}",
-      "analysis": "{count, plural, =0 {análisis} one {análisis} other {análisis}}"
+      "analysis": "{count, plural, =0 {análisis} one {análisis} other {análisis}}",
+      "spectra": "{count, plural, =0 {espectros} one {espectro} other {espectros}}"
     },
     "simple": {
       "analyst": {
@@ -7189,5 +7194,11 @@
     "assigned": "{user} le asignó «{analysis}» para la muestra {sample}.",
     "reassignedTitle": "Reasignado: {analysis}",
     "reassigned": "{user} le reasignó «{analysis}» de la muestra {sample}."
+  },
+  "spectralReview": {
+    "filterAll": "Todos los pendientes de revisión",
+    "title": "{count, plural, one {1 muestra tiene espectros por revisar} other {# muestras tienen espectros por revisar}}",
+    "help": "Se aprueban o rechazan en la biblioteca espectral.",
+    "openAll": "Revisar todos"
   }
 }

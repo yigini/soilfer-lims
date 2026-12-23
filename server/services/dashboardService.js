@@ -17,19 +17,20 @@ const {
 } = require('./dashboardScope');
 const { canFinalApprove, GATE_ANALYSES, NON_ANALYTICAL } = require('./workEligibility');
 const { unresolvedQcWhere } = require('./qcRunGateService');
+const { samplesWithSpectraToReview, uploaderNames } = require('./spectralReviewQueueService');
 const { QC_RUN_INCLUDE, batchApiView } = require('./qcRunViewService');
 
 const ALLOWED_ROLE_QUEUES = {
     SAMPLE_RECEPTION: ['reception.attention', 'reception.drafts', 'reception.expected', 'reception.receivedToday'],
     LAB_TECHNICIAN: ['bench.returned', 'bench.continue', 'bench.ready', 'bench.toSubmit', 'bench.waiting', 'bench.submittedToday'],
-    LAB_MANAGER: ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history'],
+    LAB_MANAGER: ['manager.exceptions', 'manager.review', 'manager.spectra', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history'],
     MASTER_USER: ['master.exceptions', 'master.active', 'master.released', 'audit.exceptions', 'audit.qc', 'audit.history'],
     PROJECT_MANAGER: ['project.attention', 'project.active', 'project.expected', 'project.released'],
     AUDIT_USER: ['audit.auditorOk', 'audit.references', 'audit.exceptions', 'audit.qc', 'audit.history'],
     SURVEYOR: ['surveyor.incomplete', 'surveyor.expected', 'surveyor.received'],
     EXTERNAL_VIEWER: ['external.released'],
     VIEWER: ['viewer.active', 'viewer.expected', 'viewer.released'],
-    SUPER_ADMIN: ['admin.configuration', 'admin.labs', 'admin.activity', 'manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history']
+    SUPER_ADMIN: ['admin.configuration', 'admin.labs', 'admin.activity', 'manager.exceptions', 'manager.review', 'manager.spectra', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake', 'audit.exceptions', 'audit.qc', 'audit.history']
 };
 
 /**
@@ -280,7 +281,7 @@ async function getDashboardHome(user, options = {}) {
 
     // ── 3. LAB_MANAGER / SUPER_ADMIN ──
     else if (role === 'LAB_MANAGER' || (role === 'SUPER_ADMIN' && actorScope.activeLabId)) {
-        priorityQueues = ['manager.exceptions', 'manager.review', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake'];
+        priorityQueues = ['manager.exceptions', 'manager.review', 'manager.spectra', 'manager.finalApproval', 'manager.amendments', 'manager.assign', 'manager.intake'];
         capabilities = { openManagerQueue: true, approveResults: true, assignWork: true, manageAnalyses: true };
 
         // 1. Exceptions (QC batches failed/pending in lab without disposition)
@@ -313,6 +314,10 @@ async function getDashboardHome(user, options = {}) {
         const reviewSampleIds = new Set(reviewSamples.map(r => r.sampleId));
         const reviewCount = reviewSampleIds.size;
 
+        // Spectra are reviewed in the spectral library and never become a submission
+        const spectraToReview = await samplesWithSpectraToReview(sampleWhere, actorScope.activeLabId);
+        const spectraSampleIds = new Set(spectraToReview.map(group => group.sample.id));
+
         // 3. Final approval eligible samples and stage partition
         // Strictly evaluates: physically received, accepted/processing, non-zero analytical items, all accepted
         const candidates = await prisma.sample.findMany({
@@ -332,7 +337,7 @@ async function getDashboardHome(user, options = {}) {
 
         // Stage partition with strict lifecycle precedence (Refs #120 / Point 3):
         // 1. FINAL_APPROVAL: eligible for final approval (all ordered analytical work accepted, gates completed)
-        // 2. AWAITING_REVIEW: has work submitted awaiting manager review
+        // 2. AWAITING_REVIEW: has submitted work or spectra awaiting manager review
         // 3. IN_PROGRESS: active specimens undergoing bench determinations
         let approvalEligibleCount = 0;
         let stageAwaitingReviewCount = 0;
@@ -344,7 +349,7 @@ async function getDashboardHome(user, options = {}) {
             const evalResult = canFinalApprove(s, s.workItems, orderLines, user);
             candidateEvals.set(s.id, evalResult);
             const isApprovalEligible = evalResult.allowed;
-            const hasSubmittedWork = reviewSampleIds.has(s.id) || (s.workItems || []).some(w => w.status === 'SUBMITTED');
+            const hasSubmittedWork = reviewSampleIds.has(s.id) || spectraSampleIds.has(s.id) || (s.workItems || []).some(w => w.status === 'SUBMITTED');
 
             if (isApprovalEligible) {
                 approvalEligibleCount++;
@@ -375,6 +380,7 @@ async function getDashboardHome(user, options = {}) {
         metrics = [
             { key: 'manager.exceptions', label: 'Needs a decision', labelKey: 'dashboard.metrics.managerExceptions', value: exceptionBatchCount, unit: 'exceptions', unitKey: 'dashboard.units.exceptions', availability: 'available', queueKey: 'manager.exceptions', tone: exceptionBatchCount > 0 ? 'problem' : '' },
             { key: 'manager.review', label: 'Submitted work', labelKey: 'dashboard.metrics.managerReview', value: reviewCount, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'manager.review' },
+            { key: 'manager.spectra', label: 'Spectra to review', labelKey: 'dashboard.metrics.managerSpectra', value: spectraToReview.length, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'manager.spectra' },
             { key: 'manager.finalApproval', label: 'Final approval', labelKey: 'dashboard.metrics.managerFinalApproval', value: approvalEligibleCount, unit: 'samples', unitKey: 'dashboard.units.samples', availability: 'available', queueKey: 'manager.finalApproval' },
             { key: 'manager.amendments', label: 'Amendments to authorise', labelKey: 'dashboard.metrics.managerAmendments', value: pendingAmendmentCount, unit: 'amendments', unitKey: 'dashboard.units.amendments', availability: 'available', queueKey: 'manager.amendments', tone: pendingAmendmentCount > 0 ? 'problem' : '' },
             { key: 'manager.assign', label: 'Assign work', labelKey: 'dashboard.metrics.managerAssign', value: unassignedTasksCount, unit: 'tasks', unitKey: 'dashboard.units.tasks', availability: 'available', queueKey: 'manager.assign' },
@@ -1345,6 +1351,49 @@ async function getQueueRowsInternal(actorScope, queueKey, options = {}) {
             page,
             pageSize,
             hasMore: skip + groups.size < total
+        };
+    }
+
+    if (queueKey === 'manager.spectra') {
+        const groups = await samplesWithSpectraToReview(sampleWhere, actorScope.activeLabId);
+        const shown = groups.slice(skip, skip + pageSize);
+        const names = await uploaderNames(shown);
+        return {
+            queueKey,
+            unit: 'samples',
+            unitKey: 'dashboard.units.samples',
+            rows: shown.map(({ sample, count, uploadedBy, uploadedAt }) => {
+                const title = sample.labId || sample.originalId || sample.id;
+                const uploader = names.get(uploadedBy) || uploadedBy || '—';
+                return {
+                    key: sample.id,
+                    sampleId: sample.id,
+                    labId: sample.labId,
+                    originalId: sample.originalId,
+                    projectCode: sample.projectCode,
+                    title,
+                    uploadedBy: uploader,
+                    createdAt: uploadedAt,
+                    context: `${sample.projectCode ? sample.projectCode + ' · ' : ''}Uploaded by ${uploader}`,
+                    contextKey: sample.projectCode ? 'dashboard.workQueue.context.projectSpectraBy' : 'dashboard.workQueue.context.spectraBy',
+                    contextParams: { project: sample.projectCode, uploadedBy: uploader },
+                    status: 'Ready for review',
+                    statusKey: 'dashboard.workQueue.status.readyForReview',
+                    count,
+                    unit: 'spectra',
+                    unitKey: 'dashboard.units.spectra',
+                    action: 'Review',
+                    actionKey: 'dashboard.workQueue.action.review',
+                    route: `/spectral-library?status=TO_REVIEW&search=${encodeURIComponent(title)}`,
+                    note: 'Approve or reject the uploaded spectra in the spectral library.',
+                    noteKey: 'dashboard.workQueue.notes.reviewSpectra',
+                    tone: ''
+                };
+            }),
+            total: groups.length,
+            page,
+            pageSize,
+            hasMore: skip + shown.length < groups.length
         };
     }
 

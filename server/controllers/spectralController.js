@@ -9,6 +9,7 @@ const { broadcastToLab } = require('../wsServer');
 const scopeGuard = require('../utils/scopeGuard');
 const spectralState = require('../services/spectralWorkItemStateService');
 const spectralRequest = require('../services/spectralRequestService');
+const { REVIEWABLE_SCAN_STATES } = require('../services/spectralReviewQueueService');
 const stateRules = require('../services/workflowStateRules');
 
 const UPLOADS_SPECTRA_DIR = path.join(require('../utils/uploadFiles').uploadsRoot(), 'spectra');
@@ -105,7 +106,9 @@ exports.getLibrary = async (req, res) => {
         let andConditions = [];
 
         // Status filter: exclude DELETED by default, include when explicitly requested
-        if (status) {
+        if (status === 'TO_REVIEW') {
+            andConditions.push({ status: { in: REVIEWABLE_SCAN_STATES } });
+        } else if (status) {
             andConditions.push({ status: status });
         } else {
             andConditions.push({ status: { not: 'DELETED' } });

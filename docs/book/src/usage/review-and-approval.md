@@ -30,6 +30,7 @@ Use **Manager Task List** and the sample **Review** tab to assign pending tests 
 2. If any batches appear under **QC Exceptions**, resolve those first so their samples are not blocked during review (see [What to Do When a QC Run Fails](../qc/handle-failed-qc-batch.md)).
 3. Click **Assign Work** to assign pending tests to your bench staff (see [Assign Pending Tests to Technicians](../review/assign-work-to-technicians.md)).
 4. Click **Review Submissions** and click **Review** on a sample card to open that sample on its **Review** tab.
+   *Uploaded spectra that wait for your decision are listed at the top of this tab. Click a sample, or **Review all**, to approve or reject them in **Spectral Library**.*
 5. Check the **Cross-parameter plausibility** panel and any pending **Unusual-value requests** from the technician.
 6. Under **Final report value** for each submitted test, compare the recorded tries, select **Use this try on report**, **Report mean**, or **Not reportable**, and click **Save final report value**.
 7. If a batch had a quality control warning, enter your explanation in **QC acknowledgement reason (required)**, then click **Accept Item** (or **Accept** for all submitted results).

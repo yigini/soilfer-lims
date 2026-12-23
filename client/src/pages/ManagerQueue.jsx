@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import BatchInspectionModal from '../components/qc/BatchInspectionModal';
 import BulkAssignmentDialog from '../components/sample/BulkAssignmentDialog';
+import SpectraToReview from '../components/dashboard/SpectraToReview';
 
 const QUEUE_Tabs = {
     EXCEPTIONS: 'exceptions',
@@ -103,7 +104,7 @@ const ManagerQueue = () => {
 
     const { data: liveData, isLive, isStale, lastUpdated, refresh: refreshLive } = useRealtimeData(liveEndpoint, {
         interval: 15000,
-        wsEvents: ['WORKITEM_CHANGED', 'WORKITEM_UPDATE'],
+        wsEvents: ['WORKITEM_CHANGED', 'WORKITEM_UPDATE', 'SPECTRAL_UPDATE'],
     });
 
     const handleTabChange = (newTab) => {
@@ -136,7 +137,7 @@ const ManagerQueue = () => {
             } else if (pendingApproval > 0) {
                 setActiveTab(QUEUE_Tabs.APPROVE);
                 setUserSelected(true);
-            } else if (awaitingReview > 0) {
+            } else if (awaitingReview > 0 || liveData.kpis.spectraToReview > 0) {
                 setActiveTab(QUEUE_Tabs.REVIEW);
                 setUserSelected(true);
             } else if (unassignedTasks > 0) {
@@ -371,12 +372,13 @@ const ManagerQueue = () => {
         }
     };
 
+    const spectraToReview = liveData?.kpis?.spectraToReview || 0;
     // Tab badge counts from live data
     const tabCounts = {
         exceptions: liveData?.kpis?.exceptionsCount || liveData?.kpis?.exceptionBatchCount || liveData?.metrics?.find(m => m.key === 'manager.exceptions')?.value || 0,
         intake: liveData?.kpis?.pendingIntakes || 0,
         assign: liveData?.kpis?.unassignedTasks || 0,
-        review: liveData?.kpis?.awaitingReview || 0,
+        review: (liveData?.kpis?.awaitingReview || 0) + spectraToReview,
         approve: liveData?.kpis?.pendingApproval || 0,
     };
 
@@ -458,7 +460,11 @@ const ManagerQueue = () => {
                         </div>
                     )}
 
-                    {!loading && data.length === 0 && (
+                    {activeTab === QUEUE_Tabs.REVIEW && spectraToReview > 0 && (
+                        <SpectraToReview labId={selectedLabId} total={spectraToReview} refreshKey={lastUpdated} t={t} />
+                    )}
+
+                    {!loading && data.length === 0 && !(activeTab === QUEUE_Tabs.REVIEW && spectraToReview > 0) && (
                         <div className="h-64 flex flex-col items-center justify-center text-sf-muted italic">
                             <CheckCircle size={48} className="mb-4 text-sf-muted/40" />
                             <p>{t('queue.empty', 'Queue is empty. Good job!')}</p>

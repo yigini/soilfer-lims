@@ -399,6 +399,10 @@ app.get('/api/dashboard/live', verifyToken, async (req, res) => {
                 prisma.workItem.findMany({ where: workWhere, orderBy: { createdAt: 'desc' }, take: 500 }),
             ]);
 
+            // Spectra wait in the spectral library, outside any submission
+            const spectraToReview = (await require('./services/spectralReviewQueueService')
+                .samplesWithSpectraToReview(sampleWhere, effectiveLabId)).length;
+
             // Submissions pending review
             let awaitingReview = 0;
             let reviewQueue = [];
@@ -526,7 +530,7 @@ app.get('/api/dashboard/live', verifyToken, async (req, res) => {
 
             return res.json({
                 role: user.role,
-                kpis: { pendingIntakes, unassignedTasks, inProgress, awaitingReview, completedToday, totalSamples },
+                kpis: { pendingIntakes, unassignedTasks, inProgress, awaitingReview, spectraToReview, completedToday, totalSamples },
                 intakeQueue,
                 reviewQueue,
                 oversight,
