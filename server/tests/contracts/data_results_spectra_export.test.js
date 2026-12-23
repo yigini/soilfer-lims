@@ -8,7 +8,7 @@ const { usersDb } = require('../../db');
 const { ensureTestLab, generateToken } = require('../setup');
 const { gateRecords } = require('../helpers/preparationRecords');
 const { setFixtureQcRequirement } = require('../helpers/qcPolicyFixture');
-const { createSampleFixture, createWorkItemFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, createSamplesFixture, createWorkItemFixture, cleanupWorkflowFixtures } = require('../helpers/workflowFixtures');
 const { mountUi } = require('../helpers/qcWorksheetUi');
 const { localeTranslator } = require('../helpers/clientTranslation');
 const esbuild = require('../../../client/node_modules/esbuild');
@@ -177,15 +177,18 @@ describe('spectra with chemistry in Data Results', () => {
         await prisma.spectralData.deleteMany({ where: { id: { in: extra.map(row => row.id) } } });
     });
 
-    test('more samples with spectra than the database accepts in one list', async () => {
-        const lab = `${labId}-MANY`, total = 17000, name = `many-spec-${suffix}`;
+    test('more samples with spectra than one list may hold: every query stays within the limit', async () => {
+        const lab = `${labId}-MANY`, total = 2100, name = `many-spec-${suffix}`;
         await ensureTestLab(lab, 'GTM');
         const many = generateToken(usersDb.create({ username: name, role: 'LAB_MANAGER', labId: lab, countries: ['GTM'] }));
-        const now = Date.now(), numbers = `WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < ${total - 1})`;
-        await prisma.$executeRawUnsafe(`${numbers} INSERT INTO "Sample" ("id", "originalId", "labId", "assignedLab", "status", "receptionDate", "createdAt", "updatedAt")
-            SELECT '${lab}-' || i, '${lab}-' || i, '${lab}-' || i, '${lab}', 'PROCESSING', ${now} + i, ${now}, ${now} FROM n`);
-        await prisma.$executeRawUnsafe(`${numbers} INSERT INTO "SpectralData" ("id", "sampleId", "labId", "modality", "filename", "timestamp", "status")
-            SELECT 'P-${lab}-' || i, '${lab}-' || i, '${lab}', 'NIR', 'x.csv', ${now}, 'APPROVED' FROM n`);
+        const now = Date.now(), ids = Array.from({ length: total }, (_, i) => `${lab}-${i}`);
+        const pieces = Array.from({ length: Math.ceil(total / 300) }, (_, i) => ids.slice(i * 300, (i + 1) * 300));
+        for (const piece of pieces) {
+            await createSamplesFixture(prisma, { data: piece.map(id => ({ id, originalId: id, labId: id, assignedLab: lab, status: 'PROCESSING',
+                receptionDate: new Date(now + Number(id.slice(lab.length + 1))) })) });
+        }
+        await prisma.spectralData.createMany({ data: ids.map(id => ({ id: `P-${id}`, sampleId: id, labId: lab, modality: 'NIR', filename: 'x.csv',
+            timestamp: new Date(now), status: 'APPROVED' })) });
         const lists = [], longest = value => (Array.isArray(value) ? Math.max(value.length, ...value.map(longest), 0)
             : value && typeof value === 'object' && !(value instanceof Date) ? Math.max(0, ...Object.values(value).map(longest)) : 0);
         const spies = [['sample', 'findMany'], ['sample', 'count'], ['sample', 'groupBy'], ['spectralData', 'findMany']].map(([model, method]) => {
@@ -201,8 +204,8 @@ describe('spectra with chemistry in Data Results', () => {
             expect(Math.max(...lists)).toBeLessThanOrEqual(2000);
         } finally {
             spies.forEach(spy => spy.mockRestore());
-            await prisma.$executeRawUnsafe(`DELETE FROM "SpectralData" WHERE "labId" = '${lab}'`);
-            await prisma.$executeRawUnsafe(`DELETE FROM "Sample" WHERE "assignedLab" = '${lab}'`);
+            await prisma.spectralData.deleteMany({ where: { labId: lab } });
+            for (const piece of pieces) await cleanupWorkflowFixtures(prisma, 'sample', piece);
         }
     }, 60000);
 });
