@@ -4,14 +4,41 @@ const { hasPermission } = require('../config/roles');
 const { measuredValue } = require('../services/reportedValueService');
 const { readSampleReportedValues, reportedValueText } = require('../services/reportedValueReadService');
 const resultProfiles = require('../services/resultProfileExport');
+const spectralExport = require('../services/spectralResultExport');
 
 const EXCLUDED_ANALYSES = new Set(['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING']);
 const SPECTRAL_ANALYSES = new Set(['SPEC_VIS_NIR', 'SPEC_MIR', 'Vis-NIR Soil Spectra', 'MIR Soil Spectra']);
 const parseJson = value => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return null; } };
 
-exports.getAnalyticalResults = async (req, res) => {
+// One spectra download at a time: each may use a large part of the memory of the server.
+let spectraQueue = Promise.resolve();
+exports.getAnalyticalResults = (req, res) => {
+    if (req.query.format !== 'spectra') return getResults(req, res);
+    return spectraQueue = spectraQueue.then(() => (res.destroyed ? null : getResults(req, res)));
+};
+
+/** How many samples are in each result status, for the status dropdown; added to `counts`. */
+async function addStageCounts(counts, where) {
+    const lifecycleStage = require('../services/sampleLifecycleStage');
+    const [statusGroups, startedAccepted, partlyAccepted] = await Promise.all([
+        prisma.sample.groupBy({ by: ['status'], where, _count: true }),
+        prisma.sample.count({ where: { AND: [where, lifecycleStage.startedAcceptedWhere()] } }),
+        prisma.sample.count({ where: { AND: [where, lifecycleStage.partlyAcceptedWhere()] } })
+    ]);
+    const found = status => statusGroups.find(group => group.status === status)?._count || 0;
+    for (const stage of lifecycleStage.RESULT_STAGES) {
+        counts[stage] = (counts[stage] || 0) + (stage === 'PARTLY_ACCEPTED' ? partlyAccepted : stage === 'IN_PREPARATION' ? startedAccepted
+            : stage === 'PROCESSING' ? Math.max(found('PROCESSING') - partlyAccepted, 0)
+            : stage === 'WAITING_TO_START' ? Math.max(found('ACCEPTED') - startedAccepted, 0) : found(stage));
+    }
+}
+
+async function getResults(req, res) {
     try {
-        const { project, country, startDate, endDate, analysisType, status } = req.query;
+        const { project, country, startDate, endDate, status } = req.query;
+        // The spectra download holds the approved spectra with all the chemistry of their samples.
+        const spectraDownload = req.query.format === 'spectra';
+        const analysisType = spectraDownload ? 'ALL' : req.query.analysisType;
         if (!hasPermission(req.user, 'VIEW_ANALYTICAL_RESULTS')) {
             return res.status(403).json({ error: 'Access denied: Analytical results are outside your permissions.', code: 'PERMISSION_DENIED', data: [], columns: [] });
         }
@@ -32,25 +59,6 @@ exports.getAnalyticalResults = async (req, res) => {
             }
         }
         const scopedWhere = scopeGuard.buildScopedWhere(req.user, filters, { labField: 'labId', altLabField: 'assignedLab' });
-        // How many samples are in each result status with the other filters, for the status dropdown.
-        const [statusGroups, startedAccepted] = await Promise.all([
-            prisma.sample.groupBy({ by: ['status'], where: scopedWhere, _count: true }),
-            prisma.sample.count({ where: { AND: [scopedWhere, lifecycleStage.startedAcceptedWhere()] } })
-        ]);
-        const stageCounts = Object.fromEntries(lifecycleStage.RESULT_STAGES.map(stage => [stage, 0]));
-        for (const group of statusGroups) if (group.status in stageCounts) stageCounts[group.status] = group._count;
-        const acceptedCount = statusGroups.find(group => group.status === 'ACCEPTED')?._count || 0;
-        stageCounts.IN_PREPARATION = startedAccepted;
-        stageCounts.WAITING_TO_START = Math.max(acceptedCount - startedAccepted, 0);
-        const samples = await prisma.sample.findMany({
-            where: stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere,
-            include: { workItems: true },
-            orderBy: { receptionDate: 'desc' }, take: 500
-        });
-        const spectralIndex = await prisma.spectralData.findMany({
-            where: { sampleId: { in: samples.map(sample => sample.id) }, isCurrent: true },
-            select: { sampleId: true, modality: true }
-        });
         const definitions = await prisma.analysis.findMany({ select: { code: true, name: true, units: true, unitCode: true } });
         const defMap = Object.fromEntries(definitions.map(definition => [definition.code, definition]));
         const included = code => {
@@ -61,9 +69,45 @@ exports.getAnalyticalResults = async (req, res) => {
             if (analysisType === 'TEXTURE') return ['SAND', 'SILT', 'CLAY', 'TEXTURE'].includes(code);
             return code === analysisType;
         };
+        const definitionMap = new Map(definitions.map(definition => [definition.code, definition]));
+        const inProfiles = code => included(code) && !SPECTRAL_ANALYSES.has(code);
+        const term = String(req.query.search || '').trim().toLowerCase();
+        const where = stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere;
+        const newest = { orderBy: { receptionDate: 'desc' }, take: 500 };
+        const stageCounts = {};
+        let samples, chosenSpectra = null;
+        if (spectraDownload) {
+            // The number of spectra is checked first, with ids only. What is loaded afterwards is limited by it.
+            const inProfile = async ids => {
+                const matching = [];
+                for (const sample of await prisma.sample.findMany({ where: { id: { in: ids } }, include: { workItems: true } })) {
+                    const { values } = await readSampleReportedValues(prisma, sample, { partial: true });
+                    if (resultProfiles.profileEntries(sample, values, definitionMap, inProfiles).key === req.query.profile) matching.push(sample.id);
+                }
+                return matching;
+            };
+            chosenSpectra = await spectralExport.chooseSpectra({ user: req.user, limit: req.query.limit, inProfile: req.query.profile ? inProfile : null,
+                where: term ? { AND: [where, { OR: [{ labId: { contains: term } }, { originalId: { contains: term } }] }] } : where });
+            samples = await prisma.sample.findMany({ where: { id: { in: [...chosenSpectra.keys()] } }, include: { workItems: true }, orderBy: newest.orderBy });
+        } else if (analysisType === 'SPECTRAL') {
+            // "Spectral only": only samples that have a spectrum.
+            const ids = await spectralExport.newestSamplesWithSpectra({ where, take: newest.take, eachPiece: piece => addStageCounts(stageCounts, { AND: [scopedWhere, piece] }) });
+            if (!Object.keys(stageCounts).length) for (const stage of lifecycleStage.RESULT_STAGES) stageCounts[stage] = 0;
+            samples = await prisma.sample.findMany({ where: { id: { in: ids } }, include: { workItems: true }, orderBy: newest.orderBy });
+        } else {
+            await addStageCounts(stageCounts, scopedWhere);
+            samples = await prisma.sample.findMany({ where, include: { workItems: true }, ...newest });
+        }
+        const spectralIndex = await prisma.spectralData.findMany({
+            where: { sampleId: { in: samples.map(sample => sample.id) }, isCurrent: true },
+            select: { sampleId: true, modality: true }
+        });
         const analysisKeys = new Set();
         const reportedBySample = new Map();
-        for(const sample of samples) reportedBySample.set(sample.id,await readSampleReportedValues(prisma,sample,{partial:true}));
+        for (const [index, sample] of samples.entries()) {
+            if (index % 50 === 0) await spectralExport.letOthersIn();
+            reportedBySample.set(sample.id, await readSampleReportedValues(prisma, sample, { partial: true }));
+        }
         const data = samples.flatMap(sample => {
             const reported = reportedBySample.get(sample.id).values;
             const codes = [...new Set([...(parseJson(sample.requiredAnalyses) || []),
@@ -117,12 +161,13 @@ exports.getAnalyticalResults = async (req, res) => {
             prisma.analysisGroup.findMany(),
             prisma.lab.findMany({ select: { id: true, name: true } })
         ]);
+        const labNames = new Map(labs.map(lab => [lab.id, lab.name]));
         const profiles = resultProfiles.buildProfiles({
             samples, reported: reportedBySample, groups,
-            analyses: new Map(definitions.map(definition => [definition.code, definition])),
+            analyses: definitionMap,
             methods: new Map(methodRows.map(method => [method.id, method])),
-            labNames: new Map(labs.map(lab => [lab.id, lab.name])),
-            included: code => included(code) && !SPECTRAL_ANALYSES.has(code),
+            labNames,
+            included: inProfiles,
             valueOf: result => {
                 if (result.mode === 'NOT_REPORTABLE') return reportedValueText(result, req.user.language);
                 return measuredValue(result, '').value;
@@ -130,8 +175,14 @@ exports.getAnalyticalResults = async (req, res) => {
         });
         const profileOfSample = new Map(profiles.flatMap(profile => profile.rows.map(row => [row.sampleId, profile.id])));
         for (const row of data) row.profileId = profileOfSample.get(row.sampleId) || null;
+        if (spectraDownload) {
+            const chosen = samples.filter(sample => (!req.query.profile || profileOfSample.get(sample.id) === req.query.profile) &&
+                (!term || String(sample.labId || '').toLowerCase().includes(term) || String(sample.originalId || '').toLowerCase().includes(term)));
+            const spectra = await spectralExport.buildSpectra({ samples: chosen, profiles, chosen: chosenSpectra,
+                sampleValues: sample => resultProfiles.sampleValues(sample, labNames) });
+            return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS.filter(column => column !== 'Results accepted'), ...spectra });
+        }
         if (req.query.format === 'profiles') {
-            const term = String(req.query.search || '').trim().toLowerCase();
             const chosen = profiles.filter(profile => !req.query.profile || profile.id === req.query.profile).map(profile => ({
                 ...profile,
                 rows: term ? profile.rows.filter(row => row.labId.toLowerCase().includes(term) || row.originalId.toLowerCase().includes(term)) : profile.rows
@@ -153,7 +204,7 @@ exports.getAnalyticalResults = async (req, res) => {
             ...resultColumns
         ] });
     } catch (error) {
-        if(error.statusCode) return res.status(error.statusCode).json({error:error.message,code:error.code});
+        if(error.statusCode) return res.status(error.statusCode).json({error:error.message,code:error.code,...(error.count&&{count:error.count,limit:error.limit})});
         console.error('Data Results Error:', error);
         res.status(500).json({ error: 'Failed to load analytical results.' });
     }

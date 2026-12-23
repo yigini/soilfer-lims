@@ -48,6 +48,35 @@ function sheetSafe(name) {
     return text(name).replace(/[[\]:*?/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31).trim() || 'Profile';
 }
 
+/** The columns that describe the sample, the same in every download. */
+function sampleValues(sample, labNames = new Map()) {
+    return {
+        'Project': text(sample.projectCode), 'Origin': originOf(sample), 'Lab': labNames.get(sample.assignedLab) || text(sample.assignedLab),
+        'Field sample ID': text(sample.originalId), 'Lab ID': text(sample.labId),
+        ...Object.fromEntries(Object.entries(fieldLocation(sample)).map(([key, value]) => [{
+            latitude: 'Latitude', longitude: 'Longitude', depth: 'Depth', depthCm: 'Depth (cm)', collectionDate: 'Sampling date'
+        }[key], value])),
+        'Received': sample.receptionDate ? new Date(sample.receptionDate).toISOString().slice(0, 10) : '',
+        'Status': text(sample.status),
+        // Plain-language status; the page writes it in the user's language in the download.
+        'Status description': require('./sampleLifecycleStage').resultStage(sample) || ''
+    };
+}
+
+/** The analyses of a sample with their method, unit and reported value. Samples with the same key share a profile. */
+function profileEntries(sample, values, analyses, included) {
+    const codes = [...new Set([...(parseJson(sample.requiredAnalyses) || []),
+        ...sample.workItems.map(item => item.analysis), ...values.map(result => result.param)])].filter(included).sort();
+    const entries = codes.map(code => {
+        const result = values.find(row => row.param === code);
+        const item = sample.workItems.find(row => row.analysis === code && !row.duplicateOf && row.status !== 'CANCELLED')
+            || sample.workItems.find(row => row.analysis === code);
+        const methodId = result?.methodologyId || item?.methodologyId || '';
+        return { code, methodId, unit: reportingUnit(code, analyses.get(code), result), result };
+    });
+    return { entries, key: entries.map(entry => `${entry.code}|${entry.methodId}|${entry.unit}`).join('~') };
+}
+
 /**
  * @param samples   samples with workItems
  * @param reported  Map sampleId -> { values } from readSampleReportedValues
@@ -62,18 +91,8 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
     const groupList = groups.map(group => ({ ...group, codes: [...new Set(parseJson(group.analyses) || [])].sort() }));
     const byKey = new Map();
     for (const sample of samples) {
-        const values = reported.get(sample.id)?.values || [];
-        const codes = [...new Set([...(parseJson(sample.requiredAnalyses) || []),
-            ...sample.workItems.map(item => item.analysis), ...values.map(result => result.param)])].filter(included).sort();
-        if (!codes.length) continue;
-        const entries = codes.map(code => {
-            const result = values.find(row => row.param === code);
-            const item = sample.workItems.find(row => row.analysis === code && !row.duplicateOf && row.status !== 'CANCELLED')
-                || sample.workItems.find(row => row.analysis === code);
-            const methodId = result?.methodologyId || item?.methodologyId || '';
-            return { code, methodId, unit: reportingUnit(code, analyses.get(code), result), result };
-        });
-        const key = entries.map(entry => `${entry.code}|${entry.methodId}|${entry.unit}`).join('~');
+        const { entries, key } = profileEntries(sample, reported.get(sample.id)?.values || [], analyses, included);
+        if (!entries.length) continue;
         if (!byKey.has(key)) byKey.set(key, { key, entries: entries.map(({ result, ...entry }) => entry), samples: [], groupIds: new Set() });
         const profile = byKey.get(key);
         profile.samples.push({ sample, entries });
@@ -106,15 +125,7 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
         const rows = profile.samples.map(({ sample, entries }) => {
             const accepted = entries.filter(entry => entry.result).length;
             const row = {
-                'Project': text(sample.projectCode), 'Origin': originOf(sample), 'Lab': labNames.get(sample.assignedLab) || text(sample.assignedLab),
-                'Field sample ID': text(sample.originalId), 'Lab ID': text(sample.labId),
-                ...Object.fromEntries(Object.entries(fieldLocation(sample)).map(([key, value]) => [{
-                    latitude: 'Latitude', longitude: 'Longitude', depth: 'Depth', depthCm: 'Depth (cm)', collectionDate: 'Sampling date'
-                }[key], value])),
-                'Received': sample.receptionDate ? new Date(sample.receptionDate).toISOString().slice(0, 10) : '',
-                'Status': text(sample.status),
-                // Plain-language status; the page writes it in the user's language in the download.
-                'Status description': require('./sampleLifecycleStage').resultStage(sample) || '',
+                ...sampleValues(sample, labNames),
                 'Results accepted': `${accepted}/${entries.length}`
             };
             for (const entry of entries) row[entry.code] = entry.result ? valueOf(entry.result) : '';
@@ -127,4 +138,4 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
 const SAMPLE_COLUMNS = ['Project', 'Origin', 'Lab', 'Field sample ID', 'Lab ID', 'Latitude', 'Longitude', 'Depth', 'Depth (cm)',
     'Sampling date', 'Received', 'Status', 'Status description', 'Results accepted'];
 
-module.exports = { buildProfiles, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };
+module.exports = { buildProfiles, profileEntries, sampleValues, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };

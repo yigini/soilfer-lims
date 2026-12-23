@@ -10,7 +10,7 @@ const translate = (key, ...args) => key.startsWith('workbenchUi.') ? english(key
 
 // Execute real JSX callbacks and effect cleanup. Child Result editors remain
 // boundaries so the tests can inspect and exercise their existing draft props.
-function mountUi(filename, props = {}, { canEdit = true, user = null, responses = {}, axios: suppliedAxios, routeParams = {}, translate: translateOverride = translate, runEffects = true } = {}) {
+function mountUi(filename, props = {}, { canEdit = true, user = null, responses = {}, axios: suppliedAxios, routeParams = {}, translate: translateOverride = translate, runEffects = true, modules = {} } = {}) {
     const hooks = [], effects = [], children = {}, cache = {}; let cursor = 0, tree;
     const navigate = jest.fn();
     const equal = (a, b) => a && b && a.length === b.length && a.every((value, index) => value === b[index]);
@@ -33,6 +33,7 @@ function mountUi(filename, props = {}, { canEdit = true, user = null, responses 
         vm.runInNewContext(esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: file.endsWith('.jsx') ? 'jsx' : 'js', format: 'cjs' }).code,
             { module, exports: module.exports, console, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, Date, crypto: require('node:crypto').webcrypto, AbortController, FormData, window: browserWindow, require(name) {
                 if (name === 'react') return react;
+                if (name in modules) return modules[name];
                 if (name.endsWith('useLabNames')) return { __esModule: true, default: () => id => id };
                 if (name === 'axios') return axios;
                 if (name === 'react-router-dom') return { useParams: () => routeParams, useNavigate: () => navigate, useSearchParams: () => [new URLSearchParams(), jest.fn()] };
