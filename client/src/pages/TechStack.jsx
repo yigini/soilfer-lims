@@ -83,6 +83,27 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.27.1',
+        date: 'December 22, 2026',
+        tag: 'Kobo sync memory fix',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'The scheduled Kobo sync no longer loads the full metadata of every sample in the project, which made the server run out of memory and restart in 1.27.0.'
+        ]
+    },
+    {
+        version: 'v1.27.0',
+        date: 'December 22, 2026',
+        tag: 'Order amendments adding analyses, Kobo validation sync, Data Results & spectral upload fixes',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Order amendments can now add analyses to an approved sample (reopening only for the new work while keeping accepted results and the issued report intact), with manager notifications and a home-page "Amendments to authorise" queue.',
+            'Kobo import now follows the Validation column and "sampling succeeded", hides withheld Expected samples until re-approved, and applies or flags post-import Kobo edits.',
+            'Data Results now shows one row per sample with a status filter; Spectral upload reports refused, skipped and QC-failed files truthfully instead of false "Success"; Samples CSV export matches the current list view and filters.',
+            'Updated server runtime dependencies (papaparse and mysql2) to resolve high-severity advisories.'
+        ]
+    },
+    {
         version: 'v1.26.1',
         date: 'December 18, 2026',
         tag: 'Auto-close Not in Kobo on regular Kobo sync and faster box checks',

@@ -83,6 +83,50 @@ async function writeLog(prisma, config, id, action, details, actor) {
     } });
 }
 
+const scalar = value => (typeof value === 'bigint' ? Number(value) : value);
+// json_extract gives objects back as JSON text.
+const jsonValue = value => { if (typeof value !== 'string') return scalar(value); try { return JSON.parse(value); } catch { return value; } };
+const textOf = value => (value == null ? null : String(scalar(value)));
+
+/**
+ * Map(kobo submission id -> [{ id, originalId, status, meta }]) for this connection's project (or lab),
+ * where `meta` holds only kobo_id, sourceFormId, kobo_uuid, depth, koboWithheld and koboEdited.uuid.
+ * SQLite reads those keys itself, so the full metadata of the project never enters the Node heap.
+ */
+async function koboIdIndex(prisma, config) {
+    // koboEditSync uses kobo_uuid, depth and koboEdited.uuid; the withheld step uses koboWithheld.
+    // Scalars come back as text so every row has the same type (ids are only used as text, as before).
+    const [column, value] = config.projectCode ? ['"projectCode"', config.projectCode] : ['"assignedLab"', config.labId];
+    const rows = await prisma.$queryRawUnsafe(`
+    SELECT "id", "originalId", "status",
+           CAST(json_extract("metadata", '$.kobo_id') AS TEXT) AS "koboId",
+           CAST(json_extract("metadata", '$.sourceFormId') AS TEXT) AS "sourceFormId",
+           CAST(json_extract("metadata", '$.kobo_uuid') AS TEXT) AS "koboUuid",
+           CAST(json_extract("metadata", '$.depth') AS TEXT) AS "depth",
+           json_extract("metadata", '$.${WITHHELD_KEY}') AS "withheld",
+           CAST(json_extract("metadata", '$.koboEdited.uuid') AS TEXT) AS "editedUuid"
+      FROM "Sample"
+     WHERE ${column} = ?
+       AND json_valid("metadata")
+       AND json_type("metadata") = 'object'
+       AND json_extract("metadata", '$.kobo_id') IS NOT NULL`, value);
+    const byKoboId = new Map();
+    for (const row of rows) {
+        const sourceFormId = textOf(row.sourceFormId);
+        if (sourceFormId && sourceFormId !== config.formId) continue;
+        const meta = { kobo_id: textOf(row.koboId) };
+        if (sourceFormId) meta.sourceFormId = sourceFormId;
+        if (row.koboUuid != null) meta.kobo_uuid = textOf(row.koboUuid);
+        if (row.depth != null) meta.depth = textOf(row.depth);
+        if (row.withheld != null) meta[WITHHELD_KEY] = jsonValue(row.withheld);
+        if (row.editedUuid != null) meta.koboEdited = { uuid: textOf(row.editedUuid) };
+        const key = String(meta.kobo_id);
+        if (!byKoboId.has(key)) byKoboId.set(key, []);
+        byKoboId.get(key).push({ id: row.id, originalId: row.originalId, status: row.status, meta });
+    }
+    return byKoboId;
+}
+
 /**
  * Run before importing a batch. Returns the submissions to import (recovered ones first, then
  * the importable ones of the batch) and a summary for the sync result.
@@ -104,19 +148,10 @@ async function prepareBatch(prisma, koboService, config, batch, { actor } = {}) 
         pending.set(id, { status, uuid: uuid || null });
     };
 
-    // Kobo ids already in the LIMS for this project (any status).
-    const samples = await prisma.sample.findMany({
-        where: config.projectCode ? { projectCode: config.projectCode } : { assignedLab: config.labId },
-        select: { id: true, originalId: true, status: true, metadata: true }
-    });
-    const byKoboId = new Map();
-    for (const sample of samples) {
-        const meta = parse(sample.metadata);
-        if (meta.kobo_id == null || (meta.sourceFormId && meta.sourceFormId !== config.formId)) continue;
-        const key = String(meta.kobo_id);
-        if (!byKoboId.has(key)) byKoboId.set(key, []);
-        byKoboId.get(key).push({ ...sample, meta });
-    }
+    // Kobo ids already in the LIMS for this project (any status), with only the few metadata keys this
+    // sync needs. A project can hold tens of thousands of samples: loading and parsing every full
+    // metadata blob here exhausted the server heap on each scheduled sync (1.27.0).
+    const byKoboId = await koboIdIndex(prisma, config);
 
     // Remember every held submission that is not in the LIMS.
     const held = new Map(batchHeld);
@@ -173,14 +208,11 @@ async function prepareBatch(prisma, koboService, config, batch, { actor } = {}) 
                 const isHeld = status === 'on_hold' || status === 'not_approved';
                 const current = sample.meta[WITHHELD_KEY];
                 if (isHeld && current?.status !== status) {
-                    const meta = { ...sample.meta, [WITHHELD_KEY]: { status, since: new Date().toISOString(), submissionId: id } };
-                    await updateWithheld(prisma, sample, meta, 'KOBO_VALIDATION_WITHHELD', status, actor, config);
-                    if (!current) summary.withheld += 1;
+                    const mark = { status, since: new Date().toISOString(), submissionId: id };
+                    if (await updateWithheld(prisma, sample, meta => ({ ...meta, [WITHHELD_KEY]: mark }), 'KOBO_VALIDATION_WITHHELD', status, actor, config) && !current) summary.withheld += 1;
                 } else if (!isHeld && current) {
-                    const meta = { ...sample.meta };
-                    delete meta[WITHHELD_KEY];
-                    await updateWithheld(prisma, sample, meta, 'KOBO_VALIDATION_RELEASED', status, actor, config);
-                    summary.released += 1;
+                    const drop = meta => { const next = { ...meta }; delete next[WITHHELD_KEY]; return next; };
+                    if (await updateWithheld(prisma, sample, drop, 'KOBO_VALIDATION_RELEASED', status, actor, config)) summary.released += 1;
                 }
             }
         }
@@ -200,15 +232,25 @@ async function prepareBatch(prisma, koboService, config, batch, { actor } = {}) 
     };
 }
 
-async function updateWithheld(prisma, sample, meta, action, status, actor, config) {
-    const changed = await prisma.sample.updateMany({ where: { id: sample.id, status: 'EXPECTED' }, data: { metadata: JSON.stringify(meta) } });
-    if (changed.count !== 1) return;
-    sample.meta = meta;
+/**
+ * Change the withheld mark of one Expected sample. Its full metadata is read here, for this sample only,
+ * and written back only if it did not change in the meantime. Returns true when the sample was updated.
+ */
+async function updateWithheld(prisma, sample, change, action, status, actor, config) {
+    const stored = await prisma.sample.findUnique({ where: { id: sample.id }, select: { status: true, metadata: true } });
+    if (!stored || stored.status !== 'EXPECTED') return false;
+    const meta = change(parse(stored.metadata));
+    const where = { id: sample.id, status: 'EXPECTED', metadata: stored.metadata === null ? null : stored.metadata };
+    const changed = await prisma.sample.updateMany({ where, data: { metadata: JSON.stringify(meta) } });
+    if (changed.count !== 1) return false;
+    sample.meta = { ...sample.meta, [WITHHELD_KEY]: meta[WITHHELD_KEY] };
+    if (!meta[WITHHELD_KEY]) delete sample.meta[WITHHELD_KEY];
     await prisma.auditLog.create({ data: {
         id: randomUUID(), entity: 'SAMPLE', entityId: sample.id, sampleId: sample.id, action,
         details: JSON.stringify({ koboValidation: status, formId: config.formId }),
         performedBy: actor || 'system:kobo-sync', labId: config.labId || null, timestamp: new Date()
     } });
+    return true;
 }
 
 /** After the import: recovered submissions are no longer pending. */
@@ -216,4 +258,4 @@ async function markRecovered(prisma, config, ids, actor) {
     for (const id of ids) await writeLog(prisma, config, id, 'KOBO_VALIDATION_RELEASED', { reason: 'imported' }, actor);
 }
 
-module.exports = { prepareBatch, markRecovered, notWithheldWhere, withheldRefusal, WITHHELD_KEY };
+module.exports = { prepareBatch, markRecovered, koboIdIndex, notWithheldWhere, withheldRefusal, WITHHELD_KEY };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -85,6 +85,8 @@ const Samples = () => {
     const [printTarget, setPrintTarget] = useState(null); // Sample to print
     const [syncing, setSyncing] = useState(false); // Kobo sync in progress
     const [isExportModalOpen, setExportModalOpen] = useState(false);
+    // The export takes the list's view and filters, so the CSV holds the samples the list shows.
+    const exportFilters = useMemo(() => ({ ...filters, view }), [filters, view]);
     const [legacyModalOpen, setLegacyModalOpen] = useState(false);
 
     // Update options when facets change
@@ -715,7 +717,7 @@ const Samples = () => {
             <ExportModal
                 isOpen={isExportModalOpen}
                 onClose={() => setExportModalOpen(false)}
-                currentFilters={filters}
+                currentFilters={exportFilters}
                 searchQuery={search}
             />
 

@@ -75,7 +75,8 @@ async function buildExport(req, res) {
             return res.status(403).json({ error: 'Export laboratory is outside your scope.' });
         }
         const projectPolicy = require('../services/projectPolicyService');
-        const projects = [...new Set([project, ...Object.keys(viewFilters?.projects || {})].filter(Boolean))];
+        const listFilter = require('../services/sampleListWhere');
+        const projects = [...new Set([project, ...listFilter.asList(viewFilters?.projects).split(',').map(code => code.trim())].filter(Boolean))];
         for (const reference of projects) {
             const target = await projectPolicy.resolveProject(reference, prisma);
             if (!target) continue;
@@ -119,14 +120,16 @@ async function buildExport(req, res) {
         }
 
         // Facet Filters
-        if (vf.projects && Object.keys(vf.projects).length > 0) {
-            filterWhere.projectCode = { in: Object.keys(vf.projects) };
+        // Page filters are comma-separated strings ("PROCESSING,SUBMITTED_PARTIAL"); older callers sent objects.
+        const listOf = value => listFilter.asList(value).split(',').map(item => item.trim()).filter(Boolean);
+        if (listOf(vf.projects).length > 0) {
+            filterWhere.projectCode = { in: listOf(vf.projects) };
         } else if (project) {
             filterWhere.projectCode = project;
         }
 
-        if (vf.countries && Object.keys(vf.countries).length > 0) {
-            filterWhere.country = { in: Object.keys(vf.countries) };
+        if (listOf(vf.countries).length > 0) {
+            filterWhere.country = { in: listOf(vf.countries) };
         }
 
         if (lab) filterWhere.labId = lab;
@@ -139,8 +142,8 @@ async function buildExport(req, res) {
         }
 
         // Status Filter
-        if (vf.status && Object.keys(vf.status).length > 0) {
-            filterWhere.status = { in: Object.keys(vf.status) };
+        if (listOf(vf.status).length > 0) {
+            filterWhere.status = { in: listOf(vf.status) };
         }
 
         // 3. COMBINE Securely
@@ -162,6 +165,13 @@ async function buildExport(req, res) {
         const reportedValueErrors = [];
 
         if (type === 'LIST') {
+            // The sample list: exactly the samples the Samples page shows with the same view and filters.
+            const listWhere = (await listFilter.build(prisma, user, { ...vf, view: vf.view || 'registry' })).where;
+            const extra = {};
+            if (project) extra.projectCode = project;
+            if (lab) extra.labId = lab;
+            if (filterWhere.createdAt) extra.createdAt = filterWhere.createdAt;
+
             // Columns matching the grid
             columns = ['ID', 'Lab ID', 'Project', 'Country', 'State', 'Attention', 'Progress', 'Updated'];
 
@@ -186,7 +196,7 @@ async function buildExport(req, res) {
                 };
             };
             // The whole list, without a limit: in pieces, and only the fields it shows.
-            for await (const samples of sampleDownload.samplePieces(prisma, { where, orderBy: { createdAt: 'desc' }, select: { originalId: true, labId: true,
+            for await (const samples of sampleDownload.samplePieces(prisma, { where: { AND: [scopeWhere, listWhere, extra] }, orderBy: { createdAt: 'desc' }, select: { originalId: true, labId: true,
                 projectCode: true, country: true, status: true, updatedAt: true, workItems: { select: { status: true } } } })) data.push(...samples.map(rowOf));
 
         } else if (type === 'WET_CHEM' || type === 'SPECTRAL') {
