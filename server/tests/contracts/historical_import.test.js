@@ -4,7 +4,8 @@ const app = require('../../app');
 const prisma = require('../../prisma');
 const { usersDb } = require('../../db');
 const { ensureTestLab, generateToken } = require('../setup');
-const { cleanupWorkflowFixtures } = require('../helpers/workflowFixtures');
+const { cleanupWorkflowFixtures, createSamplesFixture } = require('../helpers/workflowFixtures');
+const { createResultsFixture } = require('../../services/resultWriteService');
 const { mountUi } = require('../helpers/qcWorksheetUi');
 const { localeTranslator } = require('../helpers/clientTranslation');
 const historical = require('../../services/historicalImportService');
@@ -175,8 +176,8 @@ test('the export reads the samples in pieces and holds every one with its import
     const lab = await prisma.lab.findUnique({ where: { id: LAB } }), ids = Array.from({ length: 620 }, (_, i) => `${P}-PIECE-${i}`);
     const load = jest.spyOn(prisma.sample, 'findMany');
     try {
-        await prisma.sample.createMany({ data: ids.map(id => ({ id, originalId: id, projectCode: 'HISTPIECE', country: lab.country, assignedLab: LAB, status: 'APPROVED' })) });
-        await prisma.result.createMany({ data: ids.map((id, i) => ({ id: `${id}-R`, sampleId: id, param: 'HIST_OC', value: String(i + 1), numericValue: i + 1, unit: '%',
+        await createSamplesFixture(prisma, { data: ids.map(id => ({ id, originalId: id, projectCode: 'HISTPIECE', country: lab.country, assignedLab: LAB, status: 'APPROVED' })) });
+        await createResultsFixture(prisma, { data: ids.map((id, i) => ({ id: `${id}-R`, sampleId: id, param: 'HIST_OC', value: String(i + 1), numericValue: i + 1, unit: '%',
             provenance: 'IMPORTED', isCurrent: true })) });
         load.mockClear();
         const { data, meta } = await exported({ viewFilters: { projects: { HISTPIECE: true } } });
@@ -191,7 +192,7 @@ test('the export reads the samples in pieces and holds every one with its import
     } finally {
         load.mockRestore();
         await prisma.result.deleteMany({ where: { sampleId: { in: ids } } });
-        await prisma.sample.deleteMany({ where: { id: { in: ids } } });
+        await cleanupWorkflowFixtures(prisma, 'sample', ids);
     }
 });
 
