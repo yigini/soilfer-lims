@@ -13,9 +13,11 @@ const STARTED_WORK_ITEM_STATES = [
     'REPEAT_REQUIRED', 'REANALYSIS_REQUIRED', 'AWAITING_VERIFICATION'
 ];
 
+// Only the original work items count, not their quality-control duplicates. "duplicateOf: null" also lets the
+// database use the index of work items by sample; without it, it reads the whole table once per sample.
 const startedAcceptedWhere = () => ({
     status: 'ACCEPTED',
-    workItems: { some: { status: { in: STARTED_WORK_ITEM_STATES } } }
+    workItems: { some: { duplicateOf: null, status: { in: STARTED_WORK_ITEM_STATES } } }
 });
 
 /**
@@ -46,15 +48,15 @@ const RESULT_STAGES = ['WAITING_TO_START', 'IN_PREPARATION', 'PROCESSING', 'PART
 const NOT_RESULTS = ['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING'];
 const partlyAcceptedWhere = () => ({
     status: 'PROCESSING',
-    workItems: { some: { status: 'ACCEPTED', analysis: { notIn: NOT_RESULTS } } }
+    workItems: { some: { duplicateOf: null, status: 'ACCEPTED', analysis: { notIn: NOT_RESULTS } } }
 });
 
 function resultStage(sample) {
     if (sample?.status === 'PROCESSING') {
-        return (sample.workItems || []).some(item => item.status === 'ACCEPTED' && !NOT_RESULTS.includes(item.analysis)) ? 'PARTLY_ACCEPTED' : 'PROCESSING';
+        return (sample.workItems || []).some(item => !item.duplicateOf && item.status === 'ACCEPTED' && !NOT_RESULTS.includes(item.analysis)) ? 'PARTLY_ACCEPTED' : 'PROCESSING';
     }
     if (sample?.status !== 'ACCEPTED') return sample?.status || null;
-    const started = (sample.workItems || []).some(item => STARTED_WORK_ITEM_STATES.includes(item.status));
+    const started = (sample.workItems || []).some(item => !item.duplicateOf && STARTED_WORK_ITEM_STATES.includes(item.status));
     return started ? 'IN_PREPARATION' : 'WAITING_TO_START';
 }
 

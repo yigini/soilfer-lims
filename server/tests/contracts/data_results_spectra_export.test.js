@@ -100,6 +100,12 @@ describe('spectra with chemistry in Data Results', () => {
         }
     });
 
+    test('the status conditions read the work items through their index by sample', async () => {
+        const { startedAcceptedWhere, partlyAcceptedWhere } = require('../../services/sampleLifecycleStage');
+        // The index only holds original work items, so the condition must ask for them.
+        for (const where of [startedAcceptedWhere(), partlyAcceptedWhere()]) expect(where.workItems.some.duplicateOf).toBeNull();
+    });
+
     test('the download has the approved spectrum with its chemistry, and nothing that is not approved', async () => {
         const body = await get('?format=spectra');
         expect(body.unreadable).toEqual([]);
@@ -138,6 +144,67 @@ describe('spectra with chemistry in Data Results', () => {
         expect(body.unreadable).toEqual([both.labId]);
         expect(await get('?format=spectra&limit=2', manager, 413)).toMatchObject({ code: 'TOO_MANY_SPECTRA', count: 4, limit: 2 });
     });
+
+    test('too many spectra are refused before any sample, work item or spectrum is loaded', async () => {
+        const reads = [];
+        const spies = ['sample', 'spectralData'].map(model => {
+            const original = prisma[model].findMany;
+            return jest.spyOn(prisma[model], 'findMany').mockImplementation(args => { reads.push(args); return original.call(prisma[model], args); });
+        });
+        const values = jest.spyOn(require('../../services/reportedValueSelectionService'), 'readReportedSelection');
+        try {
+            await get('?format=spectra&limit=2', manager, 413);
+        } finally { spies.forEach(spy => spy.mockRestore()); }
+        expect(reads.length).toBeGreaterThan(0);
+        for (const args of reads) {
+            expect(args.include).toBeUndefined();
+            expect(Object.keys(args.select).every(key => ['id', 'sampleId', 'labId'].includes(key))).toBe(true);
+        }
+        expect(values).not.toHaveBeenCalled();
+        values.mockRestore();
+    });
+
+    test('with too many spectra, a profile filter still gives the ones of that profile', async () => {
+        const { profiles } = await get('');
+        const profile = encodeURIComponent(profiles.find(row => row.analysisCodes.includes('PH_H2O')).id);
+        const other = await prisma.spectralData.findFirst({ where: { sampleId: waiting.id } });
+        const extra = Array.from({ length: 3 }, (_, i) => ({ ...other, workItemId: null, status: 'APPROVED', id: `extra-${i}-${suffix}` }));
+        await prisma.spectralData.createMany({ data: extra });
+        const count = body => body.groups.reduce((sum, group) => sum + group.rows.length, 0) + body.unreadable.length;
+        await get('?format=spectra&limit=4', manager, 413);
+        expect(count(await get(`?format=spectra&limit=4&profile=${profile}`))).toBe(4);
+        expect(await get(`?format=spectra&limit=3&profile=${profile}`, manager, 413)).toMatchObject({ code: 'TOO_MANY_SPECTRA', count: '3+' });
+        await prisma.spectralData.deleteMany({ where: { id: { in: extra.map(row => row.id) } } });
+    });
+
+    test('more samples with spectra than the database accepts in one list', async () => {
+        const lab = `${labId}-MANY`, total = 17000, name = `many-spec-${suffix}`;
+        await ensureTestLab(lab, 'GTM');
+        const many = generateToken(usersDb.create({ username: name, role: 'LAB_MANAGER', labId: lab, countries: ['GTM'] }));
+        const now = Date.now(), numbers = `WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < ${total - 1})`;
+        await prisma.$executeRawUnsafe(`${numbers} INSERT INTO "Sample" ("id", "originalId", "labId", "assignedLab", "status", "receptionDate", "createdAt", "updatedAt")
+            SELECT '${lab}-' || i, '${lab}-' || i, '${lab}-' || i, '${lab}', 'PROCESSING', ${now} + i, ${now}, ${now} FROM n`);
+        await prisma.$executeRawUnsafe(`${numbers} INSERT INTO "SpectralData" ("id", "sampleId", "labId", "modality", "filename", "timestamp", "status")
+            SELECT 'P-${lab}-' || i, '${lab}-' || i, '${lab}', 'NIR', 'x.csv', ${now}, 'APPROVED' FROM n`);
+        const lists = [], longest = value => (Array.isArray(value) ? Math.max(value.length, ...value.map(longest), 0)
+            : value && typeof value === 'object' && !(value instanceof Date) ? Math.max(0, ...Object.values(value).map(longest)) : 0);
+        const spies = [['sample', 'findMany'], ['sample', 'count'], ['sample', 'groupBy'], ['spectralData', 'findMany']].map(([model, method]) => {
+            const original = prisma[model][method];
+            return jest.spyOn(prisma[model], method).mockImplementation(args => { lists.push(longest(args.where)); return original.call(prisma[model], args); });
+        });
+        try {
+            const body = await get('?analysisType=SPECTRAL&status=PROCESSING', many);
+            expect(body.stageCounts.PROCESSING).toBe(total);
+            expect(body.data).toHaveLength(500);
+            expect(body.data[0].sampleId).toBe(`${lab}-${total - 1}`);   // the newest first
+            expect(await get('?format=spectra', many, 413)).toMatchObject({ code: 'TOO_MANY_SPECTRA', count: total, limit: 2000 });
+            expect(Math.max(...lists)).toBeLessThanOrEqual(2000);
+        } finally {
+            spies.forEach(spy => spy.mockRestore());
+            await prisma.$executeRawUnsafe(`DELETE FROM "SpectralData" WHERE "labId" = '${lab}'`);
+            await prisma.$executeRawUnsafe(`DELETE FROM "Sample" WHERE "assignedLab" = '${lab}'`);
+        }
+    }, 60000);
 });
 
 test('each value stays on its own wavelength', () => {

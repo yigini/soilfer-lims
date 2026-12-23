@@ -63,6 +63,20 @@ function sampleValues(sample, labNames = new Map()) {
     };
 }
 
+/** The analyses of a sample with their method, unit and reported value. Samples with the same key share a profile. */
+function profileEntries(sample, values, analyses, included) {
+    const codes = [...new Set([...(parseJson(sample.requiredAnalyses) || []),
+        ...sample.workItems.map(item => item.analysis), ...values.map(result => result.param)])].filter(included).sort();
+    const entries = codes.map(code => {
+        const result = values.find(row => row.param === code);
+        const item = sample.workItems.find(row => row.analysis === code && !row.duplicateOf && row.status !== 'CANCELLED')
+            || sample.workItems.find(row => row.analysis === code);
+        const methodId = result?.methodologyId || item?.methodologyId || '';
+        return { code, methodId, unit: reportingUnit(code, analyses.get(code), result), result };
+    });
+    return { entries, key: entries.map(entry => `${entry.code}|${entry.methodId}|${entry.unit}`).join('~') };
+}
+
 /**
  * @param samples   samples with workItems
  * @param reported  Map sampleId -> { values } from readSampleReportedValues
@@ -77,18 +91,8 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
     const groupList = groups.map(group => ({ ...group, codes: [...new Set(parseJson(group.analyses) || [])].sort() }));
     const byKey = new Map();
     for (const sample of samples) {
-        const values = reported.get(sample.id)?.values || [];
-        const codes = [...new Set([...(parseJson(sample.requiredAnalyses) || []),
-            ...sample.workItems.map(item => item.analysis), ...values.map(result => result.param)])].filter(included).sort();
-        if (!codes.length) continue;
-        const entries = codes.map(code => {
-            const result = values.find(row => row.param === code);
-            const item = sample.workItems.find(row => row.analysis === code && !row.duplicateOf && row.status !== 'CANCELLED')
-                || sample.workItems.find(row => row.analysis === code);
-            const methodId = result?.methodologyId || item?.methodologyId || '';
-            return { code, methodId, unit: reportingUnit(code, analyses.get(code), result), result };
-        });
-        const key = entries.map(entry => `${entry.code}|${entry.methodId}|${entry.unit}`).join('~');
+        const { entries, key } = profileEntries(sample, reported.get(sample.id)?.values || [], analyses, included);
+        if (!entries.length) continue;
         if (!byKey.has(key)) byKey.set(key, { key, entries: entries.map(({ result, ...entry }) => entry), samples: [], groupIds: new Set() });
         const profile = byKey.get(key);
         profile.samples.push({ sample, entries });
@@ -134,4 +138,4 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
 const SAMPLE_COLUMNS = ['Project', 'Origin', 'Lab', 'Field sample ID', 'Lab ID', 'Latitude', 'Longitude', 'Depth', 'Depth (cm)',
     'Sampling date', 'Received', 'Status', 'Status description', 'Results accepted'];
 
-module.exports = { buildProfiles, sampleValues, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };
+module.exports = { buildProfiles, profileEntries, sampleValues, fieldLocation, originOf, reportingUnit, sheetSafe, SAMPLE_COLUMNS };
