@@ -14,7 +14,13 @@ const SCAN_PIECE = 50;       // spectra read at once: each one has thousands of 
 const parseJson = value => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return null; } };
 const day = value => (value && !Number.isNaN(new Date(value).getTime()) ? new Date(value).toISOString().slice(0, 10) : '');
 
-const SCAN_COLUMNS = ['Spectrum ID', 'Modality', 'Quantity', 'Axis unit', 'Scan date', 'Uploaded', 'Instrument', 'Operator',
+// What was measured, as recorded in each spectrum: the catalogue has one unit per analysis, which a scan may not follow.
+const Y_AXIS = 'Y axis (measured quantity)', X_AXIS = 'X axis';
+const QUANTITIES = { ABSORBANCE: 'Absorbance', REFLECTANCE: 'Reflectance', TRANSMITTANCE: 'Transmittance', LOG_1_R: 'log(1/R)',
+    KUBELKA_MUNK: 'Kubelka-Munk', RADIANCE: 'Radiance', UNVERIFIED: 'Not stated in the source file' };
+const AXES = { WAVELENGTH_NM: 'Wavelength (nm)', WAVENUMBER_CM1: 'Wavenumber (cm-1)' };
+
+const SCAN_COLUMNS = ['Spectrum ID', 'Modality', Y_AXIS, X_AXIS, 'Scan date', 'Uploaded', 'Instrument', 'Operator',
     'Replicate', 'Moisture state', 'Preparation', 'Spectrum QC', 'Spectrum approved by', 'Spectrum approved on', 'Source file'];
 
 // Current scans of samples; instrument control scans are not results.
@@ -143,7 +149,7 @@ async function buildSpectra({ samples, profiles, sampleValues, chosen }) {
             group.rows.push({
                 sampleId: sample.id, sample: sampleValues(sample),
                 scan: {
-                    'Spectrum ID': scan.id, 'Modality': scan.modality, 'Quantity': scan.quantity, 'Axis unit': scan.axisUnit,
+                    'Spectrum ID': scan.id, 'Modality': scan.modality, [Y_AXIS]: QUANTITIES[scan.quantity] || scan.quantity, [X_AXIS]: AXES[scan.axisUnit] || scan.axisUnit,
                     'Scan date': day(meta.scanDate), 'Uploaded': day(scan.timestamp),
                     'Instrument': scan.equipment ? [scan.equipment.name, scan.equipment.model].filter(Boolean).join(' ') : (meta.instrument || ''),
                     'Operator': meta.operator || '', 'Replicate': scan.replicateNo, 'Moisture state': scan.moistureState || '',
