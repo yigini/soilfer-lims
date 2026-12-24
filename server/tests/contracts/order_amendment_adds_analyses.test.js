@@ -9,6 +9,7 @@ const { createSampleFixture, createWorkItemFixture } = require('../helpers/workf
 const { getAuthToken, ensureTestLab } = require('../setup');
 const { setFixtureQcRequirement } = require('../helpers/qcPolicyFixture');
 const samples = require('../../services/sampleStateService');
+const { resolveRevisionAmendment } = require('../../services/reportRevisionService');
 const id = prefix => `${prefix}-${crypto.randomUUID()}`;
 const labId = 'LAB-ISSUE-607';
 const decode = token => JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
@@ -82,7 +83,15 @@ describe('#607: order amendment adds analyses to an approved sample', () => {
         // The sample cannot be approved or its report revised before the new work is accepted.
         const early = await request(app).post(`/api/samples/${sampleId}/approve`).set('Authorization', `Bearer ${token}`).send({});
         expect(early.status).toBeGreaterThanOrEqual(400);
-        expect((await generate(sampleId, { amendmentId: amendment.id })).status).toBe(409);
+        const revision = await generate(sampleId, { amendmentId: amendment.id });
+        expect(revision.status).toBe(409);
+        expect(revision.body.code).toBe('SAMPLE_NOT_APPROVED');
+        // The publication gate answers first. The revision rule refuses on its own too: while the
+        // sample is open, and for an approval given before the amendment was authorised.
+        for (const row of [after.sample, before.sample]) {
+            await expect(prisma.$transaction(tx => resolveRevisionAmendment(tx, { sample: row, amendmentId: amendment.id })))
+                .rejects.toMatchObject({ statusCode: 409, code: 'AMENDMENT_NOT_COMPLETE' });
+        }
         expect((await state(sampleId)).reports).toEqual(before.reports);
     });
 
