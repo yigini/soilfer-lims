@@ -34,7 +34,7 @@ import { analysisMatches } from '../utils/analysisSearch';
 import useLabNames from '../hooks/useLabNames';
 
 
-const Reception = () => {
+const Reception = ({ workRef }) => {
     const labName = useLabNames();
     const getAnalysisDisplayName = useAnalysisNames();
     const { user, token } = useAuth();
@@ -227,6 +227,7 @@ const Reception = () => {
     const [showScanner, setShowScanner] = useState(false);
     // Project whose session opened the delivery box, so Back returns to that project's reception.
     const [boxProject, setBoxProject] = useState(null);
+    const [boxHasWork, setBoxHasWork] = useState(false);
     const [justification, setJustification] = useState('');
 
     // UI Helpers
@@ -569,6 +570,17 @@ const Reception = () => {
         const hasDeskFacts = !!data.receivedMass || (data.intakePhotos && data.intakePhotos.length > 0);
         return hasSubmitter || hasSampling || hasAnalyses || hasNotes || hasDeskFacts;
     };
+
+    // For ReceptionPage: whether an intake screen is open, and whether leaving it would lose work.
+    useEffect(() => {
+        if (!workRef) return;
+        const hasOpenSample = Boolean(sampleData) && (mode !== 'WALK_IN' || Boolean(sampleData.id));
+        workRef.current = {
+            open: Boolean(mode),
+            unsaved: mode === 'CONSIGNMENT' ? boxHasWork : Boolean(mode) && !result && Boolean(hasOpenSample
+                || isSubstantialDraft({ submitter, sampling, selectedGroup: mode === 'WALK_IN' ? selectedGroup : '', additions, intakeNotes, receivedMass, intakePhotos }))
+        };
+    });
 
     // Load from Autosave on Mount
     useEffect(() => {
@@ -1637,6 +1649,7 @@ const Reception = () => {
                 analysisGroups={groups}
                 initialProjectCode={boxProject?.code || ''}
                 initialExpectedIds={boxExpectedIds}
+                onWorkChange={setBoxHasWork}
                 onBack={() => { if (boxProject) { setSessionProject(boxProject.id); setMode('PROJECT'); setBoxProject(null); } else setMode(null); }}
                 onSuccess={() => {
                     fetchDrafts();
@@ -2815,4 +2828,36 @@ const Reception = () => {
     );
 };
 
-export default Reception;
+/**
+ * The intake screens (project, walk-in, consignment) are states of this page, not addresses of their own.
+ * Choosing "Sample Reception" in the menu again therefore starts the page afresh, back on its first
+ * screen, as when coming from another page. It asks first when there is unsaved work.
+ */
+const ReceptionPage = () => {
+    const location = useLocation();
+    const { showDialog } = useDialog();
+    const { t } = useLanguage();
+    const [visit, setVisit] = useState(0);
+    const lastKey = useRef(location.key);
+    const workRef = useRef({ open: false, unsaved: false });
+
+    useEffect(() => {
+        if (lastKey.current === location.key) return;
+        lastKey.current = location.key;
+        // An address with parameters opens a certain sample or box; the page handles those itself.
+        if (location.search || !workRef.current.open) return;
+        const restart = () => setVisit(count => count + 1);
+        if (!workRef.current.unsaved) { restart(); return; }
+        showDialog({
+            type: 'confirm',
+            title: t('reception.endSessionTitle', 'End Session?'),
+            message: t('reception.endSessionMsg', 'Are you sure you want to end this reception session? Any unsaved changes will be lost.'),
+            confirmText: t('reception.endSessionConfirm', 'End Session'),
+            onConfirm: restart
+        });
+    }, [location.key, location.search]);
+
+    return <Reception key={visit} workRef={workRef} />;
+};
+
+export default ReceptionPage;
