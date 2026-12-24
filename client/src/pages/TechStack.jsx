@@ -83,6 +83,18 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.28.0',
+        date: 'December 24, 2026',
+        tag: 'Spectra export with chemistry, historical data import, spectra review queue & export limits',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Data Results can download approved spectra alongside sample chemistry ("CSV with spectra" and per-spectrum-kind Excel sheets with explicit Y-axis measured quantity and X-axis columns), shows "Partly accepted" samples and a "Spectral only" filter, and supports up to 5,000 samples per export.',
+            'Historical data import now checks files upfront, saves every row, appears in the side menu, and displays imported values in Data Results marked Historical with an origin filter; Reports page exports refuse selections over 5,000 samples with a filter prompt.',
+            'Spectral upload saves all samples from multi-sample CSV files (up to 50 MB); spectra waiting for review appear on the manager dashboard, task list, and Spectral Library "To review" filter; spectral screens, analyses table, and assignment notices follow the chosen language.',
+            'Sample Reception returns to its first screen when chosen again in the menu (prompting if there is unsaved work), and client/server dependencies were updated for axios and semver advisories.'
+        ]
+    },
+    {
         version: 'v1.27.1',
         date: 'December 22, 2026',
         tag: 'Kobo sync memory fix',

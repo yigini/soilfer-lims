@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.28.0] - 2026-12-24
+
+### Added
+- Data Results can download the approved spectra with the chemistry of their samples (#621, #617). "CSV with spectra" gives one row per spectrum, with one column per wavelength. Excel gets one sheet per kind of spectrum. Spectra with a different axis go to a separate table; nothing is converted. Above 2000 spectra (CSV) or 400 (Excel) the download is refused, and the user is asked to filter.
+- Data Results shows "Partly accepted" for samples in analysis that already have accepted results (#621). "Spectral only" lists only samples with a spectrum.
+- The manager dashboard and the task list show the spectra waiting for review, and the Spectral Library has a "To review" filter (#619, #615).
+
+### Fixed
+- Data Results: the Vis-NIR and MIR columns no longer show the catalogue unit, and the spectra download says what each spectrum measured: "Y axis (measured quantity)" (Absorbance, Reflectance, log(1/R)...) and "X axis" (#633, #632).
+- Sample Reception: choosing it again in the menu goes back to the first screen, asking first if there is unsaved work (#629, #628).
+- Historical data import saves every row of the file, checks it first ("Check the file" lists the rows that won't be saved and why), and the imported values show in Data Results and its downloads, marked Historical, with a filter by origin. The page is in the side menu (#626, #625).
+- Reports page export (WET_CHEM, SPECTRAL) refuses more than 5,000 samples with a message to filter, instead of running the server out of memory; the Samples list and register exports read in pieces (#626).
+- Data Results Excel/CSV downloads hold every sample up to 5,000 (more is refused) instead of stopping at 500 without saying so, and the table says when it shows only 500 (#626).
+- Spectral upload: a CSV with many samples saves every sample. Before, only the first row was saved. Files up to 50 MB are accepted (#618, #614).
+- The spectral upload window, the Spectral Library, the analyses table and the assignment notices follow the chosen language (#618, #620, #613).
+
+### Security
+- Updated client and server dependencies (`axios` to `^1.23.0` for GHSA-6746-99mh-37fc and `semver` to `7.8.6` in server lockfile for GHSA-rfgr-cjwv-66j6) (#627).
+
 ## [1.27.1] - 2026-12-22
 
 ### Fixed
