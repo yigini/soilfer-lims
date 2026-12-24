@@ -3,6 +3,7 @@ const prisma = require('../prisma');
 const { normalizeUnit } = require('../services/interpretationService');
 const { readSampleReportedValues, reportedValueText, reportedExportValue } = require('../services/reportedValueReadService');
 const { hasPermission } = require('../config/roles');
+const sampleDownload = require('../services/sampleDownload');
 
 // Helper: Scoping
 // Note: Prisma 'where' clause usually handles scoping better than array filtering
@@ -33,7 +34,12 @@ exports.getExportHistory = async (req, res) => {
     }
 };
 
-exports.getExportData = async (req, res) => {
+// The exports with results are large: one at a time, together with the downloads of Data Results.
+const WITH_RESULTS = ['WET_CHEM', 'SPECTRAL'];
+exports.getExportData = (req, res) => (WITH_RESULTS.includes(req.body?.type)
+    ? sampleDownload.oneAtATime(res, () => buildExport(req, res)) : buildExport(req, res));
+
+async function buildExport(req, res) {
     try {
         const {
             type, // 'WET_CHEM', 'REGISTER', 'LIST'
@@ -165,18 +171,11 @@ exports.getExportData = async (req, res) => {
             if (project) extra.projectCode = project;
             if (lab) extra.labId = lab;
             if (filterWhere.createdAt) extra.createdAt = filterWhere.createdAt;
-            const samples = await prisma.sample.findMany({
-                where: { AND: [scopeWhere, listWhere, extra] },
-                include: {
-                    workItems: true // Needed for progress calculation if we want it in export?
-                },
-                orderBy: { createdAt: 'desc' }
-            });
 
             // Columns matching the grid
             columns = ['ID', 'Lab ID', 'Project', 'Country', 'State', 'Attention', 'Progress', 'Updated'];
 
-            data = samples.map(s => {
+            const rowOf = s => {
                 // Progress Logic
                 let progressStr = '-';
                 if (s.workItems && s.workItems.length > 0) {
@@ -195,23 +194,25 @@ exports.getExportData = async (req, res) => {
                     'Progress': progressStr,
                     'Updated': s.updatedAt ? new Date(s.updatedAt).toLocaleDateString() : ''
                 };
-            });
+            };
+            // The whole list, without a limit: in pieces, and only the fields it shows.
+            for await (const samples of sampleDownload.samplePieces(prisma, { where: { AND: [scopeWhere, listWhere, extra] }, orderBy: { createdAt: 'desc' }, select: { originalId: true, labId: true,
+                projectCode: true, country: true, status: true, updatedAt: true, workItems: { select: { status: true } } } })) data.push(...samples.map(rowOf));
 
         } else if (type === 'WET_CHEM' || type === 'SPECTRAL') {
             // ... existing Wet Chem logic (preserved for future or if user switches back)
             if (!includeUnapproved) where.status = type === 'WET_CHEM' ? { in: ['APPROVED', 'ARCHIVED'] } : 'APPROVED';
 
-            const samples = await prisma.sample.findMany({
-                where,
-                include: { workItems:true }
-            });
+            // Checked before any sample is loaded; then every sample, in pieces.
+            sampleDownload.checkSize(await prisma.sample.count({ where }));
 
             // Metadata map...
             const allAnalyses = await prisma.analysis.findMany();
             const analysesMap = {};
             allAnalyses.forEach(a => { analysesMap[a.code] = a; });
 
-            data = await Promise.all(samples.map(async sample => {
+            const { historicalValues } = require('../services/historicalImportService');
+            const rowOf = async (sample, imported) => {
                 const row = {
                     'Sample ID': sample.originalId || sample.id,
                     'Lab ID': sample.labId || 'N/A',
@@ -227,7 +228,7 @@ exports.getExportData = async (req, res) => {
                         const meta = JSON.parse(sample.metadata);
                         row['GPS X'] = meta.gpsX || '';
                         row['GPS Y'] = meta.gpsY || '';
-                        row['Depth'] = meta.depth || '';
+                        row['Depth'] = meta.depth || (meta.origin === 'HISTORICAL' ? require('../services/resultProfileExport').fieldLocation(sample).depthCm : '');
                         row['Sampling Date'] = meta.collectionDate || '';
                         row['Land Use'] = meta.landUse || meta.crop || '';
                     } catch (e) { }
@@ -235,7 +236,7 @@ exports.getExportData = async (req, res) => {
 
                 const reported = await readSampleReportedValues(prisma,sample,{partial:true});
                 reportedValueErrors.push(...reported.errors);
-                for (const r of reported.values) {
+                for (const r of [...reported.values, ...(imported.get(sample.id) || [])]) {
                     const colKey = r.param;
                     const pLower = colKey.toLowerCase();
                     const rawUnit = r.unit || (analysesMap[colKey] ? analysesMap[colKey].units : '');
@@ -245,17 +246,17 @@ exports.getExportData = async (req, res) => {
                     // Wave 1 #1: a value that could not be converted keeps its own unit.
                     let controlledUnit = norm.normalizedValue !== null ? (norm.standardUnit || rawUnit) : rawUnit;
                     let measuredUnit = rawUnit;
-                    selectionPolicies.set(r.selectionId,{labId:sample.assignedLab || sample.labId,analysisCode:colKey,
+                    if(!r.historical)selectionPolicies.set(r.selectionId,{labId:sample.assignedLab || sample.labId,analysisCode:colKey,
                         methodologyId:r.methodologyId,version:r.policyVersion,rule:r.policyRule,source:r.policySource,
                         selectionRule:r.rule,reportedValueSelectionId:r.selectionId});
                     row[`${pLower}_n`] = r.sourceResultIds.length;
                     row[`${pLower}_flag`] = r.mode==='NOT_REPORTABLE'?'NOT_REPORTABLE':r.rule;
-                    row[`${pLower}_selection_id`] = r.selectionId;
+                    row[`${pLower}_selection_id`] = r.selectionId || '';
                     row[`${pLower}_attempt_ids`] = r.attemptIds.join(';');
                     row[`${pLower}_batch_ids`] = r.batchIds.join(';');
                     if(r.numericValue!==null && r.sourceResultIds.length>1)asMeasured='';
                     if(r.mode==='NOT_REPORTABLE') { asMeasured=reportedValueText(r,user.language);normalized=asMeasured;controlledUnit='';measuredUnit=''; }
-                    headerNotes.add('Reported values: saved reviewer selection with its recorded source evidence and policy version.');
+                    headerNotes.add(r.historical ? 'Historical values (flag IMPORTED): imported from a file, not measured or reviewed in the LIMS.' : 'Reported values: saved reviewer selection with its recorded source evidence and policy version.');
 
                     // The headline column is the report value in the analysis's own unit.
                     row[colKey] = reportedExportValue(r,user.language);
@@ -282,16 +283,22 @@ exports.getExportData = async (req, res) => {
                     }
                 }
                 return row;
-            }));
+            };
+            for await (const samples of sampleDownload.samplePieces(prisma, { where })) {
+                const imported = await historicalValues(prisma, samples);
+                for (const [index, sample] of samples.entries()) {
+                    if (index % 50 === 0) await sampleDownload.letOthersIn();
+                    data.push(await rowOf(sample, imported));
+                }
+            }
 
             const staticCols = ['Sample ID', 'Lab ID', 'Project', 'Country', 'Lab', 'GPS X', 'GPS Y', 'Depth', 'Sampling Date', 'Land Use', 'Status'];
             columns = [...staticCols, ...columns.sort()];
 
         } else if (type === 'REGISTER') {
             // ... existing Register logic
-            const samples = await prisma.sample.findMany({ where });
             columns = ['Sample ID', 'Lab ID', 'Status', 'Project', 'Country', 'Received At', 'Received By', 'GPS X', 'GPS Y'];
-            data = samples.map(s => {
+            const rowOf = s => {
                 let meta = {};
                 try { meta = JSON.parse(s.metadata || '{}'); } catch (e) { }
                 return {
@@ -305,7 +312,9 @@ exports.getExportData = async (req, res) => {
                     'GPS X': meta.gpsX,
                     'GPS Y': meta.gpsY
                 };
-            });
+            };
+            for await (const samples of sampleDownload.samplePieces(prisma, { where, select: { originalId: true, labId: true, projectCode: true, country: true,
+                status: true, createdAt: true, metadata: true } })) data.push(...samples.map(rowOf));
         }
 
         // Audit Log
@@ -341,8 +350,8 @@ exports.getExportData = async (req, res) => {
         });
 
     } catch (e) {
+        if (e.statusCode) return res.status(e.statusCode).json({ error: e.message, code: e.code, ...(e.count && { count: e.count, limit: e.limit }) });
         console.error(e);
-        if (e.statusCode) return res.status(e.statusCode).json({ error: e.message, code: e.code });
         res.status(500).json({ error: 'Export generation failed', details: e.message });
     }
-};
+}

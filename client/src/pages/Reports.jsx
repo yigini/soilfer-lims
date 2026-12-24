@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useDialog } from '../context/DialogContext';
+import { useLanguage } from '../context/LanguageContext';
 import { generateCSV, generateXLS, generatePDF } from '../utils/reportUtils';
 import { FileText, Table, FileSpreadsheet, History, Download, ShieldCheck, AlertCircle } from 'lucide-react';
 
 const Reports = () => {
     const { user } = useAuth();
     const { showDialog } = useDialog();
+    const { t } = useLanguage();
     const [activeTab, setActiveTab] = useState('generate');
     const [loading, setLoading] = useState(false);
     const [history, setHistory] = useState([]);
@@ -94,7 +96,8 @@ const Reports = () => {
             if (activeTab === 'history') fetchHistory();
 
         } catch (e) {
-            showDialog({ title: 'Export Failed', message: e.response?.data?.error || e.message, type: 'error' });
+            const { code, count, limit, error } = e.response?.data || {};
+            showDialog({ title: 'Export Failed', message: code === 'TOO_MANY_SAMPLES' ? t('dataResults.tooManySamples', { count, limit }) : error || e.message, type: 'error' });
         } finally {
             setLoading(false);
         }

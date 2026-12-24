@@ -130,6 +130,8 @@ const DataResults = () => {
     const [search, setSearch] = useState('');
     const [profileFilter, setProfileFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
+    const [originFilter, setOriginFilter] = useState('');   // '', 'LIMS', 'HISTORICAL'
+    const [sampleCount, setSampleCount] = useState({ total: 0, shown: 0 });
     const [stageCounts, setStageCounts] = useState({});
     // Sample columns come from the server in English; analysis columns keep their analysis names.
     const columnLabel = col => col.isResult ? col.label : t(`dataResults.columnLabels.${col.key}`, col.label);
@@ -154,7 +156,7 @@ const DataResults = () => {
 
     useEffect(() => {
         fetchData();
-    }, [projectFilter, countryFilter, analysisType, statusFilter]);
+    }, [projectFilter, countryFilter, analysisType, statusFilter, originFilter]);
 
     // Real-time: subscribe to WORKITEM_CHANGED + SPECTRAL_UPDATE for instant refresh
     const refetchTimerRef = useRef(null);
@@ -182,12 +184,14 @@ const DataResults = () => {
             if (countryFilter) params.country = countryFilter;
             if (analysisType !== 'ALL') params.analysisType = analysisType;
             if (statusFilter) params.status = statusFilter;
+            if (originFilter) params.origin = originFilter;
 
             const res = await axios.get('/api/data-results', { params });
             setData(resultRowsBySample(res.data.data));   // one row per sample
             setColumns(res.data.columns);
             setProfiles(res.data.profiles || []);
             setStageCounts(res.data.stageCounts || {});
+            setSampleCount({ total: res.data.totalSamples || 0, shown: res.data.shownSamples || 0 });
         } catch (e) {
             console.error(e);
         } finally {
@@ -206,11 +210,13 @@ const DataResults = () => {
         if (analysisType !== 'ALL') params.analysisType = analysisType;
         if (profileFilter) params.profile = profileFilter;
         if (statusFilter) params.status = statusFilter;
+        if (originFilter) params.origin = originFilter;
         if (search) params.search = search;
         return params;
     };
     const exportErrorText = e => {
         const { code, count, limit, error } = e.response?.data || {};
+        if (code === 'TOO_MANY_SAMPLES') return t('dataResults.tooManySamples', { count, limit });
         return code === 'TOO_MANY_SPECTRA' ? t('dataResults.tooManySpectra', { count, limit }) : error || e.message;
     };
     // Approved spectra of the samples shown, with the plain-language status in the user's language.
@@ -339,7 +345,7 @@ const DataResults = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
-    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, statusFilter, itemsPerPage]);
+    useEffect(() => { setCurrentPage(1); }, [projectFilter, countryFilter, search, profileFilter, statusFilter, originFilter, itemsPerPage]);
 
     const handlePageChange = (newPage) => {
         if (newPage >= 1 && newPage <= totalPages) setCurrentPage(newPage);
@@ -488,6 +494,12 @@ const DataResults = () => {
                 </div>
             </div>
 
+            {sampleCount.total > sampleCount.shown && (
+                <p role="status" data-testid="data-results-limited" className="mb-3 text-sm text-amber-700 dark:text-amber-400">
+                    {t('dataResults.limited', { shown: sampleCount.shown, total: sampleCount.total })}
+                </p>
+            )}
+
             {/* Filters */}
             <div className="card-base p-4 rounded-lg shadow-sm border mb-4 flex flex-wrap gap-4 items-center bg-sf-surface border-sf-divider">
                 <div className="flex items-center gap-2 text-sf-muted font-medium">
@@ -554,6 +566,18 @@ const DataResults = () => {
                     ))}
                 </select>
 
+                <select
+                    data-testid="data-results-origin"
+                    value={originFilter}
+                    onChange={e => { setOriginFilter(e.target.value); setProfileFilter(''); }}
+                    className="input-base border rounded px-3 py-2 text-sm w-48 bg-white"
+                    aria-label={t('dataResults.originFilter')}
+                >
+                    <option value="">{t('dataResults.allOrigins')}</option>
+                    <option value="LIMS">{t('dataResults.originLims')}</option>
+                    <option value="HISTORICAL">{t('dataResults.historical')}</option>
+                </select>
+
                 <div className="relative ml-auto">
                     <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
                     <input type="text" data-testid="data-results-search"
@@ -597,7 +621,9 @@ const DataResults = () => {
                                                             <Link to={`/samples/${row.sampleId || row.id}`} className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline font-medium">
                                                                 {row[col.key]}
                                                             </Link>
-                                                        ) : col.key === 'stage'
+                                                        ) : col.key === 'stage' && row.historical
+                                                            ? <span data-testid="historical-badge" title={t('dataResults.historicalHelp')} className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">{t('dataResults.historical')}</span>
+                                                            : col.key === 'stage'
                                                             ? <span title={row.status}>{stageLabel(row.stage) || '-'}</span>
                                                             : (row[col.key] || '-')
                                                     )}

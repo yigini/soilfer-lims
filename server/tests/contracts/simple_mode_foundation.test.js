@@ -127,7 +127,7 @@ describe('simple mode: what people see', () => {
     const paths = (user, options) => buildNavItems(user, (key, fallback) => fallback, {}, options).map(item => item.path.split('?')[0]);
 
     test('the simple menu only leaves pages out; the full menu is unchanged', () => {
-        expect([...SIMPLE_MODE_HIDDEN_PATHS]).toEqual(['/data-results', '/spectral-library', '/inventory', '/admin/labs', '/admin']);
+        expect([...SIMPLE_MODE_HIDDEN_PATHS]).toEqual(['/data-results', '/admin/legacy-import', '/spectral-library', '/inventory', '/admin/labs', '/admin']);
         for (const role of ['LAB_MANAGER', 'LAB_TECHNICIAN', 'AUDIT_USER', 'SAMPLE_RECEPTION']) {
             const person = { role, labId: 'LAB-1' };
             const full = paths(person), same = paths(person, { simple: false }), short = paths(person, { simple: true });
