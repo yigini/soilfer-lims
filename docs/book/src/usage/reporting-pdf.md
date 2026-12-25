@@ -27,6 +27,7 @@ Issue official PDF Certificates of Analysis for **Approved** samples, share veri
    *You should see the **Analytical Report Releases** panel.*
 2. Click **Authorize & release report** to issue the official Certificate of Analysis.
    *You should see the released report badge (such as **View Report v1**) and the sample's archive retention date under **Retain until**.*
+   Accepted infrared analyses (**MIR**, **Vis-NIR**) appear in their own **Spectroscopy** section with the technique, the measured quantity, the instrument, and the date the file was recorded. The curve itself is not printed: export it from **Spectral Library**. A certificate that was already released does not change; to add the section, issue a new version through an amendment.
 3. Click **Reports** in the left menu to open **Result Reports** across your whole laboratory.
 4. Click **View report** on any row to preview the certificate. Click **Print / Save as PDF** to print or download the PDF.
 5. To share a report with an external client without creating a user account, click **Share report** to open **Manage Share Links**. Enter **Expires in (days)** and click **Generate**.

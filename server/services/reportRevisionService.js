@@ -62,6 +62,7 @@ function applyRevision(content,{amendment,predecessor,statementPolicy,locale}){
   if(change.kind==='CHANGED'||change.kind==='ADDED')current.get(JSON.stringify([change.analysisId,change.new.basis]))
    .amendmentChange=change.kind;
  }
+ require('./reportSpectroscopy').markRevision(content,contentOf(predecessor));
  const replacedNumber=predecessor.reportNumberBase||storedNumber(predecessor),replacedRevision=predecessor.revision??0;
  const removed=changes.filter(change=>change.kind==='REMOVED');
  const names=new Map(contentOf(predecessor).resultGroups.flatMap(group=>group.items||[]).map(item=>

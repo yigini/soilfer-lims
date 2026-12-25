@@ -376,6 +376,38 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 currentY = doc.y + 4;
             }
 
+            // Spectra have no value to print: the section says what was recorded and approved.
+            if (v2?.spectroscopy) {
+                const spectra = v2.spectroscopy, xs = [6, 200, 300, 405, 480], widths = [188, 94, 99, 70, 40];
+                const height = (value, width, font = 'Helvetica') => doc.font(font).fontSize(7.5).heightOfString(value, { width });
+                const rows = spectra.rows.map(row => ({ ...row, nameHeight: height(row.name, widths[0], 'Helvetica-Bold'),
+                    height: Math.max(height(row.name, widths[0], 'Helvetica-Bold') + height(row.method, widths[0]),
+                        ...row.cells.map((cell, index) => height(cell, widths[index + 1]))) + 8 }));
+                const headHeight = Math.max(...spectra.columns.map((column, index) => height(column, widths[index], 'Helvetica-Bold'))) + 6;
+                // The note never stands alone on the next page: it moves with the last row.
+                const noteHeight = height(spectra.note, pageWidth - 12) + 8;
+                rows.at(-1).keepWith = noteHeight;
+                currentY += 6;
+                if (currentY + 15 + headHeight + rows[0].height + (rows[0].keepWith || 0) > 750) { doc.addPage(); currentY = 40; }
+                doc.rect(startX, currentY, pageWidth, 14).fill('#E2E8F0');
+                doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8).text(spectra.heading, startX + 6, currentY + 3);
+                currentY += 15;
+                spectra.columns.forEach((column, index) => doc.fillColor(cGray).font('Helvetica-Bold').fontSize(7.5)
+                    .text(column, startX + xs[index], currentY + 3, { width: widths[index] }));
+                currentY += headHeight;
+                for (const row of rows) {
+                    if (currentY + row.height + (row.keepWith || 0) > 750) { doc.addPage(); currentY = 40; }
+                    doc.rect(startX, currentY, pageWidth, row.height).fillAndStroke('#FFFFFF', cBorder);
+                    doc.fillColor(cDark).font('Helvetica-Bold').fontSize(7.5).text(row.name, startX + xs[0], currentY + 4, { width: widths[0] });
+                    doc.fillColor(cGray).font('Helvetica').fontSize(7.5).text(row.method, startX + xs[0], currentY + 4 + row.nameHeight, { width: widths[0] });
+                    row.cells.forEach((cell, index) => doc.fillColor(cDark).text(cell, startX + xs[index + 1], currentY + 4, { width: widths[index + 1] }));
+                    currentY += row.height;
+                    rowCount++;
+                }
+                doc.fillColor(cGray).font('Helvetica').fontSize(7.5).text(spectra.note, startX + 6, currentY + 4, { width: pageWidth - 12 });
+                currentY += noteHeight;
+            }
+
             // If no result groups, output placeholder table row
             if (rowCount === 0) {
                 doc.rect(startX, currentY, pageWidth, 20).fillAndStroke('#FFFFFF', cBorder);

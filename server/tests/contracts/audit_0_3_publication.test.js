@@ -93,6 +93,10 @@ describe('Audit 0.3: reviewed results and policy-aware publication', () => {
         expect((await generate(f)).status).toBe(200);
         expect(await prisma.result.count({ where: { sampleId: f.sampleId, param: analysis } })).toBe(0);
         const issued = await prisma.report.findFirst({ where: { sampleId: f.sampleId, status: 'PUBLISHED' } });
+        // The certificate states the acquisition; it used to be left out without a word.
+        const issuedContent = JSON.parse(issued.content);
+        expect(issuedContent.spectroscopy).toEqual([expect.objectContaining({ analysisId: analysis, spectrumIds: [f.scan.id] })]);
+        expect(issuedContent.presentation.spectroscopy.rows).toHaveLength(1);
         const retained = await prisma.sample.findUnique({ where: { id: f.sampleId } });
         const days = await policyService.get(labId, 'sample.retentionDaysAfterReport');
         expect(retained.retainUntil.getTime()).toBe(issued.publishedAt.getTime() + days * 86400000);
