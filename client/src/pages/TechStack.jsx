@@ -83,6 +83,16 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.28.1',
+        date: 'December 25, 2026',
+        tag: 'Certificate of Analysis spectroscopy section & light-theme side menu contrast',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Certificate of Analysis now states accepted Vis-NIR and MIR acquisitions in a dedicated Spectroscopy section (technique and method, measured quantity, instrument, date recorded, and number of spectra) on screen and in the PDF in the report language, marking added or replaced spectroscopy in amended reports while leaving already-issued reports unchanged.',
+            'Side menu active-page text now stays readable under the cursor across the light themes.'
+        ]
+    },
+    {
         version: 'v1.28.0',
         date: 'December 24, 2026',
         tag: 'Spectra export with chemistry, historical data import, spectra review queue & export limits',

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.28.1] - 2026-12-25
+
+### Fixed
+- Certificate of Analysis: accepted Vis-NIR and MIR acquisitions are stated in a new Spectroscopy section (technique and method, measured quantity, instrument, date recorded, number of spectra), on screen and in the PDF, in the language of the report. Added or replaced spectroscopy is marked in an amended report. Reports already issued do not change (#635, #634).
+- Side menu: in the light themes, the text of the current page stays readable under the cursor (#631, #630).
+
 ## [1.28.0] - 2026-12-24
 
 ### Added
