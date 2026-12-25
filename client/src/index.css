@@ -164,7 +164,9 @@
         color: var(--sf-link);
     }
 
-    a:hover {
+    /* :where() keeps this as weak as the rule above, so a link with its own text colour (the side
+       menu, a link that looks like a button) keeps it under the cursor. */
+    a:where(:hover) {
         color: var(--sf-focus);
     }
 
