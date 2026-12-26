@@ -1,0 +1,474 @@
+{
+  "title": [
+    "Your first week with SoilFER LIMS",
+    "Votre première semaine avec SoilFER LIMS",
+    "A primeira semana com o SoilFER LIMS",
+    "Tu primera semana con SoilFER LIMS",
+    "Tu primera semana con SoilFER LIMS"
+  ],
+  "role": [
+    "A rehearsal for the whole laboratory",
+    "Un exercice pour toute l’équipe",
+    "Um ensaio para toda a equipe",
+    "Un ensayo para todo el equipo",
+    "Un ensayo para todo el equipo"
+  ],
+  "scenes": [
+    [
+      "opening",
+      "origin",
+      [
+        "Which field did this soil come from? With SoilFER LIMS,",
+        "you can trace the sample right back to the field where it was collected."
+      ],
+      [
+        "Avec SoilFER LIMS, on garde le lien entre la parcelle et l’échantillon,",
+        "de la première analyse jusqu’au rapport final."
+      ],
+      [
+        "Com o SoilFER LIMS, podemos acompanhar a amostra",
+        "desde a parcela onde foi recolhida até ao relatório final."
+      ],
+      [
+        "¿De qué parcela viene esta muestra de suelo? Con SoilFER LIMS,",
+        "basta con consultar la ficha de campo para saber dónde se recogió."
+      ],
+      [
+        "¿De qué lote viene esta muestra de suelo? Con SoilFER LIMS,",
+        "podemos revisar la ficha de campo y confirmar dónde se tomó la muestra."
+      ]
+    ],
+    [
+      "03/barcode",
+      "03/copies",
+      [
+        "Imagine two bags arrive together. One label has come loose.",
+        "Can you still tell which result belongs to which field?"
+      ],
+      [
+        "Deux sacs arrivent ensemble. Une des étiquettes s’est décollée.",
+        "Pouvez-vous encore relier chaque résultat à la bonne parcelle ?"
+      ],
+      [
+        "Chegam dois sacos juntos. Uma das etiquetas está solta.",
+        "Você ainda sabe a que parcela corresponde cada resultado?"
+      ],
+      [
+        "Llegan dos bolsas juntas. Se ha despegado una etiqueta.",
+        "¿Sabrías a qué parcela corresponde cada resultado?"
+      ],
+      [
+        "Llegan dos bolsas juntas. Una etiqueta se ha despegado.",
+        "¿Puedes saber a qué lote corresponde cada resultado?"
+      ]
+    ],
+    [
+      "04/compare",
+      "04/condition",
+      [
+        "Set that bag aside. Check the paperwork with the field team.",
+        "A guess here could put the wrong result on a certificate."
+      ],
+      [
+        "Isolez ce sac. Vérifiez le bordereau avec l’équipe de terrain.",
+        "Une erreur ici peut fausser le certificat d’analyse."
+      ],
+      [
+        "Separe esse saco. Confira a ficha com a equipe de campo.",
+        "Um palpite aqui pode levar um erro ao certificado."
+      ],
+      [
+        "Aparta esa bolsa. Comprueba el albarán con el equipo de campo.",
+        "Una suposición puede acabar en un certificado equivocado."
+      ],
+      [
+        "Separa esa bolsa. Revisa la guía con el equipo de campo.",
+        "Si adivinas, el certificado podría llevar un resultado equivocado."
+      ]
+    ],
+    [
+      "route",
+      "11/chemistry",
+      [
+        "A laboratory information management system keeps those records together.",
+        "Approved results can feed a national soil information system."
+      ],
+      [
+        "Un système de gestion de laboratoire relie tous ces dossiers.",
+        "Les résultats validés peuvent alimenter la base nationale des sols."
+      ],
+      [
+        "Um sistema de gestão de informações do laboratório liga os registros.",
+        "Resultados aprovados podem alimentar o sistema nacional de solos."
+      ],
+      [
+        "Un sistema de gestión de laboratorio vincula todos esos registros.",
+        "Los resultados aprobados pueden alimentar el sistema nacional de suelos."
+      ],
+      [
+        "Un sistema de gestión de laboratorio conecta todos esos registros.",
+        "Los resultados aprobados pueden alimentar el sistema nacional de suelos."
+      ]
+    ],
+    [
+      "04/kobo",
+      "04/check",
+      [
+        "Before you receive a box, check the records from KoboToolbox.",
+        "Look for repeated codes. Count the bags against the list."
+      ],
+      [
+        "Avant la réception, vérifiez les fiches de collecte dans KoboToolbox.",
+        "Repérez les codes en double. Comparez les sacs à la liste."
+      ],
+      [
+        "Antes de receber a caixa, confira as fichas do KoboToolbox.",
+        "Procure códigos repetidos. Compare os sacos com a lista."
+      ],
+      [
+        "Antes de recibir la caja, revisa las fichas de KoboToolbox.",
+        "Busca códigos repetidos y compara las bolsas con la lista."
+      ],
+      [
+        "Antes de recibir la caja, revisa los registros de KoboToolbox.",
+        "Busca códigos repetidos y coteja las bolsas con la lista."
+      ]
+    ],
+    [
+      "03/print",
+      "05/sieve",
+      [
+        "Watch six steps with different practice bags. First, print the label.",
+        "Keep that code with the soil through drying, grinding and sieving."
+      ],
+      [
+        "Suivons six étapes sur différents sacs d’essai. Imprimez l’étiquette.",
+        "Gardez le code au séchage, au broyage et au tamisage."
+      ],
+      [
+        "Vamos usar vários sacos de teste. Primeiro, imprima a etiqueta.",
+        "Mantenha o código na secagem, moagem e peneiramento do solo."
+      ],
+      [
+        "Veamos seis pasos con varias bolsas de prueba. Imprime la etiqueta.",
+        "Conserva el código al secar, moler y tamizar el suelo."
+      ],
+      [
+        "Veamos seis pasos con varias bolsas de prueba. Imprime la etiqueta.",
+        "Conserva el código al secar, moler y tamizar el suelo."
+      ]
+    ],
+    [
+      "06/first",
+      "06/verdict",
+      [
+        "At the bench, record the reading in the method’s units.",
+        "Check the run against limits your own laboratory has approved."
+      ],
+      [
+        "À la paillasse, respectez l’unité prévue par la méthode.",
+        "Vérifiez la série selon les limites approuvées par votre laboratoire."
+      ],
+      [
+        "Na bancada, registre a leitura na unidade prevista pelo método.",
+        "Confira a série com os limites aprovados pelo seu laboratório."
+      ],
+      [
+        "Anota la lectura en la unidad que indica el método.",
+        "Comprueba la serie con los límites aprobados por tu laboratorio."
+      ],
+      [
+        "Registra la lectura en la unidad que indica el método.",
+        "Verifica la serie con los límites aprobados por tu laboratorio."
+      ]
+    ],
+    [
+      "09/readings",
+      "10/pdf",
+      [
+        "The manager checks the evidence before approving the results.",
+        "Now compare the certificate of analysis with the original request."
+      ],
+      [
+        "Le responsable vérifie les données avant de valider les résultats.",
+        "Comparez maintenant le certificat d’analyse à la demande initiale."
+      ],
+      [
+        "A gerência confere os dados antes de aprovar os resultados.",
+        "Agora compare o certificado de análise com o pedido original."
+      ],
+      [
+        "El responsable revisa los datos antes de aprobar los resultados.",
+        "Ahora compara el certificado de análisis con la solicitud original."
+      ],
+      [
+        "La persona responsable revisa los datos antes de aprobar los resultados.",
+        "Ahora compara el certificado de análisis con la solicitud original."
+      ]
+    ],
+    [
+      "08/measured",
+      "08/recorded",
+      [
+        "But what happens when an instrument check fails?",
+        "Hold the affected results. Here the manager requests another analysis."
+      ],
+      [
+        "Que faire en cas d’échec du contrôle de l’instrument ?",
+        "Bloquez les résultats concernés. Ici, le responsable demande une reprise."
+      ],
+      [
+        "Mas o que fazer se o controle do instrumento falhar?",
+        "Retenha os resultados afetados. Aqui a gerência pede uma nova análise."
+      ],
+      [
+        "¿Qué ocurre si falla el control del instrumento?",
+        "Retén los resultados afectados. Aquí se pide repetir el análisis."
+      ],
+      [
+        "¿Qué pasa si falla el control del instrumento?",
+        "Retén los resultados afectados. Aquí se solicita repetir el análisis."
+      ]
+    ],
+    [
+      "02/version",
+      "13/version",
+      [
+        "Before launch, decide who will actually do each task.",
+        "Simple mode has three roles. Full mode separates more duties."
+      ],
+      [
+        "Avant de démarrer, décidez qui fera chaque tâche au laboratoire.",
+        "Le mode simple propose trois rôles. Le mode complet en distingue plus."
+      ],
+      [
+        "Antes de começar, decida quem vai executar cada tarefa.",
+        "O modo simples tem três perfis. O completo separa mais funções."
+      ],
+      [
+        "Antes de empezar, decide quién va a hacer cada tarea.",
+        "El modo simple tiene tres perfiles. El completo separa más funciones."
+      ],
+      [
+        "Antes de empezar, decide quién va a realizar cada tarea.",
+        "El modo simple tiene tres roles. El completo separa más funciones."
+      ]
+    ],
+    [
+      "02/codes",
+      "02/ready",
+      [
+        "Set your sample codes in the wizard. Can this lab open?",
+        "Two values are missing. Get them from your quality lead."
+      ],
+      [
+        "Réglez les codes dans l’assistant. Ce laboratoire peut-il ouvrir ?",
+        "Deux valeurs manquent. Demandez-les à votre responsable qualité."
+      ],
+      [
+        "Defina os códigos no assistente. Este laboratório já pode abrir?",
+        "Faltam dois valores. Peça os dados ao responsável pela qualidade."
+      ],
+      [
+        "Configura los códigos en el asistente. ¿Podemos abrir el laboratorio?",
+        "Faltan dos valores. Pídeselos a la persona responsable de calidad."
+      ],
+      [
+        "Define los códigos en el asistente. ¿Podemos abrir el laboratorio?",
+        "Faltan dos valores. Pídeselos al responsable de calidad."
+      ]
+    ],
+    [
+      "12/calibration",
+      "12/lot",
+      [
+        "Check when the instrument was calibrated and when it’s due again.",
+        "Confirm the reagent lot on screen matches the bottle."
+      ],
+      [
+        "Vérifiez les dates du dernier et du prochain étalonnage.",
+        "Comparez le lot de réactif à l’écran avec celui du flacon."
+      ],
+      [
+        "Confira as datas da última e da próxima calibração.",
+        "Compare o lote do reagente na tela com o do frasco."
+      ],
+      [
+        "Comprueba las fechas de la última calibración y de la próxima.",
+        "Compara el lote de reactivo en pantalla con el del frasco."
+      ],
+      [
+        "Verifica la última fecha de calibración y la siguiente.",
+        "Compara el lote de reactivo en pantalla con el del frasco."
+      ]
+    ],
+    [
+      "01/account",
+      "00/history",
+      [
+        "Give each person a separate account, even on a shared computer.",
+        "Then the audit history can tell you who changed what."
+      ],
+      [
+        "Prévoyez un compte individuel, même sur un poste partagé.",
+        "L’historique permet alors de savoir qui a modifié quoi."
+      ],
+      [
+        "Crie uma conta por pessoa, mesmo num computador compartilhado.",
+        "Assim o histórico mostra quem fez cada alteração no sistema."
+      ],
+      [
+        "Crea una cuenta por persona, aunque se comparta el ordenador.",
+        "Así el historial te indica quién hizo cada cambio."
+      ],
+      [
+        "Crea una cuenta por persona, aunque compartan la computadora.",
+        "Así el historial te indica quién hizo cada cambio."
+      ]
+    ],
+    [
+      "restore",
+      "02/check",
+      [
+        "Ask your technical team to restore a backup as a test.",
+        "Try the practice sample. Nothing you enter here is saved."
+      ],
+      [
+        "Demandez à l’équipe technique de tester la restauration d’une sauvegarde.",
+        "Essayez l’échantillon fictif. Cette simulation ne conserve aucune donnée."
+      ],
+      [
+        "Peça à equipe técnica um teste de restauração da cópia de segurança.",
+        "Experimente a amostra de treino. A simulação não salva dados."
+      ],
+      [
+        "Pide al equipo técnico que pruebe a restaurar una copia de seguridad.",
+        "Prueba la muestra de práctica. Esta simulación no guarda datos."
+      ],
+      [
+        "Pide al equipo técnico que pruebe a restaurar un respaldo.",
+        "Ensaya con la muestra de práctica. La simulación no guarda datos."
+      ]
+    ],
+    [
+      "03/copies",
+      "scan",
+      [
+        "Now rehearse in a training lab with your own equipment.",
+        "Print one label. Scan it back. Does the right record open?"
+      ],
+      [
+        "Passez dans un laboratoire de formation avec votre propre matériel.",
+        "Imprimez puis scannez une étiquette. La bonne fiche s’ouvre-t-elle ?"
+      ],
+      [
+        "Agora treine em um laboratório de teste com seu próprio equipamento.",
+        "Imprima uma etiqueta e leia o código. Abriu a ficha certa?"
+      ],
+      [
+        "Ensaya en un laboratorio de pruebas con tu propio equipo.",
+        "Imprime y escanea una etiqueta. ¿Se abre la ficha correcta?"
+      ],
+      [
+        "Practica en un laboratorio de prueba con tu propio equipo.",
+        "Imprime y escanea una etiqueta. ¿Se abre la ficha correcta?"
+      ]
+    ],
+    [
+      "box",
+      "parallel",
+      [
+        "Start with one box of ten to twenty routine samples.",
+        "For five days, keep your usual records alongside the new system."
+      ],
+      [
+        "Commencez par une boîte de dix à vingt échantillons courants.",
+        "Pendant cinq jours, tenez aussi votre registre habituel en parallèle."
+      ],
+      [
+        "Comece com uma caixa de dez a vinte amostras de rotina.",
+        "Durante cinco dias, mantenha também os registros que já utiliza."
+      ],
+      [
+        "Empieza con una caja de diez a veinte muestras habituales.",
+        "Durante cinco días, lleva también tu registro de siempre."
+      ],
+      [
+        "Empieza con una caja de diez a veinte muestras de rutina.",
+        "Durante cinco días, lleva también tu registro habitual."
+      ]
+    ],
+    [
+      "10/report",
+      "resolve",
+      [
+        "Compare the certificate with your worksheet, line by line.",
+        "If a code, value or unit differs, stop and investigate."
+      ],
+      [
+        "Comparez le certificat à votre feuille de travail, ligne par ligne.",
+        "Un code, un résultat ou une unité diffère ? Suspendez l’envoi."
+      ],
+      [
+        "Compare o certificado com a planilha, linha por linha.",
+        "Se um código, valor ou unidade divergir, pare e investigue."
+      ],
+      [
+        "Compara el certificado con tu hoja de trabajo, línea por línea.",
+        "Si cambia un código, valor o unidad, detente y averigua por qué."
+      ],
+      [
+        "Compara el certificado con tu planilla, línea por línea.",
+        "Si un código, valor o unidad no coincide, investiga antes de entregar."
+      ]
+    ],
+    [
+      "pilot",
+      "pilot",
+      [
+        "Tunisia and Mozambique are likely to be the first two labs.",
+        "They may start in January 2027."
+      ],
+      [
+        "Les deux premiers laboratoires devraient être en Tunisie et au Mozambique.",
+        "Les deux laboratoires pourraient commencer en janvier 2027."
+      ],
+      [
+        "Os primeiros laboratórios deverão ser os da Tunísia e de Moçambique.",
+        "Poderão começar em janeiro de 2027."
+      ],
+      [
+        "Se espera que los primeros laboratorios sean los de Túnez y Mozambique.",
+        "Podrían empezar en enero de 2027."
+      ],
+      [
+        "Se espera que los primeros laboratorios sean los de Túnez y Mozambique.",
+        "Podrían comenzar en enero de 2027."
+      ]
+    ],
+    [
+      "network",
+      "manual",
+      [
+        "One lab or a network can use this open source software.",
+        "Start with the first week guide in the manual."
+      ],
+      [
+        "Ce logiciel libre convient à un laboratoire ou à un réseau.",
+        "Consultez le guide de la première semaine dans le manuel."
+      ],
+      [
+        "Um laboratório ou uma rede pode usar este software livre.",
+        "Comece pelo guia da primeira semana no manual do usuário."
+      ],
+      [
+        "Este programa libre sirve para un laboratorio o una red.",
+        "Empieza por la guía de la primera semana del manual."
+      ],
+      [
+        "Este programa de código abierto sirve para un laboratorio o una red.",
+        "Empieza con la guía de la primera semana del manual."
+      ]
+    ]
+  ]
+}

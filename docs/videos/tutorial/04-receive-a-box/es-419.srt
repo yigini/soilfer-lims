@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+¿Esperas una caja del equipo de
+campo? Abre Recepción de muestras.
+
+2
+00:00:08,000 --> 00:00:12,980
+Revisa los registros de Kobo
+antes de que llegue el mensajero.
+
+3
+00:00:13,000 --> 00:00:17,980
+¿Dos sitios con el mismo código?
+Consulta al coordinador de campo.
+
+4
+00:00:18,000 --> 00:00:22,980
+Aquí no hay errores. Quita el
+filtro para ver los registros.
+
+5
+00:00:23,000 --> 00:00:27,980
+Abre una fila y compara el
+sitio con la ficha de campo.
+
+6
+00:00:28,000 --> 00:00:32,980
+Verifica la profundidad. Un mismo
+sitio puede tener varias capas.
+
+7
+00:00:33,000 --> 00:00:37,980
+Llegó la caja. Elige Muestra de
+proyecto y confirma la campaña.
+
+8
+00:00:38,000 --> 00:00:42,980
+Elige Recibir una caja para conservar
+el proyecto en el formulario.
+
+9
+00:00:43,000 --> 00:00:47,980
+Anota transportista y referencia. Se
+declaran dos bolsas. Cuéntalas tú.
+
+10
+00:00:48,000 --> 00:00:52,980
+Verifica que ambas bolsas requieran
+el mismo paquete de análisis.
+
+11
+00:00:53,000 --> 00:00:57,980
+Revisa cada sello. Estos controles
+se aplican a toda la caja.
+
+12
+00:00:58,000 --> 00:01:02,980
+Si una bolsa pierde tierra, sepárala
+y registra el problema.
+
+13
+00:01:03,000 --> 00:01:07,980
+Selecciona Agregar muestras en
+espera de llegada. Prepara la guía.
+
+14
+00:01:08,000 --> 00:01:12,980
+Pega un código por línea y
+selecciona Marcar estos.
+
+15
+00:01:13,000 --> 00:01:17,980
+Compara cada código marcado con
+la bolsa que tienes enfrente.
+
+16
+00:01:18,000 --> 00:01:22,980
+Excluye las bolsas bloqueadas. Podemos
+agregar las dos de práctica.
+
+17
+00:01:23,000 --> 00:01:27,980
+Cada bolsa pesa seiscientos gramos.
+Aplica solo los valores compartidos.
+
+18
+00:01:28,000 --> 00:01:32,980
+Usa el lápiz para corregir diferencias,
+incluso las fechas de muestreo.
+
+19
+00:01:33,000 --> 00:01:37,980
+Dos bolsas, dos filas, ninguna
+alerta pendiente. Confirma el envío.
+
+20
+00:01:38,000 --> 00:01:42,980
+Revisa el recibo. Dos bolsas
+aceptadas y ninguna rechazada.
+
+21
+00:01:43,000 --> 00:01:47,980
+Imprime las etiquetas seleccionadas.
+Trabaja con una bolsa a la vez.
+
+22
+00:01:48,000 --> 00:01:52,980
+Verifica cada código de campo
+antes de pegar la nueva etiqueta.
+
+23
+00:01:53,000 --> 00:01:57,980
+Repite el ejercicio con una caja
+que tenga una bolsa dañada.
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Puedes explicar qué pasó con
+cada bolsa, incluida la dañada?

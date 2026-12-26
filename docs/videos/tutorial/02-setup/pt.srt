@@ -1,148 +1,119 @@
 1
-00:00:03,280 --> 00:00:07,057
-Ao instalar, altere a palavra-passe
-temporária e volte a iniciar sessão.
+00:00:03,000 --> 00:00:07,980
+Antes de abrir o laboratório,
+simule uma análise de pH.
 
 2
-00:00:08,647 --> 00:00:10,788
-Escolha a língua no assistente.
+00:00:08,000 --> 00:00:12,980
+Reúna o método, as datas de
+calibração e os certificados.
 
 3
-00:00:11,168 --> 00:00:14,462
-Reúna os métodos e as datas de
-calibração e selecione Começar.
+00:00:13,000 --> 00:00:17,980
+Escolha a versão completa para
+separar as funções da equipa.
 
 4
-00:00:15,347 --> 00:00:19,944
-Versão completa para todas as funções
-e módulos, simples para um menu curto.
+00:00:18,000 --> 00:00:22,980
+Indique o nome oficial do
+laboratório e o fuso horário local.
 
 5
-00:00:21,613 --> 00:00:26,556
-Indique o nome a imprimir, a cidade,
-o fuso horário e o email de apoio.
+00:00:23,000 --> 00:00:27,980
+O separador decimal coincide
+com o da folha de trabalho?
 
 6
-00:00:27,367 --> 00:00:31,001
-Confirme o separador decimal e veja
-os exemplos de códigos de amostra.
+00:00:28,000 --> 00:00:32,980
+Confirme o formato do código antes
+de etiquetar o primeiro saco.
 
 7
-00:00:31,201 --> 00:00:32,966
-Selecione Guardar e continuar.
+00:00:33,000 --> 00:00:37,980
+O modo Rigoroso bloqueia o
+lote quando um controlo falha.
 
 8
-00:00:33,447 --> 00:00:36,001
-Decida como agir se o
-controlo de qualidade falhar.
+00:00:38,000 --> 00:00:42,980
+Selecione o pH do solo em
+água e confirme o método.
 
 9
-00:00:36,381 --> 00:00:38,633
-Rigoroso suspende o lote para revisão.
+00:00:43,000 --> 00:00:47,980
+Guarde apenas as análises que
+a equipa já consegue realizar.
 
 10
-00:00:39,713 --> 00:00:44,799
-Procure uma análise. Marque o pH do
-solo em água e confirme o método.
+00:00:48,000 --> 00:00:52,980
+Crie um pacote que a receção
+reconheça e possa pedir.
 
 11
-00:00:46,413 --> 00:00:50,850
-Confira as análises selecionadas abaixo do
-catálogo. Guarde a lista para continuar.
+00:00:53,000 --> 00:00:57,980
+Compare os valores do lote com o
+procedimento de controlo escrito.
 
 12
-00:00:51,780 --> 00:00:56,697
-Nomeie o pacote, marque as análises e
-guarde para a receção as pedir juntas.
+00:00:58,000 --> 00:01:02,980
+Aqui usamos um duplicado por
+cada grupo de dez amostras.
 
 13
-00:00:58,047 --> 00:01:00,578
-Compare os valores do lote
-com o seu procedimento.
+00:01:03,000 --> 00:01:07,980
+Veja todos os passos e escolha
+Pronto para identificar pendências.
 
 14
-00:01:00,958 --> 00:01:03,868
-Selecione Usamos outros
-números para os consultar.
+00:01:08,000 --> 00:01:12,980
+Faltam dois valores de referência.
+Experimente uma amostra de treino.
 
 15
-00:01:04,747 --> 00:01:07,951
-Aqui precisamos de um
-duplicado a cada dez amostras.
+00:01:13,000 --> 00:01:17,980
+Localize o código que a receção
+atribuiria a este saco.
 
 16
-00:01:08,305 --> 00:01:10,453
-Selecione Cancelar para
-manter estes valores.
+00:01:18,000 --> 00:01:22,980
+Leia o código na etiqueta, sem
+omitir o último caráter.
 
 17
-00:01:11,013 --> 00:01:15,692
-Abra Ver todos os passos e selecione
-Pronto para saber o que falta.
+00:01:23,000 --> 00:01:27,980
+Mostre ao analista o branco,
+o duplicado e o controlo.
 
 18
-00:01:16,847 --> 00:01:21,756
-Faltam dois valores de referência. Use
-Experimentar uma amostra de treino.
+00:01:28,000 --> 00:01:32,980
+Introduza as duas leituras e
+verifique a diferença entre elas.
 
 19
-00:01:23,113 --> 00:01:28,257
-Um agricultor pede o pH. Localize o
-código atribuído à amostra na receção.
+00:01:33,000 --> 00:01:37,980
+A diferença é de quatro
+centésimas. O duplicado passou.
 
 20
-00:01:28,947 --> 00:01:33,831
-Selecione Seguinte. Confirme o código
-e o nome do laboratório na etiqueta.
+00:01:38,000 --> 00:01:42,980
+Para treinar, altere uma leitura
+até ultrapassar o limite.
 
 21
-00:01:35,647 --> 00:01:40,226
-Localize a amostra e o duplicado entre
-o branco e a amostra de controlo.
+00:01:43,000 --> 00:01:47,980
+No certificado de treino, confirme
+o código, o método e o resultado.
 
 22
-00:01:41,480 --> 00:01:44,348
-Insira ambas as leituras e
-escolha Verificar estas leituras.
+00:01:48,000 --> 00:01:52,980
+Ao terminar, o código continua
+disponível para uma amostra real.
 
 23
-00:01:44,728 --> 00:01:46,759
-A diferença está dentro do limite.
+00:01:53,000 --> 00:01:57,980
+Antes de abrir a receção, introduza
+os dois valores de referência.
 
 24
-00:01:47,721 --> 00:01:49,207
-Aqui, uma pessoa pode assinar.
-
-25
-00:01:49,462 --> 00:01:53,479
-Verifica cada resultado em conjunto com
-os respetivos controlos de qualidade.
-
-26
-00:01:54,013 --> 00:01:56,707
-Compare o certificado de
-treino com a configuração.
-
-27
-00:01:57,042 --> 00:02:00,153
-Confira o nome do laboratório, o
-código, o resultado e o método.
-
-28
-00:02:00,637 --> 00:02:04,144
-Termine o treino. Nada deste
-exercício fica guardado
-
-29
-00:02:04,348 --> 00:02:06,763
-e o código da amostra continua disponível.
-
-30
-00:02:07,247 --> 00:02:11,693
-Volte à configuração. Insira os valores
-da amostra de controlo e do MRC
-
-31
-00:02:12,073 --> 00:02:15,455
-antes de abrir o laboratório
-à primeira amostra real.
+00:01:58,000 --> 00:02:02,980
+Peça a cada colega que entre
+e pratique a sua tarefa.

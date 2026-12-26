@@ -1,136 +1,119 @@
 1
-00:00:03,280 --> 00:00:07,529
-Um colega procura um saco de solo. Escolha
-o idioma na página de acesso.
+00:00:03,000 --> 00:00:07,980
+Um colega pergunta se o saco de
+treino chegou ao laboratório.
 
 2
-00:00:09,113 --> 00:00:11,435
-Use a sua conta. Selecione Entrar.
+00:00:08,000 --> 00:00:12,980
+Escolha o idioma e entre
+com a sua própria conta.
 
 3
-00:00:11,815 --> 00:00:15,201
-Troque a senha temporária
-quando solicitado.
+00:00:13,000 --> 00:00:17,980
+Confirme o nome e a função
+no canto superior direito.
 
 4
-00:00:16,713 --> 00:00:21,369
-Confira nome e função no alto à direita.
-Aqui vemos o gerente do laboratório.
+00:00:18,000 --> 00:00:22,980
+Abra o menu do perfil e
+confirme o fuso horário.
 
 5
-00:00:22,547 --> 00:00:27,632
-Seu nome mostra o fuso horário. Troque
-a senha em Configurações do perfil.
+00:00:23,000 --> 00:00:27,980
+O globo permite mudar de
+idioma durante o turno.
 
 6
-00:00:28,813 --> 00:00:32,436
-Feche o menu. O globo permite
-mudar o idioma durante o trabalho.
+00:00:28,000 --> 00:00:32,980
+Este gestor vê um resumo da
+actividade de todo o laboratório.
 
 7
-00:00:32,816 --> 00:00:34,337
-Vamos manter o inglês.
+00:00:33,000 --> 00:00:37,980
+Abra Amostras. Se faltar essa
+opção, fale com o gestor.
 
 8
-00:00:35,980 --> 00:00:38,632
-O Painel oferece uma visão
-geral do laboratório.
+00:00:38,000 --> 00:00:42,980
+O trabalho de laboratório activo
+mostra os sacos já recebidos.
 
 9
-00:00:39,012 --> 00:00:41,543
-Sua função determina o menu à esquerda.
+00:00:43,000 --> 00:00:47,980
+Em Chegadas esperadas aparecem sacos
+registados pela equipa de campo.
 
 10
-00:00:43,147 --> 00:00:47,628
-Procure o saco em Amostras. Se faltar
-uma opção no menu, fale com o gerente.
+00:00:48,000 --> 00:00:52,980
+O registo de campo por si
+só não comprova a entrega.
 
 11
-00:00:48,980 --> 00:00:52,475
-Trabalho de laboratório ativo
-mostra as amostras já recebidas.
+00:00:53,000 --> 00:00:57,980
+Precisa de espaço para comparar
+códigos? Recolha o menu lateral.
 
 12
-00:00:52,855 --> 00:00:54,583
-Vamos começar aqui.
+00:00:58,000 --> 00:01:02,980
+Use o mesmo botão para
+voltar a ver os nomes.
 
 13
-00:00:56,147 --> 00:00:59,713
-Para um saco em trânsito,
-abra Chegadas esperadas.
+00:01:03,000 --> 00:01:07,980
+Copie o código de campo
+completo da ficha de treino.
 
 14
-00:01:00,093 --> 00:01:03,018
-O registro de campo não
-confirma a entrega.
+00:01:08,000 --> 00:01:12,980
+Se tiver a etiqueta do laboratório,
+leia o código de barras.
 
 15
-00:01:03,747 --> 00:01:08,240
-Quer mais espaço na tabela? Clique em
-Recolher no fim do menu à esquerda.
+00:01:13,000 --> 00:01:17,980
+O código termina em zero, zero,
+um. Confirme o projecto.
 
 16
-00:01:10,362 --> 00:01:14,971
-Só restam os ícones. Use o mesmo botão
-para voltar a ver os nomes das páginas.
+00:01:18,000 --> 00:01:22,980
+Abra a linha e compare os
+dois códigos com a guia.
 
 17
-00:01:15,447 --> 00:01:16,573
-Na busca,
+00:01:23,000 --> 00:01:27,980
+Aceite indica que o laboratório
+assumiu a responsabilidade pelo saco.
 
 18
-00:01:16,953 --> 00:01:21,225
-digite o código do laboratório ou o
-identificador original da ficha de campo.
+00:01:28,000 --> 00:01:32,980
+Tem dúvidas sobre um estado?
+Abra a Ajuda nesta página.
 
 19
-00:01:22,613 --> 00:01:25,493
-Aqui o código de campo termina em 001.
+00:01:33,000 --> 00:01:37,980
+Ainda tem dúvidas? Anote a
+página, o código e a mensagem.
 
 20
-00:01:25,873 --> 00:01:30,099
-Confira o projeto e os dois
-identificadores antes de abrir a linha.
+00:01:38,000 --> 00:01:42,980
+Feche a Ajuda. Diga ao colega
+qual foi o saco aceite.
 
 21
-00:01:31,113 --> 00:01:36,524
-Confira o estado da amostra. Aceito
-indica que o laboratório recebeu o saco.
+00:01:43,000 --> 00:01:47,980
+Num computador partilhado, escolha
+o seu nome e depois Sair.
 
 22
-00:01:37,813 --> 00:01:39,683
-Em caso de dúvida,
+00:01:48,000 --> 00:01:52,980
+O colega pode agora entrar
+com a sua própria conta.
 
 23
-00:01:40,063 --> 00:01:43,506
-permaneça nesta página e selecione
-Ajuda na barra superior.
+00:01:53,000 --> 00:01:57,980
+Antes do trabalho real, pratique
+com outro saco e um colega.
 
 24
-00:01:45,413 --> 00:01:48,037
-Ajuda para esta página
-abre ao lado do registro.
-
-25
-00:01:48,417 --> 00:01:51,076
-Para outras tarefas, consulte
-o Centro de Ajuda.
-
-26
-00:01:53,013 --> 00:01:56,820
-Clique em Fechar ajuda. Agora informe
-o estado da amostra ao colega.
-
-27
-00:01:58,380 --> 00:02:02,960
-Ao fim do turno, escolha seu nome e
-Sair, sobretudo em um PC compartilhado.
-
-28
-00:02:04,213 --> 00:02:08,547
-Confira sua função. Em Amostras, compare
-os dois códigos e leia o estado.
-
-29
-00:02:08,927 --> 00:02:11,069
-Se precisar, abra Ajuda.
+00:01:58,000 --> 00:02:02,980
+Conseguem encontrar os mesmos
+códigos e confirmar a recepção?

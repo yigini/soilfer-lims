@@ -2,20 +2,22 @@
 
 Version 1.28.1 · December 2026 · Demo Soil Lab
 
-Choose a title for the timed script. Each chapter folder includes English, French and Portuguese subtitles. Chapters 03–06 also have French and Portuguese screen recordings with the same English narration.
+Start with the [first-week explainer](../explainer/script.md) (3:18). Practise in a training copy with a colleague. Pause before each decision, compare with your local procedure and show each other the evidence you used.
 
-| Chapter | Audience | Length | Task |
+The offline player filters by role. Each chapter opens with a three-second title, includes a ten-second practice question and closes with a five-second manual card. All five versions have their own voice, captions and interface language.
+
+| Chapter | Audience | Length | Practice task |
 | --- | --- | ---: | --- |
-| [01 · Finding your way around](01-finding-your-way/script.md) | Everyone | 2:19 | Find a sample by its field code, check its record and open help for the page. |
-| [02 · Set up your laboratory](02-setup/script.md) | Laboratory Manager or Administrator | 2:22 | Configure a new lab, review what still needs attention and follow a practice sample to its certificate. |
-| [03 · Receive one sample and print its label](03-one-sample/script.md) | Sample Reception | 2:24 | Check FIELD-2026-017 against the delivery sheet, record intake and print matching labels. |
-| [04 · Check Kobo records and receive a box](04-receive-a-box/script.md) | Sample Reception | 2:23 | Check two fictional field submissions and receive the matching bags in one consignment. |
-| [05 · Record drying, sieving and grinding](05-preparation/script.md) | Lab Technician | 2:23 | Record drying for sample 2 and complete the preparation checklist and measurements for sample 3. |
-| [06 · Start a run and check results](06-start-a-run/script.md) | Laboratory Technician | 2:24 | Start a soil organic carbon run for Samples 7 and 8, enter the readings and evaluate quality control. |
-| [07 · Import files, paste values and upload spectra](07-import-and-spectra/script.md) | Laboratory Technician | 2:17 | Check an instrument export, paste a conductivity reading and upload a simulated infrared spectrum. |
-| [08 · When a quality check fails](08-failed-checks/script.md) | Laboratory Technician and Laboratory Manager | 2:20 | Trace a failed instrument check to Sample 11 and document the manager’s decision to repeat the affected work. |
-| [09 · Assign, review and approve](09-review/script.md) | Laboratory Manager | 2:24 | Assign a pH test, choose a result after a repeat and approve a fully reviewed sample. |
-| [10 · Certificates and amendments](10-certificates/script.md) | Laboratory Manager | 2:26 | Release a Certificate of Analysis, download the PDF and follow a two-person amendment request. |
-| [11 · Data Results and downloads](11-data-results/script.md) | Laboratory Manager and Viewer | 2:24 | Filter approved results, export chemistry to Excel or CSV and check whether approved spectra are available. |
-| [12 · Equipment, calibration and supplies](12-equipment/script.md) | Laboratory Manager | 2:17 | Register a spectrometer, log a calibration and record the volume of reagent used. |
-| [13 · Simple version and the auditor’s check](13-simple-version/script.md) | Manager, Analyst and Auditor | 2:18 | Pass a test to the shared workbench, return it before starting and flag a question for the manager. |
+| [01 · Has the bag arrived?](01-finding-your-way/script.md) | All staff | 2:08 | Find a bag by its field code and check whether it has reached reception. |
+| [02 · Rehearse your first pH test](02-setup/script.md) | Lab manager and administrator | 2:08 | Choose the working mode, check the method and control settings and spot what still prevents opening. |
+| [03 · Receive and label one bag](03-one-sample/script.md) | Sample reception | 2:08 | Match FIELD-2026-017 to its request and print two labels for the bag and tray. |
+| [04 · Check a delivery of two bags](04-receive-a-box/script.md) | Sample reception | 2:08 | Check two bags against their Kobo records and decide when to set a bag aside. |
+| [05 · Check the preparation record](05-preparation/script.md) | Laboratory technicians | 2:08 | Read back a drying record and reconcile the masses before and after sieving. |
+| [06 · Check a carbon run](06-start-a-run/script.md) | Laboratory technician | 2:08 | Enter the readings and check the blank, duplicate and reference soil before submission. |
+| [07 · Catch import mistakes](07-import-and-spectra/script.md) | Laboratory technician | 2:08 | Preview a file, check a pasted decimal and confirm a simulated spectrum matched one sample. |
+| [08 · Handle a failed check](08-failed-checks/script.md) | Technician and manager | 2:08 | Trace a failed instrument check to the affected results and record the manager’s decision. |
+| [09 · Which pH goes on the report?](09-review/script.md) | Lab manager | 2:08 | Compare two pH readings, justify the choice and check whether all tests have been accepted. |
+| [10 · Release and amend a certificate](10-certificates/script.md) | Lab manager | 2:08 | Check a PDF, request an amendment and identify which published version to send. |
+| [11 · Export and check approved results](11-data-results/script.md) | Lab manager and viewer | 2:08 | Apply approval filters and ask a viewer to reproduce and verify the download. |
+| [12 · Check equipment and stock](12-equipment/script.md) | Laboratory manager | 2:08 | Check calibration and trace a stock deduction to a reagent lot. |
+| [13 · Pass a test and flag a concern](13-simple-version/script.md) | Manager, analyst and auditor | 2:08 | Practise the handover from a shared workbench to the auditor in Simple mode. |

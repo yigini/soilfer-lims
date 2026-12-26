@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Handle a failed check",
+    "Traiter un contrôle en échec",
+    "Resolver uma falha de controlo",
+    "Actuar ante un control fallido",
+    "Actuar ante un control fallido"
+  ],
+  "role": [
+    "Technician and manager",
+    "Technicien et responsable",
+    "Técnico e responsável",
+    "Técnico y director",
+    "Técnico y gerente"
+  ],
+  "scenes": [
+    [
+      "tech",
+      "tech",
+      [
+        "Pair up for this exercise. One technician, one manager.",
+        "Find the failed Olsen phosphorus run. Copy its batch identifier."
+      ],
+      [
+        "Pour cet exercice, travaillez à deux. Un technicien et un responsable.",
+        "Repérez la série de phosphore Olsen en échec. Notez le lot."
+      ],
+      [
+        "Façam este exercício em dupla. Um técnico e um responsável.",
+        "Na série de fósforo Olsen que falhou, anote o lote."
+      ],
+      [
+        "Haced este ejercicio en pareja. Un técnico y un director.",
+        "Busca la serie fallida de fósforo Olsen. Anota el código del lote."
+      ],
+      [
+        "Hagan este ejercicio en pareja. Un técnico y un gerente.",
+        "Busca la serie fallida de fósforo Olsen. Anota el código del lote."
+      ]
+    ],
+    [
+      "check",
+      "protect",
+      [
+        "Open the worksheet. Which check failed near the end?",
+        "Keep the readings. Hand over the batch code and worksheet."
+      ],
+      [
+        "Ouvrez la feuille. Quel contrôle a échoué vers la fin ?",
+        "Conservez les lectures. Transmettez le code du lot et la feuille."
+      ],
+      [
+        "Abra a folha de trabalho. Que controlo falhou perto do fim?",
+        "Guarde as leituras. Entregue o código do lote e a folha."
+      ],
+      [
+        "Abre la hoja de trabajo. ¿Qué control falló casi al final?",
+        "Conserva las lecturas. Entrega el código del lote y la hoja."
+      ],
+      [
+        "Abre la hoja de trabajo. ¿Qué control falló casi al final?",
+        "Conserva las lecturas. Entrega el código del lote y la hoja."
+      ]
+    ],
+    [
+      "manager",
+      "inspect",
+      [
+        "As manager, open quality control exceptions in your task list.",
+        "Compare the batch identifier with the technician's note before inspecting."
+      ],
+      [
+        "Comme responsable, ouvrez Exceptions CQ dans la Liste de tâches.",
+        "Comparez le numéro du lot aux notes du technicien avant l’inspection."
+      ],
+      [
+        "Como responsável, abra Exceções de CQ na Lista de tarefas.",
+        "Antes da inspeção, confira o lote nas notas do técnico."
+      ],
+      [
+        "Como director, abre las excepciones de calidad en tu lista de tareas.",
+        "Antes de inspeccionar, coteja el lote con las notas del técnico."
+      ],
+      [
+        "Como gerente, abre las excepciones de calidad en tu lista de tareas.",
+        "Antes de inspeccionar, compara el lote con las notas del técnico."
+      ]
+    ],
+    [
+      "gate",
+      "evidence",
+      [
+        "That red warning means the batch needs a decision.",
+        "Check which rules applied when the laboratory evaluated this run."
+      ],
+      [
+        "Cet avertissement rouge signale que le lot attend une décision.",
+        "Vérifiez les règles appliquées lors de l’évaluation de cette série."
+      ],
+      [
+        "O aviso vermelho indica que o lote aguarda uma decisão.",
+        "Verifique que regras foram aplicadas na avaliação desta série."
+      ],
+      [
+        "El aviso rojo indica que el lote requiere una decisión.",
+        "Comprueba qué reglas se aplicaron al evaluar esta serie."
+      ],
+      [
+        "El aviso rojo indica que el lote requiere una decisión.",
+        "Verifica qué reglas se aplicaron al evaluar esta serie."
+      ]
+    ],
+    [
+      "expected",
+      "measured",
+      [
+        "At position eight, the expected reading was twenty-two point four.",
+        "The instrument read thirty-one point eight. Check the original file."
+      ],
+      [
+        "À la position huit, on attendait vingt-deux virgule quatre.",
+        "L’appareil indique trente et un virgule huit. Vérifiez le fichier initial."
+      ],
+      [
+        "Na posição oito, esperava-se vinte e dois vírgula quatro.",
+        "O aparelho leu trinta e um vírgula oito. Confira o ficheiro original."
+      ],
+      [
+        "En la posición ocho, se esperaban veintidós coma cuatro.",
+        "El equipo marcó treinta y uno coma ocho. Comprueba el archivo original."
+      ],
+      [
+        "En la posición ocho, se esperaban veintidós punto cuatro.",
+        "El equipo marcó treinta y uno punto ocho. Revisa el archivo original."
+      ]
+    ],
+    [
+      "outcome",
+      "affected",
+      [
+        "The file agrees. That rules out a typing error.",
+        "Before requesting repeats, check which work items this failure affects."
+      ],
+      [
+        "Le fichier confirme cette valeur. On peut exclure une faute de frappe.",
+        "Avant toute reprise, repérez les tâches concernées par cet échec."
+      ],
+      [
+        "O ficheiro confirma a leitura. Podemos excluir um erro de digitação.",
+        "Antes de pedir repetições, identifique as tarefas afetadas pela falha."
+      ],
+      [
+        "El archivo confirma la lectura. Descartamos un error de transcripción.",
+        "Antes de pedir repeticiones, identifica las tareas afectadas por el fallo."
+      ],
+      [
+        "El archivo confirma la lectura. Podemos descartar un error de digitación.",
+        "Antes de pedir repeticiones, identifica las tareas afectadas por la falla."
+      ]
+    ],
+    [
+      "sample",
+      "options",
+      [
+        "Read the field code. Sample eleven needs another phosphorus measurement.",
+        "Would you repeat everything? Follow your laboratory procedure here."
+      ],
+      [
+        "Lisez le code terrain. Il faut redoser le phosphore de l’échantillon onze.",
+        "Faut-il reprendre toute la série ? Suivez la procédure du laboratoire."
+      ],
+      [
+        "Leia o código de campo. Repita o fósforo da amostra onze.",
+        "É preciso repetir tudo? Siga o procedimento do laboratório."
+      ],
+      [
+        "Lee el código. Hay que volver a medir el fósforo, muestra once.",
+        "¿Repetirías el lote entero? Sigue el procedimiento de tu laboratorio."
+      ],
+      [
+        "Lee el código. Hay que volver a medir el fósforo, muestra once.",
+        "¿Repetirías todo el lote? Sigue el procedimiento de tu laboratorio."
+      ]
+    ],
+    [
+      "scope",
+      "count",
+      [
+        "Here we repeat samples since the last good instrument check.",
+        "Verify the selection covers just one Olsen phosphorus test."
+      ],
+      [
+        "Ici, reprenez les analyses depuis le dernier contrôle valide de l’appareil.",
+        "Vérifiez que la sélection couvre un seul dosage du phosphore Olsen."
+      ],
+      [
+        "Aqui repetimos as amostras desde o último controlo válido do aparelho.",
+        "Confirme que selecionou apenas uma análise de fósforo Olsen."
+      ],
+      [
+        "Repite las muestras desde la última comprobación válida del equipo.",
+        "Comprueba que solo has seleccionado un análisis de fósforo Olsen."
+      ],
+      [
+        "Repite las muestras desde la última verificación válida del equipo.",
+        "Verifica que seleccionaste un solo análisis de fósforo Olsen."
+      ]
+    ],
+    [
+      "reason",
+      "reason",
+      [
+        "Write down the expected value and the instrument reading.",
+        "Explain why calibration needs checking before the repeat measurement."
+      ],
+      [
+        "Notez la valeur attendue et la lecture de l’instrument.",
+        "Expliquez pourquoi il faut vérifier l’étalonnage avant de recommencer."
+      ],
+      [
+        "Registe o valor esperado e a leitura do instrumento.",
+        "Explique por que é preciso verificar a calibração antes de repetir."
+      ],
+      [
+        "Anota el valor esperado y la lectura del equipo.",
+        "Explica por qué hay que comprobar la calibración antes de repetir."
+      ],
+      [
+        "Registra el valor esperado y la lectura del equipo.",
+        "Explica por qué hay que verificar la calibración antes de repetir."
+      ]
+    ],
+    [
+      "confirm",
+      "recorded",
+      [
+        "Read the reason aloud to your colleague before confirming.",
+        "Look for the red decision marked Re-analysis Required here."
+      ],
+      [
+        "Lisez le motif à votre collègue avant de confirmer.",
+        "Cherchez la décision en rouge qui demande une nouvelle analyse."
+      ],
+      [
+        "Leia a justificação ao seu colega antes de confirmar.",
+        "Procure a decisão a vermelho que exige uma nova análise."
+      ],
+      [
+        "Lee el motivo en voz alta a tu compañero antes de confirmar.",
+        "Busca la decisión en rojo que indica repetir el análisis."
+      ],
+      [
+        "Lee el motivo en voz alta a tu colega antes de confirmar.",
+        "Busca la decisión en rojo que indica repetir el análisis."
+      ]
+    ],
+    [
+      "recorded",
+      "recorded",
+      [
+        "The green batch badge alone cannot clear this sample.",
+        "Tell the technician which test needs repeating in another run."
+      ],
+      [
+        "Le voyant vert du lot ne suffit pas pour libérer cet échantillon.",
+        "Indiquez au technicien quelle analyse refaire dans une nouvelle série."
+      ],
+      [
+        "O sinal verde do lote não basta para liberar esta amostra.",
+        "Diga ao técnico que análise deve repetir numa nova série."
+      ],
+      [
+        "El distintivo verde del lote no basta para aprobar esta muestra.",
+        "Indica al técnico qué análisis debe repetir en otra serie."
+      ],
+      [
+        "La marca verde del lote no basta para aprobar esta muestra.",
+        "Indica al técnico qué análisis debe repetir en otra serie."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Swap roles. Can you trace the decision to that failed check?",
+        "Keep the original evidence and record the repeat separately."
+      ],
+      [
+        "Inversez les rôles. Pouvez-vous relier la décision au contrôle en échec ?",
+        "Conservez les données initiales et consignez la nouvelle mesure séparément."
+      ],
+      [
+        "Troquem de papéis. Conseguem ligar a decisão ao controlo que falhou?",
+        "Guarde os dados originais e registe a nova medição em separado."
+      ],
+      [
+        "Cambiad de papel. ¿Podéis relacionar la decisión con el control fallido?",
+        "Conserva los datos originales y registra la repetición por separado."
+      ],
+      [
+        "Cambien de roles. ¿Pueden vincular la decisión con el control fallido?",
+        "Conserva los datos originales y registra la repetición por separado."
+      ]
+    ]
+  ]
+}

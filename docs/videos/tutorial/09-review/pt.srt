@@ -1,163 +1,119 @@
 1
-00:00:03,197 --> 00:00:05,077
-Abra a Lista de tarefas.
+00:00:03,000 --> 00:00:07,980
+Duas leituras de pH para um
+relatório. Qual aceitaria?
 
 2
-00:00:05,274 --> 00:00:09,270
-Veremos três amostras em fases
-diferentes. Escolha Atribuir trabalho.
+00:00:08,000 --> 00:00:12,980
+Para começar, procure a amostra cujo
+código termina em zero zero cinco.
 
 3
-00:00:09,747 --> 00:00:13,764
-Localize o identificador
-de campo terminado em 005.
+00:00:13,000 --> 00:00:17,980
+Confira o pedido antes de
+atribuir apenas o pH do solo.
 
 4
-00:00:14,144 --> 00:00:16,783
-Abra a ficha para ver
-as análises pendentes.
+00:00:18,000 --> 00:00:22,980
+Escolha o analista e confirme que
+selecionou apenas uma análise.
 
 5
-00:00:17,813 --> 00:00:23,314
-Em Trabalho e resultados, procure
-e marque a linha do pH do solo.
+00:00:23,000 --> 00:00:27,980
+Depois de atribuir a análise, peça
+ao analista que a localize.
 
 6
-00:00:24,980 --> 00:00:27,163
-Em Atribuir a, escolha Lukas Novak.
+00:00:28,000 --> 00:00:32,980
+Em Revisar envios, abra a amostra
+dez para tomar uma decisão.
 
 7
-00:00:27,543 --> 00:00:31,323
-Verifique o número de análises antes
-de clicar em Atribuir selecionadas.
+00:00:33,000 --> 00:00:37,980
+Inspecione a linha do pH antes
+de escolher uma leitura.
 
 8
-00:00:32,122 --> 00:00:34,780
-« Atribuição efetuada »
-confirma a alteração.
+00:00:38,000 --> 00:00:42,980
+Confirme o analista, o método
+e os controlos deste lote.
 
 9
-00:00:35,035 --> 00:00:38,312
-O técnico já pode encontrar
-esta análise na bancada.
+00:00:43,000 --> 00:00:47,980
+O lote passou. Porque repetiu
+o analista a medição?
 
 10
-00:00:38,815 --> 00:00:42,170
-Na lista de tarefas, escolha
-Revisar envios.
+00:00:48,000 --> 00:00:52,980
+Sem controlos cruzados registados.
+Procure a justificação do analista.
 
 11
-00:00:42,418 --> 00:00:46,819
-Abra a amostra cujo identificador
-de campo termina em 010.
+00:00:53,000 --> 00:00:57,980
+A primeira leitura, seis vírgula
+quarenta e dois, suscitou dúvidas.
 
 12
-00:00:47,272 --> 00:00:50,662
-O técnico enviou uma
-segunda medição do pH.
+00:00:58,000 --> 00:01:02,980
+O analista repetiu a medição
+próxima do limite para confirmar.
 
 13
-00:00:50,867 --> 00:00:54,395
-Na revisão, procure a linha do
-pH e clique em Inspecionar.
+00:01:03,000 --> 00:01:07,980
+A segunda leitura deu seis vírgula
+quarenta e seis. Faça uma pausa.
 
 14
-00:00:54,880 --> 00:00:57,741
-Verifique o método, o analista
-e a leitura registada.
+00:01:08,000 --> 00:01:12,980
+Que leitura conseguiria justificar?
+Aqui escolhemos a segunda tentativa.
 
 15
-00:00:58,121 --> 00:01:01,225
-Veja o estado do controlo de
-qualidade do lote antes de decidir.
+00:01:13,000 --> 00:01:17,980
+Aceitar item regista a sua
+decisão apenas para esta análise.
 
 16
-00:01:01,962 --> 00:01:05,724
-Feche a janela. Em
-Plausibilidade entre parâmetros,
+00:01:18,000 --> 00:01:22,980
+Ainda tem dúvidas? Devolva a
+análise com uma pergunta concreta.
 
 17
-00:01:05,920 --> 00:01:09,704
-veja os resultados relacionados. Não
-há verificações registadas no envio.
+00:01:23,000 --> 00:01:27,980
+Faltam nove análises. Cada uma
+requer uma revisão individual.
 
 18
-00:01:10,180 --> 00:01:13,698
-Volte a Valor final do relatório.
-Compare a primeira leitura,
+00:01:28,000 --> 00:01:32,980
+Em Aprovações finais, passe para
+a amostra doze para concluir.
 
 19
-00:01:14,078 --> 00:01:17,722
-6,42, com a da segunda tentativa, 6,46.
+00:01:33,000 --> 00:01:37,980
+Compare o número de análises pedidas
+com o de resultados aceites.
 
 20
-00:01:19,147 --> 00:01:23,942
-A tentativa 2 foi de confirmação. Marque
-Usar esta tentativa no relatório.
+00:01:38,000 --> 00:01:42,980
+Os dez coincidem. Se faltar algum,
+investigue antes de aprovar.
 
 21
-00:01:25,847 --> 00:01:28,680
-Clique na marca verde, Aceitar item.
+00:01:43,000 --> 00:01:47,980
+Confirme que terminou a
+preparação e aprove esta amostra.
 
 22
-00:01:29,060 --> 00:01:33,540
-Se for necessária outra medição,
-escolha Devolver para correção.
+00:01:48,000 --> 00:01:52,980
+A amostra está aprovada. O responsável
+já pode emitir o certificado.
 
 23
-00:01:34,347 --> 00:01:37,029
-O pH sai da lista de revisão.
+00:01:53,000 --> 00:01:57,980
+Treine a passagem de turno. Justifique
+a escolha da segunda leitura.
 
 24
-00:01:37,319 --> 00:01:40,953
-As outras análises desta amostra
-ainda exigem decisões individuais.
-
-25
-00:01:41,513 --> 00:01:43,767
-Para a última etapa, abra
-Aprovações finais.
-
-26
-00:01:44,147 --> 00:01:47,265
-Escolha outra amostra, cujo
-identificador termina em 012.
-
-27
-00:01:48,652 --> 00:01:51,364
-Desça até ao resumo da revisão científica.
-
-28
-00:01:51,616 --> 00:01:54,414
-Compare os totais de
-análises pedidas e aceites.
-
-29
-00:01:54,943 --> 00:01:58,472
-Após a preparação e todas
-as revisões obrigatórias,
-
-30
-00:01:58,748 --> 00:02:01,557
-volte ao topo e dê a
-aprovação final da amostra.
-
-31
-00:02:02,113 --> 00:02:04,389
-A mensagem confirma a
-aprovação da amostra.
-
-32
-00:02:04,769 --> 00:02:08,625
-A emissão do certificado é uma etapa
-distinta, apresentada no próximo capítulo.
-
-33
-00:02:09,713 --> 00:02:13,069
-Atribua cada análise a um
-técnico. Verifique as evidências,
-
-34
-00:02:13,449 --> 00:02:17,326
-escolha o valor a reportar e
-aprove a amostra após a revisão.
+00:01:58,000 --> 00:02:02,980
+Peça ao colega que localize as
+duas tentativas no registo.

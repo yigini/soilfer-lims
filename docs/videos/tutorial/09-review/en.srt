@@ -1,162 +1,119 @@
 1
-00:00:03,197 --> 00:00:05,077
-Open Manager Task List.
+00:00:03,000 --> 00:00:07,980
+Two pH readings, one report. Which
+result would you accept?
 
 2
-00:00:05,274 --> 00:00:09,270
-We’ll follow three samples at
-different stages. Choose Assign Work.
+00:00:08,000 --> 00:00:12,980
+Start with assignment. Find the
+sample ending in zero zero five.
 
 3
-00:00:09,747 --> 00:00:13,764
-Match the field identifier
-ending in zero zero five.
+00:00:13,000 --> 00:00:17,980
+Check the request before
+assigning just the soil pH test.
 
 4
-00:00:14,144 --> 00:00:16,783
-Open the card to see
-which tests are waiting.
+00:00:18,000 --> 00:00:22,980
+Choose the analyst and confirm
+that one test is selected.
 
 5
-00:00:17,813 --> 00:00:23,314
-In Work and results, find the row for
-soil pH. Tick the box beside that test.
+00:00:23,000 --> 00:00:27,980
+After assignment, ask the analyst
+to find it on their workbench.
 
 6
-00:00:24,980 --> 00:00:27,163
-Choose Lukas Novak from Assign to.
+00:00:28,000 --> 00:00:32,980
+In Review Submissions, open
+sample ten for our decision.
 
 7
-00:00:27,543 --> 00:00:31,323
-Check the number of selected tests
-before clicking Assign Selected.
+00:00:33,000 --> 00:00:37,980
+Inspect the pH entry before
+choosing either of the readings.
 
 8
-00:00:32,122 --> 00:00:34,780
-Assignment Successful confirms the change.
+00:00:38,000 --> 00:00:42,980
+Verify the analyst, method and
+quality checks for this batch.
 
 9
-00:00:35,035 --> 00:00:38,312
-The technician can now find
-this test in the workbench.
+00:00:43,000 --> 00:00:47,980
+The batch passed. Why did the
+analyst repeat the measurement?
 
 10
-00:00:38,815 --> 00:00:42,170
-Back in the task list, choose
-Review Submissions.
+00:00:48,000 --> 00:00:52,980
+No cross-checks were recorded here. Look
+for the analyst’s explanation.
 
 11
-00:00:42,418 --> 00:00:46,819
-Open the sample with field
-identifier ending in zero one zero.
+00:00:53,000 --> 00:00:57,980
+The first reading, six point
+four two, was questioned.
 
 12
-00:00:47,272 --> 00:00:50,662
-This technician submitted
-a second pH measurement.
+00:00:58,000 --> 00:01:02,980
+The analyst repeated the borderline
+measurement to confirm the result.
 
 13
-00:00:50,867 --> 00:00:54,395
-Find the pH entry under
-Review and choose Inspect.
+00:01:03,000 --> 00:01:07,980
+The second reading was six
+point four six. Pause here.
 
 14
-00:00:54,880 --> 00:00:57,741
-Check the method, analyst
-and recorded reading.
+00:01:08,000 --> 00:01:12,980
+Which reading would you defend?
+We select the second attempt.
 
 15
-00:00:58,121 --> 00:01:01,225
-Look at the batch quality
-control status before deciding.
+00:01:13,000 --> 00:01:17,980
+Accept Item records your
+decision for this test alone.
 
 16
-00:01:01,962 --> 00:01:05,724
-Now close the window. Under
-Cross-parameter plausibility,
+00:01:18,000 --> 00:01:22,980
+Still unsure? Return it with a
+specific question for the analyst.
 
 17
-00:01:05,920 --> 00:01:09,704
-check for related results. Here, no
-submission checks were recorded.
+00:01:23,000 --> 00:01:27,980
+Nine tests remain. Each
+one needs its own review.
 
 18
-00:01:10,180 --> 00:01:13,698
-Return to Final report value.
-Compare the first reading,
+00:01:28,000 --> 00:01:32,980
+For final approval, switch to
+sample twelve in Final Approvals.
 
 19
-00:01:14,078 --> 00:01:17,722
-six point four two, with the
-repeat, six point four six.
+00:01:33,000 --> 00:01:37,980
+Compare the number of ordered
+tests with the accepted results.
 
 20
-00:01:19,147 --> 00:01:23,942
-The second try was a confirmation. Select
-Use this try on report for try two.
+00:01:38,000 --> 00:01:42,980
+All ten match. If one were missing,
+investigate before approval.
 
 21
-00:01:25,847 --> 00:01:28,680
-Now click the green
-check mark, Accept Item.
+00:01:43,000 --> 00:01:47,980
+Confirm preparation is complete, then
+give final approval for this sample.
 
 22
-00:01:29,060 --> 00:01:33,540
-If the evidence needs another measurement,
-use Return for correction instead.
+00:01:48,000 --> 00:01:52,980
+The sample is approved. A manager
+can now release its certificate.
 
 23
-00:01:34,347 --> 00:01:37,029
-The pH test leaves the review list.
+00:01:53,000 --> 00:01:57,980
+Rehearse the handover. Explain why
+you selected the second reading.
 
 24
-00:01:37,319 --> 00:01:40,953
-Other tests on this sample still
-need individual decisions.
-
-25
-00:01:41,513 --> 00:01:43,767
-For the last step, open Final Approvals.
-
-26
-00:01:44,147 --> 00:01:47,265
-Choose a different sample,
-ending in zero one two.
-
-27
-00:01:48,652 --> 00:01:51,364
-Now scroll to Scientific Review Coverage.
-
-28
-00:01:51,616 --> 00:01:54,414
-Compare the counts for
-ordered and accepted tests.
-
-29
-00:01:54,943 --> 00:01:58,472
-Once preparation and all
-required reviews are complete,
-
-30
-00:01:58,748 --> 00:02:01,557
-return to the top. Click
-Final approve sample.
-
-31
-00:02:02,113 --> 00:02:04,389
-The message confirms sample approval.
-
-32
-00:02:04,769 --> 00:02:08,625
-Releasing the certificate is a separate
-step, covered in the next chapter.
-
-33
-00:02:09,713 --> 00:02:13,069
-Assign each test to a
-technician. Check the evidence,
-
-34
-00:02:13,449 --> 00:02:17,326
-select the reported value and
-approve the sample after review.
+00:01:58,000 --> 00:02:02,980
+Ask your colleague to find
+both attempts in the record.

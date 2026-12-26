@@ -1,148 +1,119 @@
 1
-00:00:03,280 --> 00:00:07,057
-À l’installation, changez le mot de
-passe temporaire et reconnectez-vous.
+00:00:03,000 --> 00:00:07,980
+Avant d’ouvrir le laboratoire,
+simulez une mesure du pH du sol.
 
 2
-00:00:08,647 --> 00:00:10,788
-Choisissez la langue de l’assistant.
+00:00:08,000 --> 00:00:12,980
+Munissez-vous de la méthode, des dates
+d’étalonnage et des certificats.
 
 3
-00:00:11,168 --> 00:00:14,462
-Préparez vos méthodes et dates
-d’étalonnage, puis démarrez.
+00:00:13,000 --> 00:00:17,980
+Choisissez la version complète
+pour attribuer un rôle par tâche.
 
 4
-00:00:15,347 --> 00:00:19,944
-Version complète pour tous les rôles et
-modules, simple pour un menu réduit.
+00:00:18,000 --> 00:00:22,980
+Indiquez le nom officiel du
+laboratoire et votre fuseau horaire.
 
 5
-00:00:21,613 --> 00:00:26,556
-Entrez le nom du labo à imprimer, la
-ville, le fuseau et l’e-mail d’aide.
+00:00:23,000 --> 00:00:27,980
+Le séparateur décimal correspond-il à
+celui de votre feuille de travail ?
 
 6
-00:00:27,367 --> 00:00:31,001
-Vérifiez le séparateur décimal et
-l’aperçu des codes d’échantillon.
+00:00:28,000 --> 00:00:32,980
+Vérifiez le format du code avant
+d’étiqueter le premier sac.
 
 7
-00:00:31,201 --> 00:00:32,966
-Cliquez sur Enregistrer et continuer.
+00:00:33,000 --> 00:00:37,980
+Ici, le mode Strict bloque le
+lot si un contrôle échoue.
 
 8
-00:00:33,447 --> 00:00:36,001
-Décidez quoi faire si le
-contrôle qualité échoue.
+00:00:38,000 --> 00:00:42,980
+Sélectionnez le pH du sol dans
+l’eau et vérifiez la méthode.
 
 9
-00:00:36,381 --> 00:00:38,633
-Ici, le mode Strict bloque
-le lot pour examen.
+00:00:43,000 --> 00:00:47,980
+Gardez les analyses que votre équipe
+peut réaliser dès aujourd’hui.
 
 10
-00:00:39,713 --> 00:00:44,799
-Cherchez une analyse. Cochez le pH du
-sol dans l’eau et vérifiez la méthode.
+00:00:48,000 --> 00:00:52,980
+Créez un forfait facile à reconnaître
+et à commander à l’accueil.
 
 11
-00:00:46,413 --> 00:00:50,850
-Vérifiez les analyses sous le
-catalogue et enregistrez la liste.
+00:00:53,000 --> 00:00:57,980
+Comparez les paramètres du lot à
+votre procédure de contrôle qualité.
 
 12
-00:00:51,780 --> 00:00:56,697
-Nommez le forfait, cochez les analyses
-et enregistrez-le pour la réception.
-
-13
-00:00:58,047 --> 00:01:00,578
-Comparez les paramètres
-du lot à votre procédure.
-
-14
-00:01:00,958 --> 00:01:03,868
-Pour les voir, cliquez sur Nous
-utilisons d’autres chiffres.
-
-15
-00:01:04,747 --> 00:01:07,951
-Nous prévoyons ici un duplicata
+00:00:58,000 --> 00:01:02,980
+Ici, nous prévoyons un duplicata
 tous les dix échantillons.
 
+13
+00:01:03,000 --> 00:01:07,980
+Dans Voir toutes les étapes, choisissez
+Prêt pour voir ce qui manque.
+
+14
+00:01:08,000 --> 00:01:12,980
+Il manque deux valeurs de référence.
+Essayez un échantillon d’essai.
+
+15
+00:01:13,000 --> 00:01:17,980
+Repérez le code que la réception
+attribuerait à ce sac.
+
 16
-00:01:08,305 --> 00:01:10,453
-Annuler permet de conserver ces réglages.
+00:01:18,000 --> 00:01:22,980
+Relisez le code sur l’étiquette, sans
+oublier le dernier caractère.
 
 17
-00:01:11,013 --> 00:01:15,692
-Dans Voir toutes les étapes, ouvrez
-Prêt pour voir ce qu’il reste à faire.
+00:01:23,000 --> 00:01:27,980
+Montrez le blanc, le duplicata
+et le contrôle à votre analyste.
 
 18
-00:01:16,847 --> 00:01:21,756
-Deux valeurs de référence manquent.
-Choisissez Essayer un échantillon d’essai.
+00:01:28,000 --> 00:01:32,980
+Saisissez les deux lectures et
+vérifiez l’écart entre les deux.
 
 19
-00:01:23,113 --> 00:01:28,257
-Un agriculteur demande le pH. Repérez
-le code attribué à la réception.
+00:01:33,000 --> 00:01:37,980
+L’écart est de quatre centièmes.
+Le duplicata est conforme.
 
 20
-00:01:28,947 --> 00:01:33,831
-Cliquez sur Suivant. Vérifiez le code
-et le nom du labo sur l’étiquette.
+00:01:38,000 --> 00:01:42,980
+Pour vous exercer, modifiez une
+lecture jusqu’à dépasser la limite.
 
 21
-00:01:35,647 --> 00:01:40,226
-Repérez l’échantillon et son duplicata
-entre le blanc et le contrôle.
+00:01:43,000 --> 00:01:47,980
+Sur le certificat d’essai, vérifiez
+le code, la méthode et le résultat.
 
 22
-00:01:41,480 --> 00:01:44,348
-Entrez les deux mesures et
-choisissez Vérifier ces lectures.
+00:01:48,000 --> 00:01:52,980
+Après cet exercice, le code reste
+disponible pour un vrai échantillon.
 
 23
-00:01:44,728 --> 00:01:46,759
-L’écart respecte notre limite.
+00:01:53,000 --> 00:01:57,980
+Avant d’ouvrir la réception, saisissez
+les deux valeurs de référence.
 
 24
-00:01:47,721 --> 00:01:49,207
-Ici, une personne peut signer.
-
-25
-00:01:49,462 --> 00:01:53,479
-Elle examine chaque résultat avec les
-contrôles qualité correspondants.
-
-26
-00:01:54,013 --> 00:01:56,707
-Comparez le certificat d’essai
-à notre configuration.
-
-27
-00:01:57,042 --> 00:02:00,153
-Vérifiez le nom du labo, le
-code, le résultat et la méthode.
-
-28
-00:02:00,637 --> 00:02:04,144
-Terminez l’essai. Rien de cet
-exercice n’est enregistré
-
-29
-00:02:04,348 --> 00:02:06,763
-et le code d’échantillon reste disponible.
-
-30
-00:02:07,247 --> 00:02:11,693
-Revenez à la configuration. Saisissez
-les valeurs du contrôle et du MRC
-
-31
-00:02:12,073 --> 00:02:15,455
-avant d’ouvrir le laboratoire
-au premier échantillon réel.
+00:01:58,000 --> 00:02:02,980
+Demandez à chacun de se connecter
+et de répéter sa tâche.

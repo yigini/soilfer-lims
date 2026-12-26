@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Prepara dos bolsas de práctica. Busca
+trabajo pendiente en Mis series.
+
+2
+00:00:08,000 --> 00:00:12,980
+Inicia otra serie solo si ambas
+muestras siguen sin analizar.
+
+3
+00:00:13,000 --> 00:00:17,980
+Elige carbono orgánico del suelo.
+Comprueba ambas solicitudes de análisis.
+
+4
+00:00:18,000 --> 00:00:22,980
+Ambas muestras requieren la misma
+revisión del método Walkley Black.
+
+5
+00:00:23,000 --> 00:00:27,980
+Aquí usamos el método manual. Si
+procede, indica el equipo utilizado.
+
+6
+00:00:28,000 --> 00:00:32,980
+Lee el lote del suelo de
+referencia en el frasco.
+
+7
+00:00:33,000 --> 00:00:37,980
+Busca los códigos acabados en
+siete y ocho. Cuenta las bolsas.
+
+8
+00:00:38,000 --> 00:00:42,980
+Aclara las diferencias antes de
+confirmar. Se fijan método y reglas.
+
+9
+00:00:43,000 --> 00:00:47,980
+Leed juntos el analista, el
+método y la hora de inicio.
+
+10
+00:00:48,000 --> 00:00:52,980
+¿Coincide el lote de referencia
+con la hoja de trabajo?
+
+11
+00:00:53,000 --> 00:00:57,980
+Anota la lectura del blanco. Este
+control se hace sin suelo.
+
+12
+00:00:58,000 --> 00:01:02,980
+La muestra siete da dieciocho
+coma tres gramos por kilogramo.
+
+13
+00:01:03,000 --> 00:01:07,980
+La ocho da catorce coma ocho. Ambas
+lecturas siguen en borrador.
+
+14
+00:01:08,000 --> 00:01:12,980
+Localiza la muestra original mediante
+el código de campo del duplicado.
+
+15
+00:01:13,000 --> 00:01:17,980
+Introduce la lectura inicial en la
+casilla de la muestra original.
+
+16
+00:01:18,000 --> 00:01:22,980
+Anota la medición independiente
+de otra porción del mismo suelo.
+
+17
+00:01:23,000 --> 00:01:27,980
+Guarda las observaciones. ¿Qué
+control sigue pendiente de medir?
+
+18
+00:01:28,000 --> 00:01:32,980
+Para el suelo de referencia,
+introduce el valor que mediste.
+
+19
+00:01:33,000 --> 00:01:37,980
+El valor esperado sirve para
+compararlo con tu propia lectura.
+
+20
+00:01:38,000 --> 00:01:42,980
+Evalúa los controles según los límites
+establecidos por tu laboratorio.
+
+21
+00:01:43,000 --> 00:01:47,980
+Pasan los tres controles. Blanco,
+suelo de referencia y duplicado.
+
+22
+00:01:48,000 --> 00:01:52,980
+Hay dos resultados listos. Registrarlos
+y enviarlos son pasos distintos.
+
+23
+00:01:53,000 --> 00:01:57,980
+Antes del trabajo real, pide a un
+compañero que rastree el duplicado.
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Puede localizar ambas lecturas y
+explicar el resultado del control?

@@ -1,173 +1,119 @@
 1
-00:00:03,280 --> 00:00:08,110
-Como responsável do laboratório, abra a
-amostra aprovada com o código final 012.
+00:00:03,000 --> 00:00:07,980
+O cliente pede um certificado. Abra
+Relatórios na amostra doze.
 
 2
-00:00:08,447 --> 00:00:09,887
-Abra o separador Relatórios.
+00:00:08,000 --> 00:00:12,980
+Os dez resultados obrigatórios
+foram todos revistos e aceites.
 
 3
-00:00:10,447 --> 00:00:14,677
-Compare o número de resultados exigidos
-com o de resultados revistos e aceites.
+00:00:13,000 --> 00:00:17,980
+Compare o código do laboratório
+com o pedido antes da emissão.
 
 4
-00:00:15,057 --> 00:00:17,007
-Investigue qualquer falta de evidências.
+00:00:18,000 --> 00:00:22,980
+Confirme só depois de verificar. Esta
+versão fica guardada em definitivo.
 
 5
-00:00:17,532 --> 00:00:21,131
-A verificação permite a emissão.
-Confirme o identificador da amostra
+00:00:23,000 --> 00:00:27,980
+Anote o número do relatório, o
+código da amostra e a data.
 
 6
-00:00:21,331 --> 00:00:24,034
-e autorize a emissão do relatório.
+00:00:28,000 --> 00:00:32,980
+Confira valores, métodos e unidades
+na folha de trabalho do piloto.
 
 7
-00:00:24,480 --> 00:00:27,104
-Leia o aviso antes de confirmar.
+00:00:33,000 --> 00:00:37,980
+Quem aprovou os resultados? Confirme
+a assinatura e eventuais desvios.
 
 8
-00:00:27,351 --> 00:00:30,253
-Esta versão fica guardada
-de forma permanente.
+00:00:38,000 --> 00:00:42,980
+Use o ícone da impressora para
+descarregar o certificado emitido.
 
 9
-00:00:30,780 --> 00:00:32,896
-Na prévia, confira o número do relatório,
+00:00:43,000 --> 00:00:47,980
+Agora o cliente pede que a profundidade
+da recolha fique explícita.
 
 10
-00:00:33,216 --> 00:00:36,920
-o código do laboratório e a data
-de emissão nos seus registos.
+00:00:48,000 --> 00:00:52,980
+Escolha Emenda do relatório porque
+as medições continuam iguais.
 
 11
-00:00:37,399 --> 00:00:40,039
-Desça até ao certificado de análise.
+00:00:53,000 --> 00:00:57,980
+A ficha confirma uma profundidade
+de zero a vinte centímetros.
 
 12
-00:00:40,238 --> 00:00:44,035
-Leia cada valor juntamente com
-o respetivo método e unidade.
+00:00:58,000 --> 00:01:02,980
+Indique o que pretende esclarecer
+e porquê. Envie o pedido.
 
 13
-00:00:44,513 --> 00:00:47,135
-No fim, veja a declaração
-de controlo de qualidade,
-
-14
-00:00:47,506 --> 00:00:50,220
-os eventuais desvios e
-os dados da aprovação.
-
-15
-00:00:50,780 --> 00:00:56,097
-No topo à direita, Imprimir / Guardar
-em PDF descarrega a versão emitida.
-
-16
-00:00:57,480 --> 00:01:00,580
-O cliente pede uma clarificação
-da profundidade de recolha.
-
-17
-00:01:00,960 --> 00:01:03,398
-Feche a pré-visualização
-e inicie uma emenda.
-
-18
-00:01:04,095 --> 00:01:07,821
-Para esta clarificação no certificado,
-escolha Emenda do relatório.
-
-19
-00:01:08,016 --> 00:01:11,139
-Uma nova medição exige
-uma reanálise científica.
-
-20
-00:01:11,613 --> 00:01:14,220
-Indique o motivo. Aqui
-queremos esclarecer que
-
-21
-00:01:14,600 --> 00:01:18,118
-a amostra composta abrange a
-camada de 0 a 20 centímetros.
-
-22
-00:01:19,213 --> 00:01:21,396
-Compare o texto com o registo de campo.
-
-23
-00:01:21,776 --> 00:01:25,085
-Clique em Solicitar emenda para
-registar a alteração proposta.
-
-24
-00:01:25,838 --> 00:01:27,238
-O pedido está pendente.
-
-25
-00:01:27,442 --> 00:01:31,895
-Este laboratório exige a verificação
+00:01:03,000 --> 00:01:07,980
+O pedido aguarda a verificação
 de outra pessoa autorizada.
 
-26
-00:01:32,380 --> 00:01:36,565
-Outro responsável abre a mesma amostra
-e consulta o Histórico de emendas.
+14
+00:01:08,000 --> 00:01:12,980
+Outro responsável compara o texto
+proposto com a ficha de campo.
 
-27
-00:01:36,945 --> 00:01:40,059
-Se o motivo for válido, escolhe
-Autorizar solicitação.
+15
+00:01:13,000 --> 00:01:17,980
+Se os dados coincidirem, o segundo
+responsável autoriza o pedido.
 
-28
-00:01:40,803 --> 00:01:42,684
-Verifique quem autorizou a solicitação.
+16
+00:01:18,000 --> 00:01:22,980
+Confirme ambos os nomes no
+histórico. Falta emitir o relatório.
 
-29
-00:01:42,887 --> 00:01:47,330
-A autorização e a emissão do certificado
-revisto são etapas distintas.
+17
+00:01:23,000 --> 00:01:27,980
+Para ver um relatório revisto, procure
+a amostra treze em Relatórios.
 
-30
-00:01:47,813 --> 00:01:51,575
-Para ver uma revisão já emitida,
-abra Relatórios no menu.
+18
+00:01:28,000 --> 00:01:32,980
+Abra a segunda versão. Que relatório
+anterior identifica a nota?
 
-31
-00:01:51,955 --> 00:01:55,345
-Consulte a versão 2 do
-relatório da amostra 13.
+19
+00:01:33,000 --> 00:01:37,980
+Leia o motivo. Esta versão identifica
+o horizonte do solo amostrado.
 
-32
-00:01:56,232 --> 00:01:58,078
-Leia a declaração de emenda.
+20
+00:01:38,000 --> 00:01:42,980
+Para confirmar, procure a primeira
+versão entre os relatórios substituídos.
 
-33
-00:01:58,277 --> 00:02:01,934
-Identifica o relatório anterior
-e explica a alteração.
+21
+00:01:43,000 --> 00:01:47,980
+Mantenha a versão anterior para
+acompanhar o histórico de alterações.
 
-34
-00:02:02,334 --> 00:02:07,177
-Feche a prévia. O anterior está em
-Substituído por uma versão mais recente.
+22
+00:01:48,000 --> 00:01:52,980
+Antes do envio, volte à versão
+publicada que está em vigor.
 
-35
-00:02:07,378 --> 00:02:10,466
-Distribua a versão publicada em vigor.
+23
+00:01:53,000 --> 00:01:57,980
+Treine a passagem de turno. Dê
+apenas o código da amostra.
 
-36
-00:02:10,947 --> 00:02:15,192
-Verifique a amostra aprovada, emita
-o certificado e confirme a versão.
-
-37
-00:02:15,572 --> 00:02:20,140
-Registe cada emenda e siga as regras
-de autorização do laboratório.
+24
+00:01:58,000 --> 00:02:02,980
+Consegue o colega identificar o
+certificado atual e explicar a alteração?

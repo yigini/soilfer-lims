@@ -1,0 +1,188 @@
+1
+00:00:03,000 --> 00:00:07,980
+¿De qué lote viene esta muestra
+de suelo? Con SoilFER LIMS,
+
+2
+00:00:08,000 --> 00:00:12,980
+podemos revisar la ficha de campo y
+confirmar dónde se tomó la muestra.
+
+3
+00:00:13,000 --> 00:00:17,980
+Llegan dos bolsas juntas. Una
+etiqueta se ha despegado.
+
+4
+00:00:18,000 --> 00:00:22,980
+¿Puedes saber a qué lote
+corresponde cada resultado?
+
+5
+00:00:23,000 --> 00:00:27,980
+Separa esa bolsa. Revisa la
+guía con el equipo de campo.
+
+6
+00:00:28,000 --> 00:00:32,980
+Si adivinas, el certificado podría
+llevar un resultado equivocado.
+
+7
+00:00:33,000 --> 00:00:37,980
+Un sistema de gestión de laboratorio
+conecta todos esos registros.
+
+8
+00:00:38,000 --> 00:00:42,980
+Los resultados aprobados pueden
+alimentar el sistema nacional de suelos.
+
+9
+00:00:43,000 --> 00:00:47,980
+Antes de recibir la caja, revisa
+los registros de KoboToolbox.
+
+10
+00:00:48,000 --> 00:00:52,980
+Busca códigos repetidos y
+coteja las bolsas con la lista.
+
+11
+00:00:53,000 --> 00:00:57,980
+Veamos seis pasos con varias bolsas
+de prueba. Imprime la etiqueta.
+
+12
+00:00:58,000 --> 00:01:02,980
+Conserva el código al secar,
+moler y tamizar el suelo.
+
+13
+00:01:03,000 --> 00:01:07,980
+Registra la lectura en la
+unidad que indica el método.
+
+14
+00:01:08,000 --> 00:01:12,980
+Verifica la serie con los límites
+aprobados por tu laboratorio.
+
+15
+00:01:13,000 --> 00:01:17,980
+La persona responsable revisa los
+datos antes de aprobar los resultados.
+
+16
+00:01:18,000 --> 00:01:22,980
+Ahora compara el certificado de
+análisis con la solicitud original.
+
+17
+00:01:23,000 --> 00:01:27,980
+¿Qué pasa si falla el
+control del instrumento?
+
+18
+00:01:28,000 --> 00:01:32,980
+Retén los resultados afectados. Aquí
+se solicita repetir el análisis.
+
+19
+00:01:33,000 --> 00:01:37,980
+Antes de empezar, decide quién
+va a realizar cada tarea.
+
+20
+00:01:38,000 --> 00:01:42,980
+El modo simple tiene tres roles. El
+completo separa más funciones.
+
+21
+00:01:43,000 --> 00:01:47,980
+Define los códigos en el asistente.
+¿Podemos abrir el laboratorio?
+
+22
+00:01:48,000 --> 00:01:52,980
+Faltan dos valores. Pídeselos
+al responsable de calidad.
+
+23
+00:01:53,000 --> 00:01:57,980
+Verifica la última fecha de
+calibración y la siguiente.
+
+24
+00:01:58,000 --> 00:02:02,980
+Compara el lote de reactivo en
+pantalla con el del frasco.
+
+25
+00:02:03,000 --> 00:02:07,980
+Crea una cuenta por persona, aunque
+compartan la computadora.
+
+26
+00:02:08,000 --> 00:02:12,980
+Así el historial te indica
+quién hizo cada cambio.
+
+27
+00:02:13,000 --> 00:02:17,980
+Pide al equipo técnico que
+pruebe a restaurar un respaldo.
+
+28
+00:02:18,000 --> 00:02:22,980
+Ensaya con la muestra de práctica.
+La simulación no guarda datos.
+
+29
+00:02:23,000 --> 00:02:27,980
+Practica en un laboratorio de
+prueba con tu propio equipo.
+
+30
+00:02:28,000 --> 00:02:32,980
+Imprime y escanea una etiqueta.
+¿Se abre la ficha correcta?
+
+31
+00:02:33,000 --> 00:02:37,980
+Empieza con una caja de diez
+a veinte muestras de rutina.
+
+32
+00:02:38,000 --> 00:02:42,980
+Durante cinco días, lleva
+también tu registro habitual.
+
+33
+00:02:43,000 --> 00:02:47,980
+Compara el certificado con tu
+planilla, línea por línea.
+
+34
+00:02:48,000 --> 00:02:52,980
+Si un código, valor o unidad no
+coincide, investiga antes de entregar.
+
+35
+00:02:53,000 --> 00:02:57,980
+Se espera que los primeros laboratorios
+sean los de Túnez y Mozambique.
+
+36
+00:02:58,000 --> 00:03:02,980
+Podrían comenzar en enero de 2027.
+
+37
+00:03:03,000 --> 00:03:07,980
+Este programa de código abierto
+sirve para un laboratorio o una red.
+
+38
+00:03:08,000 --> 00:03:12,980
+Empieza con la guía de la
+primera semana del manual.

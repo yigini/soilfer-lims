@@ -1,0 +1,226 @@
+{
+  "07": [
+    [
+      "A sample row has no match in the instrument preview. What should the analyst do?",
+      "Check the lab code against the original file and sample record.",
+      "Match it to the next sample in the run.",
+      "Instrument rows can include rinses. Row order alone cannot identify a sample."
+    ],
+    [
+      "L’aperçu affiche un échantillon sans correspondance. Que doit faire l’analyste ?",
+      "Comparer le code du fichier original à celui de la fiche échantillon.",
+      "Associer la ligne à l’échantillon suivant de la série.",
+      "Le fichier peut contenir des rinçages. L’ordre des lignes ne suffit pas à identifier un sol."
+    ],
+    [
+      "Na pré-visualização, uma amostra não tem correspondência. O que deve fazer o analista?",
+      "Conferir o código do laboratório no ficheiro original e na ficha da amostra.",
+      "Associar a linha à amostra seguinte da série.",
+      "O ficheiro pode incluir lavagens. A ordem das linhas não basta para identificar a amostra."
+    ],
+    [
+      "Una muestra no tiene coincidencia en la vista previa. ¿Qué debe hacer el analista?",
+      "Contrastar el código del archivo original con el de la ficha de la muestra.",
+      "Asignar la fila a la siguiente muestra de la serie.",
+      "Puede haber filas de lavado. El orden de las filas no basta para identificar la muestra."
+    ],
+    [
+      "Una muestra no coincide en la vista previa. ¿Qué debe hacer el analista?",
+      "Comparar el código del archivo original con el de la ficha de la muestra.",
+      "Asignar la fila a la siguiente muestra de la serie.",
+      "El archivo puede incluir enjuagues. El orden de las filas no identifica la muestra."
+    ]
+  ],
+  "08": [
+    [
+      "The batch is green, but sample eleven needs re-analysis. What should the manager do?",
+      "Ask the technician to repeat the affected phosphorus test in a new run.",
+      "Clear sample eleven based on the green batch status.",
+      "The repeat decision still applies to that test. Keep its original reading."
+    ],
+    [
+      "Le lot est vert, mais l’échantillon onze est à réanalyser. Que faire ?",
+      "Demander au technicien de redoser le phosphore dans une nouvelle série.",
+      "Valider l’échantillon onze puisque le lot est vert.",
+      "La décision de reprise reste valable pour cette analyse. Conservez la mesure initiale."
+    ],
+    [
+      "O lote está a verde, mas a amostra onze requer nova análise. O que fazer?",
+      "Pedir ao técnico que repita a análise de fósforo numa nova série.",
+      "Aprovar a amostra onze porque o lote está a verde.",
+      "A decisão de repetir a análise continua válida. Conserve a leitura original."
+    ],
+    [
+      "El lote figura en verde, pero la muestra once requiere un nuevo análisis. ¿Qué haces?",
+      "Pedir al técnico que repita el análisis de fósforo en una nueva serie.",
+      "Aprobar la muestra once porque el lote figura en verde.",
+      "La orden de repetir ese análisis sigue vigente. Conserva la lectura original."
+    ],
+    [
+      "El lote aparece en verde, pero la muestra once requiere otro análisis. ¿Qué haces?",
+      "Pedir al técnico que repita el análisis de fósforo en otra serie.",
+      "Aprobar la muestra once por el estado verde del lote.",
+      "La decisión de repetir ese análisis sigue vigente. Conserva la lectura inicial."
+    ]
+  ],
+  "09": [
+    [
+      "You accepted the second pH reading. Nine tests still await review. What comes next?",
+      "Review each remaining test before approving the sample.",
+      "Approve the sample now that the repeat passed.",
+      "Accepting a reading settles one test. Final approval covers the whole sample."
+    ],
+    [
+      "La seconde mesure du pH est acceptée. Neuf analyses restent à examiner. Quelle suite donner ?",
+      "Examiner chaque analyse restante avant d’approuver l’échantillon.",
+      "Approuver l’échantillon puisque la seconde mesure est valide.",
+      "Cette décision porte sur le pH. L’approbation finale concerne tout l’échantillon."
+    ],
+    [
+      "Aceitou a segunda leitura de pH. Faltam rever nove análises. Qual é o próximo passo?",
+      "Rever cada análise pendente antes de aprovar a amostra.",
+      "Aprovar a amostra porque a repetição passou.",
+      "Aceitar a leitura resolve uma análise. A aprovação final abrange toda a amostra."
+    ],
+    [
+      "Has aceptado la segunda lectura de pH. Quedan nueve análisis por revisar. ¿Qué haces?",
+      "Revisar cada análisis pendiente antes de aprobar la muestra.",
+      "Aprobar la muestra porque la segunda lectura es válida.",
+      "Aceptar una lectura resuelve un análisis. La aprobación final abarca toda la muestra."
+    ],
+    [
+      "Aceptaste la segunda lectura de pH. Faltan nueve análisis por revisar. ¿Qué sigue?",
+      "Revisar cada análisis pendiente antes de aprobar la muestra.",
+      "Aprobar la muestra porque la segunda lectura es válida.",
+      "Aceptar una lectura resuelve un análisis. La aprobación final abarca toda la muestra."
+    ]
+  ],
+  "10": [
+    [
+      "A second manager authorised the amendment. Can you send the revised certificate?",
+      "First verify that the revised certificate has been issued.",
+      "Yes, the second manager’s authorisation publishes the revision.",
+      "Authorisation and release are separate steps. Send only the current published version."
+    ],
+    [
+      "Un second responsable autorise la modification. Peut-on envoyer le certificat révisé ?",
+      "Vérifier d’abord que le certificat révisé est publié.",
+      "Oui, la seconde autorisation publie la nouvelle version.",
+      "La publication est une étape distincte. Envoyez uniquement la version publiée en vigueur."
+    ],
+    [
+      "Outro responsável autorizou a emenda. Pode enviar o certificado revisto?",
+      "Confirmar primeiro se o certificado revisto já foi emitido.",
+      "Sim, a segunda autorização publica a revisão.",
+      "A emissão é uma etapa distinta. Envie apenas a versão publicada em vigor."
+    ],
+    [
+      "Otro responsable ha autorizado la enmienda. ¿Puedes enviar el certificado revisado?",
+      "Primero hay que verificar que se ha emitido la nueva versión.",
+      "Sí, la segunda autorización publica la revisión.",
+      "La emisión es un paso aparte. Envía solo la versión publicada vigente."
+    ],
+    [
+      "Otro responsable autorizó la enmienda. ¿Puedes enviar el certificado revisado?",
+      "Primero hay que verificar que se emitió la nueva versión.",
+      "Sí, la segunda autorización publica la revisión.",
+      "La emisión es un paso aparte. Envía solo la versión publicada vigente."
+    ]
+  ],
+  "11": [
+    [
+      "The survey needs one download covering several analysis profiles. Which format fits?",
+      "Excel with a separate sheet for each profile.",
+      "One CSV containing all the profiles together.",
+      "Each profile has its own methods and units. A chemistry CSV holds one profile."
+    ],
+    [
+      "L’équipe veut plusieurs profils d’analyse dans un fichier. Quel format choisir ?",
+      "Excel avec une feuille par profil.",
+      "Un seul CSV regroupant tous les profils.",
+      "Chaque profil a ses méthodes et unités. Un CSV de chimie contient un seul profil."
+    ],
+    [
+      "A equipa precisa de vários perfis de análise num ficheiro. Que formato deve escolher?",
+      "Excel com uma folha por perfil.",
+      "Um só CSV com todos os perfis juntos.",
+      "Cada perfil tem os seus métodos e unidades. O CSV de química contém apenas um perfil."
+    ],
+    [
+      "El equipo pide varios perfiles de análisis en un archivo. ¿Qué formato eliges?",
+      "Excel con una hoja por perfil.",
+      "Un único CSV con todos los perfiles juntos.",
+      "Cada perfil tiene sus métodos y unidades. El CSV de química contiene un solo perfil."
+    ],
+    [
+      "El equipo necesita varios perfiles de análisis en un archivo. ¿Qué formato eliges?",
+      "Excel con una hoja por perfil.",
+      "Un solo CSV con todos los perfiles juntos.",
+      "Cada perfil tiene sus métodos y unidades. El CSV de química contiene un solo perfil."
+    ]
+  ],
+  "12": [
+    [
+      "The lot holds 25 litres. You used half a litre. What do you enter in Quick Consume?",
+      "Enter 0.5 litres, then check that 24.5 litres remain.",
+      "Enter 24.5 litres as the amount used.",
+      "Enter the amount used. Check the bottle’s lot number and the unit before confirming."
+    ],
+    [
+      "Le lot contient 25 litres. Vous utilisez un demi-litre. Quelle quantité saisir ?",
+      "Saisir 0,5 litre et vérifier qu’il reste 24,5 litres.",
+      "Saisir 24,5 litres comme quantité consommée.",
+      "Saisissez la quantité utilisée. Vérifiez le lot du flacon et l’unité avant de confirmer."
+    ],
+    [
+      "O lote tem 25 litros. Usou meio litro. O que deve indicar em Consumo rápido?",
+      "Indicar 0,5 litro e confirmar que restam 24,5 litros.",
+      "Indicar 24,5 litros como quantidade consumida.",
+      "Registe o que usou. Confira o lote do frasco e a unidade antes de confirmar."
+    ],
+    [
+      "Hay 25 litros en el lote. Has usado medio litro. ¿Qué anotas en Consumo rápido?",
+      "Anotar 0,5 litros y comprobar que quedan 24,5 litros.",
+      "Anotar 24,5 litros como cantidad consumida.",
+      "Registra lo que has usado. Comprueba el lote del frasco y la unidad antes de confirmar."
+    ],
+    [
+      "El lote tiene 25 litros. Usaste medio litro. ¿Qué registras en Consumo rápido?",
+      "Registrar 0,5 litros y verificar que quedan 24,5 litros.",
+      "Registrar 24,5 litros como cantidad consumida.",
+      "Registra lo que usaste. Verifica el lote del frasco y la unidad antes de confirmar."
+    ]
+  ],
+  "13": [
+    [
+      "The manager approved the sample, but you doubt the field code. What do you do as auditor?",
+      "Choose No and ask the team to check the original field sheet.",
+      "Choose Yes and ask the team to check the code after release.",
+      "The manager needs your reason. Resolve the discrepancy before giving your approval."
+    ],
+    [
+      "Le responsable a approuvé l’échantillon. Le code terrain vous paraît douteux. Que faire ?",
+      "Choisir Non et demander de vérifier la fiche de terrain originale.",
+      "Choisir Oui et faire vérifier le code après publication.",
+      "Précisez le motif pour le responsable. Levez le doute avant de donner votre accord."
+    ],
+    [
+      "O responsável aprovou a amostra. Tem dúvidas sobre o código de campo. Como auditor, o que faz?",
+      "Escolher Não e pedir a verificação da ficha de campo original.",
+      "Escolher Sim e pedir a verificação do código após a emissão.",
+      "Registe o motivo para o responsável. Esclareça a dúvida antes de dar a sua aprovação."
+    ],
+    [
+      "La muestra está aprobada, pero dudas del código de campo. Como auditor, ¿qué haces?",
+      "Elegir No y pedir que se compruebe la ficha de campo original.",
+      "Elegir Sí y pedir que se compruebe el código después de la emisión.",
+      "Explica el motivo al responsable. Resuelve la duda antes de dar el visto bueno."
+    ],
+    [
+      "La muestra está aprobada, pero dudas del código de campo. Como auditor, ¿qué haces?",
+      "Elegir No y pedir que se revise la ficha de campo original.",
+      "Elegir Sí y pedir que se revise el código después de emitir el informe.",
+      "Explica el motivo al gerente. Resuelve la duda antes de dar el visto bueno."
+    ]
+  ]
+}

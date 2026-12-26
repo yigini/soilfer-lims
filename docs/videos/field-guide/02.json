@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Rehearse your first pH test",
+    "Premier essai de pH",
+    "Treine a primeira análise de pH",
+    "Ensaya tu primer análisis de pH",
+    "Practica tu primer análisis de pH"
+  ],
+  "role": [
+    "Lab manager and administrator",
+    "Responsable du laboratoire et administrateur",
+    "Responsável do laboratório e administrador",
+    "Responsable del laboratorio y administrador",
+    "Responsable del laboratorio y administrador"
+  ],
+  "scenes": [
+    [
+      "first",
+      "welcome",
+      [
+        "Before opening the lab, rehearse a soil pH test.",
+        "Bring your method, calibration dates and reference soil certificates."
+      ],
+      [
+        "Avant d’ouvrir le laboratoire, simulez une mesure du pH du sol.",
+        "Munissez-vous de la méthode, des dates d’étalonnage et des certificats."
+      ],
+      [
+        "Antes de abrir o laboratório, simule uma análise de pH.",
+        "Reúna o método, as datas de calibração e os certificados."
+      ],
+      [
+        "Antes de abrir el laboratorio, ensaya una medición de pH.",
+        "Prepara el método, las fechas de calibración y los certificados."
+      ],
+      [
+        "Antes de abrir el laboratorio, practica una medición de pH.",
+        "Reúne el método, las fechas de calibración y los certificados."
+      ]
+    ],
+    [
+      "version",
+      "profile",
+      [
+        "Choose Full if staff need separate roles for each task.",
+        "Enter the official lab name and your local time zone."
+      ],
+      [
+        "Choisissez la version complète pour attribuer un rôle par tâche.",
+        "Indiquez le nom officiel du laboratoire et votre fuseau horaire."
+      ],
+      [
+        "Escolha a versão completa para separar as funções da equipa.",
+        "Indique o nome oficial do laboratório e o fuso horário local."
+      ],
+      [
+        "Elige la versión completa para separar las funciones del equipo.",
+        "Indica el nombre oficial del laboratorio y tu zona horaria."
+      ],
+      [
+        "Elige la versión completa para asignar funciones por tarea.",
+        "Indica el nombre oficial del laboratorio y tu zona horaria."
+      ]
+    ],
+    [
+      "codes",
+      "codes",
+      [
+        "Does this decimal separator match the one on your worksheet?",
+        "Check the code pattern before reception labels the first bag."
+      ],
+      [
+        "Le séparateur décimal correspond-il à celui de votre feuille de travail ?",
+        "Vérifiez le format du code avant d’étiqueter le premier sac."
+      ],
+      [
+        "O separador decimal coincide com o da folha de trabalho?",
+        "Confirme o formato do código antes de etiquetar o primeiro saco."
+      ],
+      [
+        "¿Coincide el separador decimal con el de tu hoja de trabajo?",
+        "Comprueba el formato del código antes de etiquetar la primera bolsa."
+      ],
+      [
+        "¿Usas el mismo separador decimal en tu hoja de trabajo?",
+        "Revisa el formato del código antes de etiquetar la primera bolsa."
+      ]
+    ],
+    [
+      "strict",
+      "analysis",
+      [
+        "Here, Strict stops a batch when a quality check fails.",
+        "Choose soil pH in water and verify the method."
+      ],
+      [
+        "Ici, le mode Strict bloque le lot si un contrôle échoue.",
+        "Sélectionnez le pH du sol dans l’eau et vérifiez la méthode."
+      ],
+      [
+        "O modo Rigoroso bloqueia o lote quando um controlo falha.",
+        "Selecione o pH do solo em água e confirme o método."
+      ],
+      [
+        "El modo Estricto bloquea el lote si falla un control.",
+        "Selecciona el pH del suelo en agua y comprueba el método."
+      ],
+      [
+        "El modo Estricto bloquea el lote si falla un control.",
+        "Selecciona el pH del suelo en agua y verifica el método."
+      ]
+    ],
+    [
+      "chosen",
+      "package",
+      [
+        "Save only the tests your team can perform today.",
+        "Create a package that reception can recognise and order."
+      ],
+      [
+        "Gardez les analyses que votre équipe peut réaliser dès aujourd’hui.",
+        "Créez un forfait facile à reconnaître et à commander à l’accueil."
+      ],
+      [
+        "Guarde apenas as análises que a equipa já consegue realizar.",
+        "Crie um pacote que a receção reconheça e possa pedir."
+      ],
+      [
+        "Guarda solo los análisis que tu equipo ya puede realizar.",
+        "Crea un paquete que recepción pueda identificar y solicitar."
+      ],
+      [
+        "Guarda solo los análisis que tu equipo ya puede realizar.",
+        "Crea un paquete que recepción pueda reconocer y solicitar."
+      ]
+    ],
+    [
+      "numbers",
+      "limits",
+      [
+        "Compare the batch settings with your written quality procedure.",
+        "Here we require one duplicate for every ten samples."
+      ],
+      [
+        "Comparez les paramètres du lot à votre procédure de contrôle qualité.",
+        "Ici, nous prévoyons un duplicata tous les dix échantillons."
+      ],
+      [
+        "Compare os valores do lote com o procedimento de controlo escrito.",
+        "Aqui usamos um duplicado por cada grupo de dez amostras."
+      ],
+      [
+        "Compara los ajustes del lote con tu procedimiento de calidad.",
+        "Aquí exigimos un duplicado por cada grupo de diez muestras."
+      ],
+      [
+        "Compara la configuración del lote con tu protocolo de calidad.",
+        "Aquí pedimos un duplicado por cada grupo de diez muestras."
+      ]
+    ],
+    [
+      "steps",
+      "ready",
+      [
+        "Open all steps and choose Ready to find unfinished work.",
+        "Two reference values are missing. Try a practice sample first."
+      ],
+      [
+        "Dans Voir toutes les étapes, choisissez Prêt pour voir ce qui manque.",
+        "Il manque deux valeurs de référence. Essayez un échantillon d’essai."
+      ],
+      [
+        "Veja todos os passos e escolha Pronto para identificar pendências.",
+        "Faltam dois valores de referência. Experimente uma amostra de treino."
+      ],
+      [
+        "Abre todos los pasos y elige Listo para revisar lo pendiente.",
+        "Faltan dos valores de referencia. Prueba una muestra de práctica."
+      ],
+      [
+        "Consulta todos los pasos y selecciona Listo para ver qué falta.",
+        "Faltan dos valores de referencia. Prueba una muestra de práctica."
+      ]
+    ],
+    [
+      "receive",
+      "label",
+      [
+        "Find the code reception would assign to this bag.",
+        "Read it back from the label, including the last character."
+      ],
+      [
+        "Repérez le code que la réception attribuerait à ce sac.",
+        "Relisez le code sur l’étiquette, sans oublier le dernier caractère."
+      ],
+      [
+        "Localize o código que a receção atribuiria a este saco.",
+        "Leia o código na etiqueta, sem omitir o último caráter."
+      ],
+      [
+        "Localiza el código que recepción asignaría a esta bolsa.",
+        "Lee el código de la etiqueta, incluido el último carácter."
+      ],
+      [
+        "Busca el código que recepción le asignaría a esta bolsa.",
+        "Lee el código de la etiqueta hasta el último carácter."
+      ]
+    ],
+    [
+      "batch",
+      "check",
+      [
+        "Point out the blank, duplicate and control sample to your analyst.",
+        "Enter both readings and check the difference between them."
+      ],
+      [
+        "Montrez le blanc, le duplicata et le contrôle à votre analyste.",
+        "Saisissez les deux lectures et vérifiez l’écart entre les deux."
+      ],
+      [
+        "Mostre ao analista o branco, o duplicado e o controlo.",
+        "Introduza as duas leituras e verifique a diferença entre elas."
+      ],
+      [
+        "Señala al analista el blanco, el duplicado y la muestra de control.",
+        "Introduce las dos lecturas y comprueba la diferencia entre ellas."
+      ],
+      [
+        "Identifica con tu analista el blanco, el duplicado y el control.",
+        "Ingresa las dos lecturas y verifica la diferencia entre ellas."
+      ]
+    ],
+    [
+      "check",
+      "check",
+      [
+        "Our readings differ by four hundredths. The duplicate passes.",
+        "For practice, change one reading until the duplicate fails."
+      ],
+      [
+        "L’écart est de quatre centièmes. Le duplicata est conforme.",
+        "Pour vous exercer, modifiez une lecture jusqu’à dépasser la limite."
+      ],
+      [
+        "A diferença é de quatro centésimas. O duplicado passou.",
+        "Para treinar, altere uma leitura até ultrapassar o limite."
+      ],
+      [
+        "La diferencia es de cuatro centésimas. El duplicado cumple el criterio.",
+        "Como ejercicio, cambia una lectura hasta superar el límite."
+      ],
+      [
+        "La diferencia es de cuatro centésimas. El duplicado cumple el criterio.",
+        "Para practicar, cambia una lectura hasta superar el límite."
+      ]
+    ],
+    [
+      "certificate",
+      "complete",
+      [
+        "On the practice certificate, check the code, method and result.",
+        "Finishing practice leaves the sample code available for real work."
+      ],
+      [
+        "Sur le certificat d’essai, vérifiez le code, la méthode et le résultat.",
+        "Après cet exercice, le code reste disponible pour un vrai échantillon."
+      ],
+      [
+        "No certificado de treino, confirme o código, o método e o resultado.",
+        "Ao terminar, o código continua disponível para uma amostra real."
+      ],
+      [
+        "Comprueba el código, el método y el resultado del certificado.",
+        "Al terminar, el código queda disponible para una muestra real."
+      ],
+      [
+        "Verifica el código, el método y el resultado del certificado.",
+        "Al finalizar, el código sigue disponible para una muestra real."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Return to setup with both reference values before opening reception.",
+        "Have each colleague sign in and rehearse their own task."
+      ],
+      [
+        "Avant d’ouvrir la réception, saisissez les deux valeurs de référence.",
+        "Demandez à chacun de se connecter et de répéter sa tâche."
+      ],
+      [
+        "Antes de abrir a receção, introduza os dois valores de referência.",
+        "Peça a cada colega que entre e pratique a sua tarefa."
+      ],
+      [
+        "Antes de abrir recepción, introduce los dos valores de referencia.",
+        "Pide a cada compañero que inicie sesión y ensaye su tarea."
+      ],
+      [
+        "Antes de abrir recepción, ingresa los dos valores de referencia.",
+        "Pide a cada colega que inicie sesión y practique su tarea."
+      ]
+    ]
+  ]
+}

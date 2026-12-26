@@ -1,174 +1,119 @@
 1
-00:00:03,280 --> 00:00:08,110
-As laboratory manager, open the
-approved sample ending in zero one two.
+00:00:03,000 --> 00:00:07,980
+A client needs a certificate. Open
+Reports on sample twelve.
 
 2
-00:00:08,447 --> 00:00:09,887
-Choose its Reports tab.
+00:00:08,000 --> 00:00:12,980
+All ten required results have
+been reviewed and accepted.
 
 3
-00:00:10,447 --> 00:00:14,677
-Check the number of required results
-against the number reviewed and accepted.
+00:00:13,000 --> 00:00:17,980
+Match the lab code to the request
+before authorising release.
 
 4
-00:00:15,057 --> 00:00:17,007
-Investigate any missing evidence.
+00:00:18,000 --> 00:00:22,980
+Confirm only when ready. This
+version becomes a permanent record.
 
 5
-00:00:17,532 --> 00:00:21,131
-The release check is clear. Verify
-the sample identifier,
+00:00:23,000 --> 00:00:27,980
+Record the report number alongside
+the sample code and date.
 
 6
-00:00:21,331 --> 00:00:24,034
-then click Authorize and release report.
+00:00:28,000 --> 00:00:32,980
+Compare each value, method and
+unit against your pilot worksheet.
 
 7
-00:00:24,480 --> 00:00:27,104
-Read the prompt before choosing Confirm.
+00:00:33,000 --> 00:00:37,980
+Who approved the results? Check
+the signature and any deviations.
 
 8
-00:00:27,351 --> 00:00:30,253
-This creates a permanent
-record of this version.
+00:00:38,000 --> 00:00:42,980
+Use the printer icon to download
+the issued certificate.
 
 9
-00:00:30,780 --> 00:00:32,896
-In the preview, match the report number,
+00:00:43,000 --> 00:00:47,980
+Now the client wants the sampling
+depth stated explicitly.
 
 10
-00:00:33,216 --> 00:00:36,920
-laboratory identifier and
-issue date to your records.
+00:00:48,000 --> 00:00:52,980
+Choose Report amendment because the
+original measurements still stand.
 
 11
-00:00:37,399 --> 00:00:40,039
-Now scroll to Certificate of Analysis.
+00:00:53,000 --> 00:00:57,980
+The field record confirms a depth
+from zero to twenty centimetres.
 
 12
-00:00:40,238 --> 00:00:44,035
-Read each reported value
-alongside its method and unit.
+00:00:58,000 --> 00:01:02,980
+State what needs clarifying and
+why. Submit the amendment request.
 
 13
-00:00:44,513 --> 00:00:47,135
-Near the end, check the
-quality control statement,
+00:01:03,000 --> 00:01:07,980
+The request stays pending until
+another authorised person checks it.
 
 14
-00:00:47,506 --> 00:00:50,220
-any deviations and the approval details.
+00:01:08,000 --> 00:01:12,980
+The second manager compares the
+proposed wording with the field record.
 
 15
-00:00:50,780 --> 00:00:56,097
-Choose Print or Save as PDF at the top
-right. This downloads the issued version.
+00:01:13,000 --> 00:01:17,980
+If the records agree, the second
+manager authorises the request.
 
 16
-00:00:57,480 --> 00:01:00,580
-Suppose the client needs the
-sampling depth clarified.
+00:01:18,000 --> 00:01:22,980
+Check both names in the history.
+Release is still separate.
 
 17
-00:01:00,960 --> 00:01:03,398
-Close the preview and
-click Start amendment.
+00:01:23,000 --> 00:01:27,980
+For an already published revision,
+find sample thirteen in Reports.
 
 18
-00:01:04,095 --> 00:01:07,821
-Choose Report amendment for a
-clarification on the certificate.
+00:01:28,000 --> 00:01:32,980
+Open version two. Which earlier
+report does the statement identify?
 
 19
-00:01:08,016 --> 00:01:11,139
-A new measurement requires
-a scientific retest.
+00:01:33,000 --> 00:01:37,980
+Read the reason. This version
+adds the field horizon note.
 
 20
-00:01:11,613 --> 00:01:14,220
-Give the reason. Here, we
-want to specify that
+00:01:38,000 --> 00:01:42,980
+Find version one under Replaced
+by newer version to verify.
 
 21
-00:01:14,600 --> 00:01:18,118
-the composite sample covers
-zero to twenty centimetres.
+00:01:43,000 --> 00:01:47,980
+Keep the earlier copy for
+tracing the history of changes.
 
 22
-00:01:19,213 --> 00:01:21,396
-Check the wording against
-the field record.
+00:01:48,000 --> 00:01:52,980
+Before sending anything, return
+to the current published version.
 
 23
-00:01:21,776 --> 00:01:25,085
-Click Request amendment to
-record the proposed change.
+00:01:53,000 --> 00:01:57,980
+Practise the handover. Give your
+colleague the sample code alone.
 
 24
-00:01:25,838 --> 00:01:27,238
-The request is pending.
-
-25
-00:01:27,442 --> 00:01:31,895
-This laboratory requires another
-authorised person to check the change.
-
-26
-00:01:32,380 --> 00:01:36,565
-A second manager opens the same
-sample and checks Amendment history.
-
-27
-00:01:36,945 --> 00:01:40,059
-If the reason is valid, choose
-Authorise request.
-
-28
-00:01:40,803 --> 00:01:42,684
-Check who authorised the request.
-
-29
-00:01:42,887 --> 00:01:47,330
-Authorisation and release of the
-revised certificate are separate steps.
-
-30
-00:01:47,813 --> 00:01:51,575
-To see an existing revision,
-open Reports from the menu.
-
-31
-00:01:51,955 --> 00:01:55,345
-Choose View report for version
-two of sample thirteen.
-
-32
-00:01:56,232 --> 00:01:58,078
-Read the amendment statement.
-
-33
-00:01:58,277 --> 00:02:01,934
-It identifies the earlier
-report and explains the change.
-
-34
-00:02:02,334 --> 00:02:07,177
-Now close the preview. Replaced by newer
-version lists the earlier certificate.
-
-35
-00:02:07,378 --> 00:02:10,466
-Use the current published
-version for distribution.
-
-36
-00:02:10,947 --> 00:02:15,192
-Check the approved sample, release the
-certificate and verify the version.
-
-37
-00:02:15,572 --> 00:02:20,140
-Record every amendment and follow your
-laboratory’s authorisation rules.
+00:01:58,000 --> 00:02:02,980
+Can they identify the current
+certificate and explain what changed?

@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Comprueba la configuración. El
+laboratorio usa la versión sencilla.
+
+2
+00:00:08,000 --> 00:00:12,980
+Usad tres cuentas. Un director,
+un analista y un auditor.
+
+3
+00:00:13,000 --> 00:00:17,980
+Como director, busca la tarea pendiente
+en la Mesa de trabajo compartida.
+
+4
+00:00:18,000 --> 00:00:22,980
+Coteja el código de muestra y
+el análisis con la solicitud.
+
+5
+00:00:23,000 --> 00:00:27,980
+Pulsa Pasar junto al análisis.
+¿Quién se encarga ahora?
+
+6
+00:00:28,000 --> 00:00:32,980
+Todavía nadie. Cualquier analista
+puede ver el análisis disponible.
+
+7
+00:00:33,000 --> 00:00:37,980
+Entra con la cuenta del
+analista. Busca el mismo código.
+
+8
+00:00:38,000 --> 00:00:42,980
+Comprueba el recipiente y el
+método antes de pulsar Tomar.
+
+9
+00:00:43,000 --> 00:00:47,980
+Mira en Suyo. Tus compañeros
+ya pueden ver quién la tomó.
+
+10
+00:00:48,000 --> 00:00:52,980
+Ingresar resultados abre la hoja.
+De momento, déjala cerrada.
+
+11
+00:00:53,000 --> 00:00:57,980
+¿Te has equivocado de análisis?
+Pulsa Devolver antes de empezar.
+
+12
+00:00:58,000 --> 00:01:02,980
+Comprueba que reaparece Tomar. El
+trabajo iniciado sigue a tu cargo.
+
+13
+00:01:03,000 --> 00:01:07,980
+Entra como auditor y abre
+el Visto bueno del auditor.
+
+14
+00:01:08,000 --> 00:01:12,980
+Esta segunda muestra ya cuenta
+con la aprobación del director.
+
+15
+00:01:13,000 --> 00:01:17,980
+Abre el código de muestra y revisa
+los resultados antes de decidir.
+
+16
+00:01:18,000 --> 00:01:22,980
+Elige Sí solo si las pruebas
+permiten emitir el informe.
+
+17
+00:01:23,000 --> 00:01:27,980
+Hay que comprobar el
+código de campo. Elige No.
+
+18
+00:01:28,000 --> 00:01:32,980
+Indica qué documento consultar. Aquí
+es la ficha de campo original.
+
+19
+00:01:33,000 --> 00:01:37,980
+Relee el motivo y pulsa
+Decir no para guardarlo.
+
+20
+00:01:38,000 --> 00:01:42,980
+Espera a resolver la duda
+antes de pulsar Sí ahora.
+
+21
+00:01:43,000 --> 00:01:47,980
+Vuelve como director. Busca el motivo
+del auditor junto a la muestra.
+
+22
+00:01:48,000 --> 00:01:52,980
+Coteja la ficha con el analista
+antes de pedir otra revisión.
+
+23
+00:01:53,000 --> 00:01:57,980
+Cambiad de papel. ¿Podéis devolver
+un análisis antes de empezarlo?
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Puede el director identificar el
+documento que hay que comprobar?

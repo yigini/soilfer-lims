@@ -1,159 +1,119 @@
 1
-00:00:03,280 --> 00:00:06,252
-Une équipe de terrain enregistre
-deux sacs dans KoboToolbox.
+00:00:03,000 --> 00:00:07,980
+Une boîte arrive du terrain ? Ouvrez
+la réception des échantillons.
 
 2
-00:00:06,632 --> 00:00:08,820
-Au labo, ouvrez Réception d’échantillons.
+00:00:08,000 --> 00:00:12,980
+Vérifiez les fiches Kobo avant l’arrivée
+du transporteur au laboratoire.
 
 3
-00:00:09,547 --> 00:00:12,565
-Cliquez sur Vérifier les fiches
-Kobo avant l’arrivée des sacs.
+00:00:13,000 --> 00:00:17,980
+Deux sites ont le même code ?
+Prévenez le coordinateur de terrain.
 
 4
-00:00:12,945 --> 00:00:15,674
-Ces fiches fictives sont déjà chargées.
+00:00:18,000 --> 00:00:22,980
+Ici, aucune erreur. Retirez le
+filtre pour voir toutes les fiches.
 
 5
-00:00:16,713 --> 00:00:19,941
-Vérifiez le projet. Recherchez
-les erreurs d’identifiant,
+00:00:23,000 --> 00:00:27,980
+Ouvrez une ligne et comparez
+le site à la fiche terrain.
 
 6
-00:00:20,229 --> 00:00:22,853
-comme un code utilisé sur deux sacs.
+00:00:28,000 --> 00:00:32,980
+Vérifiez aussi la profondeur. Un même
+site peut avoir plusieurs couches.
 
 7
-00:00:23,413 --> 00:00:27,953
-Rien à contrôler. Décochez À vérifier
-seulement pour voir toutes les fiches.
+00:00:33,000 --> 00:00:37,980
+La boîte arrive. Choisissez Échantillon
+de projet et confirmez l’enquête.
 
 8
-00:00:29,680 --> 00:00:32,165
-Ouvrez une ligne. Comparez le code du sac,
+00:00:38,000 --> 00:00:42,980
+Choisissez Réceptionner une boîte pour
+conserver le projet sur la fiche.
 
 9
-00:00:32,545 --> 00:00:35,076
-le site et la profondeur
-avec la fiche de terrain.
+00:00:43,000 --> 00:00:47,980
+Notez le transporteur et la référence.
+Deux sacs annoncés. Recomptez-les.
 
 10
-00:00:36,847 --> 00:00:41,252
-En cas d’écart, consultez l’équipe
-de terrain avant toute correction.
+00:00:48,000 --> 00:00:52,980
+Les deux sacs nécessitent-ils
+bien le même forfait d’analyses ?
 
 11
-00:00:41,632 --> 00:00:43,489
-Notez le motif de chaque modification.
+00:00:53,000 --> 00:00:57,980
+Examinez chaque fermeture. Ces
+contrôles concernent toute la boîte.
 
 12
-00:00:44,447 --> 00:00:46,107
-Attendez la livraison.
+00:00:58,000 --> 00:01:02,980
+Si un sac fuit, isolez-le
+et signalez le problème.
 
 13
-00:00:46,412 --> 00:00:50,153
-Comptez les sacs, revenez à la réception
-et choisissez Échantillon de projet.
+00:01:03,000 --> 00:01:07,980
+Préparez le bon. Choisissez Ajouter
+des échantillons en attente d’arrivée.
 
 14
-00:00:50,713 --> 00:00:52,095
-Choisissez la même enquête.
+00:01:08,000 --> 00:01:12,980
+Collez un code par ligne et
+choisissez Cocher ceux-ci.
 
 15
-00:00:52,475 --> 00:00:56,329
-Cliquez sur Réceptionner une boîte pour
-conserver le projet sur le formulaire.
+00:01:13,000 --> 00:01:17,980
+Comparez chaque code coché au
+sac correspondant devant vous.
 
 16
-00:00:57,880 --> 00:01:01,556
-Indiquez la référence de livraison, le
-transporteur et le nombre déclaré.
+00:01:18,000 --> 00:01:22,980
+Écartez les sacs bloqués. Nos
+deux sacs peuvent être ajoutés.
 
 17
-00:01:01,936 --> 00:01:03,701
-Vérifiez le nombre dans la boîte.
+00:01:23,000 --> 00:01:27,980
+Chaque sac pèse six cents grammes.
+Appliquez les seules valeurs communes.
 
 18
-00:01:04,580 --> 00:01:08,982
-Vérifiez le forfait d’analyses. Il
-s’applique aux sacs de cette livraison.
+00:01:28,000 --> 00:01:32,980
+Cliquez sur le crayon pour corriger
+les écarts, même les dates.
 
 19
-00:01:10,413 --> 00:01:15,719
-Examinez chaque sac. Utilisez Mark all
-OK seulement si tout est conforme.
+00:01:33,000 --> 00:01:37,980
+Deux sacs, deux lignes, aucune
+alerte en suspens. Soumettez le lot.
 
 20
-00:01:17,094 --> 00:01:19,765
-Recopiez les données
-communes de prélèvement.
+00:01:38,000 --> 00:01:42,980
+Vérifiez le reçu. Les deux sacs
+sont acceptés, aucun rejet.
 
 21
-00:01:20,026 --> 00:01:22,406
-Ajouter des échantillons
-en attente d’arrivée.
+00:01:43,000 --> 00:01:47,980
+Imprimez les étiquettes sélectionnées.
+Traitez un seul sac à la fois.
 
 22
-00:01:22,947 --> 00:01:27,692
-Collez les identifiants du bordereau, un
-par ligne. Cliquez sur Cocher ceux-ci.
+00:01:48,000 --> 00:01:52,980
+Vérifiez chaque code de terrain avant
+de coller l’étiquette du laboratoire.
 
 23
-00:01:28,780 --> 00:01:31,737
-Comparez les deux
-sélections aux sacs reçus.
+00:01:53,000 --> 00:01:57,980
+Recommencez avec une boîte
+d’exercice contenant un sac abîmé.
 
 24
-00:01:32,117 --> 00:01:35,542
-Écartez tout sac bloqué et ajoutez
-les deux sacs correspondants.
-
-25
-00:01:36,847 --> 00:01:40,237
-Les deux sacs pèsent chacun
-600 grammes et sont secs.
-
-26
-00:01:40,594 --> 00:01:44,353
-N’appliquez que des observations
-identiques à toutes les lignes.
-
-27
-00:01:44,913 --> 00:01:46,912
-Vérifiez les alertes de chaque ligne.
-
-28
-00:01:47,253 --> 00:01:50,620
-Utilisez le crayon pour modifier
-les exceptions avant l’envoi.
-
-29
-00:01:51,180 --> 00:01:55,513
-Recomptez les lignes. Une ligne par
-sac ? Cliquez sur Soumettre le lot.
-
-30
-00:01:56,468 --> 00:01:59,440
-Comparez le nombre
-accepté et le bordereau.
-
-31
-00:01:59,641 --> 00:02:01,499
-Imprimer les étiquettes d’échantillons.
-
-32
-00:02:01,980 --> 00:02:07,239
-Vérifiez les codes et imprimez. Étiquetez
-chaque sac avant le transfert.
-
-33
-00:02:08,247 --> 00:02:10,975
-Vérifiez les fiches de
-terrain. Comptez les sacs,
-
-34
-00:02:11,355 --> 00:02:15,488
-contrôlez chaque ligne et associez
-chaque étiquette au bon sac.
+00:01:58,000 --> 00:02:02,980
+Connaissez-vous le sort de chaque
+sac, même celui qui est abîmé ?

@@ -13,27 +13,44 @@ capture() {
   node lab.cjs
   for number in "${chapters[@]}" 00; do node capture.cjs "$number"; done
   for take in "${localized[@]}"; do node capture.cjs "${take%/*}" "${take#*/}"; done
+  for number in "${chapters[@]}" 00; do node capture.cjs "$number" all; done
 }
 
-caption() {
-  ffmpeg -y -loglevel error -i "$FILM/masters/soilfer-explainer.mp4" \
-    -vf "subtitles=../explainer/en.srt:force_style='FontName=Open Sans,FontSize=17,Outline=1,Shadow=0,BorderStyle=3,OutlineColour=&H30122032,MarginV=18,Bold=1'" \
-    -c:v libx264 -preset veryfast -threads 3 -crf 15 -pix_fmt yuv420p -c:a copy -movflags +faststart \
-    "$FILM/masters/soilfer-explainer-en-captioned.mp4"
+voices() {
+  : "${PACK:?Set PACK to the extracted multilingual edition}"
+  : "${VOICE_MASTERS:?Set VOICE_MASTERS to a new folder for the 70 WAV files}"
+  mkdir -p "$VOICE_MASTERS"
+  for lang in en fr pt es es-419; do
+    for number in 00 "${chapters[@]}"; do
+      stem="$number-$lang"
+      seconds=128
+      if [[ "$number" == 00 ]]; then seconds=198; fi
+      ffmpeg -n -v error -i "$PACK/$lang/$stem.mp4" -map 0:a -t "$seconds" -ac 2 -ar 48000 \
+        -c:a pcm_s16le "$VOICE_MASTERS/$stem.wav"
+    done
+  done
 }
 
-render() {
-  python narrate.py 00 "${chapters[@]}"
-  python render.py 00 "${chapters[@]}" "${localized[@]}"
-  caption
+guide() {
+  : "${VOICE_MASTERS:?Set VOICE_MASTERS to the folder of reviewed WAV files}"
+  cd ../field-guide
+  python package.py scripts
+  for lang in en fr pt es es-419; do
+    for number in 00 "${chapters[@]}"; do
+      python build.py "$number/$lang"
+      python mix.py "$number/$lang"
+    done
+  done
+  python check.py
+  python package.py zip
 }
 
 case "${1:-all}" in
-  all) capture; render; python verify.py; python package.py ;;
+  all) capture; guide ;;
   capture) capture ;;
-  render) render ;;
-  caption) caption ;;
-  verify) python verify.py ;;
-  package) python package.py ;;
-  *) echo 'Usage: bash record.sh [all|capture|render|caption|verify|package]' >&2; exit 2 ;;
+  voices) voices ;;
+  render) guide ;;
+  verify) cd ../field-guide; python check.py ;;
+  package) cd ../field-guide; python package.py zip ;;
+  *) echo 'Usage: bash record.sh [all|capture|voices|render|verify|package]' >&2; exit 2 ;;
 esac

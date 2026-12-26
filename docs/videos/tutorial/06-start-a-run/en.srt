@@ -1,164 +1,119 @@
 1
-00:00:03,280 --> 00:00:07,543
-In Workbench, open My runs. Check
-whether your batch has already started.
+00:00:03,000 --> 00:00:07,980
+Take two practice bags. Check
+My runs for unfinished work.
 
 2
-00:00:08,556 --> 00:00:11,878
-For our two prepared
-samples, choose Start run.
+00:00:08,000 --> 00:00:12,980
+Start a new run only if
+neither sample has started.
 
 3
-00:00:12,262 --> 00:00:15,482
-Under Analysis, select
-Soil Organic Carbon.
+00:00:13,000 --> 00:00:17,980
+Select soil organic carbon. Check
+both requests specify that test.
 
 4
-00:00:15,677 --> 00:00:18,671
-This measures carbon in
-soil organic matter.
+00:00:18,000 --> 00:00:22,980
+Both bags need the same method
+revision. Here it's Walkley Black.
 
 5
-00:00:19,106 --> 00:00:22,368
-Check Method revision against
-your bench instructions.
+00:00:23,000 --> 00:00:27,980
+Use Manual method here. Otherwise
+match the instrument actually used.
 
 6
-00:00:22,607 --> 00:00:24,894
-We use Walkley Black for both samples.
+00:00:28,000 --> 00:00:32,980
+Read the reference soil lot
+directly from the bottle.
 
 7
-00:00:25,343 --> 00:00:27,596
-Choose the instrument you actually used.
+00:00:33,000 --> 00:00:37,980
+Match the labels ending in seven
+and eight. Count both bags.
 
 8
-00:00:27,806 --> 00:00:30,757
-For this demonstration, we'll
-keep Manual method.
+00:00:38,000 --> 00:00:42,980
+Resolve differences before confirming.
+Starting locks the method and rules.
 
 9
-00:00:31,247 --> 00:00:34,371
-The laboratory reference
-material is a check soil.
+00:00:43,000 --> 00:00:47,980
+Read back the analyst, method
+and start time together.
 
 10
-00:00:34,751 --> 00:00:37,769
-Match its lot number to
-the bottle on your bench.
+00:00:48,000 --> 00:00:52,980
+Does the reference lot still
+match your bench sheet?
 
 11
-00:00:39,313 --> 00:00:43,725
-Tick the codes ending in seven and eight.
-Compare the count with your containers.
+00:00:53,000 --> 00:00:57,980
+Enter the blank reading. This
+check uses no soil.
 
 12
-00:00:45,580 --> 00:00:47,263
-Check those choices carefully.
-
-13
-00:00:47,643 --> 00:00:51,829
-Confirm and start fixes the method
-and quality rules for this run.
-
-14
-00:00:52,747 --> 00:00:57,449
-Read the run header. Check your username,
-method revision and start time.
-
-15
-00:00:58,113 --> 00:01:02,308
-In Run setup, check the reference lot
-before you enter any measurements.
-
-16
-00:01:03,480 --> 00:01:04,606
-Start with the blank.
-
-17
-00:01:04,986 --> 00:01:08,388
-This checks what the procedure
-contributes when there is no soil.
-
-18
-00:01:10,180 --> 00:01:12,606
-Match the field code for sample seven.
-
-19
-00:01:12,986 --> 00:01:16,690
-Our first result is eighteen
+00:00:58,000 --> 00:01:02,980
+Sample seven reads eighteen
 point three grams per kilogram.
 
+13
+00:01:03,000 --> 00:01:07,980
+Sample eight reads fourteen point
+eight. Both values remain drafts.
+
+14
+00:01:08,000 --> 00:01:12,980
+Follow the duplicate's field code
+back to the original sample.
+
+15
+00:01:13,000 --> 00:01:17,980
+Enter the original measurement
+in the parent observation field.
+
+16
+00:01:18,000 --> 00:01:22,980
+Enter the independent reading from
+another portion of that soil.
+
+17
+00:01:23,000 --> 00:01:27,980
+Save these observations. Which
+control still needs a reading?
+
+18
+00:01:28,000 --> 00:01:32,980
+For the reference soil, enter
+what you actually measured.
+
+19
+00:01:33,000 --> 00:01:37,980
+The expected value is there
+to compare with your reading.
+
 20
-00:01:17,780 --> 00:01:22,306
-Enter fourteen point eight for sample
-eight. These entries are still drafts.
+00:01:38,000 --> 00:01:42,980
+Evaluate quality control against
+the limits set by your laboratory.
 
 21
-00:01:23,147 --> 00:01:25,503
-Find the sample linked to the duplicate.
+00:01:43,000 --> 00:01:47,980
+Find three passing checks. Blank,
+reference soil and duplicate.
 
 22
-00:01:25,883 --> 00:01:30,122
-Enter its original measurement in
-the quality control parent field.
+00:01:48,000 --> 00:01:52,980
+Two results are ready. Recording
+and submitting are separate steps.
 
 23
-00:01:30,747 --> 00:01:31,734
-For the duplicate,
+00:01:53,000 --> 00:01:57,980
+Before live work, ask a colleague
+to trace the duplicate.
 
 24
-00:01:32,114 --> 00:01:36,038
-type the independent reading from the
-second portion of that same soil.
-
-25
-00:01:37,356 --> 00:01:41,477
-Compare each row with your bench
-sheet. Select Save observations.
-
-26
-00:01:41,947 --> 00:01:44,629
-Enter the measured value
-for the reference soil.
-
-27
-00:01:45,009 --> 00:01:47,586
-Use the expected value for comparison.
-
-28
-00:01:48,133 --> 00:01:51,430
-Choose Evaluate QC to
-compare the observations
-
-29
-00:01:51,629 --> 00:01:54,334
-with this laboratory's
-quality control limits.
-
-30
-00:01:54,813 --> 00:01:57,716
-Read each verdict alongside its limits.
-
-31
-00:01:58,096 --> 00:02:01,321
-If a check fails, keep the
-readings and tell your manager.
-
-32
-00:02:02,413 --> 00:02:03,598
-Here the checks pass.
-
-33
-00:02:03,978 --> 00:02:08,375
-Recording the sample results and sending
-them for review are separate steps.
-
-34
-00:02:09,580 --> 00:02:13,797
-Match the method, lot and sample
-codes. Enter each observation,
-
-35
-00:02:14,177 --> 00:02:17,692
-save the checks, then read the
-verdict before recording results.
+00:01:58,000 --> 00:02:02,980
+Can they find both readings
+and explain the verdict?

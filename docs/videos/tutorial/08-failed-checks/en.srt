@@ -1,167 +1,119 @@
 1
-00:00:03,277 --> 00:00:07,488
-In the technician's Workbench, find
-the failed Olsen phosphorus run.
+00:00:03,000 --> 00:00:07,980
+Pair up for this exercise. One
+technician, one manager.
 
 2
-00:00:07,765 --> 00:00:09,889
-A quality control check needs attention.
+00:00:08,000 --> 00:00:12,980
+Find the failed Olsen phosphorus
+run. Copy its batch identifier.
 
 3
-00:00:10,447 --> 00:00:14,278
-Open the worksheet. The calibration
-check reads thirty-one point eight.
+00:00:13,000 --> 00:00:17,980
+Open the worksheet. Which
+check failed near the end?
 
 4
-00:00:14,658 --> 00:00:16,539
-Compare it with the instrument file.
+00:00:18,000 --> 00:00:22,980
+Keep the readings. Hand over
+the batch code and worksheet.
 
 5
-00:00:17,613 --> 00:00:19,030
-Keep the original readings.
+00:00:23,000 --> 00:00:27,980
+As manager, open quality control
+exceptions in your task list.
 
 6
-00:00:19,410 --> 00:00:22,832
-Give your manager the batch
-identifier and the bench record.
+00:00:28,000 --> 00:00:32,980
+Compare the batch identifier with the
+technician's note before inspecting.
 
 7
-00:00:23,840 --> 00:00:25,489
-Now the manager takes over.
+00:00:33,000 --> 00:00:37,980
+That red warning means the
+batch needs a decision.
 
 8
-00:00:25,729 --> 00:00:29,627
-Open the Manager Task List
-and select QC Exceptions.
+00:00:38,000 --> 00:00:42,980
+Check which rules applied when the
+laboratory evaluated this run.
 
 9
-00:00:30,071 --> 00:00:33,391
-Match the batch identifier
-to the technician's notes,
+00:00:43,000 --> 00:00:47,980
+At position eight, the expected
+reading was twenty-two point four.
 
 10
-00:00:33,595 --> 00:00:35,429
-then choose Inspect Batch.
+00:00:48,000 --> 00:00:52,980
+The instrument read thirty-one point
+eight. Check the original file.
 
 11
-00:00:35,913 --> 00:00:41,049
-The red banner tells us the batch failed.
-A manager must decide what happens next.
+00:00:53,000 --> 00:00:57,980
+The file agrees. That
+rules out a typing error.
 
 12
-00:00:42,613 --> 00:00:44,332
-Read the stored evaluation.
+00:00:58,000 --> 00:01:02,980
+Before requesting repeats, check which
+work items this failure affects.
 
 13
-00:00:44,712 --> 00:00:48,587
-It shows which versions of the rules
-and laboratory policy applied.
+00:01:03,000 --> 00:01:07,980
+Read the field code. Sample eleven
+needs another phosphorus measurement.
 
 14
-00:00:49,313 --> 00:00:51,484
-Find the failed calibration check.
+00:01:08,000 --> 00:01:12,980
+Would you repeat everything? Follow
+your laboratory procedure here.
 
 15
-00:00:51,864 --> 00:00:55,069
-The expected reading for this
-standard was twenty-two point four.
+00:01:13,000 --> 00:01:17,980
+Here we repeat samples since
+the last good instrument check.
 
 16
-00:00:56,013 --> 00:00:58,405
-The measured value was
-thirty-one point eight.
+00:01:18,000 --> 00:01:22,980
+Verify the selection covers
+just one Olsen phosphorus test.
 
 17
-00:00:58,785 --> 00:01:01,719
-Check the original source
-for a possible typing error.
+00:01:23,000 --> 00:01:27,980
+Write down the expected value
+and the instrument reading.
 
 18
-00:01:03,180 --> 00:01:05,382
-In this example, the reading is genuine.
+00:01:28,000 --> 00:01:32,980
+Explain why calibration needs checking
+before the repeat measurement.
 
 19
-00:01:05,762 --> 00:01:08,595
-The instrument failed its
-check at the end of the run.
+00:01:33,000 --> 00:01:37,980
+Read the reason aloud to your
+colleague before confirming.
 
 20
-00:01:11,247 --> 00:01:15,879
-Find Affected Work Items. Identify the
-tests covered by the failed check.
+00:01:38,000 --> 00:01:42,980
+Look for the red decision marked
+Re-analysis Required here.
 
 21
-00:01:16,613 --> 00:01:19,493
-Check the field code. This
-is sample eleven,
+00:01:43,000 --> 00:01:47,980
+The green batch badge alone
+cannot clear this sample.
 
 22
-00:01:19,873 --> 00:01:22,880
-and the test in question
-is Olsen phosphorus.
+00:01:48,000 --> 00:01:52,980
+Tell the technician which test
+needs repeating in another run.
 
 23
-00:01:23,696 --> 00:01:25,833
-Follow your laboratory procedure.
+00:01:53,000 --> 00:01:57,980
+Swap roles. Can you trace the
+decision to that failed check?
 
 24
-00:01:26,029 --> 00:01:29,604
-Re-analyze Batch would request
-a repeat of the whole batch.
-
-25
-00:01:30,080 --> 00:01:31,996
-Here we can narrow the repeat.
-
-26
-00:01:32,376 --> 00:01:35,626
-Choose Repeat samples since
-last good instrument check.
-
-27
-00:01:36,347 --> 00:01:38,355
-Check the analysis and count again.
-
-28
-00:01:38,735 --> 00:01:41,972
-In this example, just one
-work item needs repeating.
-
-29
-00:01:42,967 --> 00:01:45,905
-Document the expected
-and measured readings.
-
-30
-00:01:46,105 --> 00:01:49,333
-Explain why the affected sample
-needs a new measurement.
-
-31
-00:01:49,737 --> 00:01:54,427
-Read back your justification before
-you select Confirm manager decision.
-
-32
-00:01:54,631 --> 00:01:57,230
-This decision goes into the audit history.
-
-33
-00:01:57,632 --> 00:02:01,057
-Look for Re-analysis Required.
-Verify the instrument's
-
-34
-00:02:01,256 --> 00:02:05,068
-calibration before measuring the
-affected sample in a new run.
-
-35
-00:02:05,547 --> 00:02:08,414
-Keep the original readings.
-Check the instrument file,
-
-36
-00:02:08,794 --> 00:02:13,363
-identify the affected samples, and
-document why the work needs repeating.
+00:01:58,000 --> 00:02:02,980
+Keep the original evidence and
+record the repeat separately.

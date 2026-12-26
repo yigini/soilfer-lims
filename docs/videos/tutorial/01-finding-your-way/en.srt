@@ -1,136 +1,119 @@
 1
-00:00:03,280 --> 00:00:07,529
-A colleague needs to locate a soil
-bag. Choose your language at sign-in.
+00:00:03,000 --> 00:00:07,980
+A colleague asks whether a practice
+bag reached the laboratory.
 
 2
-00:00:09,113 --> 00:00:11,435
-Use your own account. Select Sign In.
+00:00:08,000 --> 00:00:12,980
+Choose your language and sign
+in with your own account.
 
 3
-00:00:11,815 --> 00:00:15,201
-If you have a temporary password,
-replace it when prompted.
+00:00:13,000 --> 00:00:17,980
+Check your name and role
+in the top right corner.
 
 4
-00:00:16,713 --> 00:00:21,369
-Check your name and role at top
-right. Here's our demo lab manager.
+00:00:18,000 --> 00:00:22,980
+Open your profile menu and
+check the time zone too.
 
 5
-00:00:22,547 --> 00:00:27,632
-Select your name for the time zone. Change
-your password later in Profile Settings.
+00:00:23,000 --> 00:00:27,980
+The globe lets you change
+languages during your shift.
 
 6
-00:00:28,813 --> 00:00:32,436
-Close the menu. The globe lets you
-switch languages while you work.
+00:00:28,000 --> 00:00:32,980
+This manager sees an overview
+of the whole laboratory.
 
 7
-00:00:32,816 --> 00:00:34,337
-We'll stay in English.
+00:00:33,000 --> 00:00:37,980
+Choose Samples. Missing that option?
+Ask your manager about access.
 
 8
-00:00:35,980 --> 00:00:38,632
-The Dashboard gives an
-overview of the lab.
+00:00:38,000 --> 00:00:42,980
+Active Lab Work lists bags the
+laboratory has already received.
 
 9
-00:00:39,012 --> 00:00:41,543
-Your role determines the menu on the left.
+00:00:43,000 --> 00:00:47,980
+Expected Arrivals lists bags
+the field team has registered.
 
 10
-00:00:43,147 --> 00:00:47,628
-Choose Samples to look up the bag. Ask
-your manager about missing menus.
+00:00:48,000 --> 00:00:52,980
+A field record alone cannot
+prove that delivery happened.
 
 11
-00:00:48,980 --> 00:00:52,475
-Active Lab Work lists samples
-the lab has already received.
+00:00:53,000 --> 00:00:57,980
+Need more room to compare
+codes? Collapse the left menu.
 
 12
-00:00:52,855 --> 00:00:54,583
-This is where we'll look first.
+00:00:58,000 --> 00:01:02,980
+Select the same control again
+to restore the page names.
 
 13
-00:00:56,147 --> 00:00:59,713
-For a bag still on its way,
-try Expected Arrivals.
+00:01:03,000 --> 00:01:07,980
+Copy the complete field code
+from your practice sheet.
 
 14
-00:01:00,093 --> 00:01:03,018
-A field record alone
-doesn't confirm delivery.
+00:01:08,000 --> 00:01:12,980
+With a laboratory label, you
+can scan the barcode instead.
 
 15
-00:01:03,747 --> 00:01:08,240
-Need more space for the table? Select
-Collapse at the bottom of the left menu.
+00:01:13,000 --> 00:01:17,980
+Our field code ends in zero, zero,
+one. Check the project.
 
 16
-00:01:10,362 --> 00:01:14,971
-Only icons remain. Select the same
-control to restore page names.
+00:01:18,000 --> 00:01:22,980
+Open the row and compare both
+codes with your paperwork.
 
 17
-00:01:15,447 --> 00:01:16,573
-In the search box,
+00:01:23,000 --> 00:01:27,980
+Accepted means the laboratory has
+taken responsibility for this bag.
 
 18
-00:01:16,953 --> 00:01:21,225
-type the lab code or the original
-identifier from the field sheet.
+00:01:28,000 --> 00:01:32,980
+Unsure what a status means?
+Open Help on this page.
 
 19
-00:01:22,613 --> 00:01:25,493
-Here the field code ends in zero zero one.
+00:01:33,000 --> 00:01:37,980
+Still stuck? Note the page, sample
+code and exact message.
 
 20
-00:01:25,873 --> 00:01:30,099
-Match the project and both
-identifiers before opening the row.
+00:01:38,000 --> 00:01:42,980
+Close Help. Tell your colleague
+which bag the laboratory accepted.
 
 21
-00:01:31,113 --> 00:01:36,524
-Read the sample status. This bag is marked
-Accepted. The laboratory has taken it in.
+00:01:43,000 --> 00:01:47,980
+On a shared computer, choose
+your name, then Sign Out.
 
 22
-00:01:37,813 --> 00:01:39,683
-If a step is unfamiliar,
+00:01:48,000 --> 00:01:52,980
+Your colleague should now
+sign in under their own name.
 
 23
-00:01:40,063 --> 00:01:43,506
-select Help in the top bar while
-you're still on that page.
+00:01:53,000 --> 00:01:57,980
+Before live work, practise with
+another bag and a colleague.
 
 24
-00:01:45,413 --> 00:01:48,037
-Help with this page
-opens beside the record.
-
-25
-00:01:48,417 --> 00:01:51,076
-Use the Help Centre to
-look up other tasks.
-
-26
-00:01:53,013 --> 00:01:56,820
-Choose Close help. Now you can tell
-your colleague the sample status.
-
-27
-00:01:58,380 --> 00:02:02,960
-After your shift, select your name, then
-Sign Out, especially on shared computers.
-
-28
-00:02:04,213 --> 00:02:08,547
-Check your role, search Samples, match
-both codes and read the status.
-
-29
-00:02:08,927 --> 00:02:11,069
-Open Help if you need more guidance.
+00:01:58,000 --> 00:02:02,980
+Can you both find the same
+codes and confirm receipt?

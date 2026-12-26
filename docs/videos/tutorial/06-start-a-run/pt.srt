@@ -1,163 +1,119 @@
 1
-00:00:03,280 --> 00:00:07,543
-Na Bancada de trabalho, abra Minhas
-séries. Veja se alguém já iniciou o lote.
+00:00:03,000 --> 00:00:07,980
+Pegue em dois sacos de treino.
+Veja as séries em curso.
 
 2
-00:00:08,556 --> 00:00:11,878
-Para as duas amostras preparadas,
-escolha Iniciar série.
+00:00:08,000 --> 00:00:12,980
+Inicie uma série apenas se as duas
+análises estiverem por começar.
 
 3
-00:00:12,262 --> 00:00:15,482
-Em Análise, escolha
-carbono orgânico do solo.
+00:00:13,000 --> 00:00:17,980
+Escolha carbono orgânico do solo.
+Confira os dois pedidos de análise.
 
 4
-00:00:15,677 --> 00:00:18,671
-Este teste mede o carbono da
-matéria orgânica do solo.
+00:00:18,000 --> 00:00:22,980
+Os dois sacos exigem a mesma
+revisão do método Walkley Black.
 
 5
-00:00:19,106 --> 00:00:22,368
-Confira a Revisão do método no protocolo.
+00:00:23,000 --> 00:00:27,980
+Aqui usamos Método manual. Caso contrário,
+indique o instrumento utilizado.
 
 6
-00:00:22,607 --> 00:00:24,894
-Usamos Walkley-Black nas duas amostras.
+00:00:28,000 --> 00:00:32,980
+Leia o lote do solo de referência
+diretamente no frasco.
 
 7
-00:00:25,343 --> 00:00:27,596
-Selecione o instrumento usado.
+00:00:33,000 --> 00:00:37,980
+Procure os códigos terminados
+em sete e oito. Conte os sacos.
 
 8
-00:00:27,806 --> 00:00:30,757
-Nesta demonstração, mantemos
-Método manual.
+00:00:38,000 --> 00:00:42,980
+Resolva diferenças antes de confirmar.
+O método e as regras ficam fixos.
 
 9
-00:00:31,247 --> 00:00:34,371
-O material de referência do
-laboratório é um solo de controlo.
+00:00:43,000 --> 00:00:47,980
+Confiram juntos o analista, o
+método e a hora de início.
 
 10
-00:00:34,751 --> 00:00:37,769
-Confira o número do lote MRL no frasco.
+00:00:48,000 --> 00:00:52,980
+O lote de referência ainda
+corresponde à folha de trabalho?
 
 11
-00:00:39,313 --> 00:00:43,725
-Marque os códigos terminados em 7 e
-8. Confira o total com o dos recipientes.
+00:00:53,000 --> 00:00:57,980
+Insira a leitura do branco. Este
+controlo não leva solo.
 
 12
-00:00:45,580 --> 00:00:47,263
-Confira as escolhas.
+00:00:58,000 --> 00:01:02,980
+A amostra sete deu dezoito vírgula
+três gramas por quilograma.
 
 13
-00:00:47,643 --> 00:00:51,829
-Confirmar e iniciar fixa o método e
-as regras de controlo desta série.
+00:01:03,000 --> 00:01:07,980
+A amostra oito deu catorze
+vírgula oito. São dois rascunhos.
 
 14
-00:00:52,747 --> 00:00:57,449
-No cabeçalho, confira o utilizador, a
-revisão do método e a hora de início.
+00:01:08,000 --> 00:01:12,980
+Use o código de campo da duplicata
+para encontrar a amostra original.
 
 15
-00:00:58,113 --> 00:01:02,308
-Na Configuração da corrida, confira o lote
-de referência antes de inserir dados.
+00:01:13,000 --> 00:01:17,980
+Insira a medição inicial no campo
+de observação da amostra original.
 
 16
-00:01:03,480 --> 00:01:04,606
-Comece pelo branco.
+00:01:18,000 --> 00:01:22,980
+Insira a leitura independente
+de outra porção do mesmo solo.
 
 17
-00:01:04,986 --> 00:01:08,388
-Ele mede a contribuição
-do procedimento sem solo.
+00:01:23,000 --> 00:01:27,980
+Guarde estas observações. Qual dos
+controlos ainda precisa de uma leitura?
 
 18
-00:01:10,180 --> 00:01:12,606
-Confira o código de campo da amostra 7.
+00:01:28,000 --> 00:01:32,980
+Para o solo de referência, indique
+o valor que realmente mediu.
 
 19
-00:01:12,986 --> 00:01:16,690
-O primeiro resultado é de
-18,3 gramas por quilograma.
+00:01:33,000 --> 00:01:37,980
+O valor esperado serve para
+comparar com a sua leitura.
 
 20
-00:01:17,780 --> 00:01:22,306
-Insira 14,8 para a amostra 8. Estes
-valores ainda são rascunhos.
+00:01:38,000 --> 00:01:42,980
+Avalie os controlos segundo os limites
+definidos pelo seu laboratório.
 
 21
-00:01:23,147 --> 00:01:25,503
-Localize a amostra ligada à duplicata.
+00:01:43,000 --> 00:01:47,980
+Três controlos aprovados. O branco, o
+solo de referência e a duplicata.
 
 22
-00:01:25,883 --> 00:01:30,122
-Insira a medição em Observação
-QC da amostra original.
+00:01:48,000 --> 00:01:52,980
+Dois resultados prontos. Registar e
+submeter são duas etapas distintas.
 
 23
-00:01:30,747 --> 00:01:31,734
-Na duplicata,
+00:01:53,000 --> 00:01:57,980
+Antes do trabalho real, peça a um
+colega que localize a duplicata.
 
 24
-00:01:32,114 --> 00:01:36,038
-insira a leitura independente da
-segunda porção do mesmo solo.
-
-25
-00:01:37,356 --> 00:01:41,477
-Compare cada linha com a folha de
-trabalho. Escolha Salvar observações.
-
-26
-00:01:41,947 --> 00:01:44,629
-Insira o valor medido
-para o solo de controlo.
-
-27
-00:01:45,009 --> 00:01:47,586
-O valor esperado serve para comparação.
-
-28
-00:01:48,133 --> 00:01:51,430
-Escolha Avaliar CQ para
-comparar as observações
-
-29
-00:01:51,629 --> 00:01:54,334
-com os limites de controlo
-de qualidade do laboratório.
-
-30
-00:01:54,813 --> 00:01:57,716
-Leia o veredito e os
-limites de cada controlo.
-
-31
-00:01:58,096 --> 00:02:01,321
-Se falhar, guarde as leituras
-e avise o responsável.
-
-32
-00:02:02,413 --> 00:02:03,598
-Controlos aprovados.
-
-33
-00:02:03,978 --> 00:02:08,375
-Registar os resultados e enviá-los
-para revisão são etapas distintas.
-
-34
-00:02:09,580 --> 00:02:13,797
-Confira o método, o lote e os
-códigos. Insira as observações,
-
-35
-00:02:14,177 --> 00:02:17,692
-guarde os controlos e leia o veredito
-antes de registar os resultados.
+00:01:58,000 --> 00:02:02,980
+Consegue encontrar as duas
+leituras e explicar o resultado?

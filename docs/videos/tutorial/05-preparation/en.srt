@@ -1,159 +1,119 @@
 1
-00:00:03,280 --> 00:00:05,120
-Keep the label with each tray.
+00:00:03,000 --> 00:00:07,980
+Bring two practice trays and
+your bench notes to Workbench.
 
 2
-00:00:05,500 --> 00:00:08,948
-Open Workbench to record the
-preparation work you've completed.
+00:00:08,000 --> 00:00:12,980
+Choose Worksheet. Each tray
+is at a different stage.
 
 3
-00:00:09,972 --> 00:00:14,795
-Choose Worksheet. We'll use two samples at
-different stages, starting with drying.
+00:00:13,000 --> 00:00:17,980
+Under Work type, choose Sample
+drying for the first tray.
 
 4
-00:00:15,347 --> 00:00:19,474
-Under Work type, select Sample drying.
-Look for the tray assigned to you.
+00:00:18,000 --> 00:00:22,980
+Find the code ending in zero,
+zero, two. Compare the label.
 
 5
-00:00:21,180 --> 00:00:23,827
-Find the sample ending in zero zero two.
-
-6
-00:00:24,207 --> 00:00:26,517
-Compare the container
-label with the record.
-
-7
-00:00:27,867 --> 00:00:29,702
-Confirm the identity check.
-
-8
-00:00:29,969 --> 00:00:34,033
-Then verify that drying followed the
+00:00:23,000 --> 00:00:27,980
+Check that drying followed the
 procedure for the requested tests.
 
+6
+00:00:28,000 --> 00:00:32,980
+Has the soil reached the required
+endpoint? Only then tick here.
+
+7
+00:00:33,000 --> 00:00:37,980
+Our method specifies an oven
+at forty degrees Celsius.
+
+8
+00:00:38,000 --> 00:00:42,980
+We measured thirty-eight degrees. Enter
+that temperature and both masses.
+
 9
-00:00:34,580 --> 00:00:37,018
-Tick the last check only after verifying
+00:00:43,000 --> 00:00:47,980
+Record the start and end times.
+Select the equipment used.
 
 10
-00:00:37,398 --> 00:00:40,092
-the drying endpoint and
-the condition of the soil.
+00:00:48,000 --> 00:00:52,980
+Our tray lost forty grams. Check
+your notes before confirming.
 
 11
-00:00:41,747 --> 00:00:46,780
-Choose the method actually used. This
-example used the forty degree oven method.
+00:00:53,000 --> 00:00:57,980
+Switch to Sample preparation. Take
+the tray ending in three.
 
 12
-00:00:47,580 --> 00:00:51,075
-Enter the measured temperature
-and both masses in grams.
+00:00:58,000 --> 00:01:02,980
+Check its identity and make
+sure drying shows as completed.
 
 13
-00:00:51,455 --> 00:00:54,438
-Here the soil lost forty
-grams during drying.
+00:01:03,000 --> 00:01:07,980
+Confirm each step. Check labels
+on every portion you kept.
 
 14
-00:00:55,180 --> 00:00:59,801
-Record the start and end times. Select
-the equipment used if it's listed.
+00:01:08,000 --> 00:01:12,980
+Under Sieving, enter the sieve
+opening and the starting mass.
 
 15
-00:01:00,933 --> 00:01:04,196
-Review the entries. Select
-Confirm work is done.
+00:01:13,000 --> 00:01:17,980
+We retained thirty-five grams. Four
+hundred and fifty passed through.
 
 16
-00:01:04,395 --> 00:01:07,867
-This lab requires a manager
-to verify preparation.
+00:01:18,000 --> 00:01:22,980
+Add them. Does the total match
+the mass before sieving?
 
 17
-00:01:08,303 --> 00:01:10,985
-Clear the search and
-choose Sample preparation.
+00:01:23,000 --> 00:01:27,980
+For grinding, weigh the portion
+you actually put through the mill.
 
 18
-00:01:11,221 --> 00:01:14,530
-We'll use another tray with
-drying already verified.
+00:01:28,000 --> 00:01:32,980
+Record masses before and after
+splitting, with times for both steps.
 
 19
-00:01:15,047 --> 00:01:17,835
-Find the code ending in zero zero three.
+00:01:33,000 --> 00:01:37,980
+Check units and times, then
+select Confirm work is done.
 
 20
-00:01:18,215 --> 00:01:21,366
-Check the sample identity
-and its drying record.
+00:01:38,000 --> 00:01:42,980
+Open the saved confirmation
+log to check your work.
 
 21
-00:01:22,130 --> 00:01:23,951
-Confirm each completed step,
+00:01:43,000 --> 00:01:47,980
+Before handover, compare each
+confirmation with your bench notes.
 
 22
-00:01:24,147 --> 00:01:28,070
-including the labels on prepared
-material and retained portions.
+00:01:48,000 --> 00:01:52,980
+Missing a confirmation? Check with
+your manager before starting tests.
 
 23
-00:01:28,547 --> 00:01:33,075
-Under Sieving, enter the sieve opening in
-millimetres and the mass before sieving.
+00:01:53,000 --> 00:01:57,980
+Try the mass check again with
+a colleague before live work.
 
 24
-00:01:34,380 --> 00:01:38,122
-Record the coarse fraction retained
-and the fine soil that passed through.
-
-25
-00:01:38,502 --> 00:01:39,814
-Check the mass balance.
-
-26
-00:01:41,547 --> 00:01:44,764
-Under Grinding, record
-the final particle size
-
-27
-00:01:45,144 --> 00:01:47,431
-and the masses of the portion you ground.
-
-28
-00:01:48,247 --> 00:01:52,415
-For Splitting, enter the masses before
-and after dividing the material.
-
-29
-00:01:52,795 --> 00:01:54,826
-Record times for each operation.
-
-30
-00:01:55,413 --> 00:01:59,663
-Check the units and times. Select
-Confirm work is done for this sample.
-
-31
-00:02:01,165 --> 00:02:03,278
-Open the saved confirmation log.
-
-32
-00:02:03,476 --> 00:02:07,969
-Follow your lab's verification procedure
-before starting analytical work.
-
-33
-00:02:08,447 --> 00:02:11,639
-Match each tray to its
-record. Verify drying,
-
-34
-00:02:12,019 --> 00:02:16,164
-record the masses and times, and
-confirm only the work you've completed.
+00:01:58,000 --> 00:02:02,980
+Can you spot a missing fraction
+before confirming the record?

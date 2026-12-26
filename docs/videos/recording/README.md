@@ -23,48 +23,59 @@ source "$FILM/venv/bin/activate"
 python -m pip install -r requirements.txt
 ```
 
-The English narration uses the Piper Jenny voice through sherpa-onnx on CPU. [Voice and dataset notes](https://github.com/dioco-group/jenny-tts-dataset) describe the source. Keep the model and its model card in the private work directory.
+## Capture the screens
+
+Run `bash record.sh capture`. Leave the shell variables set for the following commands. Start each complete capture in a fresh private directory.
+
+1. `lab.cjs` creates private SQLite paths, passes both `DATABASE_PATH` and the matching file URL to the server and checks the laboratory name on each copy. One template uses the screenshots profile of `DEMO_SEED=1 npm run seed:demo`. The other starts at the empty schema with setup catalogue data. The recorder runs the seeds and the installers from [docker-entrypoint.sh](../../../docker-entrypoint.sh) in order, starts `node index.js` with `SERVE_CLIENT=true`, checks `/api/health` and snapshots each template with SQLite backup.
+2. Each `node capture.cjs NN` runs on a separate copy. The first screen of 01 and the labs for 02 and 13 come from the empty template. Chapter 04 populates an inactive Kobo fixture. Chapter 13 uses the policy service and test fixtures to populate its Simple lab. Reserve localhost ports 4518–4519, 4600–4653 and 4701.
+3. Login happens off screen. Seed output stays in memory. Credentials rotate for each copy. Keep traces disabled. A guard checks the current origin, populated password fields and visible token patterns before saving a frame. Inspect each frame for sensitive material before sharing. Keep databases, generated files, caches and recordings outside Git.
+4. Playwright records the light interface at 1920 × 1080 and 100% scale. Chapters 03–06 have dedicated French and Portuguese interaction passes. The `all` pass changes the locale through the mounted language provider, including while a modal obscures the language menu. It saves the translated control bounds alongside PNGs under `$FILM/<locale>/NN`. Check the provider lookup after React changes. Check that the barcode and table have finished loading before trusting a dialog’s coordinates.
+5. The renderer shows the full screen for orientation, an enlarged crop, a pointer and a gold outline at the measured bounds. The explainer also uses illustrations and depends on completed tutorial captures. Inspect the proofs under `$FILM/launch/proof`.
+
+## Prepare the voices and render
+
+The source timelines are [field-guide/00.json](../field-guide/00.json) through [13.json](../field-guide/13.json). Each scene contains two shot identifiers followed by a pair of spoken lines per locale in the order `en`, `fr`, `pt`, `es`, `es-419`. A slash in a shot identifier selects a capture from another chapter. Each line occupies a five-second window. `recap` covers the last ten seconds of each tutorial.
+
+Use a separate directory of reviewed stereo 48 kHz PCM16 WAVs named `00-en.wav` through `13-es-419.wav`. Include three seconds of quiet for the opening, then 38 spoken windows for the explainer or 24 for each tutorial, then five quiet seconds for the end card. The exact durations are 198 and 128 seconds. Aim for −16 LUFS integrated, with peak headroom for AAC. To reuse an unchanged voice from a distributed MP4, decode the matching file to WAV and trim to the exact duration. Prefer the original WAV masters when available.
 
 ```bash
-curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-jenny_dioco-medium.tar.bz2 -o "$FILM/jenny.tar.bz2"
-echo "a0888024569bafbefc05a4b48ddf8419d8dbbf3205f4af37cf7c6f1a87cc20c5  $FILM/jenny.tar.bz2" | sha256sum --check
-tar -xjf "$FILM/jenny.tar.bz2" -C "$FILM"
-bash record.sh all
+export VOICE_MASTERS="$FILM/voices"
+export PACK="/absolute/path/to/extracted/multilingual/pack"
+# Optional. Run only when recreating the narration from the distributed MP4s.
+bash record.sh voices
+# Replace any changed narration with newly reviewed WAV files.
+bash record.sh render
 ```
 
-The last command runs the four stages below. Run the stages separately to inspect the screens before encoding. Leave the shell variables set for every stage.
+This edition used five approved Sound voices. The edit aligns the clips with the captions, uses clearer words from the same narrator for country names and some Spanish terms, and adjusts peaks and loudness. The opening and label demonstration include the approved audition clips. The companion state files and workspace voice IDs are private. The WAV input above lets another lab reproduce the timing with its own speakers.
 
-| Command | Result |
+| Command from this folder | Result |
 | --- | --- |
-| `bash record.sh capture` | Two fresh lab templates, a working database per take and PNGs plus click targets in `$FILM/{en,fr,pt}/NN`. |
-| `bash record.sh render` | Scripts and SRTs here, plus WAVs, timing plans, review frames and 23 MP4s in the work directory. |
-| `bash record.sh verify` | Subtitle, timing, codec and level checks, including a complete FFmpeg decode of each file. |
-| `bash record.sh package` | The [chapter index](../tutorial/index.md) and `$FILM/SoilFER-LIMS-v1.28.1-videos.zip`. Only known media, scripts, captions, cover and navigation files enter the ZIP. |
+| `bash record.sh voices` | Decode the audio of an existing multilingual pack into a new directory. Existing files are protected from overwrites. |
+| `bash record.sh render` | Refresh the scripts, render the videos, verify them and make the packages. |
+| `bash record.sh verify` | Compare every SRT to its timeline. Check streams, frame counts, duration, level and true peak. Decode every movie with FFmpeg. |
+| `bash record.sh package` | Rebuild the offline player and printable sheets and test the ZIPs. The full download is `$FILM/launch/SoilFER-LIMS-1.28.1-lab-training.zip`. Five smaller downloads end with the locale. |
 
-## How a take works
+Each file uses 1080p H.264 at 30 fps and 48 kHz stereo AAC. The player and checklists use a fixed list of assets under `$FILM/launch/course`. The script generator writes the review tables and subtitle files to this repository.
 
-1. `lab.cjs` creates private SQLite paths. It passes both `DATABASE_PATH` and the matching file URL to the server. One database uses the screenshots profile of `DEMO_SEED=1 npm run seed:demo`. The other starts at the empty schema with setup catalogue data. The script runs the seeds, reads the startup installers from [docker-entrypoint.sh](../../../docker-entrypoint.sh) in order, starts `node index.js` with `SERVE_CLIENT=true` and checks `/api/health`. It snapshots each template with SQLite backup. A new complete capture needs a fresh work directory.
-2. Every `node capture.cjs NN` starts from a separate copy. Retakes leave the templates unchanged. The first screen of 01 and the labs for 02 and 13 come from the empty template. Chapter 04 populates an inactive Kobo fixture. Chapter 13 uses the policy service and test fixtures to populate its Simple lab. The scripts use localhost ports 4518–4519, 4600–4653 and 4701.
-3. Seed output stays in memory. Credentials are rotated on each copy. Login happens off screen. Do not pipe seed output into files or enable browser traces. A guard checks the current origin, populated password fields and visible token patterns before saving a frame. Review frames for other sensitive material before sharing. Keep databases, generated files, caches and recordings outside Git.
-4. Playwright captures the running interface at 1920 × 1080, light theme, 100% scale. Each selected state stays visible while the narration explains it. The renderer adds a moving pointer, highlight and click ring using the recorded control bounds. The explainer combines these states with illustrations. It needs the English captures from the tutorials first.
-5. The rendering scripts use 30 frames per second, H.264 and 48 kHz stereo AAC. The opening lasts three seconds and the end card lasts five. Tutorial recaps last ten seconds. The six main explainer steps last five seconds each. `record.sh caption` separately renders the permanent English captions.
+## Retake one chapter
 
-## Retake a chapter
-
-Run from this directory after the first capture. For example, to replace chapter 03 in all interface languages, regenerate the explainer that uses some of those frames, then update the package, run the following.
+Update interactions in `NN.cjs` and the text and shot order in `../field-guide/NN.json`. Check the live demo and the [locale catalogues](../../../server/locales). Review the quiz, first-week checklist and manual references with the same change. Prepare revised WAVs if the spoken words change.
 
 ```bash
-for lang in en fr pt; do node capture.cjs 03 "$lang"; done
-python narrate.py 03 00
-python render.py 03 03/fr 03/pt 00
-bash record.sh caption
-bash record.sh verify
-bash record.sh package
+for lang in en fr pt all; do node capture.cjs 03 "$lang"; done
+cd ../field-guide
+python package.py scripts
+for lang in en fr pt es es-419; do
+  python build.py "03/$lang" "00/$lang"
+  python mix.py "03/$lang" "00/$lang"
+done
+python check.py
+python package.py zip
 ```
 
-Edit the interactions in `NN.cjs` and the text and shot order in `NN.json`. Each scene lists the shot key, English narration, French and Portuguese. When the English voice has two cues, supply each translation as two phrases with the same meaning at the same break. Check the [French](../../../server/locales/fr.json) and [Portuguese](../../../server/locales/pt.json) catalogues against the live demo. Some labels are still English in a localised screen. Review the rendered result if a control moves or wraps.
-
-The narration cache stores clips by spoken text. Use a new work directory or change the cache version in `speak` after changing the voice settings. Fresh synthesis can vary slightly in duration, so generate the SRTs and video together. Before a new release, review the installer list, sample stages, role permissions, date, titles, version strings, manual links and pilot statement. Update artwork, narration metadata and the offline player together. Run the checks and review each scene, pointing cue, name, number, pronunciation, translation and download result before distributing the new ZIP.
+Recheck the pilot wording and version date for a new release. Listen to the finished media against each script, including sample codes and decimals. Confirm that captions track the voice to within half a second and that the highlighted control is visible. Open the extracted index, try a role filter, select a transcript line and check each answer and file link. Run `node ../field-guide/verify-player.cjs` to test the generated player in headless Chromium, or pass an extracted multilingual folder as the first argument.
 
 ## Build notes for a restricted Cloud environment
 

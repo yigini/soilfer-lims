@@ -1,149 +1,119 @@
 1
-00:00:03,280 --> 00:00:05,153
-Como responsável, abra Equipamento.
+00:00:03,000 --> 00:00:07,980
+Antes de chegarem as primeiras amostras,
+verifique a estufa de secagem.
 
 2
-00:00:05,533 --> 00:00:10,319
-Confira o estado e depois a
-calibração. A da estufa está próxima.
+00:00:08,000 --> 00:00:12,980
+Está em serviço. Quando vence
+o prazo da próxima calibração?
 
 3
-00:00:10,796 --> 00:00:15,038
-Para o espectrómetro de infravermelho
-médio, escolha Registar Novo Instrumento.
+00:00:13,000 --> 00:00:17,980
+Treine o registo de um espectrómetro.
+Consulte primeiro a lista.
 
 4
-00:00:15,513 --> 00:00:20,123
-Indique um nome familiar à equipa
-e escolha o tipo de instrumento.
+00:00:18,000 --> 00:00:22,980
+Escolha um nome familiar aos
+técnicos e o tipo de instrumento.
 
 5
-00:00:21,271 --> 00:00:24,842
+00:00:23,000 --> 00:00:27,980
 Copie o código da etiqueta de
 património do laboratório.
 
 6
-00:00:25,046 --> 00:00:27,763
-Identifica este instrumento específico.
+00:00:28,000 --> 00:00:32,980
+Leia agora o número de série
+na placa do fabricante.
 
 7
-00:00:28,181 --> 00:00:30,965
-Indique o fabricante, o
-modelo e o número de série.
+00:00:33,000 --> 00:00:37,980
+Indique o local e a criticidade
+conforme as regras do laboratório.
 
 8
-00:00:31,179 --> 00:00:34,453
-Confira o número na placa do fabricante.
+00:00:38,000 --> 00:00:42,980
+Localize a nova linha. Ainda
+falta registar a calibração.
 
 9
-00:00:34,899 --> 00:00:38,127
-Defina a criticidade conforme
-a política do laboratório.
+00:00:43,000 --> 00:00:47,980
+Abra a tarefa de calibração
+com o certificado à mão.
 
 10
-00:00:38,359 --> 00:00:41,134
-Insira a localização e
-registe o instrumento.
+00:00:48,000 --> 00:00:52,980
+Confira a etiqueta. Este certificado
+corresponde mesmo a este instrumento?
 
 11
-00:00:41,647 --> 00:00:46,256
-Localize a nova linha pela etiqueta. Ainda
-falta registar a primeira calibração.
+00:00:53,000 --> 00:00:57,980
+Indique uma referência que permita
+aos colegas localizar o certificado.
 
 12
-00:00:48,347 --> 00:00:50,100
-Abra os detalhes do instrumento.
+00:00:58,000 --> 00:01:02,980
+Copie a data da calibração. Consulte
+o calendário para a próxima.
 
 13
-00:00:50,480 --> 00:00:53,568
-Selecione Calibration Task
-na parte inferior do painel.
+00:01:03,000 --> 00:01:07,980
+Registe o resultado documentado. Aqui
+o espectrómetro passou no controlo.
 
 14
-00:00:54,180 --> 00:00:58,360
-Confira a etiqueta. Para este
-certificado, mantenha o tipo Calibração.
+00:01:08,000 --> 00:01:12,980
+Descreva o que verificou e
+guarde o registo da calibração.
 
 15
-00:01:00,013 --> 00:01:03,299
-Introduza a referência do
-certificado para que o revisor possa
+00:01:13,000 --> 00:01:17,980
+Localize novamente o código. Confirme
+o estado Pronto e Calibrado.
 
 16
-00:01:03,679 --> 00:01:06,442
-ligar este evento ao registo original.
+00:01:18,000 --> 00:01:22,980
+No Inventário, confira os stocks
+baixos e os prazos de validade.
 
 17
-00:01:07,160 --> 00:01:09,830
-Confira a data de
-realização no certificado.
+00:01:23,000 --> 00:01:27,980
+Na solução de bicarbonato de
+sódio, escolha Consumo rápido.
 
 18
-00:01:10,090 --> 00:01:13,340
-Indique a próxima calibração conforme
-o calendário do laboratório.
+00:01:28,000 --> 00:01:32,980
+Compare o lote selecionado com
+o do frasco antes de continuar.
 
 19
-00:01:13,880 --> 00:01:17,042
-Registe o resultado real.
-Neste exemplo passou.
+00:01:33,000 --> 00:01:37,980
+Este lote tem vinte e cinco
+litros. Usámos meio litro.
 
 20
-00:01:17,422 --> 00:01:19,547
-Descreva brevemente o que verificou.
+00:01:38,000 --> 00:01:42,980
+Insira a quantidade usada. Que
+saldo espera ver a seguir?
 
 21
-00:01:20,580 --> 00:01:24,246
-Escolha Salvar. Só registe a
-aprovação se tiver provas.
+00:01:43,000 --> 00:01:47,980
+Confirme e verifique se restam
+vinte e quatro litros e meio.
 
 22
-00:01:25,876 --> 00:01:28,664
-Volte a Equipamento e
-confira o novo estado.
+00:01:48,000 --> 00:01:52,980
+Se houver diferenças, confira o lote
+e a unidade antes de prosseguir.
 
 23
-00:01:28,873 --> 00:01:31,724
-O instrumento indica Pronto / Calibrado.
+00:01:53,000 --> 00:01:57,980
+Peça a outro responsável que
+localize o certificado pelo registo.
 
 24
-00:01:32,213 --> 00:01:33,474
-Abra Inventário.
-
-25
-00:01:33,854 --> 00:01:37,879
-Confira os alertas de stock baixo e
-de produtos próximos da validade.
-
-26
-00:01:38,913 --> 00:01:43,992
-Para registar o bicarbonato de sódio
-usado, escolha Consumo rápido.
-
-27
-00:01:44,747 --> 00:01:47,220
-Compare o número do lote com o do frasco.
-
-28
-00:01:47,600 --> 00:01:49,608
-Só continue se os números coincidirem.
-
-29
-00:01:51,013 --> 00:01:56,433
-Este lote usa litros. Insira meio
-litro, a quantidade usada, e confirme.
-
-30
-00:01:57,183 --> 00:02:01,351
-Confira o saldo. Os 25 litros
-passaram para 24,5 litros.
-
-31
-00:02:01,813 --> 00:02:06,181
-Confira a etiqueta, registe a prova
-de calibração e verifique o estado.
-
-32
-00:02:06,561 --> 00:02:10,908
-Para os materiais, confira o lote e a
-unidade antes de confirmar o consumo.
+00:01:58,000 --> 00:02:02,980
+Consegue também explicar a
+alteração na quantidade em stock?

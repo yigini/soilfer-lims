@@ -1,159 +1,119 @@
 1
-00:00:03,280 --> 00:00:06,252
-Uma equipe de campo registra
-dois sacos no KoboToolbox.
+00:00:03,000 --> 00:00:07,980
+Espera uma caixa do campo?
+Abra a Recepção de amostras.
 
 2
-00:00:06,632 --> 00:00:08,820
-No laboratório, abra Recepção de amostras.
+00:00:08,000 --> 00:00:12,980
+Verifique os registos do Kobo
+antes da chegada do transportador.
 
 3
-00:00:09,547 --> 00:00:12,565
-Abra Verificar os registos do
-Kobo antes da chegada dos sacos.
+00:00:13,000 --> 00:00:17,980
+Dois locais com o mesmo código?
+Avise o coordenador de campo.
 
 4
-00:00:12,945 --> 00:00:15,674
-Os registros fictícios
-já estão carregados.
+00:00:18,000 --> 00:00:22,980
+Aqui não há erros. Retire o filtro
+para ver todos os registos.
 
 5
-00:00:16,713 --> 00:00:19,941
-Confirme o projeto. Procure
-erros nos identificadores,
+00:00:23,000 --> 00:00:27,980
+Abra uma linha e compare o
+local com a ficha de campo.
 
 6
-00:00:20,229 --> 00:00:22,853
-como o mesmo código em dois sacos.
+00:00:28,000 --> 00:00:32,980
+Confira a profundidade. Um local
+pode ter várias camadas de solo.
 
 7
-00:00:23,413 --> 00:00:27,953
-Sem pendências. Desmarque Só os que
-precisam de verificação para ver tudo.
+00:00:33,000 --> 00:00:37,980
+A caixa chegou. Escolha Amostra de
+projecto e confirme o levantamento.
 
 8
-00:00:29,680 --> 00:00:32,165
-Abra uma linha. Compare o código do saco,
+00:00:38,000 --> 00:00:42,980
+Escolha Receber uma caixa para
+manter o projecto nesta ficha.
 
 9
-00:00:32,545 --> 00:00:35,076
-o local e a profundidade
-com a ficha de campo.
+00:00:43,000 --> 00:00:47,980
+Registe o transportador e a referência.
+Dois sacos declarados. Conte-os.
 
 10
-00:00:36,847 --> 00:00:41,252
-Em caso de divergência, consulte a
-equipe de campo antes de corrigir.
+00:00:48,000 --> 00:00:52,980
+Confirme se ambos os sacos exigem
+o mesmo conjunto de análises.
 
 11
-00:00:41,632 --> 00:00:43,489
-Registre o motivo de cada alteração.
+00:00:53,000 --> 00:00:57,980
+Verifique cada selo. Estes
+controlos abrangem a caixa inteira.
 
 12
-00:00:44,447 --> 00:00:46,107
-Aguarde a entrega.
+00:00:58,000 --> 00:01:02,980
+Se algum saco perder solo, separe-o
+e registe o problema.
 
 13
-00:00:46,412 --> 00:00:50,153
-Conte os sacos, volte à recepção
-e selecione Amostra de projeto.
+00:01:03,000 --> 00:01:07,980
+Escolha Adicionar amostras a aguardar
+chegada. Prepare a guia de entrega.
 
 14
-00:00:50,713 --> 00:00:52,095
-Escolha a mesma pesquisa.
+00:01:08,000 --> 00:01:12,980
+Cole um código por linha
+e escolha Marcar estes.
 
 15
-00:00:52,475 --> 00:00:56,329
-Clique em Receber uma caixa para
-manter o projeto no formulário.
+00:01:13,000 --> 00:01:17,980
+Compare cada código marcado com o
+saco correspondente na bancada.
 
 16
-00:00:57,880 --> 00:01:01,556
-Informe a referência da entrega, o
-transportador e a quantidade declarada.
+00:01:18,000 --> 00:01:22,980
+Exclua sacos bloqueados. Podemos
+adicionar os dois sacos de treino.
 
 17
-00:01:01,936 --> 00:01:03,701
-Compare com o conteúdo da caixa.
+00:01:23,000 --> 00:01:27,980
+Cada saco pesa seiscentos gramas.
+Aplique apenas valores comuns.
 
 18
-00:01:04,580 --> 00:01:08,982
-Confira o pacote de análises. Esses testes
-se aplicam aos sacos desta entrega.
+00:01:28,000 --> 00:01:32,980
+Use o lápis para corrigir diferenças,
+incluindo datas de colheita.
 
 19
-00:01:10,413 --> 00:01:15,719
-Examine cada saco. Use Mark all OK só se
-todos passarem em todas as verificações.
+00:01:33,000 --> 00:01:37,980
+Dois sacos, duas linhas, nenhum aviso
+pendente. Escolha Enviar remessa.
 
 20
-00:01:17,094 --> 00:01:19,765
-Preencha os dados de coleta em comum.
+00:01:38,000 --> 00:01:42,980
+Confira o recibo. Dois sacos
+aceites e nenhum rejeitado.
 
 21
-00:01:20,026 --> 00:01:22,406
-Selecione Adicionar amostras
-a aguardar chegada.
+00:01:43,000 --> 00:01:47,980
+Imprima as etiquetas seleccionadas.
+Trate um saco de cada vez.
 
 22
-00:01:22,947 --> 00:01:27,692
-Cole os identificadores da guia, um
-por linha. Selecione Marcar estes.
+00:01:48,000 --> 00:01:52,980
+Confirme cada código de campo
+antes de colar a nova etiqueta.
 
 23
-00:01:28,780 --> 00:01:31,737
-Compare as duas seleções
-com os sacos recebidos.
+00:01:53,000 --> 00:01:57,980
+Repita o exercício com uma caixa
+que contenha um saco danificado.
 
 24
-00:01:32,117 --> 00:01:35,542
-Separe os que estiverem bloqueados
-e adicione os dois correspondentes.
-
-25
-00:01:36,847 --> 00:01:40,237
-Cada saco pesa 600 gramas
-e ambos estão secos.
-
-26
-00:01:40,594 --> 00:01:44,353
-Aplique a todas as linhas
-apenas observações idênticas.
-
-27
-00:01:44,913 --> 00:01:46,912
-Verifique os avisos de cada linha.
-
-28
-00:01:47,253 --> 00:01:50,620
-Use o lápis para editar as
-exceções antes de enviar.
-
-29
-00:01:51,180 --> 00:01:55,513
-Reconte as linhas. Se houver um saco
-por linha, clique em Enviar remessa.
-
-30
-00:01:56,468 --> 00:01:59,440
-Compare o total aceito
-com a guia de entrega.
-
-31
-00:01:59,641 --> 00:02:01,499
-Imprimir etiquetas de amostras.
-
-32
-00:02:01,980 --> 00:02:07,239
-Confira os códigos e imprima. Verifique a
-etiqueta de cada saco antes de entregar.
-
-33
-00:02:08,247 --> 00:02:10,975
-Confira as fichas de
-campo. Conte os sacos,
-
-34
-00:02:11,355 --> 00:02:15,488
-verifique cada linha e combine
-cada etiqueta com o saco correto.
+00:01:58,000 --> 00:02:02,980
+Consegue explicar o destino de
+cada saco, incluindo o danificado?

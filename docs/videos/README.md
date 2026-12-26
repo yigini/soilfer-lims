@@ -1,22 +1,26 @@
-# SoilFER LIMS video guide
+# Your first week with SoilFER LIMS
 
 Version 1.28.1 · December 2026 · Demo Soil Lab
 
-- [From soil sample to certificate](explainer/script.md) follows the work from the field to reporting in 3 minutes 8 seconds.
-- [Find a tutorial by role](tutorial/index.md) lists 13 chapters with a task, running time and timed script for each one.
-- [Record a new edition](recording/README.md) explains how to set up a disposable lab, capture the screens and generate the videos.
+A bag arrives with a loose label. Can reception still trace the result to the right field? Use this example to rehearse how a sample moves through your laboratory before you accept real work.
 
-The scripts describe what the viewer hears. The start times in the tables are whole seconds. Each script has three companion subtitle files, `en.srt`, `fr.srt` and `pt.srt`, timed to the spoken English phrases.
+1. Watch the [explainer](explainer/script.md) together (3:18). Have the field sheet, a practice bag and a blank reporting worksheet to hand.
+2. Use the [tutorial index](tutorial/index.md) to choose a role. The 13 chapters take 2:08 each. Pause at a decision, then let a colleague demonstrate the next step on a training copy.
+3. Print the first-week checklist from the player. Agree who checks the labels, who can stop a run and who compares the PDF with the laboratory’s worksheet. Use the [day-by-day guide](../book/src/launch/day-one-guide.md) for the first five days.
 
 ## Watch the download
 
-Extract the entire ZIP into one folder and open `index.html`. Use the chapter list or filter by role. Choose a subtitle language under the video. Chapters 03–06 also offer French and Portuguese app screens. The explainer includes a second copy with English captions permanently visible.
+Extract the complete ZIP into a folder, then open `index.html`. The player, practice questions, explanations, searchable text via the browser’s Find command, replay controls and checklists work offline. Select a line of the transcript to replay a step. The manual links require internet access. Checkboxes and text on the printable sheet are local to the page. Print or save a PDF before closing it.
 
-The MP4s also work independently in a video player. To add captions manually, open the matching `.en.srt`, `.fr.srt` or `.pt.srt` beside the video. The files with `-ui-fr` and `-ui-pt` change the interface language only. The video package is distributed separately from this repository.
+The full pack includes English, French, Portuguese, Spanish for Spain and Spanish for Latin America. Changing language keeps the current chapter and time. Single-language ZIPs use the same folder structure. Each language has its own synthetic narration, visible captions and separate SRT. The app uses that locale, including labels that remain in English in this release. The language folders also work in a standalone media player.
+
+Each chapter has a five-language script with capture names and cue times. See [recording instructions](recording/README.md) to update an edition. The video and audio files are distributed separately.
 
 ## What the examples cover
 
-The recordings use the running 1.28.1 app and the [user manual](../book/src/SUMMARY.md). The explainer uses different bags to show the six stages. The pilot start date and countries come from the December 2026 brief in #162. All screens use fictional samples. Values in the demonstrations are examples, and each laboratory should use its own approved procedures, limits and reference materials.
+The recordings use the running 1.28.1 app and the [user manual](../book/src/SUMMARY.md). The explainer uses several fictional bags to show the six stages. As of the December 2026 brief, Tunisia and Mozambique are expected to be the first two laboratories. They may start in January 2027. The programme has yet to confirm the date.
+
+Values in the demonstrations are examples. Use your own approved procedures, limits and reference materials. Before distributing locally, have a laboratory colleague check the terminology and synthetic pronunciation, especially names, units and numbers.
 
 | Chapter | Detail to keep in mind |
 | --- | --- |

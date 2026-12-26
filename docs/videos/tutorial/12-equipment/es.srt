@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Antes de recibir las primeras muestras,
+comprueba la estufa de secado.
+
+2
+00:00:08,000 --> 00:00:12,980
+Está en servicio. ¿Cuánto falta
+para la próxima calibración?
+
+3
+00:00:13,000 --> 00:00:17,980
+Practica el registro de un espectrómetro.
+Consulta primero la lista.
+
+4
+00:00:18,000 --> 00:00:22,980
+Elige un nombre conocido por los
+técnicos y el tipo de equipo.
+
+5
+00:00:23,000 --> 00:00:27,980
+Copia el código de la etiqueta
+de inventario del laboratorio.
+
+6
+00:00:28,000 --> 00:00:32,980
+Ahora lee el número de serie
+en la placa del fabricante.
+
+7
+00:00:33,000 --> 00:00:37,980
+Indica la ubicación y la criticidad
+según las normas del laboratorio.
+
+8
+00:00:38,000 --> 00:00:42,980
+Busca la nueva fila. La calibración
+sigue pendiente de registro.
+
+9
+00:00:43,000 --> 00:00:47,980
+Abre la tarea de calibración
+con el certificado delante.
+
+10
+00:00:48,000 --> 00:00:52,980
+Comprueba la etiqueta. ¿Corresponde
+este certificado al equipo elegido?
+
+11
+00:00:53,000 --> 00:00:57,980
+Introduce una referencia que permita
+a otros localizar el certificado.
+
+12
+00:00:58,000 --> 00:01:02,980
+Copia la fecha de calibración. Consulta
+el calendario para la próxima.
+
+13
+00:01:03,000 --> 00:01:07,980
+Registra el resultado documentado. Aquí
+el espectrómetro superó el control.
+
+14
+00:01:08,000 --> 00:01:12,980
+Describe qué se comprobó y guarda
+el registro de calibración.
+
+15
+00:01:13,000 --> 00:01:17,980
+Vuelve a buscar el código. Comprueba
+que figura listo y calibrado.
+
+16
+00:01:18,000 --> 00:01:22,980
+Revisa en Inventario las existencias
+bajas y las próximas caducidades.
+
+17
+00:01:23,000 --> 00:01:27,980
+Para la solución de bicarbonato
+de sodio, elige Consumo rápido.
+
+18
+00:01:28,000 --> 00:01:32,980
+Compara el lote seleccionado con
+el del frasco antes de continuar.
+
+19
+00:01:33,000 --> 00:01:37,980
+Este lote contiene veinticinco
+litros. Hemos usado medio litro.
+
+20
+00:01:38,000 --> 00:01:42,980
+Introduce la cantidad consumida. ¿Cuánto
+debería quedar al confirmar?
+
+21
+00:01:43,000 --> 00:01:47,980
+Confirma y comprueba que quedan
+veinticuatro litros y medio.
+
+22
+00:01:48,000 --> 00:01:52,980
+Si difiere, comprueba lote y unidad
+antes de registrar otro consumo.
+
+23
+00:01:53,000 --> 00:01:57,980
+Pide a otro director que localice
+el certificado desde el registro.
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Puede explicar también por qué
+han cambiado las existencias?

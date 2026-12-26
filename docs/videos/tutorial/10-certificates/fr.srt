@@ -1,172 +1,119 @@
 1
-00:00:03,280 --> 00:00:08,110
-Responsable du labo, ouvrez l’échantillon
-approuvé dont le numéro finit par 012.
+00:00:03,000 --> 00:00:07,980
+Un client demande un certificat. Ouvrez
+Rapports sur l’échantillon douze.
 
 2
-00:00:08,447 --> 00:00:09,887
-Choisissez l’onglet Rapports.
+00:00:08,000 --> 00:00:12,980
+Les dix résultats requis ont
+été examinés et acceptés.
 
 3
-00:00:10,447 --> 00:00:14,677
-Comparez le total des résultats requis à
-celui des résultats examinés et acceptés.
+00:00:13,000 --> 00:00:17,980
+Comparez le code du laboratoire
+à la demande avant publication.
 
 4
-00:00:15,057 --> 00:00:17,007
-Recherchez toute preuve manquante.
+00:00:18,000 --> 00:00:22,980
+Vérifiez avant de confirmer. Cette
+version sera conservée définitivement.
 
 5
-00:00:17,532 --> 00:00:21,131
-Le contrôle permet la publication.
-Vérifiez l’identifiant de l’échantillon,
+00:00:23,000 --> 00:00:27,980
+Notez le numéro du rapport, le
+code de l’échantillon et la date.
 
 6
-00:00:21,331 --> 00:00:24,034
-puis autorisez la publication du rapport.
+00:00:28,000 --> 00:00:32,980
+Comparez chaque valeur, méthode et
+unité à votre feuille de travail.
 
 7
-00:00:24,480 --> 00:00:27,104
-Lisez le message avant de confirmer.
+00:00:33,000 --> 00:00:37,980
+Qui a approuvé les résultats ?
+Vérifiez la signature et les écarts.
 
 8
-00:00:27,351 --> 00:00:30,253
-Cette version est alors
-enregistrée de manière permanente.
+00:00:38,000 --> 00:00:42,980
+Cliquez sur l’icône de l’imprimante
+pour télécharger le certificat publié.
 
 9
-00:00:30,780 --> 00:00:32,896
-Dans l’aperçu, comparez le n° du rapport,
+00:00:43,000 --> 00:00:47,980
+Le client souhaite préciser la profondeur
+du prélèvement sur le certificat.
 
 10
-00:00:33,216 --> 00:00:36,920
-l’identifiant du labo et la date
-d’émission à vos registres.
+00:00:48,000 --> 00:00:52,980
+Choisissez Amendement du rapport
+puisque les mesures restent inchangées.
 
 11
-00:00:37,399 --> 00:00:40,039
-Descendez jusqu’au certificat d’analyse.
+00:00:53,000 --> 00:00:57,980
+La fiche confirme un prélèvement
+entre zéro et vingt centimètres.
 
 12
-00:00:40,238 --> 00:00:44,035
-Lisez chaque valeur en regard
-de sa méthode et de son unité.
+00:00:58,000 --> 00:01:02,980
+Précisez le point à clarifier et
+pourquoi. Envoyez la demande.
 
 13
-00:00:44,513 --> 00:00:47,135
-Vers la fin, vérifiez
-l’énoncé du contrôle qualité,
+00:01:03,000 --> 00:01:07,980
+La demande reste en attente du contrôle
+d’une autre personne habilitée.
 
 14
-00:00:47,506 --> 00:00:50,220
-les écarts éventuels et les
-détails de l’approbation.
+00:01:08,000 --> 00:01:12,980
+Le second responsable compare le
+texte proposé à la fiche terrain.
 
 15
-00:00:50,780 --> 00:00:56,097
-En haut à droite, Imprimer / Enregistrer
-en PDF télécharge la version publiée.
+00:01:13,000 --> 00:01:17,980
+Si les données concordent, le second
+responsable autorise la demande.
 
 16
-00:00:57,480 --> 00:01:00,580
-Le client demande la profondeur
-exacte du prélèvement.
+00:01:18,000 --> 00:01:22,980
+Vérifiez les deux noms dans l’historique.
+La publication reste à faire.
 
 17
-00:01:00,960 --> 00:01:03,398
-Fermez l’aperçu et lancez un amendement.
+00:01:23,000 --> 00:01:27,980
+Pour voir un rapport révisé, cherchez
+l’échantillon treize dans Rapports.
 
 18
-00:01:04,095 --> 00:01:07,821
-Pour préciser le certificat,
-choisissez Amendement du rapport.
+00:01:28,000 --> 00:01:32,980
+Ouvrez la version deux. Quel rapport
+antérieur la note cite-t-elle ?
 
 19
-00:01:08,016 --> 00:01:11,139
-Une autre mesure exige une
-nouvelle analyse scientifique.
+00:01:33,000 --> 00:01:37,980
+Lisez le motif. Cette version
+précise l’horizon du sol prélevé.
 
 20
-00:01:11,613 --> 00:01:14,220
-Indiquez le motif. Ici, nous
-voulons préciser que
+00:01:38,000 --> 00:01:42,980
+Retrouvez la première version dans
+les rapports remplacés pour vérifier.
 
 21
-00:01:14,600 --> 00:01:18,118
-l’échantillon composite couvre
-la couche de 0 à 20 centimètres.
+00:01:43,000 --> 00:01:47,980
+Gardez l’ancienne version pour
+suivre les modifications du rapport.
 
 22
-00:01:19,213 --> 00:01:21,396
-Comparez le texte au relevé de terrain.
+00:01:48,000 --> 00:01:52,980
+Avant tout envoi, revenez à la
+version publiée en vigueur.
 
 23
-00:01:21,776 --> 00:01:25,085
-Cliquez sur Demander un amendement
-pour enregistrer la proposition.
+00:01:53,000 --> 00:01:57,980
+Simulez la relève. Donnez à votre
+collègue le seul code d’échantillon.
 
 24
-00:01:25,838 --> 00:01:27,238
-La demande est en attente.
-
-25
-00:01:27,442 --> 00:01:31,895
-Ce laboratoire exige la vérification
-d’une autre personne autorisée.
-
-26
-00:01:32,380 --> 00:01:36,565
-Un autre responsable ouvre cet échantillon
-et lit l’Historique des amendements.
-
-27
-00:01:36,945 --> 00:01:40,059
-Si le motif est valable, cliquez
-sur Autoriser la demande.
-
-28
-00:01:40,803 --> 00:01:42,684
-Vérifiez qui a autorisé la demande.
-
-29
-00:01:42,887 --> 00:01:47,330
-L’autorisation et la publication du
-certificat révisé sont distinctes.
-
-30
-00:01:47,813 --> 00:01:51,575
-Pour voir une révision déjà publiée,
-ouvrez Rapports dans le menu.
-
-31
-00:01:51,955 --> 00:01:55,345
-Affichez la version 2 du
-rapport de l’échantillon 13.
-
-32
-00:01:56,232 --> 00:01:58,078
-Lisez la mention d’amendement.
-
-33
-00:01:58,277 --> 00:02:01,934
-Elle identifie le rapport précédent
-et explique la modification.
-
-34
-00:02:02,334 --> 00:02:07,177
-Fermez l’aperçu. L’ancien figure sous
-Remplacé par une version plus récente.
-
-35
-00:02:07,378 --> 00:02:10,466
-Diffusez la version publiée en vigueur.
-
-36
-00:02:10,947 --> 00:02:15,192
-Vérifiez l’échantillon approuvé, publiez
-le certificat et contrôlez sa version.
-
-37
-00:02:15,572 --> 00:02:20,140
-Consignez chaque amendement selon les
-règles d’autorisation du laboratoire.
+00:01:58,000 --> 00:02:02,980
+Peut-il retrouver le certificat en
+vigueur et expliquer la modification ?

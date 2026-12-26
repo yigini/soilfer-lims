@@ -7,6 +7,8 @@ const assert = require('node:assert/strict')
 
 async function record(number, locale='en') {
   assert.match(number,/^(0[0-9]|1[0-3])$/)
+  const multi=locale==='all'
+  if(multi)locale='en'
   assert.ok(['en','fr','pt'].includes(locale))
   const port = 4600 + Number(number) + 20*['en','fr','pt'].indexOf(locale)
   const lab = await copyLab(['02','13'].includes(number),port,locale)
@@ -47,6 +49,20 @@ async function record(number, locale='en') {
       return page
     }
     const targets = {}
+    const regional = {}
+    // Switch through the mounted provider even while the language menu is
+    // hidden by a modal. No translation text or component state is fabricated.
+    const switchLocale = async lang => {
+      await page.evaluate(lang=>{
+        const el=document.querySelector('#root').firstElementChild
+        let node=el[Object.keys(el).find(k=>k.startsWith('__reactFiber$'))]
+        while(node&&!node.memoizedProps?.value?.changeLanguage)node=node.return
+        if(!node)throw Error('Language provider not found')
+        node.memoizedProps.value.changeLanguage(lang)
+      },lang)
+      await page.waitForFunction(lang=>document.documentElement.lang===lang,lang)
+      await page.evaluate(()=>document.fonts.ready)
+    }
     async function clean() {
       assert.ok(allowed.includes(new URL(page.url()).origin))
       const safe = await page.evaluate(()=>{
@@ -67,6 +83,52 @@ async function record(number, locale='en') {
       await clean()
       const box = target ? await target.boundingBox() : null
       if(target) assert.ok(box && box.x<1920 && box.y<1080 && box.y+box.height>0,'Target off screen')
+      if(multi) {
+        const element=target ? await target.elementHandle() : null
+        const selector=element&&await element.evaluate(el=>{
+          const parts=[]
+          for(let n=el;n&&n!==document.body;n=n.parentElement) {
+            if(n.dataset?.testid&&!n.dataset.testid.includes('"')&&document.querySelectorAll('[data-testid="'+n.dataset.testid+'"]').length===1) {
+              parts.unshift('[data-testid="'+n.dataset.testid+'"]')
+              break
+            }
+            parts.unshift(n.tagName.toLowerCase()+':nth-child('+(1+[...n.parentElement.children].indexOf(n))+')')
+          }
+          return parts.join(' > ')
+        })
+        for(const lang of ['fr','pt','es','es-419']) {
+          if(['fr','pt'].includes(lang)&&['03','04','05','06'].includes(number))continue
+          await switchLocale(lang)
+          // The print preview repaints after the barcode image and font load.
+          const slow=['guide','close','copies','format','labels','print','worksheet','runs']
+          await page.waitForTimeout(slow.includes(slug)?1750:450)
+          await page.evaluate(async () => {
+            await document.fonts.ready
+            await Promise.all([...document.images].filter(el=>el.offsetWidth && el.loading!=='lazy')
+              .map(el=>el.decode().catch(()=>{})))
+          })
+          await clean()
+          let live=element?await element.boundingBox():null
+          if(!live && element) {
+            const same=page.locator(selector)
+            await same.scrollIntoViewIfNeeded({timeout:2800}).catch(()=>{})
+            live=await same.boundingBox({timeout:500}).catch(()=>null)
+            if(!live)live=await target.boundingBox({timeout:1000}).catch(()=>null)
+          }
+          if(element&&!live)throw Error('Look up the translated target for '+slug)
+          assert.ok(live && live.x>=-1 && live.y>=-1 && live.x+live.width<=1921 && live.y+live.height<=1081,'Target off screen')
+          const folder=path.join(root,lang,number)
+          fs.mkdirSync(folder,{recursive:true})
+          regional[lang]??={}
+          regional[lang][slug]=live
+          await page.screenshot({path:path.join(folder,slug+'.png'),animations:'disabled',caret:'hide'})
+          fs.writeFileSync(path.join(folder,'targets.json'),JSON.stringify(regional[lang],null,2))
+        }
+        await switchLocale('en')
+        await page.waitForTimeout(300)
+        console.log(number,slug,'translated')
+        return
+      }
       targets[slug]=box
       await page.screenshot({path:path.join(out,slug+'.png'),animations:'disabled',caret:'hide'})
       fs.writeFileSync(path.join(out,'targets.json'),JSON.stringify(targets,null,2))
@@ -75,14 +137,16 @@ async function record(number, locale='en') {
     const click=async target=>{await target.click();await page.waitForTimeout(250)}
     const context={page,shot,go,click,login,databasePath:lab.databasePath,accounts:lab.accounts,fresh,locale,base:lab.url}
     await require('./'+number+'.cjs')(context)
-    const script=path.join(__dirname,number+'.json')
-    const meta = require(script)
-    for(const [id] of meta.scenes) {
-      if(id==='recap'||meta.illustrations?.[id]) continue
-      if(meta.shots?.[id]) {
-        const [chapter, frame] = meta.shots[id]
-        assert.ok(fs.existsSync(path.join(root,locale,chapter,frame+'.png')),'Capture chapter '+chapter+' before '+number)
-      } else assert.ok(Object.hasOwn(targets,id),'Missing shot '+id)
+    if(multi){console.log(number,'all languages complete');return}
+    const meta=require('../field-guide/'+number+'.json')
+    for(const scene of meta.scenes) {
+      for(const id of scene.slice(0,2)) {
+        if(id==='recap'||(number==='00'&&!id.includes('/'))) continue
+        if(id.includes('/')) {
+          const [chapter, frame]=id.split('/')
+          assert.ok(fs.existsSync(path.join(root,locale,chapter,frame+'.png')),'Capture chapter '+chapter+' before '+number)
+        } else assert.ok(Object.hasOwn(targets,id),'Missing shot '+id)
+      }
     }
     console.log(number,'complete')
   } finally {await browser.close();lab.close();if(first!==lab) first.close()}

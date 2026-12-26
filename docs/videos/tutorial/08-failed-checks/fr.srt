@@ -1,164 +1,119 @@
 1
-00:00:03,277 --> 00:00:07,488
-Au Poste de travail du technicien, repérez
-la série de phosphore Olsen en échec.
+00:00:03,000 --> 00:00:07,980
+Pour cet exercice, travaillez à deux.
+Un technicien et un responsable.
 
 2
-00:00:07,765 --> 00:00:09,889
-Un contrôle qualité est à vérifier.
+00:00:08,000 --> 00:00:12,980
+Repérez la série de phosphore
+Olsen en échec. Notez le lot.
 
 3
-00:00:10,447 --> 00:00:14,278
-Ouvrez la feuille de travail. Le
-contrôle d’étalonnage indique 31,8.
+00:00:13,000 --> 00:00:17,980
+Ouvrez la feuille. Quel
+contrôle a échoué vers la fin ?
 
 4
-00:00:14,658 --> 00:00:16,539
-Comparez au fichier de l’instrument.
+00:00:18,000 --> 00:00:22,980
+Conservez les lectures. Transmettez
+le code du lot et la feuille.
 
 5
-00:00:17,613 --> 00:00:19,030
-Gardez les mesures initiales.
+00:00:23,000 --> 00:00:27,980
+Comme responsable, ouvrez Exceptions
+CQ dans la Liste de tâches.
 
 6
-00:00:19,410 --> 00:00:22,832
-Transmettez au responsable le numéro
-du lot et la feuille de travail.
+00:00:28,000 --> 00:00:32,980
+Comparez le numéro du lot aux notes
+du technicien avant l’inspection.
 
 7
-00:00:23,840 --> 00:00:25,489
-Le responsable prend le relais.
+00:00:33,000 --> 00:00:37,980
+Cet avertissement rouge signale
+que le lot attend une décision.
 
 8
-00:00:25,729 --> 00:00:29,627
-Ouvrez la Liste de tâches et
-choisissez Exceptions CQ.
+00:00:38,000 --> 00:00:42,980
+Vérifiez les règles appliquées lors
+de l’évaluation de cette série.
 
 9
-00:00:30,071 --> 00:00:33,391
-Vérifiez le numéro de lot
-dans les notes du technicien,
+00:00:43,000 --> 00:00:47,980
+À la position huit, on attendait
+vingt-deux virgule quatre.
 
 10
-00:00:33,595 --> 00:00:35,429
-puis choisissez Inspecter le lot.
+00:00:48,000 --> 00:00:52,980
+L’appareil indique trente et un virgule
+huit. Vérifiez le fichier initial.
 
 11
-00:00:35,913 --> 00:00:41,049
-La bannière rouge signale l’échec du lot.
-Le responsable doit décider de la suite.
+00:00:53,000 --> 00:00:57,980
+Le fichier confirme cette valeur. On
+peut exclure une faute de frappe.
 
 12
-00:00:42,613 --> 00:00:44,332
-Lisez l’évaluation CQ enregistrée.
+00:00:58,000 --> 00:01:02,980
+Avant toute reprise, repérez les
+tâches concernées par cet échec.
 
 13
-00:00:44,712 --> 00:00:48,587
-Elle précise les versions des règles
-et de la politique appliquées.
+00:01:03,000 --> 00:01:07,980
+Lisez le code terrain. Il faut redoser
+le phosphore de l’échantillon onze.
 
 14
-00:00:49,313 --> 00:00:51,484
-Repérez le contrôle d’étalonnage en échec.
-
-15
-00:00:51,864 --> 00:00:55,069
-La valeur attendue de cet
-étalon était de 22,4.
-
-16
-00:00:56,013 --> 00:00:58,405
-La valeur mesurée était de 31,8.
-
-17
-00:00:58,785 --> 00:01:01,719
-Vérifiez à la source s’il y
-a eu une erreur de saisie.
-
-18
-00:01:03,180 --> 00:01:05,382
-Ici, la saisie est correcte.
-
-19
-00:01:05,762 --> 00:01:08,595
-L’instrument a échoué au
-contrôle de fin de série.
-
-20
-00:01:11,247 --> 00:01:15,879
-Dans les tâches concernées, repérez les
-analyses couvertes par ce contrôle.
-
-21
-00:01:16,613 --> 00:01:19,493
-Vérifiez le code terrain.
-C’est l’échantillon 11,
-
-22
-00:01:19,873 --> 00:01:22,880
-et l’analyse porte sur le phosphore Olsen.
-
-23
-00:01:23,696 --> 00:01:25,833
+00:01:08,000 --> 00:01:12,980
+Faut-il reprendre toute la série ?
 Suivez la procédure du laboratoire.
 
+15
+00:01:13,000 --> 00:01:17,980
+Ici, reprenez les analyses depuis le
+dernier contrôle valide de l’appareil.
+
+16
+00:01:18,000 --> 00:01:22,980
+Vérifiez que la sélection couvre
+un seul dosage du phosphore Olsen.
+
+17
+00:01:23,000 --> 00:01:27,980
+Notez la valeur attendue et
+la lecture de l’instrument.
+
+18
+00:01:28,000 --> 00:01:32,980
+Expliquez pourquoi il faut vérifier
+l’étalonnage avant de recommencer.
+
+19
+00:01:33,000 --> 00:01:37,980
+Lisez le motif à votre
+collègue avant de confirmer.
+
+20
+00:01:38,000 --> 00:01:42,980
+Cherchez la décision en rouge qui
+demande une nouvelle analyse.
+
+21
+00:01:43,000 --> 00:01:47,980
+Le voyant vert du lot ne suffit
+pas pour libérer cet échantillon.
+
+22
+00:01:48,000 --> 00:01:52,980
+Indiquez au technicien quelle analyse
+refaire dans une nouvelle série.
+
+23
+00:01:53,000 --> 00:01:57,980
+Inversez les rôles. Pouvez-vous relier
+la décision au contrôle en échec ?
+
 24
-00:01:26,029 --> 00:01:29,604
-Réanalyser le lot demanderait
-la reprise du lot entier.
-
-25
-00:01:30,080 --> 00:01:31,996
-Ici, on peut limiter la reprise.
-
-26
-00:01:32,376 --> 00:01:35,626
-Répétez les tests depuis le dernier
-contrôle valide de l’instrument.
-
-27
-00:01:36,347 --> 00:01:38,355
-Vérifiez encore l’analyse et le nombre.
-
-28
-00:01:38,735 --> 00:01:41,972
-Ici, une seule tâche doit être répétée.
-
-29
-00:01:42,967 --> 00:01:45,905
-Notez les valeurs attendue et mesurée.
-
-30
-00:01:46,105 --> 00:01:49,333
-Expliquez pourquoi l’échantillon
-exige une nouvelle mesure.
-
-31
-00:01:49,737 --> 00:01:54,427
-Relisez le motif avant de choisir
-Confirmer la décision du responsable.
-
-32
-00:01:54,631 --> 00:01:57,230
-La décision reste dans
-l’historique d’audit.
-
-33
-00:01:57,632 --> 00:02:01,057
-Repérez Réanalyse requise. Vérifiez
-l’étalonnage de l’instrument
-
-34
-00:02:01,256 --> 00:02:05,068
-avant de remesurer l’échantillon
-dans une nouvelle série.
-
-35
-00:02:05,547 --> 00:02:08,414
-Gardez les mesures. Vérifiez
-le fichier de l’instrument,
-
-36
-00:02:08,794 --> 00:02:13,363
-identifiez les échantillons concernés
-et justifiez la répétition.
+00:01:58,000 --> 00:02:02,980
+Conservez les données initiales et
+consignez la nouvelle mesure séparément.

@@ -1,160 +1,119 @@
 1
-00:00:03,280 --> 00:00:05,120
-Gardez chaque plateau étiqueté.
+00:00:03,000 --> 00:00:07,980
+Ouvrez le poste de travail avec deux
+plateaux d’exercice et vos notes.
 
 2
-00:00:05,500 --> 00:00:08,948
-Ouvrez Poste de travail pour
-consigner la préparation effectuée.
+00:00:08,000 --> 00:00:12,980
+Choisissez Feuille de travail. Chaque
+plateau correspond à une étape.
 
 3
-00:00:09,972 --> 00:00:14,795
-Dans Feuille de travail, deux échantillons
-à deux stades. Séchage d’abord.
+00:00:13,000 --> 00:00:17,980
+Dans Type de travail, choisissez
+le séchage du premier plateau.
 
 4
-00:00:15,347 --> 00:00:19,474
-Dans Type de travail, choisissez
-Sample drying. Repérez votre plateau.
+00:00:18,000 --> 00:00:22,980
+Cherchez le code finissant par zéro,
+zéro, deux. Vérifiez l’étiquette.
 
 5
-00:00:21,180 --> 00:00:23,827
-Repérez l’échantillon dont
-le code finit par 002.
+00:00:23,000 --> 00:00:27,980
+Vérifiez que le séchage respecte la
+procédure des analyses demandées.
 
 6
-00:00:24,207 --> 00:00:26,517
-Comparez l’étiquette du
-contenant et la fiche.
+00:00:28,000 --> 00:00:32,980
+Cochez ici seulement si le critère
+de fin de séchage est atteint.
 
 7
-00:00:27,867 --> 00:00:29,702
-Confirmez l’identité.
+00:00:33,000 --> 00:00:37,980
+Notre méthode prévoit un séchage à
+l’étuve à quarante degrés Celsius.
 
 8
-00:00:29,969 --> 00:00:34,033
-Vérifiez ensuite que le séchage a suivi
-la procédure des analyses demandées.
+00:00:38,000 --> 00:00:42,980
+On relève trente-huit degrés. Saisissez
+la température et les deux masses.
 
 9
-00:00:34,580 --> 00:00:37,018
-Ne cochez la dernière case
-qu’après avoir vérifié
+00:00:43,000 --> 00:00:47,980
+Notez les heures de début et de fin.
+Sélectionnez l’appareil utilisé.
 
 10
-00:00:37,398 --> 00:00:40,092
-le critère de fin de
-séchage et l’état du sol.
+00:00:48,000 --> 00:00:52,980
+La perte atteint quarante grammes.
+Vérifiez vos notes avant de confirmer.
 
 11
-00:00:41,747 --> 00:00:46,780
-Choisissez la méthode employée. Dans
-cet exemple, c’est Étuve 40 °C.
+00:00:53,000 --> 00:00:57,980
+Passez à la préparation. Prenez le
+plateau au code finissant par trois.
 
 12
-00:00:47,580 --> 00:00:51,075
-Indiquez la température mesurée
-et les deux masses en grammes.
+00:00:58,000 --> 00:01:02,980
+Vérifiez son identité et assurez-vous
+que le séchage figure comme terminé.
 
 13
-00:00:51,455 --> 00:00:54,438
-Ici, le sol a perdu 40 grammes au séchage.
+00:01:03,000 --> 00:01:07,980
+Confirmez chaque étape. Vérifiez les
+étiquettes des portions conservées.
 
 14
-00:00:55,180 --> 00:00:59,801
-Notez les heures de début et de fin.
-Choisissez l’appareil utilisé si indiqué.
+00:01:08,000 --> 00:01:12,980
+Sous Tamisage, indiquez l’ouverture
+du tamis et la masse initiale.
 
 15
-00:01:00,933 --> 00:01:04,196
-Relisez la fiche. Cliquez sur
-Confirmer que le travail est terminé.
+00:01:13,000 --> 00:01:17,980
+Trente-cinq grammes retenus, quatre
+cent cinquante passés au tamis.
 
 16
-00:01:04,395 --> 00:01:07,867
-Ici, le gestionnaire doit
-vérifier la préparation.
+00:01:18,000 --> 00:01:22,980
+Additionnez les deux. Retrouvez-vous
+la masse mesurée avant le tamisage ?
 
 17
-00:01:08,303 --> 00:01:10,985
-Effacez la recherche et
-choisissez Sample preparation.
+00:01:23,000 --> 00:01:27,980
+Pour le broyage, pesez la portion
+réellement introduite dans le broyeur.
 
 18
-00:01:11,221 --> 00:01:14,530
-Le séchage de l’autre
-plateau est déjà vérifié.
+00:01:28,000 --> 00:01:32,980
+Notez les masses avant et après
+division et les horaires des étapes.
 
 19
-00:01:15,047 --> 00:01:17,835
-Repérez le code finissant par 003.
-
-20
-00:01:18,215 --> 00:01:21,366
-Vérifiez l’identité de l’échantillon
-et sa fiche de séchage.
-
-21
-00:01:22,130 --> 00:01:23,951
-Confirmez chaque étape effectuée,
-
-22
-00:01:24,147 --> 00:01:28,070
-y compris l’étiquetage du matériau
-préparé et des portions conservées.
-
-23
-00:01:28,547 --> 00:01:33,075
-Sous Tamisage, indiquez l’ouverture du
-tamis en millimètres et la masse initiale.
-
-24
-00:01:34,380 --> 00:01:38,122
-Notez la fraction grossière retenue
-et la terre fine passée au tamis.
-
-25
-00:01:38,502 --> 00:01:39,814
-Vérifiez le bilan massique.
-
-26
-00:01:41,547 --> 00:01:44,764
-Sous Broyage, indiquez
-la granulométrie finale
-
-27
-00:01:45,144 --> 00:01:47,431
-et les masses de la portion broyée.
-
-28
-00:01:48,247 --> 00:01:52,415
-Sous Division, indiquez les
-masses avant et après division.
-
-29
-00:01:52,795 --> 00:01:54,826
-Notez les horaires de chaque opération.
-
-30
-00:01:55,413 --> 00:01:59,663
-Vérifiez unités et horaires. Cliquez sur
+00:01:33,000 --> 00:01:37,980
+Vérifiez unités et heures. Choisissez
 Confirmer que le travail est terminé.
 
-31
-00:02:01,165 --> 00:02:03,278
-Ouvrez le journal des confirmations.
+20
+00:01:38,000 --> 00:01:42,980
+Ouvrez le journal des confirmations
+pour vérifier votre travail.
 
-32
-00:02:03,476 --> 00:02:07,969
-Suivez la procédure de vérification
-du laboratoire avant toute analyse.
+21
+00:01:43,000 --> 00:01:47,980
+Avant le transfert, comparez chaque
+confirmation au cahier de laboratoire.
 
-33
-00:02:08,447 --> 00:02:11,639
-Associez chaque plateau à sa
-fiche. Vérifiez le séchage,
+22
+00:01:48,000 --> 00:01:52,980
+Une confirmation manque ? Consultez
+votre responsable avant les analyses.
 
-34
-00:02:12,019 --> 00:02:16,164
-notez masses et horaires, puis confirmez
-uniquement le travail effectué.
+23
+00:01:53,000 --> 00:01:57,980
+Refaites le bilan des masses avec
+un collègue avant de commencer.
+
+24
+00:01:58,000 --> 00:02:02,980
+Saurez-vous repérer une fraction
+manquante avant de confirmer la fiche ?
