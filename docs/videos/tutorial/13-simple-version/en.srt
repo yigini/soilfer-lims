@@ -1,0 +1,141 @@
+1
+00:00:03,280 --> 00:00:06,723
+In Lab setup, check which
+version your laboratory uses.
+
+2
+00:00:07,103 --> 00:00:09,425
+The simple version has a shorter menu.
+
+3
+00:00:10,392 --> 00:00:12,157
+Three people share this example.
+
+4
+00:00:12,382 --> 00:00:15,308
+The manager starts by
+opening Shared workbench.
+
+5
+00:00:15,813 --> 00:00:17,683
+Look under Waiting for you to pass.
+
+6
+00:00:18,063 --> 00:00:21,314
+Check the sample code and
+analysis against the request.
+
+7
+00:00:22,980 --> 00:00:27,682
+Choose Pass beside one test. This makes
+that piece of work available to analysts.
+
+8
+00:00:29,247 --> 00:00:31,743
+The test moves to Open for any analyst.
+
+9
+00:00:32,123 --> 00:00:35,159
+Nobody has taken
+responsibility for it yet.
+
+10
+00:00:35,947 --> 00:00:40,959
+Now open Shared workbench as an analyst.
+Find the same code in the open list.
+
+11
+00:00:42,647 --> 00:00:46,318
+If the sample and method match
+your bench work, select Take.
+
+12
+00:00:47,580 --> 00:00:50,750
+Look under Yours. This test
+is now reserved for you.
+
+13
+00:00:51,130 --> 00:00:52,650
+Colleagues can see who took it.
+
+14
+00:00:54,747 --> 00:00:58,732
+When you're ready to work, Enter results
+opens the worksheet for that test.
+
+15
+00:01:00,580 --> 00:01:04,934
+Suppose you took the wrong test and
+haven't started it. Choose Put back.
+
+16
+00:01:06,413 --> 00:01:11,013
+Check that Take appears again. Once work
+has started, it stays with the analyst.
+
+17
+00:01:12,597 --> 00:01:16,763
+This laboratory requires an
+independent check before reporting.
+
+18
+00:01:16,960 --> 00:01:19,436
+As the auditor, open Auditor's OK.
+
+19
+00:01:19,913 --> 00:01:23,080
+Here's a different sample, already
+approved by the manager.
+
+20
+00:01:23,460 --> 00:01:25,617
+Open its code to inspect the results.
+
+21
+00:01:27,080 --> 00:01:31,467
+After checking the evidence, choose
+Yes if the report can go ahead.
+
+22
+00:01:32,447 --> 00:01:35,446
+In this example, the
+sample code needs checking
+
+23
+00:01:35,826 --> 00:01:38,438
+against the original
+field sheet. Choose No.
+
+24
+00:01:39,147 --> 00:01:43,157
+Explain the issue in the text box. Tell
+the manager which record to check.
+
+25
+00:01:45,413 --> 00:01:49,082
+Read the reason back and choose
+Say no. The report must wait.
+
+26
+00:01:50,780 --> 00:01:53,764
+The auditor can choose Yes
+now only after reviewing
+
+27
+00:01:54,144 --> 00:01:56,315
+the follow-up and resolving the question.
+
+28
+00:01:57,480 --> 00:02:01,250
+The manager sees your reason here
+and can follow up with the analyst.
+
+29
+00:02:03,313 --> 00:02:07,679
+Managers pass the work. Analysts take
+it or return it before starting.
+
+30
+00:02:08,059 --> 00:02:11,553
+Auditors explain any concern
+before a report goes out.

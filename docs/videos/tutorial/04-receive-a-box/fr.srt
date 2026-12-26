@@ -1,0 +1,159 @@
+1
+00:00:03,280 --> 00:00:06,252
+Une équipe de terrain enregistre
+deux sacs dans KoboToolbox.
+
+2
+00:00:06,632 --> 00:00:08,820
+Au labo, ouvrez Réception d’échantillons.
+
+3
+00:00:09,547 --> 00:00:12,565
+Cliquez sur Vérifier les fiches
+Kobo avant l’arrivée des sacs.
+
+4
+00:00:12,945 --> 00:00:15,674
+Ces fiches fictives sont déjà chargées.
+
+5
+00:00:16,713 --> 00:00:19,941
+Vérifiez le projet. Recherchez
+les erreurs d’identifiant,
+
+6
+00:00:20,229 --> 00:00:22,853
+comme un code utilisé sur deux sacs.
+
+7
+00:00:23,413 --> 00:00:27,953
+Rien à contrôler. Décochez À vérifier
+seulement pour voir toutes les fiches.
+
+8
+00:00:29,680 --> 00:00:32,165
+Ouvrez une ligne. Comparez le code du sac,
+
+9
+00:00:32,545 --> 00:00:35,076
+le site et la profondeur
+avec la fiche de terrain.
+
+10
+00:00:36,847 --> 00:00:41,252
+En cas d’écart, consultez l’équipe
+de terrain avant toute correction.
+
+11
+00:00:41,632 --> 00:00:43,489
+Notez le motif de chaque modification.
+
+12
+00:00:44,447 --> 00:00:46,107
+Attendez la livraison.
+
+13
+00:00:46,412 --> 00:00:50,153
+Comptez les sacs, revenez à la réception
+et choisissez Échantillon de projet.
+
+14
+00:00:50,713 --> 00:00:52,095
+Choisissez la même enquête.
+
+15
+00:00:52,475 --> 00:00:56,329
+Cliquez sur Réceptionner une boîte pour
+conserver le projet sur le formulaire.
+
+16
+00:00:57,880 --> 00:01:01,556
+Indiquez la référence de livraison, le
+transporteur et le nombre déclaré.
+
+17
+00:01:01,936 --> 00:01:03,701
+Vérifiez le nombre dans la boîte.
+
+18
+00:01:04,580 --> 00:01:08,982
+Vérifiez le forfait d’analyses. Il
+s’applique aux sacs de cette livraison.
+
+19
+00:01:10,413 --> 00:01:15,719
+Examinez chaque sac. Utilisez Mark all
+OK seulement si tout est conforme.
+
+20
+00:01:17,094 --> 00:01:19,765
+Recopiez les données
+communes de prélèvement.
+
+21
+00:01:20,026 --> 00:01:22,406
+Ajouter des échantillons
+en attente d’arrivée.
+
+22
+00:01:22,947 --> 00:01:27,692
+Collez les identifiants du bordereau, un
+par ligne. Cliquez sur Cocher ceux-ci.
+
+23
+00:01:28,780 --> 00:01:31,737
+Comparez les deux
+sélections aux sacs reçus.
+
+24
+00:01:32,117 --> 00:01:35,542
+Écartez tout sac bloqué et ajoutez
+les deux sacs correspondants.
+
+25
+00:01:36,847 --> 00:01:40,237
+Les deux sacs pèsent chacun
+600 grammes et sont secs.
+
+26
+00:01:40,594 --> 00:01:44,353
+N’appliquez que des observations
+identiques à toutes les lignes.
+
+27
+00:01:44,913 --> 00:01:46,912
+Vérifiez les alertes de chaque ligne.
+
+28
+00:01:47,253 --> 00:01:50,620
+Utilisez le crayon pour modifier
+les exceptions avant l’envoi.
+
+29
+00:01:51,180 --> 00:01:55,513
+Recomptez les lignes. Une ligne par
+sac ? Cliquez sur Soumettre le lot.
+
+30
+00:01:56,468 --> 00:01:59,440
+Comparez le nombre
+accepté et le bordereau.
+
+31
+00:01:59,641 --> 00:02:01,499
+Imprimer les étiquettes d’échantillons.
+
+32
+00:02:01,980 --> 00:02:07,239
+Vérifiez les codes et imprimez. Étiquetez
+chaque sac avant le transfert.
+
+33
+00:02:08,247 --> 00:02:10,975
+Vérifiez les fiches de
+terrain. Comptez les sacs,
+
+34
+00:02:11,355 --> 00:02:15,488
+contrôlez chaque ligne et associez
+chaque étiquette au bon sac.

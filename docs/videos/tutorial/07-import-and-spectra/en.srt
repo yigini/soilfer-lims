@@ -1,0 +1,155 @@
+1
+00:00:03,238 --> 00:00:07,380
+As a technician, open your Olsen
+phosphorus run in Workbench.
+
+2
+00:00:07,618 --> 00:00:09,929
+Check the instrument and method revision.
+
+3
+00:00:10,377 --> 00:00:15,789
+Expand Instrument file import. This file
+contains one sample reading and a rinse.
+
+4
+00:00:16,280 --> 00:00:18,045
+Under Saved instrument mapping,
+
+5
+00:00:18,425 --> 00:00:22,372
+choose the export format that
+matches the columns in your file.
+
+6
+00:00:22,980 --> 00:00:26,533
+Choose the file. Here the columns
+contain the laboratory code,
+
+7
+00:00:26,913 --> 00:00:29,119
+phosphorus reading and dilution factor.
+
+8
+00:00:29,597 --> 00:00:32,570
+Select Preview file. Check
+each identifier,
+
+9
+00:00:32,767 --> 00:00:35,403
+value and unit against
+the original export.
+
+10
+00:00:35,880 --> 00:00:40,989
+Sample five matches the run. The value is
+twenty point four milligrams per kilogram.
+
+11
+00:00:42,067 --> 00:00:45,562
+The rinse row has no matching
+sample. That's expected here.
+
+12
+00:00:45,762 --> 00:00:48,966
+Investigate any missing
+sample before continuing.
+
+13
+00:00:49,364 --> 00:00:52,063
+Choose Import drafts and pending QC.
+
+14
+00:00:52,260 --> 00:00:55,836
+The sample reading still needs
+quality control and review.
+
+15
+00:00:56,238 --> 00:01:00,233
+For a spreadsheet, open the relevant
+worksheet and choose Paste Values.
+
+16
+00:01:00,438 --> 00:01:02,729
+We'll use electrical conductivity.
+
+17
+00:01:03,157 --> 00:01:05,200
+Paste two columns without headings.
+
+18
+00:01:05,424 --> 00:01:08,976
+Put the sample identifier first
+and the measurement second.
+
+19
+00:01:09,403 --> 00:01:12,039
+Leave the separator on
+Detect automatically,
+
+20
+00:01:12,242 --> 00:01:15,063
+then choose Preview
+matches and exclusions.
+
+21
+00:01:15,547 --> 00:01:18,809
+Check the match for sample
+seven. Apply the draft value.
+
+22
+00:01:20,013 --> 00:01:22,997
+Read the value back in the
+worksheet before recording it.
+
+23
+00:01:24,399 --> 00:01:28,242
+For a spectrum, open Spectral
+Library and choose Batch Upload.
+
+24
+00:01:28,441 --> 00:01:31,401
+This demonstration uses a simulated scan.
+
+25
+00:01:31,880 --> 00:01:37,012
+Select the calibrated spectrometer and the
+scan type. Here we're using mid infrared.
+
+26
+00:01:37,713 --> 00:01:43,077
+Our file starts each sample row with its
+laboratory code. Choose Read and preview.
+
+27
+00:01:43,925 --> 00:01:45,214
+Check the sample match.
+
+28
+00:01:45,439 --> 00:01:49,742
+Choose the quantity measured on the
+vertical axis, here absorbance.
+
+29
+00:01:50,247 --> 00:01:55,243
+Review the preview for errors. When the
+file and sample agree, choose Upload.
+
+30
+00:01:56,080 --> 00:01:58,739
+Check the confirmation.
+One scan was saved.
+
+31
+00:01:59,119 --> 00:02:01,193
+The manager still needs to approve it.
+
+32
+00:02:02,347 --> 00:02:06,224
+Match files to instruments and
+samples. Preview each import,
+
+33
+00:02:06,604 --> 00:02:09,857
+check the units, and read the
+confirmation before moving on.

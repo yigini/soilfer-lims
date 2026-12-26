@@ -1,0 +1,148 @@
+1
+00:00:03,280 --> 00:00:07,057
+Ao instalar, altere a palavra-passe
+temporária e volte a iniciar sessão.
+
+2
+00:00:08,647 --> 00:00:10,788
+Escolha a língua no assistente.
+
+3
+00:00:11,168 --> 00:00:14,462
+Reúna os métodos e as datas de
+calibração e selecione Começar.
+
+4
+00:00:15,347 --> 00:00:19,944
+Versão completa para todas as funções
+e módulos, simples para um menu curto.
+
+5
+00:00:21,613 --> 00:00:26,556
+Indique o nome a imprimir, a cidade,
+o fuso horário e o email de apoio.
+
+6
+00:00:27,367 --> 00:00:31,001
+Confirme o separador decimal e veja
+os exemplos de códigos de amostra.
+
+7
+00:00:31,201 --> 00:00:32,966
+Selecione Guardar e continuar.
+
+8
+00:00:33,447 --> 00:00:36,001
+Decida como agir se o
+controlo de qualidade falhar.
+
+9
+00:00:36,381 --> 00:00:38,633
+Rigoroso suspende o lote para revisão.
+
+10
+00:00:39,713 --> 00:00:44,799
+Procure uma análise. Marque o pH do
+solo em água e confirme o método.
+
+11
+00:00:46,413 --> 00:00:50,850
+Confira as análises selecionadas abaixo do
+catálogo. Guarde a lista para continuar.
+
+12
+00:00:51,780 --> 00:00:56,697
+Nomeie o pacote, marque as análises e
+guarde para a receção as pedir juntas.
+
+13
+00:00:58,047 --> 00:01:00,578
+Compare os valores do lote
+com o seu procedimento.
+
+14
+00:01:00,958 --> 00:01:03,868
+Selecione Usamos outros
+números para os consultar.
+
+15
+00:01:04,747 --> 00:01:07,951
+Aqui precisamos de um
+duplicado a cada dez amostras.
+
+16
+00:01:08,305 --> 00:01:10,453
+Selecione Cancelar para
+manter estes valores.
+
+17
+00:01:11,013 --> 00:01:15,692
+Abra Ver todos os passos e selecione
+Pronto para saber o que falta.
+
+18
+00:01:16,847 --> 00:01:21,756
+Faltam dois valores de referência. Use
+Experimentar uma amostra de treino.
+
+19
+00:01:23,113 --> 00:01:28,257
+Um agricultor pede o pH. Localize o
+código atribuído à amostra na receção.
+
+20
+00:01:28,947 --> 00:01:33,831
+Selecione Seguinte. Confirme o código
+e o nome do laboratório na etiqueta.
+
+21
+00:01:35,647 --> 00:01:40,226
+Localize a amostra e o duplicado entre
+o branco e a amostra de controlo.
+
+22
+00:01:41,480 --> 00:01:44,348
+Insira ambas as leituras e
+escolha Verificar estas leituras.
+
+23
+00:01:44,728 --> 00:01:46,759
+A diferença está dentro do limite.
+
+24
+00:01:47,721 --> 00:01:49,207
+Aqui, uma pessoa pode assinar.
+
+25
+00:01:49,462 --> 00:01:53,479
+Verifica cada resultado em conjunto com
+os respetivos controlos de qualidade.
+
+26
+00:01:54,013 --> 00:01:56,707
+Compare o certificado de
+treino com a configuração.
+
+27
+00:01:57,042 --> 00:02:00,153
+Confira o nome do laboratório, o
+código, o resultado e o método.
+
+28
+00:02:00,637 --> 00:02:04,144
+Termine o treino. Nada deste
+exercício fica guardado
+
+29
+00:02:04,348 --> 00:02:06,763
+e o código da amostra continua disponível.
+
+30
+00:02:07,247 --> 00:02:11,693
+Volte à configuração. Insira os valores
+da amostra de controlo e do MRC
+
+31
+00:02:12,073 --> 00:02:15,455
+antes de abrir o laboratório
+à primeira amostra real.

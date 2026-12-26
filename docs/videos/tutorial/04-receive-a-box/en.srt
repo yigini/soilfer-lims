@@ -1,0 +1,159 @@
+1
+00:00:03,280 --> 00:00:06,252
+A field team records two
+bags in KoboToolbox.
+
+2
+00:00:06,632 --> 00:00:08,820
+At the lab, open Sample Reception.
+
+3
+00:00:09,547 --> 00:00:12,565
+Choose Check Kobo records
+before the bags arrive.
+
+4
+00:00:12,945 --> 00:00:15,674
+These practice records
+are already in the demo.
+
+5
+00:00:16,713 --> 00:00:19,941
+Confirm the project. Look
+for identifier errors,
+
+6
+00:00:20,229 --> 00:00:22,853
+including the same code used for two bags.
+
+7
+00:00:23,413 --> 00:00:27,953
+Here no records need checking. Clear
+Needs checking only to see the full list.
+
+8
+00:00:29,680 --> 00:00:32,165
+Open a row to compare the bag code,
+
+9
+00:00:32,545 --> 00:00:35,076
+sampling site and depth
+with the field sheet.
+
+10
+00:00:36,847 --> 00:00:41,252
+If the details disagree, consult the
+field team before making corrections.
+
+11
+00:00:41,632 --> 00:00:43,489
+Record the reason for any change.
+
+12
+00:00:44,447 --> 00:00:46,107
+Wait for physical delivery.
+
+13
+00:00:46,412 --> 00:00:50,153
+Count the bags, return to reception
+and choose Project Sample.
+
+14
+00:00:50,713 --> 00:00:52,095
+Select the same survey.
+
+15
+00:00:52,475 --> 00:00:56,329
+Choose Receive a box to carry that
+project into the intake form.
+
+16
+00:00:57,880 --> 00:01:01,556
+Enter the delivery reference,
+courier and declared bag count.
+
+17
+00:01:01,936 --> 00:01:03,701
+Compare the count with your box.
+
+18
+00:01:04,580 --> 00:01:08,982
+Check the analysis bundle. These tests
+apply to the bags in this delivery.
+
+19
+00:01:10,413 --> 00:01:15,719
+Inspect every bag. Use Mark all OK only
+when every check passes for every bag.
+
+20
+00:01:17,094 --> 00:01:19,765
+Enter shared sampling
+details from the paperwork.
+
+21
+00:01:20,026 --> 00:01:22,406
+Then choose Add samples awaiting arrival.
+
+22
+00:01:22,947 --> 00:01:27,692
+Paste the identifiers from the courier
+sheet, one per line. Select Tick these.
+
+23
+00:01:28,780 --> 00:01:31,737
+Check both selections
+against the physical bags.
+
+24
+00:01:32,117 --> 00:01:35,542
+Leave out any bag on hold, then
+add the matching pair.
+
+25
+00:01:36,847 --> 00:01:40,237
+Both bags weigh six
+hundred grams and are dry.
+
+26
+00:01:40,594 --> 00:01:44,353
+Apply these observations to
+all rows only when identical.
+
+27
+00:01:44,913 --> 00:01:46,912
+Review each row for warnings.
+
+28
+00:01:47,253 --> 00:01:50,620
+Use the pencil to edit any
+exceptions before submitting.
+
+29
+00:01:51,180 --> 00:01:55,513
+Recount the rows. If each one matches
+a bag, select Submit Consignment.
+
+30
+00:01:56,468 --> 00:01:59,440
+Compare the accepted count
+with the delivery receipt.
+
+31
+00:01:59,641 --> 00:02:01,499
+Choose Print Sample Labels.
+
+32
+00:02:01,980 --> 00:02:07,239
+Check the selected codes and print. Match
+each sticker to its bag before handover.
+
+33
+00:02:08,247 --> 00:02:10,975
+Check the field records
+first. Count the bags,
+
+34
+00:02:11,355 --> 00:02:15,488
+verify each row and match every
+printed label to the right bag.

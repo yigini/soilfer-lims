@@ -1,0 +1,187 @@
+{
+  "title": "Simple version and the auditor’s check",
+  "role": "Manager, Analyst and Auditor",
+  "summary": "Pass a test to the shared workbench, return it before starting and flag a question for the manager.",
+  "scenes": [
+    [
+      "version",
+      "In Lab setup, check which version your laboratory uses. The simple version has a shorter menu.",
+      [
+        "Dans la configuration du laboratoire, vérifiez la version choisie.",
+        "La version simple propose un menu plus court."
+      ],
+      [
+        "Na configuração do laboratório, confira a versão escolhida.",
+        "A versão simples tem um menu mais curto."
+      ]
+    ],
+    [
+      "manager",
+      "Three people share this example. The manager starts by opening Shared workbench.",
+      [
+        "Trois personnes interviennent ici.",
+        "Le responsable ouvre le Poste de travail partagé."
+      ],
+      [
+        "Três pessoas participam no exemplo.",
+        "O responsável abre a Bancada partilhada."
+      ]
+    ],
+    [
+      "waiting",
+      "Look under Waiting for you to pass. Check the sample code and analysis against the request.",
+      [
+        "Voyez En attente que vous le passiez.",
+        "Vérifiez le code de l’échantillon et l’analyse sur la demande."
+      ],
+      [
+        "Veja À espera que você passe.",
+        "Confira o código da amostra e a análise no pedido."
+      ]
+    ],
+    [
+      "pass",
+      "Choose Pass beside one test. This makes that piece of work available to analysts.",
+      "Cliquez sur Passer près d’une analyse. Les analystes peuvent la prendre.",
+      "Escolha Passar ao lado de uma análise. Os analistas já podem pegar nesta tarefa."
+    ],
+    [
+      "open",
+      "The test moves to Open for any analyst. Nobody has taken responsibility for it yet.",
+      [
+        "L’analyse passe dans Ouvert à tout analyste.",
+        "Personne ne l’a encore prise en charge."
+      ],
+      [
+        "A análise passa para Aberto a qualquer analista.",
+        "Ainda ninguém a assumiu."
+      ]
+    ],
+    [
+      "analyst",
+      "Now open Shared workbench as an analyst. Find the same code in the open list.",
+      "Analyste, ouvrez le Poste de travail partagé. Cherchez le même code en liste.",
+      "Abra a Bancada partilhada como analista. Localize o mesmo código na lista aberta."
+    ],
+    [
+      "take",
+      "If the sample and method match your bench work, select Take.",
+      "Si la méthode et l’échantillon sont ceux prévus, cliquez sur Prendre.",
+      "Se a amostra e o método corresponderem ao seu trabalho, escolha Pegar."
+    ],
+    [
+      "mine",
+      "Look under Yours. This test is now reserved for you. Colleagues can see who took it.",
+      [
+        "Regardez sous À vous. Cette analyse vous est réservée.",
+        "L’équipe voit qui l’a prise."
+      ],
+      [
+        "Veja a secção Seus. Esta análise fica reservada para si.",
+        "Os colegas veem quem a assumiu."
+      ]
+    ],
+    [
+      "results",
+      "When you're ready to work, Enter results opens the worksheet for that test.",
+      "Saisir les résultats ouvre la feuille de travail de cette analyse.",
+      "Quando estiver pronto, Introduzir resultados abre a folha da análise."
+    ],
+    [
+      "return",
+      "Suppose you took the wrong test and haven't started it. Choose Put back.",
+      "Si vous avez pris la mauvaise analyse sans l’avoir commencée, choisissez Remettre.",
+      "Se escolheu a análise errada e ainda não começou, escolha Devolver."
+    ],
+    [
+      "again",
+      "Check that Take appears again. Once work has started, it stays with the analyst.",
+      "Vérifiez que Prendre réapparaît. Le travail commencé reste à l’analyste.",
+      "Confirme que Pegar reaparece. O trabalho iniciado fica com o analista."
+    ],
+    [
+      "auditor",
+      "This laboratory requires an independent check before reporting. As the auditor, open Auditor's OK.",
+      [
+        "Ce laboratoire exige un contrôle indépendant avant le rapport.",
+        "Comme auditeur, ouvrez Accord de l’auditeur."
+      ],
+      [
+        "Este laboratório exige uma verificação independente antes do relatório.",
+        "Como auditor, abra OK do auditor."
+      ]
+    ],
+    [
+      "approved",
+      "Here's a different sample, already approved by the manager. Open its code to inspect the results.",
+      [
+        "Voici un autre échantillon, déjà approuvé par le responsable.",
+        "Ouvrez son code pour consulter les résultats."
+      ],
+      [
+        "Esta é outra amostra, já aprovada pelo responsável.",
+        "Abra o código para consultar os resultados."
+      ]
+    ],
+    [
+      "yes",
+      "After checking the evidence, choose Yes if the report can go ahead.",
+      "Vérifiez les justificatifs. Si le rapport peut être établi, choisissez Oui.",
+      "Depois de conferir as provas, escolha Sim se for possível emitir o relatório."
+    ],
+    [
+      "no",
+      "In this example, the sample code needs checking against the original field sheet. Choose No.",
+      [
+        "Ici, il faut vérifier le code de l’échantillon",
+        "sur la fiche de terrain originale. Choisissez Non."
+      ],
+      [
+        "Aqui é preciso conferir o código da amostra",
+        "na ficha de campo original. Escolha Não."
+      ]
+    ],
+    [
+      "reason",
+      "Explain the issue in the text box. Tell the manager which record to check.",
+      "Décrivez le problème dans la zone de texte. Précisez le document à vérifier.",
+      "Explique o problema no campo. Indique ao responsável que registo conferir."
+    ],
+    [
+      "send",
+      "Read the reason back and choose Say no. The report must wait.",
+      "Relisez le motif et choisissez Dire non. Le rapport reste en attente.",
+      "Releia o motivo e escolha Dizer não. O relatório fica em espera."
+    ],
+    [
+      "follow",
+      "The auditor can choose Yes now only after reviewing the follow-up and resolving the question.",
+      [
+        "L’auditeur ne choisit Oui maintenant qu’après vérification",
+        "du suivi et résolution du problème."
+      ],
+      [
+        "O auditor só deve escolher Sim agora depois de verificar",
+        "o seguimento e resolver a questão."
+      ]
+    ],
+    [
+      "manager-view",
+      "The manager sees your reason here and can follow up with the analyst.",
+      "Le responsable voit votre motif ici et peut faire le point avec l’analyste.",
+      "O responsável vê aqui o motivo e pode tratar da questão com o analista."
+    ],
+    [
+      "recap",
+      "Managers pass the work. Analysts take it or return it before starting. Auditors explain any concern before a report goes out.",
+      [
+        "Le responsable passe la tâche. L’analyste la prend ou la rend avant de débuter.",
+        "L’auditeur signale les réserves avant le rapport."
+      ],
+      [
+        "O responsável passa o trabalho. O analista pega ou devolve antes de começar.",
+        "O auditor explica as dúvidas antes do relatório."
+      ]
+    ]
+  ]
+}

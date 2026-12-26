@@ -1,0 +1,138 @@
+1
+00:00:03,280 --> 00:00:07,529
+Un collègue cherche un sac de terre.
+Choisissez votre langue à la connexion.
+
+2
+00:00:09,113 --> 00:00:11,435
+Utilisez votre compte. Cliquez
+sur Se connecter.
+
+3
+00:00:11,815 --> 00:00:15,201
+Remplacez le mot de passe
+temporaire à la demande.
+
+4
+00:00:16,713 --> 00:00:21,369
+En haut à droite, vérifiez nom et rôle.
+Voici le responsable du labo démo.
+
+5
+00:00:22,547 --> 00:00:27,632
+Fuseau horaire sous votre nom. Changez le
+mot de passe dans Paramètres du profil.
+
+6
+00:00:28,813 --> 00:00:32,436
+Fermez le menu. Le globe permet de
+changer de langue en cours de travail.
+
+7
+00:00:32,816 --> 00:00:34,337
+Restons en anglais.
+
+8
+00:00:35,980 --> 00:00:38,632
+Le Tableau de bord
+présente le laboratoire.
+
+9
+00:00:39,012 --> 00:00:41,543
+Votre rôle détermine les
+pages affichées à gauche.
+
+10
+00:00:43,147 --> 00:00:47,628
+Cherchez le sac dans Échantillons. Un
+menu manque ? Voyez votre responsable.
+
+11
+00:00:48,980 --> 00:00:52,475
+Travail de labo actif affiche
+les échantillons déjà reçus.
+
+12
+00:00:52,855 --> 00:00:54,583
+Commençons ici.
+
+13
+00:00:56,147 --> 00:00:59,713
+Si le sac est en route, ouvrez
+Arrivées attendues.
+
+14
+00:01:00,093 --> 00:01:03,018
+La fiche de terrain ne
+confirme pas la livraison.
+
+15
+00:01:03,747 --> 00:01:08,240
+Besoin de place pour le tableau ? Cliquez
+sur Réduire en bas du menu de gauche.
+
+16
+00:01:10,362 --> 00:01:14,971
+Seules les icônes restent. Cliquez au
+même endroit pour réafficher les noms.
+
+17
+00:01:15,447 --> 00:01:16,573
+Dans la recherche,
+
+18
+00:01:16,953 --> 00:01:21,225
+saisissez le code du labo ou l’identifiant
+d’origine de la fiche de terrain.
+
+19
+00:01:22,613 --> 00:01:25,493
+Ici, le code terrain finit par 001.
+
+20
+00:01:25,873 --> 00:01:30,099
+Vérifiez le projet et les deux
+identifiants avant d’ouvrir la ligne.
+
+21
+00:01:31,113 --> 00:01:36,524
+Vérifiez l’état. La mention Accepté
+confirme que le labo a reçu ce sac.
+
+22
+00:01:37,813 --> 00:01:39,683
+En cas de doute,
+
+23
+00:01:40,063 --> 00:01:43,506
+restez sur cette page et cliquez
+sur Aide dans la barre du haut.
+
+24
+00:01:45,413 --> 00:01:48,037
+Aide pour cette page
+s’ouvre à côté de la fiche.
+
+25
+00:01:48,417 --> 00:01:51,076
+Pour d’autres tâches, consultez
+le Centre d’aide.
+
+26
+00:01:53,013 --> 00:01:56,820
+Cliquez sur Fermer l’aide. Indiquez
+l’état de l’échantillon à votre collègue.
+
+27
+00:01:58,380 --> 00:02:02,960
+En fin de service, cliquez sur votre nom
+puis Déconnexion, surtout sur PC partagé.
+
+28
+00:02:04,213 --> 00:02:08,547
+Vérifiez votre rôle. Dans Échantillons,
+comparez les deux codes et lisez l’état.
+
+29
+00:02:08,927 --> 00:02:11,069
+Au besoin, ouvrez Aide.

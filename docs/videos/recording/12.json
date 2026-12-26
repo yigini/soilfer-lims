@@ -1,0 +1,199 @@
+{
+  "title": "Equipment, calibration and supplies",
+  "role": "Laboratory Manager",
+  "summary": "Register a spectrometer, log a calibration and record the volume of reagent used.",
+  "scenes": [
+    [
+      "equipment",
+      "As a manager, open Equipment. Check service status and calibration separately. The drying oven is due soon.",
+      [
+        "Responsable, ouvrez Équipement.",
+        "Vérifiez l’état, puis l’étalonnage. L’échéance de l’étuve est proche."
+      ],
+      [
+        "Como responsável, abra Equipamento.",
+        "Confira o estado e depois a calibração. A da estufa está próxima."
+      ]
+    ],
+    [
+      "register",
+      "We'll add a mid infrared spectrometer. Choose Register New Asset.",
+      "Pour ce spectromètre moyen infrarouge, ouvrez Enregistrer un Nouvel Instrument.",
+      "Para o espectrómetro de infravermelho médio, escolha Registar Novo Instrumento."
+    ],
+    [
+      "name",
+      "Enter a name your team will recognise and select the correct instrument type.",
+      "Saisissez un nom connu de l’équipe et choisissez le type d’instrument.",
+      "Indique um nome familiar à equipa e escolha o tipo de instrumento."
+    ],
+    [
+      "tag",
+      "Copy the internal asset tag from the laboratory label. This identifies the individual instrument.",
+      [
+        "Recopiez le code de l’étiquette d’inventaire du laboratoire.",
+        "Il identifie cet instrument précis."
+      ],
+      [
+        "Copie o código da etiqueta de património do laboratório.",
+        "Identifica este instrumento específico."
+      ]
+    ],
+    [
+      "serial",
+      "Add the manufacturer, model and serial number. Check the serial number against the manufacturer's plate.",
+      [
+        "Ajoutez le fabricant, le modèle et le numéro de série.",
+        "Vérifiez ce numéro sur la plaque du fabricant."
+      ],
+      [
+        "Indique o fabricante, o modelo e o número de série.",
+        "Confira o número na placa do fabricante."
+      ]
+    ],
+    [
+      "create",
+      "Set the instrument's importance according to lab policy. Enter its bench location and register it.",
+      [
+        "Indiquez la criticité prévue par le laboratoire.",
+        "Indiquez l’emplacement et enregistrez l’instrument."
+      ],
+      [
+        "Defina a criticidade conforme a política do laboratório.",
+        "Insira a localização e registe o instrumento."
+      ]
+    ],
+    [
+      "asset",
+      "Find the new row by its tag. We still need to record the first calibration.",
+      "Repérez la ligne par l’étiquette. Il reste à noter le premier étalonnage.",
+      "Localize a nova linha pela etiqueta. Ainda falta registar a primeira calibração."
+    ],
+    [
+      "task",
+      "Open the instrument details. Select Calibration Task at the bottom of the panel.",
+      [
+        "Ouvrez les détails de l’instrument.",
+        "Sélectionnez Calibration Task au bas du panneau."
+      ],
+      [
+        "Abra os detalhes do instrumento.",
+        "Selecione Calibration Task na parte inferior do painel."
+      ]
+    ],
+    [
+      "calibration",
+      "Check the tag again. For this certificate, leave the event type on Calibration.",
+      "Vérifiez l’étiquette. Pour ce certificat, gardez le type Étalonnage.",
+      "Confira a etiqueta. Para este certificado, mantenha o tipo Calibração."
+    ],
+    [
+      "certificate",
+      "Enter the certificate reference so a reviewer can trace this event back to the original record.",
+      [
+        "Inscrivez la référence du certificat pour que le réviseur puisse",
+        "relier cet événement au document original."
+      ],
+      [
+        "Introduza a referência do certificado para que o revisor possa",
+        "ligar este evento ao registo original."
+      ]
+    ],
+    [
+      "dates",
+      "Check Date Performed against the certificate. Enter the next due date from your laboratory schedule.",
+      [
+        "Vérifiez la date d’exécution sur le certificat.",
+        "Indiquez la prochaine échéance selon le calendrier du laboratoire."
+      ],
+      [
+        "Confira a data de realização no certificado.",
+        "Indique a próxima calibração conforme o calendário do laboratório."
+      ]
+    ],
+    [
+      "outcome",
+      "Record the actual outcome. Our example passed. Add a brief note about what was checked.",
+      [
+        "Saisissez le résultat réel. L’exemple est conforme.",
+        "Décrivez brièvement le contrôle effectué."
+      ],
+      [
+        "Registe o resultado real. Neste exemplo passou.",
+        "Descreva brevemente o que verificou."
+      ]
+    ],
+    [
+      "save",
+      "Choose Save. Only record a pass when you have the supporting evidence.",
+      "Cliquez sur Enregistrer. Ne validez la conformité qu’avec des preuves.",
+      "Escolha Salvar. Só registe a aprovação se tiver provas."
+    ],
+    [
+      "ready",
+      "Return to Equipment and check the new status. This instrument now shows Ready, Calibrated.",
+      [
+        "Revenez dans Équipement et vérifiez le nouveau statut.",
+        "L’instrument indique Prêt / Étalonné."
+      ],
+      [
+        "Volte a Equipamento e confira o novo estado.",
+        "O instrumento indica Pronto / Calibrado."
+      ]
+    ],
+    [
+      "inventory",
+      "Now open Inventory. Check the alerts for low stock and items approaching their expiry dates.",
+      [
+        "Ouvrez Inventaire.",
+        "Vérifiez les alertes de stock faible et de péremption proche."
+      ],
+      [
+        "Abra Inventário.",
+        "Confira os alertas de stock baixo e de produtos próximos da validade."
+      ]
+    ],
+    [
+      "consume",
+      "Find sodium bicarbonate. To record how much the team used, choose Quick Consume.",
+      "Pour noter le bicarbonate de sodium utilisé, choisissez Consommation rapide.",
+      "Para registar o bicarbonato de sódio usado, escolha Consumo rápido."
+    ],
+    [
+      "lot",
+      "Compare the selected lot number with the bottle. Only continue if those numbers match.",
+      [
+        "Comparez le numéro du lot à celui du flacon.",
+        "Ne continuez que s’ils correspondent."
+      ],
+      [
+        "Compare o número do lote com o do frasco.",
+        "Só continue se os números coincidirem."
+      ]
+    ],
+    [
+      "amount",
+      "This lot uses litres. Enter half a litre, the amount used, and choose Confirm.",
+      "Ce lot se mesure en litres. Saisissez les 0,5 litre utilisés et confirmez.",
+      "Este lote usa litros. Insira meio litro, a quantidade usada, e confirme."
+    ],
+    [
+      "balance",
+      "Check the balance. Twenty-five litres became twenty-four and a half.",
+      "Vérifiez le solde. Les 25 litres sont passés à 24,5 litres.",
+      "Confira o saldo. Os 25 litros passaram para 24,5 litros."
+    ],
+    [
+      "recap",
+      "Match the asset tag, record calibration evidence and check readiness. For supplies, verify the lot and unit before confirming consumption.",
+      [
+        "Vérifiez l’étiquette, consignez la preuve d’étalonnage et contrôlez l’état.",
+        "Vérifiez le lot et l’unité des produits avant de confirmer la consommation."
+      ],
+      [
+        "Confira a etiqueta, registe a prova de calibração e verifique o estado.",
+        "Para os materiais, confira o lote e a unidade antes de confirmar o consumo."
+      ]
+    ]
+  ]
+}

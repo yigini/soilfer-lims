@@ -1,0 +1,163 @@
+1
+00:00:03,202 --> 00:00:06,073
+As laboratory manager, open Data Results.
+
+2
+00:00:06,275 --> 00:00:09,665
+Each row represents a sample.
+Some still await review.
+
+3
+00:00:10,063 --> 00:00:14,837
+Under Project, choose the code for the
+national topsoil fertility survey.
+
+4
+00:00:15,236 --> 00:00:18,821
+Under Origin of the results,
+select Measured in the LIMS.
+
+5
+00:00:19,024 --> 00:00:22,730
+Historical identifies
+results imported from files.
+
+6
+00:00:23,213 --> 00:00:27,157
+For a final table, set Result
+status to Results approved.
+
+7
+00:00:27,519 --> 00:00:29,353
+The download follows this filter.
+
+8
+00:00:29,829 --> 00:00:32,674
+Select Wet Chemistry to
+focus on measurements
+
+9
+00:00:32,870 --> 00:00:35,737
+such as soil pH and organic carbon.
+
+10
+00:00:36,156 --> 00:00:40,046
+An analysis profile groups
+samples with the same analyses,
+
+11
+00:00:40,269 --> 00:00:43,310
+methods and units. Keep
+all profiles for now.
+
+12
+00:00:43,813 --> 00:00:47,829
+Enter the field identifier for
+sample thirteen to check one row.
+
+13
+00:00:48,747 --> 00:00:51,696
+Open Columns to choose
+which details to display.
+
+14
+00:00:52,076 --> 00:00:55,640
+Close this menu and clear the
+search before exporting the group.
+
+15
+00:00:57,247 --> 00:00:59,843
+Now click Excel to download the workbook.
+
+16
+00:01:00,223 --> 00:01:04,647
+Each profile has its own sheet. The
+Methods sheet explains the columns.
+
+17
+00:01:05,668 --> 00:01:09,394
+For measurements of light across
+wavelengths, choose Spectral Only.
+
+18
+00:01:09,595 --> 00:01:11,532
+This lists samples with spectra.
+
+19
+00:01:11,930 --> 00:01:16,979
+CSV with spectra pairs each approved
+spectrum with the sample’s chemistry.
+
+20
+00:01:17,176 --> 00:01:19,370
+Each wavelength gets a separate column.
+
+21
+00:01:19,770 --> 00:01:24,240
+Nothing to export means no approved
+spectrum matches these filters.
+
+22
+00:01:24,444 --> 00:01:26,663
+Check the selection before trying again.
+
+23
+00:01:27,147 --> 00:01:30,676
+Here is the viewer’s screen. This
+menu lacks Data Results,
+
+24
+00:01:31,056 --> 00:01:34,237
+so open your laboratory’s
+direct link to the page.
+
+25
+00:01:35,646 --> 00:01:38,730
+Select approved results
+and Wet Chemistry again.
+
+26
+00:01:39,009 --> 00:01:41,354
+Check the status shown beside the sample.
+
+27
+00:01:41,913 --> 00:01:46,549
+For a single table, choose the analysis
+profile that contains the sample you need.
+
+28
+00:01:48,180 --> 00:01:50,595
+Search for the field identifier again.
+
+29
+00:01:50,975 --> 00:01:54,522
+Confirm the laboratory code and
+the number of matching rows.
+
+30
+00:01:55,312 --> 00:02:00,040
+Now click CSV to download a
+file of comma-separated values.
+
+31
+00:02:00,285 --> 00:02:02,422
+Check the units in the column headings.
+
+32
+00:02:02,947 --> 00:02:05,435
+For an issued certificate, go to Reports.
+
+33
+00:02:05,815 --> 00:02:08,892
+Match the laboratory code
+and choose View report.
+
+34
+00:02:09,647 --> 00:02:13,145
+Check the project, status
+and sample identifiers.
+
+35
+00:02:13,525 --> 00:02:18,436
+Choose Excel for several profiles
+or CSV for one table of results.

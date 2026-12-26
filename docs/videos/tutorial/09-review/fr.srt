@@ -1,0 +1,163 @@
+1
+00:00:03,197 --> 00:00:05,077
+Ouvrez la Liste de tâches.
+
+2
+00:00:05,274 --> 00:00:09,270
+Prenons trois échantillons à divers
+stades. Cliquez sur Assigner le travail.
+
+3
+00:00:09,747 --> 00:00:13,764
+Repérez l’identifiant de
+terrain se terminant par 005.
+
+4
+00:00:14,144 --> 00:00:16,783
+Ouvrez la fiche pour voir
+les analyses en attente.
+
+5
+00:00:17,813 --> 00:00:23,314
+Dans Travaux et résultats, repérez
+et cochez la ligne du pH du sol.
+
+6
+00:00:24,980 --> 00:00:27,163
+Dans Attribuer à, choisissez Lukas Novak.
+
+7
+00:00:27,543 --> 00:00:31,323
+Vérifiez le nombre d’analyses avant de
+cliquer sur Attribuer la sélection.
+
+8
+00:00:32,122 --> 00:00:34,780
+« Attribution effectuée »
+confirme le changement.
+
+9
+00:00:35,035 --> 00:00:38,312
+Le technicien voit l’analyse
+sur son poste de travail.
+
+10
+00:00:38,815 --> 00:00:42,170
+Dans la liste de tâches, cliquez
+sur Examiner les soumissions.
+
+11
+00:00:42,418 --> 00:00:46,819
+Ouvrez l’échantillon dont l’identifiant
+de terrain finit par 010.
+
+12
+00:00:47,272 --> 00:00:50,662
+Le technicien a soumis une
+deuxième mesure du pH.
+
+13
+00:00:50,867 --> 00:00:54,395
+Repérez la ligne du pH dans l’onglet
+de révision et cliquez sur Inspecter.
+
+14
+00:00:54,880 --> 00:00:57,741
+Vérifiez la méthode, l’analyste
+et la mesure saisie.
+
+15
+00:00:58,121 --> 00:01:01,225
+Consultez le statut du contrôle
+qualité du lot avant de décider.
+
+16
+00:01:01,962 --> 00:01:05,724
+Fermez la fenêtre. Sous
+Plausibilité entre paramètres,
+
+17
+00:01:05,920 --> 00:01:09,704
+cherchez les résultats liés. Aucun
+contrôle enregistré à la soumission.
+
+18
+00:01:10,180 --> 00:01:13,698
+Revenez à Valeur finale du rapport.
+Comparez la première mesure,
+
+19
+00:01:14,078 --> 00:01:17,722
+6,42, à celle du nouvel essai, 6,46.
+
+20
+00:01:19,147 --> 00:01:23,942
+L’essai 2 confirme le résultat. Cochez
+Utiliser cet essai dans le rapport.
+
+21
+00:01:25,847 --> 00:01:28,680
+Cliquez sur la coche
+verte, Accepter l’élément.
+
+22
+00:01:29,060 --> 00:01:33,540
+Si une nouvelle mesure est nécessaire,
+choisissez Renvoyer pour correction.
+
+23
+00:01:34,347 --> 00:01:37,029
+Le pH quitte la liste de révision.
+
+24
+00:01:37,319 --> 00:01:40,953
+Il reste à statuer sur chaque
+autre analyse de cet échantillon.
+
+25
+00:01:41,513 --> 00:01:43,767
+Enfin, ouvrez Approbations finales.
+
+26
+00:01:44,147 --> 00:01:47,265
+Choisissez un autre échantillon,
+dont le numéro finit par 012.
+
+27
+00:01:48,652 --> 00:01:51,364
+Faites défiler jusqu’au
+bilan scientifique.
+
+28
+00:01:51,616 --> 00:01:54,414
+Comparez les nombres d’analyses
+commandées et acceptées.
+
+29
+00:01:54,943 --> 00:01:58,472
+Après la préparation et toutes
+les révisions requises,
+
+30
+00:01:58,748 --> 00:02:01,557
+remontez et cliquez sur
+Approuver l’échantillon.
+
+31
+00:02:02,113 --> 00:02:04,389
+Un message confirme cette approbation.
+
+32
+00:02:04,769 --> 00:02:08,625
+Le prochain chapitre traite de l’étape
+distincte de publication du certificat.
+
+33
+00:02:09,713 --> 00:02:13,069
+Attribuez chaque analyse à un
+technicien. Vérifiez les preuves,
+
+34
+00:02:13,449 --> 00:02:17,326
+choisissez la valeur à rapporter et
+approuvez l’échantillon après révision.

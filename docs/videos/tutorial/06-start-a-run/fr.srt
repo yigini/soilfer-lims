@@ -1,0 +1,166 @@
+1
+00:00:03,280 --> 00:00:07,543
+Au Poste de travail, ouvrez Mes séries.
+Vérifiez si votre lot a déjà été lancé.
+
+2
+00:00:08,556 --> 00:00:11,878
+Pour nos deux échantillons préparés,
+choisissez Démarrer une série.
+
+3
+00:00:12,262 --> 00:00:15,482
+Dans Analyse, choisissez le
+carbone organique du sol.
+
+4
+00:00:15,677 --> 00:00:18,671
+Ce test mesure le carbone de
+la matière organique du sol.
+
+5
+00:00:19,106 --> 00:00:22,368
+Comparez la Révision de
+la méthode au protocole.
+
+6
+00:00:22,607 --> 00:00:24,894
+Walkley-Black pour les deux échantillons.
+
+7
+00:00:25,343 --> 00:00:27,596
+Choisissez l’instrument utilisé.
+
+8
+00:00:27,806 --> 00:00:30,757
+Pour cet exemple, nous
+gardons Méthode manuelle.
+
+9
+00:00:31,247 --> 00:00:34,371
+Le matériau de référence du
+laboratoire est un sol de contrôle.
+
+10
+00:00:34,751 --> 00:00:37,769
+Comparez le numéro du lot
+MRL à celui du flacon.
+
+11
+00:00:39,313 --> 00:00:43,725
+Cochez les codes finissant par 7 et 8.
+Comparez le total à celui des récipients.
+
+12
+00:00:45,580 --> 00:00:47,263
+Vérifiez vos choix.
+
+13
+00:00:47,643 --> 00:00:51,829
+Confirmer et démarrer fige la méthode et
+les règles de contrôle de cette série.
+
+14
+00:00:52,747 --> 00:00:57,449
+Dans l’en-tête, vérifiez votre nom, la
+révision de méthode et l’heure de début.
+
+15
+00:00:58,113 --> 00:01:02,308
+Dans Configuration de la série, vérifiez
+le lot de référence avant la saisie.
+
+16
+00:01:03,480 --> 00:01:04,606
+Commencez par le blanc.
+
+17
+00:01:04,986 --> 00:01:08,388
+Il mesure la contribution de la
+procédure en l’absence de sol.
+
+18
+00:01:10,180 --> 00:01:12,606
+Vérifiez le code terrain
+de l’échantillon 7.
+
+19
+00:01:12,986 --> 00:01:16,690
+Le premier résultat est de
+18,3 grammes par kilogramme.
+
+20
+00:01:17,780 --> 00:01:22,306
+Saisissez 14,8 pour l’échantillon 8. Ces
+valeurs sont encore des brouillons.
+
+21
+00:01:23,147 --> 00:01:25,503
+Repérez l’échantillon lié au duplicata.
+
+22
+00:01:25,883 --> 00:01:30,122
+Saisissez sa mesure dans Observation
+QC de l’échantillon parent.
+
+23
+00:01:30,747 --> 00:01:31,734
+Pour le duplicata,
+
+24
+00:01:32,114 --> 00:01:36,038
+saisissez la mesure indépendante
+d’une deuxième prise du même sol.
+
+25
+00:01:37,356 --> 00:01:41,477
+Comparez chaque ligne à votre feuille.
+Cliquez sur Enregistrer les observations.
+
+26
+00:01:41,947 --> 00:01:44,629
+Saisissez la valeur mesurée
+pour le sol de contrôle.
+
+27
+00:01:45,009 --> 00:01:47,586
+La valeur attendue sert de comparaison.
+
+28
+00:01:48,133 --> 00:01:51,430
+Choisissez Évaluer le CQ pour
+comparer les observations
+
+29
+00:01:51,629 --> 00:01:54,334
+aux limites de contrôle
+qualité du laboratoire.
+
+30
+00:01:54,813 --> 00:01:57,716
+Lisez le résultat et les
+limites de chaque contrôle.
+
+31
+00:01:58,096 --> 00:02:01,321
+En cas d’échec, gardez les mesures
+et prévenez le responsable.
+
+32
+00:02:02,413 --> 00:02:03,598
+Contrôles réussis.
+
+33
+00:02:03,978 --> 00:02:08,375
+Enregistrer les résultats et les envoyer
+en révision sont deux étapes distinctes.
+
+34
+00:02:09,580 --> 00:02:13,797
+Vérifiez la méthode, le lot et les
+codes. Saisissez les observations,
+
+35
+00:02:14,177 --> 00:02:17,692
+enregistrez le CQ et lisez le verdict
+avant de noter les résultats.

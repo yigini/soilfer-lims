@@ -1,0 +1,211 @@
+{
+  "title": "Record drying, sieving and grinding",
+  "role": "Lab Technician",
+  "summary": "Record drying for sample 2 and complete the preparation checklist and measurements for sample 3.",
+  "scenes": [
+    [
+      "bench",
+      "Keep the label with each tray. Open Workbench to record the preparation work you've completed.",
+      [
+        "Gardez chaque plateau étiqueté.",
+        "Ouvrez Poste de travail pour consigner la préparation effectuée."
+      ],
+      [
+        "Mantenha a etiqueta com cada bandeja.",
+        "Abra Bancada de trabalho para registrar a preparação realizada."
+      ]
+    ],
+    [
+      "worksheet",
+      "Choose Worksheet. We'll use two samples at different stages, starting with drying.",
+      "Dans Feuille de travail, deux échantillons à deux stades. Séchage d’abord.",
+      "Abra Folha de trabalho. Duas amostras, duas etapas. Comece pela secagem."
+    ],
+    [
+      "drying",
+      "Under Work type, select Sample drying. Look for the tray assigned to you.",
+      "Dans Type de travail, choisissez Sample drying. Repérez votre plateau.",
+      "Em Tipo de trabalho, selecione Sample drying. Localize sua bandeja."
+    ],
+    [
+      "identity",
+      "Find the sample ending in zero zero two. Compare the container label with the record.",
+      [
+        "Repérez l’échantillon dont le code finit par 002.",
+        "Comparez l’étiquette du contenant et la fiche."
+      ],
+      [
+        "Localize a amostra cujo código termina em 002.",
+        "Compare a etiqueta do recipiente com o registro."
+      ]
+    ],
+    [
+      "procedure",
+      "Confirm the identity check. Then verify that drying followed the procedure for the requested tests.",
+      [
+        "Confirmez l’identité.",
+        "Vérifiez ensuite que le séchage a suivi la procédure des analyses demandées."
+      ],
+      [
+        "Confirme a identidade.",
+        "Verifique se a secagem seguiu o procedimento das análises solicitadas."
+      ]
+    ],
+    [
+      "endpoint",
+      "Tick the last check only after verifying the drying endpoint and the condition of the soil.",
+      [
+        "Ne cochez la dernière case qu’après avoir vérifié",
+        "le critère de fin de séchage et l’état du sol."
+      ],
+      [
+        "Marque o último item só após verificar",
+        "o ponto final da secagem e o estado do solo."
+      ]
+    ],
+    [
+      "method",
+      "Choose the method actually used. This example used the forty degree oven method.",
+      "Choisissez la méthode employée. Dans cet exemple, c’est Étuve 40 °C.",
+      "Escolha o método utilizado. Neste exemplo, usamos Estufa 40 °C."
+    ],
+    [
+      "weights",
+      "Enter the measured temperature and both masses in grams. Here the soil lost forty grams during drying.",
+      [
+        "Indiquez la température mesurée et les deux masses en grammes.",
+        "Ici, le sol a perdu 40 grammes au séchage."
+      ],
+      [
+        "Informe a temperatura medida e as duas massas em gramas.",
+        "Aqui o solo perdeu 40 gramas durante a secagem."
+      ]
+    ],
+    [
+      "times",
+      "Record the start and end times. Select the equipment used if it's listed.",
+      "Notez les heures de début et de fin. Choisissez l’appareil utilisé si indiqué.",
+      "Registre início e fim. Selecione o equipamento usado, se constar na lista."
+    ],
+    [
+      "confirm",
+      "Review the entries. Select Confirm work is done. This lab requires a manager to verify preparation.",
+      [
+        "Relisez la fiche. Cliquez sur Confirmer que le travail est terminé.",
+        "Ici, le gestionnaire doit vérifier la préparation."
+      ],
+      [
+        "Revise os dados. Clique em Confirmar que o trabalho está concluído.",
+        "Aqui o gerente precisa verificar a preparação."
+      ]
+    ],
+    [
+      "prepare",
+      "Clear the search and choose Sample preparation. We'll use another tray with drying already verified.",
+      [
+        "Effacez la recherche et choisissez Sample preparation.",
+        "Le séchage de l’autre plateau est déjà vérifié."
+      ],
+      [
+        "Limpe a busca e selecione Sample preparation.",
+        "A secagem da outra bandeja já foi verificada."
+      ]
+    ],
+    [
+      "verified",
+      "Find the code ending in zero zero three. Check the sample identity and its drying record.",
+      [
+        "Repérez le code finissant par 003.",
+        "Vérifiez l’identité de l’échantillon et sa fiche de séchage."
+      ],
+      [
+        "Localize o código terminado em 003.",
+        "Confira a identidade da amostra e o registro de secagem."
+      ]
+    ],
+    [
+      "checks",
+      "Confirm each completed step, including the labels on prepared material and retained portions.",
+      [
+        "Confirmez chaque étape effectuée,",
+        "y compris l’étiquetage du matériau préparé et des portions conservées."
+      ],
+      [
+        "Confirme cada etapa realizada,",
+        "incluindo a rotulagem do material preparado e das porções retidas."
+      ]
+    ],
+    [
+      "sieve",
+      "Under Sieving, enter the sieve opening in millimetres and the mass before sieving.",
+      "Sous Tamisage, indiquez l’ouverture du tamis en millimètres et la masse initiale.",
+      "Em Peneiração, informe a abertura da peneira em milímetros e a massa inicial."
+    ],
+    [
+      "coarse",
+      "Record the coarse fraction retained and the fine soil that passed through. Check the mass balance.",
+      [
+        "Notez la fraction grossière retenue et la terre fine passée au tamis.",
+        "Vérifiez le bilan massique."
+      ],
+      [
+        "Registre a fração grossa retida e o solo fino que passou.",
+        "Confira o balanço de massa."
+      ]
+    ],
+    [
+      "grind",
+      "Under Grinding, record the final particle size and the masses of the portion you ground.",
+      [
+        "Sous Broyage, indiquez la granulométrie finale",
+        "et les masses de la portion broyée."
+      ],
+      [
+        "Em Moagem, informe o tamanho final das partículas",
+        "e as massas da porção moída."
+      ]
+    ],
+    [
+      "split",
+      "For Splitting, enter the masses before and after dividing the material. Record times for each operation.",
+      [
+        "Sous Division, indiquez les masses avant et après division.",
+        "Notez les horaires de chaque opération."
+      ],
+      [
+        "Em Quarteamento, informe as massas antes e depois da divisão.",
+        "Registre os horários de cada operação."
+      ]
+    ],
+    [
+      "save",
+      "Check the units and times. Select Confirm work is done for this sample.",
+      "Vérifiez unités et horaires. Cliquez sur Confirmer que le travail est terminé.",
+      "Confira unidades e horários. Clique em Confirmar que o trabalho está concluído."
+    ],
+    [
+      "log",
+      "Open the saved confirmation log. Follow your lab's verification procedure before starting analytical work.",
+      [
+        "Ouvrez le journal des confirmations.",
+        "Suivez la procédure de vérification du laboratoire avant toute analyse."
+      ],
+      [
+        "Abra o Registo de confirmações guardadas.",
+        "Siga o procedimento de verificação do laboratório antes das análises."
+      ]
+    ],
+    [
+      "recap",
+      "Match each tray to its record. Verify drying, record the masses and times, and confirm only the work you've completed.",
+      [
+        "Associez chaque plateau à sa fiche. Vérifiez le séchage,",
+        "notez masses et horaires, puis confirmez uniquement le travail effectué."
+      ],
+      [
+        "Confira o registro de cada bandeja. Verifique a secagem,",
+        "registre massas e horários e confirme só o trabalho realizado."
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,164 @@
+1
+00:00:03,277 --> 00:00:07,488
+Au Poste de travail du technicien, repérez
+la série de phosphore Olsen en échec.
+
+2
+00:00:07,765 --> 00:00:09,889
+Un contrôle qualité est à vérifier.
+
+3
+00:00:10,447 --> 00:00:14,278
+Ouvrez la feuille de travail. Le
+contrôle d’étalonnage indique 31,8.
+
+4
+00:00:14,658 --> 00:00:16,539
+Comparez au fichier de l’instrument.
+
+5
+00:00:17,613 --> 00:00:19,030
+Gardez les mesures initiales.
+
+6
+00:00:19,410 --> 00:00:22,832
+Transmettez au responsable le numéro
+du lot et la feuille de travail.
+
+7
+00:00:23,840 --> 00:00:25,489
+Le responsable prend le relais.
+
+8
+00:00:25,729 --> 00:00:29,627
+Ouvrez la Liste de tâches et
+choisissez Exceptions CQ.
+
+9
+00:00:30,071 --> 00:00:33,391
+Vérifiez le numéro de lot
+dans les notes du technicien,
+
+10
+00:00:33,595 --> 00:00:35,429
+puis choisissez Inspecter le lot.
+
+11
+00:00:35,913 --> 00:00:41,049
+La bannière rouge signale l’échec du lot.
+Le responsable doit décider de la suite.
+
+12
+00:00:42,613 --> 00:00:44,332
+Lisez l’évaluation CQ enregistrée.
+
+13
+00:00:44,712 --> 00:00:48,587
+Elle précise les versions des règles
+et de la politique appliquées.
+
+14
+00:00:49,313 --> 00:00:51,484
+Repérez le contrôle d’étalonnage en échec.
+
+15
+00:00:51,864 --> 00:00:55,069
+La valeur attendue de cet
+étalon était de 22,4.
+
+16
+00:00:56,013 --> 00:00:58,405
+La valeur mesurée était de 31,8.
+
+17
+00:00:58,785 --> 00:01:01,719
+Vérifiez à la source s’il y
+a eu une erreur de saisie.
+
+18
+00:01:03,180 --> 00:01:05,382
+Ici, la saisie est correcte.
+
+19
+00:01:05,762 --> 00:01:08,595
+L’instrument a échoué au
+contrôle de fin de série.
+
+20
+00:01:11,247 --> 00:01:15,879
+Dans les tâches concernées, repérez les
+analyses couvertes par ce contrôle.
+
+21
+00:01:16,613 --> 00:01:19,493
+Vérifiez le code terrain.
+C’est l’échantillon 11,
+
+22
+00:01:19,873 --> 00:01:22,880
+et l’analyse porte sur le phosphore Olsen.
+
+23
+00:01:23,696 --> 00:01:25,833
+Suivez la procédure du laboratoire.
+
+24
+00:01:26,029 --> 00:01:29,604
+Réanalyser le lot demanderait
+la reprise du lot entier.
+
+25
+00:01:30,080 --> 00:01:31,996
+Ici, on peut limiter la reprise.
+
+26
+00:01:32,376 --> 00:01:35,626
+Répétez les tests depuis le dernier
+contrôle valide de l’instrument.
+
+27
+00:01:36,347 --> 00:01:38,355
+Vérifiez encore l’analyse et le nombre.
+
+28
+00:01:38,735 --> 00:01:41,972
+Ici, une seule tâche doit être répétée.
+
+29
+00:01:42,967 --> 00:01:45,905
+Notez les valeurs attendue et mesurée.
+
+30
+00:01:46,105 --> 00:01:49,333
+Expliquez pourquoi l’échantillon
+exige une nouvelle mesure.
+
+31
+00:01:49,737 --> 00:01:54,427
+Relisez le motif avant de choisir
+Confirmer la décision du responsable.
+
+32
+00:01:54,631 --> 00:01:57,230
+La décision reste dans
+l’historique d’audit.
+
+33
+00:01:57,632 --> 00:02:01,057
+Repérez Réanalyse requise. Vérifiez
+l’étalonnage de l’instrument
+
+34
+00:02:01,256 --> 00:02:05,068
+avant de remesurer l’échantillon
+dans une nouvelle série.
+
+35
+00:02:05,547 --> 00:02:08,414
+Gardez les mesures. Vérifiez
+le fichier de l’instrument,
+
+36
+00:02:08,794 --> 00:02:13,363
+identifiez les échantillons concernés
+et justifiez la répétition.

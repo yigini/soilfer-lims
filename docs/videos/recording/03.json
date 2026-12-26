@@ -1,0 +1,211 @@
+{
+  "title": "Receive one sample and print its label",
+  "role": "Sample Reception",
+  "summary": "Check FIELD-2026-017 against the delivery sheet, record intake and print matching labels.",
+  "scenes": [
+    [
+      "desk",
+      "Place the bag beside its field sheet. Open Sample Reception.",
+      "Placez le sac près de sa fiche. Ouvrez Réception d’échantillons.",
+      "Coloque o saco junto à ficha de campo. Abra Recepção de amostras."
+    ],
+    [
+      "mode",
+      "Our bag belongs to a survey. Choose Project Sample in the Reception Console.",
+      "Ce sac vient d’une enquête. Dans la console, choisissez Échantillon de projet.",
+      "O saco pertence a um levantamento. Escolha Amostra de projeto na Consola de receção."
+    ],
+    [
+      "survey",
+      "Match the project name and code to the paperwork. Select National Topsoil Fertility Survey.",
+      [
+        "Vérifiez le nom et le code du projet sur la fiche.",
+        "Sélectionnez National Topsoil Fertility Survey."
+      ],
+      [
+        "Confira na ficha o nome e o código do projeto.",
+        "Selecione National Topsoil Fertility Survey."
+      ]
+    ],
+    [
+      "barcode",
+      "Now scan the bag label or type its full identifier. Our code ends in zero one seven.",
+      [
+        "Scannez l’étiquette du sac ou saisissez son identifiant complet.",
+        "Notre code finit par 017."
+      ],
+      [
+        "Digitalize a etiqueta do saco ou digite o identificador completo.",
+        "O código termina em 017."
+      ]
+    ],
+    [
+      "lookup",
+      "Select Look Up. Compare both codes. Here the field sheet confirms the site despite missing coordinates.",
+      [
+        "Cliquez sur Rechercher. Comparez les deux codes.",
+        "Ici, la fiche confirme le site malgré les coordonnées manquantes."
+      ],
+      [
+        "Selecione Pesquisar. Compare os dois códigos.",
+        "Aqui a ficha confirma o local mesmo sem coordenadas."
+      ]
+    ],
+    [
+      "site",
+      "Enter the sampling point from the field sheet. Keep this site code distinct from the bag identifier.",
+      [
+        "Saisissez le point de prélèvement de la fiche.",
+        "Distinguez le code du site de l’identifiant du sac."
+      ],
+      [
+        "Informe o ponto de amostragem da ficha.",
+        "Diferencie o código do local do identificador do saco."
+      ]
+    ],
+    [
+      "tests",
+      "Complete the sampling details. Under Requested Analysis, choose Routine Fertility Package and verify each test.",
+      [
+        "Complétez les données de prélèvement. Sous Analyses demandées,",
+        "choisissez Routine Fertility Package et vérifiez chaque analyse."
+      ],
+      [
+        "Complete os dados de coleta. Em Análises solicitadas,",
+        "escolha Routine Fertility Package e confira cada teste."
+      ]
+    ],
+    [
+      "mass",
+      "Weigh the sample and enter the mass in grams. Check the amount needed for testing and retention.",
+      [
+        "Pesez l’échantillon et saisissez sa masse en grammes.",
+        "Vérifiez la masse à analyser et celle à conserver."
+      ],
+      [
+        "Pese a amostra e informe a massa em gramas.",
+        "Confira a massa necessária para análise e retenção."
+      ]
+    ],
+    [
+      "moisture",
+      "This soil crumbles easily. Select Dry and check for foreign material.",
+      "Ce sol s’émiette. Choisissez Dry et vérifiez la présence de corps étrangers.",
+      "O solo se desfaz facilmente. Selecione Seco e verifique se há material estranho."
+    ],
+    [
+      "inspect",
+      "Inspect the seal, label, quantity and condition. Check that the handover paperwork came with the bag.",
+      [
+        "Vérifiez la fermeture, l’étiquette, la quantité et l’état.",
+        "Le bordereau de remise doit accompagner le sac."
+      ],
+      [
+        "Verifique o lacre, a etiqueta, a quantidade e o estado.",
+        "Confira se a guia de entrega acompanha o saco."
+      ]
+    ],
+    [
+      "passed",
+      "Here every check passes. Choose Mark all OK. Record any failures individually.",
+      "Tout est conforme. Cliquez sur Mark all OK. Consignez chaque défaut à part.",
+      "Tudo em ordem. Selecione Mark all OK. Registre cada falha separadamente."
+    ],
+    [
+      "custody",
+      "Verify the handover time and enter who delivered the bag. Add the tracking number if available.",
+      [
+        "Vérifiez l’heure de remise et indiquez qui a livré le sac.",
+        "Ajoutez le numéro de suivi si disponible."
+      ],
+      [
+        "Confira a hora da entrega e informe quem entregou o saco.",
+        "Inclua o código de rastreio, se houver."
+      ]
+    ],
+    [
+      "observations",
+      "Check the receiving officer's name, confirm sign-off and describe what you observed.",
+      [
+        "Vérifiez le nom de l’agent de réception,",
+        "confirmez la signature et décrivez vos observations."
+      ],
+      [
+        "Confira o nome de quem recebeu o saco,",
+        "confirme a assinatura e descreva o que observou."
+      ]
+    ],
+    [
+      "accept",
+      "Review the entries before selecting Complete Intake. The laboratory now takes responsibility for this sample.",
+      [
+        "Relisez les données puis cliquez sur Finaliser la Réception.",
+        "Le laboratoire prend l’échantillon en charge."
+      ],
+      [
+        "Revise os dados e selecione Concluir Recepção.",
+        "O laboratório assume a responsabilidade pela amostra."
+      ]
+    ],
+    [
+      "format",
+      "In Print labels, match the format to your printer stock. We're using Standard.",
+      "Dans Imprimer les étiquettes, choisissez le format du papier. Ici, Standard.",
+      "Em Imprimir etiquetas, escolha o formato do papel. Aqui usamos Padrão."
+    ],
+    [
+      "copies",
+      "Set Copies per label to two, one for the bag and one for the drying tray.",
+      "Choisissez 2 copies par étiquette, pour le sac et le plateau de séchage.",
+      "Defina 2 cópias por etiqueta, uma para o saco e outra para a bandeja de secagem."
+    ],
+    [
+      "print",
+      "Verify the barcode preview. Select Print labels, then confirm the job on your printer.",
+      [
+        "Vérifiez l’aperçu du code-barres.",
+        "Cliquez sur Imprimer les étiquettes et confirmez l’impression."
+      ],
+      [
+        "Veja a prévia do código de barras.",
+        "Selecione Imprimir etiquetas e confirme a impressão."
+      ]
+    ],
+    [
+      "reprint",
+      "If a sticker is damaged, enter a reason before reprinting. Otherwise close the dialog.",
+      [
+        "Si une étiquette est abîmée, indiquez le Motif de réimpression.",
+        "Sinon, fermez la fenêtre."
+      ],
+      [
+        "Se uma etiqueta estiver danificada, informe o Motivo da reimpressão.",
+        "Caso contrário, feche a janela."
+      ]
+    ],
+    [
+      "confirmed",
+      "Match the permanent laboratory code on both stickers. Label the bag and tray before choosing Next Sample.",
+      [
+        "Vérifiez le code permanent sur les deux étiquettes.",
+        "Étiquetez sac et plateau avant de choisir Échantillon Suivant."
+      ],
+      [
+        "Confira o código permanente nas duas etiquetas.",
+        "Rotule o saco e a bandeja antes de escolher Próxima Amostra."
+      ]
+    ],
+    [
+      "recap",
+      "Match the bag, record its condition, verify the tests and confirm custody. Check both labels before handing the sample over.",
+      [
+        "Vérifiez le sac et les tests. Notez son état et confirmez la prise en charge.",
+        "Contrôlez les deux étiquettes avant le transfert."
+      ],
+      [
+        "Confira o saco, registre o estado, verifique os testes e confirme a custódia.",
+        "Confira ambas as etiquetas antes de entregar a amostra."
+      ]
+    ]
+  ]
+}

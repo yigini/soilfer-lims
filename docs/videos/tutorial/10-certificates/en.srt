@@ -1,0 +1,174 @@
+1
+00:00:03,280 --> 00:00:08,110
+As laboratory manager, open the
+approved sample ending in zero one two.
+
+2
+00:00:08,447 --> 00:00:09,887
+Choose its Reports tab.
+
+3
+00:00:10,447 --> 00:00:14,677
+Check the number of required results
+against the number reviewed and accepted.
+
+4
+00:00:15,057 --> 00:00:17,007
+Investigate any missing evidence.
+
+5
+00:00:17,532 --> 00:00:21,131
+The release check is clear. Verify
+the sample identifier,
+
+6
+00:00:21,331 --> 00:00:24,034
+then click Authorize and release report.
+
+7
+00:00:24,480 --> 00:00:27,104
+Read the prompt before choosing Confirm.
+
+8
+00:00:27,351 --> 00:00:30,253
+This creates a permanent
+record of this version.
+
+9
+00:00:30,780 --> 00:00:32,896
+In the preview, match the report number,
+
+10
+00:00:33,216 --> 00:00:36,920
+laboratory identifier and
+issue date to your records.
+
+11
+00:00:37,399 --> 00:00:40,039
+Now scroll to Certificate of Analysis.
+
+12
+00:00:40,238 --> 00:00:44,035
+Read each reported value
+alongside its method and unit.
+
+13
+00:00:44,513 --> 00:00:47,135
+Near the end, check the
+quality control statement,
+
+14
+00:00:47,506 --> 00:00:50,220
+any deviations and the approval details.
+
+15
+00:00:50,780 --> 00:00:56,097
+Choose Print or Save as PDF at the top
+right. This downloads the issued version.
+
+16
+00:00:57,480 --> 00:01:00,580
+Suppose the client needs the
+sampling depth clarified.
+
+17
+00:01:00,960 --> 00:01:03,398
+Close the preview and
+click Start amendment.
+
+18
+00:01:04,095 --> 00:01:07,821
+Choose Report amendment for a
+clarification on the certificate.
+
+19
+00:01:08,016 --> 00:01:11,139
+A new measurement requires
+a scientific retest.
+
+20
+00:01:11,613 --> 00:01:14,220
+Give the reason. Here, we
+want to specify that
+
+21
+00:01:14,600 --> 00:01:18,118
+the composite sample covers
+zero to twenty centimetres.
+
+22
+00:01:19,213 --> 00:01:21,396
+Check the wording against
+the field record.
+
+23
+00:01:21,776 --> 00:01:25,085
+Click Request amendment to
+record the proposed change.
+
+24
+00:01:25,838 --> 00:01:27,238
+The request is pending.
+
+25
+00:01:27,442 --> 00:01:31,895
+This laboratory requires another
+authorised person to check the change.
+
+26
+00:01:32,380 --> 00:01:36,565
+A second manager opens the same
+sample and checks Amendment history.
+
+27
+00:01:36,945 --> 00:01:40,059
+If the reason is valid, choose
+Authorise request.
+
+28
+00:01:40,803 --> 00:01:42,684
+Check who authorised the request.
+
+29
+00:01:42,887 --> 00:01:47,330
+Authorisation and release of the
+revised certificate are separate steps.
+
+30
+00:01:47,813 --> 00:01:51,575
+To see an existing revision,
+open Reports from the menu.
+
+31
+00:01:51,955 --> 00:01:55,345
+Choose View report for version
+two of sample thirteen.
+
+32
+00:01:56,232 --> 00:01:58,078
+Read the amendment statement.
+
+33
+00:01:58,277 --> 00:02:01,934
+It identifies the earlier
+report and explains the change.
+
+34
+00:02:02,334 --> 00:02:07,177
+Now close the preview. Replaced by newer
+version lists the earlier certificate.
+
+35
+00:02:07,378 --> 00:02:10,466
+Use the current published
+version for distribution.
+
+36
+00:02:10,947 --> 00:02:15,192
+Check the approved sample, release the
+certificate and verify the version.
+
+37
+00:02:15,572 --> 00:02:20,140
+Record every amendment and follow your
+laboratory’s authorisation rules.

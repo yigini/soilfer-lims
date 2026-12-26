@@ -1,0 +1,211 @@
+{
+  "title": "Assign, review and approve",
+  "role": "Laboratory Manager",
+  "summary": "Assign a pH test, choose a result after a repeat and approve a fully reviewed sample.",
+  "scenes": [
+    [
+      "queue",
+      "Open Manager Task List. We’ll follow three samples at different stages. Choose Assign Work.",
+      [
+        "Ouvrez la Liste de tâches.",
+        "Prenons trois échantillons à divers stades. Cliquez sur Assigner le travail."
+      ],
+      [
+        "Abra a Lista de tarefas.",
+        "Veremos três amostras em fases diferentes. Escolha Atribuir trabalho."
+      ]
+    ],
+    [
+      "assign",
+      "Match the field identifier ending in zero zero five. Open the card to see which tests are waiting.",
+      [
+        "Repérez l’identifiant de terrain se terminant par 005.",
+        "Ouvrez la fiche pour voir les analyses en attente."
+      ],
+      [
+        "Localize o identificador de campo terminado em 005.",
+        "Abra a ficha para ver as análises pendentes."
+      ]
+    ],
+    [
+      "task",
+      "In Work and results, find the row for soil pH. Tick the box beside that test.",
+      "Dans Travaux et résultats, repérez et cochez la ligne du pH du sol.",
+      "Em Trabalho e resultados, procure e marque a linha do pH do solo."
+    ],
+    [
+      "technician",
+      "Choose Lukas Novak from Assign to. Check the number of selected tests before clicking Assign Selected.",
+      [
+        "Dans Attribuer à, choisissez Lukas Novak.",
+        "Vérifiez le nombre d’analyses avant de cliquer sur Attribuer la sélection."
+      ],
+      [
+        "Em Atribuir a, escolha Lukas Novak.",
+        "Verifique o número de análises antes de clicar em Atribuir selecionadas."
+      ]
+    ],
+    [
+      "assigned",
+      "Assignment Successful confirms the change. The technician can now find this test in the workbench.",
+      [
+        "« Attribution effectuée » confirme le changement.",
+        "Le technicien voit l’analyse sur son poste de travail."
+      ],
+      [
+        "« Atribuição efetuada » confirma a alteração.",
+        "O técnico já pode encontrar esta análise na bancada."
+      ]
+    ],
+    [
+      "submissions",
+      "Back in the task list, choose Review Submissions. Open the sample with field identifier ending in zero one zero.",
+      [
+        "Dans la liste de tâches, cliquez sur Examiner les soumissions.",
+        "Ouvrez l’échantillon dont l’identifiant de terrain finit par 010."
+      ],
+      [
+        "Na lista de tarefas, escolha Revisar envios.",
+        "Abra a amostra cujo identificador de campo termina em 010."
+      ]
+    ],
+    [
+      "submission",
+      "This technician submitted a second pH measurement. Find the pH entry under Review and choose Inspect.",
+      [
+        "Le technicien a soumis une deuxième mesure du pH.",
+        "Repérez la ligne du pH dans l’onglet de révision et cliquez sur Inspecter."
+      ],
+      [
+        "O técnico enviou uma segunda medição do pH.",
+        "Na revisão, procure a linha do pH e clique em Inspecionar."
+      ]
+    ],
+    [
+      "evidence",
+      "Check the method, analyst and recorded reading. Look at the batch quality control status before deciding.",
+      [
+        "Vérifiez la méthode, l’analyste et la mesure saisie.",
+        "Consultez le statut du contrôle qualité du lot avant de décider."
+      ],
+      [
+        "Verifique o método, o analista e a leitura registada.",
+        "Veja o estado do controlo de qualidade do lote antes de decidir."
+      ]
+    ],
+    [
+      "plausibility",
+      "Now close the window. Under Cross-parameter plausibility, check for related results. Here, no submission checks were recorded.",
+      [
+        "Fermez la fenêtre. Sous Plausibilité entre paramètres,",
+        "cherchez les résultats liés. Aucun contrôle enregistré à la soumission."
+      ],
+      [
+        "Feche a janela. Em Plausibilidade entre parâmetros,",
+        "veja os resultados relacionados. Não há verificações registadas no envio."
+      ]
+    ],
+    [
+      "readings",
+      "Return to Final report value. Compare the first reading, six point four two, with the repeat, six point four six.",
+      [
+        "Revenez à Valeur finale du rapport. Comparez la première mesure,",
+        "6,42, à celle du nouvel essai, 6,46."
+      ],
+      [
+        "Volte a Valor final do relatório. Compare a primeira leitura,",
+        "6,42, com a da segunda tentativa, 6,46."
+      ]
+    ],
+    [
+      "choice",
+      "The second try was a confirmation. Select Use this try on report for try two.",
+      "L’essai 2 confirme le résultat. Cochez Utiliser cet essai dans le rapport.",
+      "A tentativa 2 foi de confirmação. Marque Usar esta tentativa no relatório."
+    ],
+    [
+      "decision",
+      "Now click the green check mark, Accept Item. If the evidence needs another measurement, use Return for correction instead.",
+      [
+        "Cliquez sur la coche verte, Accepter l’élément.",
+        "Si une nouvelle mesure est nécessaire, choisissez Renvoyer pour correction."
+      ],
+      [
+        "Clique na marca verde, Aceitar item.",
+        "Se for necessária outra medição, escolha Devolver para correção."
+      ]
+    ],
+    [
+      "remaining",
+      "The pH test leaves the review list. Other tests on this sample still need individual decisions.",
+      [
+        "Le pH quitte la liste de révision.",
+        "Il reste à statuer sur chaque autre analyse de cet échantillon."
+      ],
+      [
+        "O pH sai da lista de revisão.",
+        "As outras análises desta amostra ainda exigem decisões individuais."
+      ]
+    ],
+    [
+      "final",
+      "For the last step, open Final Approvals. Choose a different sample, ending in zero one two.",
+      [
+        "Enfin, ouvrez Approbations finales.",
+        "Choisissez un autre échantillon, dont le numéro finit par 012."
+      ],
+      [
+        "Para a última etapa, abra Aprovações finais.",
+        "Escolha outra amostra, cujo identificador termina em 012."
+      ]
+    ],
+    [
+      "coverage",
+      "Now scroll to Scientific Review Coverage. Compare the counts for ordered and accepted tests.",
+      [
+        "Faites défiler jusqu’au bilan scientifique.",
+        "Comparez les nombres d’analyses commandées et acceptées."
+      ],
+      [
+        "Desça até ao resumo da revisão científica.",
+        "Compare os totais de análises pedidas e aceites."
+      ]
+    ],
+    [
+      "approve",
+      "Once preparation and all required reviews are complete, return to the top. Click Final approve sample.",
+      [
+        "Après la préparation et toutes les révisions requises,",
+        "remontez et cliquez sur Approuver l’échantillon."
+      ],
+      [
+        "Após a preparação e todas as revisões obrigatórias,",
+        "volte ao topo e dê a aprovação final da amostra."
+      ]
+    ],
+    [
+      "approved",
+      "The message confirms sample approval. Releasing the certificate is a separate step, covered in the next chapter.",
+      [
+        "Un message confirme cette approbation.",
+        "Le prochain chapitre traite de l’étape distincte de publication du certificat."
+      ],
+      [
+        "A mensagem confirma a aprovação da amostra.",
+        "A emissão do certificado é uma etapa distinta, apresentada no próximo capítulo."
+      ]
+    ],
+    [
+      "recap",
+      "Assign each test to a technician. Check the evidence, select the reported value and approve the sample after review.",
+      [
+        "Attribuez chaque analyse à un technicien. Vérifiez les preuves,",
+        "choisissez la valeur à rapporter et approuvez l’échantillon après révision."
+      ],
+      [
+        "Atribua cada análise a um técnico. Verifique as evidências,",
+        "escolha o valor a reportar e aprove a amostra após a revisão."
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,163 @@
+1
+00:00:03,277 --> 00:00:07,488
+Na Bancada do técnico, localize a
+série de fósforo Olsen que falhou.
+
+2
+00:00:07,765 --> 00:00:09,889
+Um controlo de qualidade exige atenção.
+
+3
+00:00:10,447 --> 00:00:14,278
+Abra a folha de trabalho. O
+controlo da calibração indica 31,8.
+
+4
+00:00:14,658 --> 00:00:16,539
+Compare com o ficheiro do instrumento.
+
+5
+00:00:17,613 --> 00:00:19,030
+Guarde as leituras originais.
+
+6
+00:00:19,410 --> 00:00:22,832
+Envie ao responsável a identificação
+do lote e o registo de bancada.
+
+7
+00:00:23,840 --> 00:00:25,489
+Agora é a vez do responsável.
+
+8
+00:00:25,729 --> 00:00:29,627
+Abra a Lista de tarefas e
+escolha Exceções de CQ.
+
+9
+00:00:30,071 --> 00:00:33,391
+Confira o número do lote
+nas notas do técnico
+
+10
+00:00:33,595 --> 00:00:35,429
+e escolha Inspecionar lote.
+
+11
+00:00:35,913 --> 00:00:41,049
+A faixa vermelha indica que o lote falhou.
+O responsável deve decidir como proceder.
+
+12
+00:00:42,613 --> 00:00:44,332
+Consulte a avaliação QC armazenada.
+
+13
+00:00:44,712 --> 00:00:48,587
+Ela indica as versões das
+regras e da política aplicadas.
+
+14
+00:00:49,313 --> 00:00:51,484
+Localize o controlo de
+calibração que falhou.
+
+15
+00:00:51,864 --> 00:00:55,069
+O valor esperado deste padrão era 22,4.
+
+16
+00:00:56,013 --> 00:00:58,405
+O valor medido foi 31,8.
+
+17
+00:00:58,785 --> 00:01:01,719
+Veja na fonte se houve
+um erro de digitação.
+
+18
+00:01:03,180 --> 00:01:05,382
+Neste exemplo a leitura está correta.
+
+19
+00:01:05,762 --> 00:01:08,595
+O instrumento falhou na
+verificação final da série.
+
+20
+00:01:11,247 --> 00:01:15,879
+Nas tarefas afetadas, identifique as
+análises abrangidas pela verificação.
+
+21
+00:01:16,613 --> 00:01:19,493
+Confira o código de campo.
+Trata-se da amostra 11
+
+22
+00:01:19,873 --> 00:01:22,880
+e da análise de fósforo Olsen.
+
+23
+00:01:23,696 --> 00:01:25,833
+Siga o procedimento do laboratório.
+
+24
+00:01:26,029 --> 00:01:29,604
+Reanalisar o lote pediria a
+repetição do lote inteiro.
+
+25
+00:01:30,080 --> 00:01:31,996
+Aqui podemos limitar a repetição.
+
+26
+00:01:32,376 --> 00:01:35,626
+Repita os testes desde a última
+verificação válida do instrumento.
+
+27
+00:01:36,347 --> 00:01:38,355
+Confira novamente a análise e o total.
+
+28
+00:01:38,735 --> 00:01:41,972
+Aqui, basta repetir uma tarefa.
+
+29
+00:01:42,967 --> 00:01:45,905
+Registe os valores esperado e medido.
+
+30
+00:01:46,105 --> 00:01:49,333
+Explique por que a amostra
+exige uma nova medição.
+
+31
+00:01:49,737 --> 00:01:54,427
+Releia a justificação antes de escolher
+Confirmar a decisão do responsável.
+
+32
+00:01:54,631 --> 00:01:57,230
+A decisão fica no histórico de auditoria.
+
+33
+00:01:57,632 --> 00:02:01,057
+Veja se é necessária nova análise.
+Confira a calibração do instrumento
+
+34
+00:02:01,256 --> 00:02:05,068
+antes de voltar a medir a
+amostra numa nova série.
+
+35
+00:02:05,547 --> 00:02:08,414
+Guarde as leituras. Confira
+o ficheiro do instrumento,
+
+36
+00:02:08,794 --> 00:02:13,363
+identifique as amostras afetadas
+e justifique a repetição.

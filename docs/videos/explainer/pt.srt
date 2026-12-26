@@ -1,0 +1,200 @@
+1
+00:00:03,280 --> 00:00:07,669
+De que parcela veio este solo? Como
+saber semanas após a chegada do saco?
+
+2
+00:00:10,447 --> 00:00:13,918
+Uma etiqueta perdida, notas ou uma
+folha de cálculo por verificar
+
+3
+00:00:14,298 --> 00:00:17,166
+podem quebrar a ligação entre
+a parcela e o relatório.
+
+4
+00:00:18,864 --> 00:00:23,786
+O SoilFER é um sistema de gestão de
+informações laboratoriais, ou LIMS.
+
+5
+00:00:23,983 --> 00:00:27,703
+Liga registos de campo, amostras,
+análises e resultados revistos.
+
+6
+00:00:28,180 --> 00:00:31,976
+No Demo Soil Lab, o código de
+campo permite localizar o saco.
+
+7
+00:00:33,547 --> 00:00:36,112
+Quando o projeto usa o KoboToolbox,
+
+8
+00:00:36,492 --> 00:00:40,881
+a receção compara o registo com o local
+e a profundidade indicados no saco.
+
+9
+00:00:42,431 --> 00:00:46,085
+Verifique os identificadores
+repetidos antes da receção.
+
+10
+00:00:46,283 --> 00:00:49,836
+Um saco esperado ainda tem
+de chegar ao laboratório.
+
+11
+00:00:50,313 --> 00:00:54,063
+Veja seis etapas com sacos diferentes
+do laboratório de demonstração.
+
+12
+00:00:55,247 --> 00:00:59,610
+A receção aceita o saco e imprime
+a etiqueta com código de barras.
+
+13
+00:01:00,247 --> 00:01:04,085
+Os técnicos registam a secagem,
+peneiração e moagem necessárias.
+
+14
+00:01:05,247 --> 00:01:08,578
+Na bancada, inserem as leituras
+para cada código de amostra.
+
+15
+00:01:10,247 --> 00:01:13,981
+Os controlos de qualidade comparam as
+medições com os limites do laboratório.
+
+16
+00:01:15,247 --> 00:01:18,997
+Um gestor analisa os dados e
+seleciona o valor a comunicar.
+
+17
+00:01:20,247 --> 00:01:24,391
+Após aprovação, o laboratório pode
+emitir um certificado de análise.
+
+18
+00:01:25,247 --> 00:01:28,798
+Se um controlo falhar, o gestor
+pode pedir outra medição.
+
+19
+00:01:29,178 --> 00:01:32,494
+O motivo fica registado
+com os dados originais.
+
+20
+00:01:33,670 --> 00:01:36,027
+Se um certificado publicado mudar,
+
+21
+00:01:36,231 --> 00:01:40,863
+a versão alterada identifica o relatório
+anterior e explica a alteração.
+
+22
+00:01:41,347 --> 00:01:44,690
+Pode filtrar os resultados aprovados
+por projeto e descarregá-los
+
+23
+00:01:45,070 --> 00:01:48,540
+para uso num sistema nacional
+de informação de solos.
+
+24
+00:01:49,413 --> 00:01:52,537
+Um laboratório ou uma rede
+pode usar o programa.
+
+25
+00:01:52,917 --> 00:01:56,469
+É gratuito e de código
+aberto, sob licença MIT.
+
+26
+00:01:57,913 --> 00:02:01,233
+Num laboratório novo, o assistente
+mostra os códigos de amostra
+
+27
+00:02:01,613 --> 00:02:05,224
+e ajuda o gestor a escolher
+análises e regras de qualidade.
+
+28
+00:02:06,413 --> 00:02:09,095
+Uma amostra de treino
+permite testar duas leituras
+
+29
+00:02:09,475 --> 00:02:12,401
+sem usar um número de amostra real.
+
+30
+00:02:13,113 --> 00:02:15,586
+A versão completa oferece
+todos os módulos.
+
+31
+00:02:15,966 --> 00:02:20,469
+A versão simples tem três funções. Um
+gestor, analistas e um auditor.
+
+32
+00:02:21,180 --> 00:02:24,972
+Na bancada partilhada, um analista
+pode pegar numa análise disponível.
+
+33
+00:02:26,113 --> 00:02:29,932
+Quando a verificação do auditor está
+ativa, segue-se à aprovação do gestor.
+
+34
+00:02:31,047 --> 00:02:35,360
+Os gestores veem os instrumentos
+prontos e as datas de calibração.
+
+35
+00:02:36,413 --> 00:02:40,264
+O inventário acompanha os lotes de
+reagentes e as quantidades em stock.
+
+36
+00:02:40,880 --> 00:02:43,655
+A auditoria indica quem
+alterou o quê e quando.
+
+37
+00:02:45,271 --> 00:02:48,301
+Laboratórios piloto na
+Tunísia e em Moçambique
+
+38
+00:02:48,506 --> 00:02:51,629
+usam o sistema desde novembro de 2026.
+
+39
+00:02:52,113 --> 00:02:54,888
+Abra a Ajuda para saber
+como usar esta página.
+
+40
+00:02:55,680 --> 00:02:58,095
+No manual, comece pelo
+percurso da amostra.
+
+41
+00:02:58,475 --> 00:03:01,006
+Escolha o guia do primeiro
+dia para a sua função.

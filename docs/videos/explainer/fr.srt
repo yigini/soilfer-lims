@@ -1,0 +1,200 @@
+1
+00:00:03,280 --> 00:00:07,669
+De quelle parcelle vient ce sol ? Comment
+le savoir des semaines plus tard ?
+
+2
+00:00:10,447 --> 00:00:13,918
+Étiquette perdue, notes
+papier ou tableur non vérifié
+
+3
+00:00:14,298 --> 00:00:17,166
+peuvent rompre le lien entre
+la parcelle et le rapport.
+
+4
+00:00:18,864 --> 00:00:23,786
+SoilFER est un système de gestion des
+informations de laboratoire, ou LIMS.
+
+5
+00:00:23,983 --> 00:00:27,703
+Il relie fiches de terrain, échantillons,
+analyses et résultats vérifiés.
+
+6
+00:00:28,180 --> 00:00:31,976
+À Demo Soil Lab, on retrouve le
+sac grâce au code de terrain.
+
+7
+00:00:33,547 --> 00:00:36,112
+Si le projet utilise KoboToolbox,
+
+8
+00:00:36,492 --> 00:00:40,881
+la réception peut comparer la fiche au
+site et à la profondeur sur le sac.
+
+9
+00:00:42,431 --> 00:00:46,085
+Vérifiez les identifiants en
+double avant la réception.
+
+10
+00:00:46,283 --> 00:00:49,836
+Un sac attendu doit encore
+arriver au laboratoire.
+
+11
+00:00:50,313 --> 00:00:54,063
+Voici six étapes illustrées par
+différents sacs du laboratoire de démo.
+
+12
+00:00:55,247 --> 00:00:59,610
+La réception accepte le sac et
+imprime son étiquette à code-barres.
+
+13
+00:01:00,247 --> 00:01:04,085
+Les techniciens consignent séchage,
+tamisage et broyage selon les besoins.
+
+14
+00:01:05,247 --> 00:01:08,578
+À la paillasse, on saisit les
+mesures par code d’échantillon.
+
+15
+00:01:10,247 --> 00:01:13,981
+Les contrôles qualité comparent les
+mesures aux limites du laboratoire.
+
+16
+00:01:15,247 --> 00:01:18,997
+Un responsable examine les données
+et choisit la valeur à publier.
+
+17
+00:01:20,247 --> 00:01:24,391
+Après validation, le laboratoire peut
+émettre un certificat d’analyse.
+
+18
+00:01:25,247 --> 00:01:28,798
+En cas d’échec, le responsable
+peut demander une nouvelle mesure.
+
+19
+00:01:29,178 --> 00:01:32,494
+Le motif reste consigné
+avec les données initiales.
+
+20
+00:01:33,670 --> 00:01:36,027
+Si un certificat publié change,
+
+21
+00:01:36,231 --> 00:01:40,863
+la version modifiée identifie le rapport
+précédent et explique la modification.
+
+22
+00:01:41,347 --> 00:01:44,690
+On peut filtrer les résultats approuvés
+par projet et les télécharger
+
+23
+00:01:45,070 --> 00:01:48,540
+pour alimenter le système national
+d’information sur les sols.
+
+24
+00:01:49,413 --> 00:01:52,537
+Un laboratoire ou un réseau
+peut utiliser ce logiciel.
+
+25
+00:01:52,917 --> 00:01:56,469
+Il est libre et gratuit, sous licence MIT.
+
+26
+00:01:57,913 --> 00:02:01,233
+Pour un nouveau labo, l’assistant
+affiche les codes d’échantillon
+
+27
+00:02:01,613 --> 00:02:05,224
+et aide le responsable à choisir
+les analyses et les règles qualité.
+
+28
+00:02:06,413 --> 00:02:09,095
+Un échantillon d’essai permet
+de tester deux mesures
+
+29
+00:02:09,475 --> 00:02:12,401
+sans utiliser de vrai
+numéro d’échantillon.
+
+30
+00:02:13,113 --> 00:02:15,586
+La version complète
+propose tous les modules.
+
+31
+00:02:15,966 --> 00:02:20,469
+En version simple, il y a un responsable,
+des analystes et un auditeur.
+
+32
+00:02:21,180 --> 00:02:24,972
+Au poste partagé, un analyste
+peut prendre une analyse libre.
+
+33
+00:02:26,113 --> 00:02:29,932
+Si le contrôle est actif, l’auditeur
+passe après le responsable.
+
+34
+00:02:31,047 --> 00:02:35,360
+Les responsables voient les appareils
+prêts et les dates d’étalonnage.
+
+35
+00:02:36,413 --> 00:02:40,264
+Le stock indique les lots de
+réactifs et les quantités restantes.
+
+36
+00:02:40,880 --> 00:02:43,655
+Le journal d’audit indique
+qui a changé quoi et quand.
+
+37
+00:02:45,271 --> 00:02:48,301
+Des laboratoires pilotes en
+Tunisie et au Mozambique
+
+38
+00:02:48,506 --> 00:02:51,629
+utilisent le système depuis novembre 2026.
+
+39
+00:02:52,113 --> 00:02:54,888
+Ouvrez Aide pour en savoir
+plus sur cette page.
+
+40
+00:02:55,680 --> 00:02:58,095
+Dans le manuel, lisez Le
+parcours du prélèvement.
+
+41
+00:02:58,475 --> 00:03:01,006
+Puis choisissez le guide
+adapté à votre rôle.

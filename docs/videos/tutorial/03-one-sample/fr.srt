@@ -1,0 +1,164 @@
+1
+00:00:03,280 --> 00:00:07,181
+Placez le sac près de sa fiche.
+Ouvrez Réception d’échantillons.
+
+2
+00:00:07,747 --> 00:00:12,263
+Ce sac vient d’une enquête. Dans la
+console, choisissez Échantillon de projet.
+
+3
+00:00:13,496 --> 00:00:16,389
+Vérifiez le nom et le code
+du projet sur la fiche.
+
+4
+00:00:16,585 --> 00:00:19,604
+Sélectionnez National
+Topsoil Fertility Survey.
+
+5
+00:00:20,080 --> 00:00:23,891
+Scannez l’étiquette du sac ou
+saisissez son identifiant complet.
+
+6
+00:00:24,271 --> 00:00:26,663
+Notre code finit par 017.
+
+7
+00:00:27,680 --> 00:00:30,037
+Cliquez sur Rechercher.
+Comparez les deux codes.
+
+8
+00:00:30,417 --> 00:00:34,144
+Ici, la fiche confirme le site
+malgré les coordonnées manquantes.
+
+9
+00:00:34,847 --> 00:00:37,320
+Saisissez le point de
+prélèvement de la fiche.
+
+10
+00:00:37,700 --> 00:00:41,229
+Distinguez le code du site
+de l’identifiant du sac.
+
+11
+00:00:42,363 --> 00:00:46,148
+Complétez les données de prélèvement.
+Sous Analyses demandées,
+
+12
+00:00:46,344 --> 00:00:50,071
+choisissez Routine Fertility
+Package et vérifiez chaque analyse.
+
+13
+00:00:50,547 --> 00:00:53,275
+Pesez l’échantillon et
+saisissez sa masse en grammes.
+
+14
+00:00:53,655 --> 00:00:56,372
+Vérifiez la masse à analyser
+et celle à conserver.
+
+15
+00:00:58,117 --> 00:01:02,550
+Ce sol s’émiette. Choisissez Dry et
+vérifiez la présence de corps étrangers.
+
+16
+00:01:03,080 --> 00:01:06,366
+Vérifiez la fermeture, l’étiquette,
+la quantité et l’état.
+
+17
+00:01:06,668 --> 00:01:09,687
+Le bordereau de remise
+doit accompagner le sac.
+
+18
+00:01:10,157 --> 00:01:15,277
+Tout est conforme. Cliquez sur Mark all
+OK. Consignez chaque défaut à part.
+
+19
+00:01:15,747 --> 00:01:19,418
+Vérifiez l’heure de remise et
+indiquez qui a livré le sac.
+
+20
+00:01:19,798 --> 00:01:21,865
+Ajoutez le numéro de suivi si disponible.
+
+21
+00:01:22,834 --> 00:01:24,761
+Vérifiez le nom de l’agent de réception,
+
+22
+00:01:24,962 --> 00:01:28,233
+confirmez la signature et
+décrivez vos observations.
+
+23
+00:01:28,637 --> 00:01:32,100
+Relisez les données puis cliquez
+sur Finaliser la Réception.
+
+24
+00:01:32,303 --> 00:01:35,763
+Le laboratoire prend
+l’échantillon en charge.
+
+25
+00:01:36,247 --> 00:01:41,065
+Dans Imprimer les étiquettes, choisissez
+le format du papier. Ici, Standard.
+
+26
+00:01:42,080 --> 00:01:46,618
+Choisissez 2 copies par étiquette, pour
+le sac et le plateau de séchage.
+
+27
+00:01:49,247 --> 00:01:50,988
+Vérifiez l’aperçu du code-barres.
+
+28
+00:01:51,368 --> 00:01:54,829
+Cliquez sur Imprimer les étiquettes
+et confirmez l’impression.
+
+29
+00:01:55,513 --> 00:01:59,246
+Si une étiquette est abîmée, indiquez
+le Motif de réimpression.
+
+30
+00:01:59,606 --> 00:02:01,220
+Sinon, fermez la fenêtre.
+
+31
+00:02:01,780 --> 00:02:05,361
+Vérifiez le code permanent
+sur les deux étiquettes.
+
+32
+00:02:05,741 --> 00:02:08,787
+Étiquetez sac et plateau avant
+de choisir Échantillon Suivant.
+
+33
+00:02:09,380 --> 00:02:14,076
+Vérifiez le sac et les tests. Notez son
+état et confirmez la prise en charge.
+
+34
+00:02:14,456 --> 00:02:17,498
+Contrôlez les deux étiquettes
+avant le transfert.

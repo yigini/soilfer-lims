@@ -1,0 +1,157 @@
+1
+00:00:03,238 --> 00:00:07,380
+Dans le Poste de travail du technicien,
+ouvrez la série de phosphore Olsen.
+
+2
+00:00:07,618 --> 00:00:09,929
+Vérifiez l’instrument et
+la révision de méthode.
+
+3
+00:00:10,377 --> 00:00:15,789
+Ouvrez Importer un fichier instrument.
+Ici, une mesure de sol et un rinçage.
+
+4
+00:00:16,280 --> 00:00:18,045
+Dans Correspondance enregistrée,
+
+5
+00:00:18,425 --> 00:00:22,372
+choisissez le format d’export qui
+correspond aux colonnes du fichier.
+
+6
+00:00:22,980 --> 00:00:26,533
+Choisissez le fichier. Les colonnes
+indiquent le code laboratoire,
+
+7
+00:00:26,913 --> 00:00:29,119
+le phosphore mesuré et
+le facteur de dilution.
+
+8
+00:00:29,597 --> 00:00:32,570
+Cliquez sur Prévisualiser le
+fichier. Comparez les codes,
+
+9
+00:00:32,767 --> 00:00:35,403
+valeurs et unités à l’export original.
+
+10
+00:00:35,880 --> 00:00:40,989
+L’échantillon 5 correspond à la
+série. Sa valeur est de 20,4 mg/kg.
+
+11
+00:00:42,067 --> 00:00:45,562
+La ligne de rinçage reste sans
+correspondance. C’est normal ici.
+
+12
+00:00:45,762 --> 00:00:48,966
+Recherchez tout échantillon
+manquant avant de poursuivre.
+
+13
+00:00:49,364 --> 00:00:52,063
+Choisissez Importer les
+brouillons et le CQ en attente.
+
+14
+00:00:52,260 --> 00:00:55,836
+La mesure doit encore être
+contrôlée et révisée.
+
+15
+00:00:56,238 --> 00:01:00,233
+Pour un tableur, ouvrez la feuille
+voulue et choisissez Coller des valeurs.
+
+16
+00:01:00,438 --> 00:01:02,729
+Prenons la conductivité électrique.
+
+17
+00:01:03,157 --> 00:01:05,200
+Collez deux colonnes sans en-tête.
+
+18
+00:01:05,424 --> 00:01:08,976
+Placez d’abord l’identifiant de
+l’échantillon, puis la mesure.
+
+19
+00:01:09,403 --> 00:01:12,039
+Gardez le séparateur sur
+Détecter automatiquement,
+
+20
+00:01:12,242 --> 00:01:15,063
+puis choisissez Voir les
+correspondances et exclusions.
+
+21
+00:01:15,547 --> 00:01:18,809
+Vérifiez le lien avec l’échantillon
+7. Appliquez le brouillon.
+
+22
+00:01:20,013 --> 00:01:22,997
+Relisez la valeur sur la
+feuille avant de l’enregistrer.
+
+23
+00:01:24,399 --> 00:01:28,242
+Pour un spectre, ouvrez Bibliothèque
+spectrale puis Téléversement Groupé.
+
+24
+00:01:28,441 --> 00:01:31,401
+Nous utilisons un spectre simulé.
+
+25
+00:01:31,880 --> 00:01:37,012
+Choisissez le spectromètre étalonné et le
+type de mesure, ici le moyen infrarouge.
+
+26
+00:01:37,713 --> 00:01:43,077
+Le code laboratoire ouvre chaque ligne.
+Choisissez Lire et prévisualiser.
+
+27
+00:01:43,925 --> 00:01:45,214
+Vérifiez l’échantillon.
+
+28
+00:01:45,439 --> 00:01:49,742
+Choisissez la grandeur mesurée sur
+l’axe vertical, ici l’absorbance.
+
+29
+00:01:50,247 --> 00:01:55,243
+Vérifiez l’aperçu. Si le fichier
+correspond à l’échantillon, téléversez-le.
+
+30
+00:01:56,080 --> 00:01:58,739
+Vérifiez la confirmation. Un
+spectre a été enregistré.
+
+31
+00:01:59,119 --> 00:02:01,193
+Le responsable doit encore l’approuver.
+
+32
+00:02:02,347 --> 00:02:06,224
+Reliez fichiers, instruments et
+échantillons. Prévisualisez chaque import,
+
+33
+00:02:06,604 --> 00:02:09,857
+vérifiez les unités et lisez la
+confirmation avant de continuer.

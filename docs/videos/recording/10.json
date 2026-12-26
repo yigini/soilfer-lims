@@ -1,0 +1,229 @@
+{
+  "title": "Certificates and amendments",
+  "role": "Laboratory Manager",
+  "summary": "Release a Certificate of Analysis, download the PDF and follow a two-person amendment request.",
+  "scenes": [
+    [
+      "sample",
+      "As laboratory manager, open the approved sample ending in zero one two. Choose its Reports tab.",
+      [
+        "Responsable du labo, ouvrez l’échantillon approuvé dont le numéro finit par 012.",
+        "Choisissez l’onglet Rapports."
+      ],
+      [
+        "Como responsável do laboratório, abra a amostra aprovada com o código final 012.",
+        "Abra o separador Relatórios."
+      ]
+    ],
+    [
+      "checks",
+      "Check the number of required results against the number reviewed and accepted. Investigate any missing evidence.",
+      [
+        "Comparez le total des résultats requis à celui des résultats examinés et acceptés.",
+        "Recherchez toute preuve manquante."
+      ],
+      [
+        "Compare o número de resultados exigidos com o de resultados revistos e aceites.",
+        "Investigue qualquer falta de evidências."
+      ]
+    ],
+    [
+      "release",
+      "The release check is clear. Verify the sample identifier, then click Authorize and release report.",
+      [
+        "Le contrôle permet la publication. Vérifiez l’identifiant de l’échantillon,",
+        "puis autorisez la publication du rapport."
+      ],
+      [
+        "A verificação permite a emissão. Confirme o identificador da amostra",
+        "e autorize a emissão do relatório."
+      ]
+    ],
+    [
+      "snapshot",
+      "Read the prompt before choosing Confirm. This creates a permanent record of this version.",
+      [
+        "Lisez le message avant de confirmer.",
+        "Cette version est alors enregistrée de manière permanente."
+      ],
+      [
+        "Leia o aviso antes de confirmar.",
+        "Esta versão fica guardada de forma permanente."
+      ]
+    ],
+    [
+      "report",
+      "In the preview, match the report number, laboratory identifier and issue date to your records.",
+      [
+        "Dans l’aperçu, comparez le n° du rapport,",
+        "l’identifiant du labo et la date d’émission à vos registres."
+      ],
+      [
+        "Na prévia, confira o número do relatório,",
+        "o código do laboratório e a data de emissão nos seus registos."
+      ]
+    ],
+    [
+      "certificate",
+      "Now scroll to Certificate of Analysis. Read each reported value alongside its method and unit.",
+      [
+        "Descendez jusqu’au certificat d’analyse.",
+        "Lisez chaque valeur en regard de sa méthode et de son unité."
+      ],
+      [
+        "Desça até ao certificado de análise.",
+        "Leia cada valor juntamente com o respetivo método e unidade."
+      ]
+    ],
+    [
+      "quality",
+      "Near the end, check the quality control statement, any deviations and the approval details.",
+      [
+        "Vers la fin, vérifiez l’énoncé du contrôle qualité,",
+        "les écarts éventuels et les détails de l’approbation."
+      ],
+      [
+        "No fim, veja a declaração de controlo de qualidade,",
+        "os eventuais desvios e os dados da aprovação."
+      ]
+    ],
+    [
+      "pdf",
+      "Choose Print or Save as PDF at the top right. This downloads the issued version.",
+      "En haut à droite, Imprimer / Enregistrer en PDF télécharge la version publiée.",
+      "No topo à direita, Imprimir / Guardar em PDF descarrega a versão emitida."
+    ],
+    [
+      "amend",
+      "Suppose the client needs the sampling depth clarified. Close the preview and click Start amendment.",
+      [
+        "Le client demande la profondeur exacte du prélèvement.",
+        "Fermez l’aperçu et lancez un amendement."
+      ],
+      [
+        "O cliente pede uma clarificação da profundidade de recolha.",
+        "Feche a pré-visualização e inicie uma emenda."
+      ]
+    ],
+    [
+      "type",
+      "Choose Report amendment for a clarification on the certificate. A new measurement requires a scientific retest.",
+      [
+        "Pour préciser le certificat, choisissez Amendement du rapport.",
+        "Une autre mesure exige une nouvelle analyse scientifique."
+      ],
+      [
+        "Para esta clarificação no certificado, escolha Emenda do relatório.",
+        "Uma nova medição exige uma reanálise científica."
+      ]
+    ],
+    [
+      "reason",
+      "Give the reason. Here, we want to specify that the composite sample covers zero to twenty centimetres.",
+      [
+        "Indiquez le motif. Ici, nous voulons préciser que",
+        "l’échantillon composite couvre la couche de 0 à 20 centimètres."
+      ],
+      [
+        "Indique o motivo. Aqui queremos esclarecer que",
+        "a amostra composta abrange a camada de 0 a 20 centímetros."
+      ]
+    ],
+    [
+      "request",
+      "Check the wording against the field record. Click Request amendment to record the proposed change.",
+      [
+        "Comparez le texte au relevé de terrain.",
+        "Cliquez sur Demander un amendement pour enregistrer la proposition."
+      ],
+      [
+        "Compare o texto com o registo de campo.",
+        "Clique em Solicitar emenda para registar a alteração proposta."
+      ]
+    ],
+    [
+      "pending",
+      "The request is pending. This laboratory requires another authorised person to check the change.",
+      [
+        "La demande est en attente.",
+        "Ce laboratoire exige la vérification d’une autre personne autorisée."
+      ],
+      [
+        "O pedido está pendente.",
+        "Este laboratório exige a verificação de outra pessoa autorizada."
+      ]
+    ],
+    [
+      "authorise",
+      "A second manager opens the same sample and checks Amendment history. If the reason is valid, choose Authorise request.",
+      [
+        "Un autre responsable ouvre cet échantillon et lit l’Historique des amendements.",
+        "Si le motif est valable, cliquez sur Autoriser la demande."
+      ],
+      [
+        "Outro responsável abre a mesma amostra e consulta o Histórico de emendas.",
+        "Se o motivo for válido, escolhe Autorizar solicitação."
+      ]
+    ],
+    [
+      "authorised",
+      "Check who authorised the request. Authorisation and release of the revised certificate are separate steps.",
+      [
+        "Vérifiez qui a autorisé la demande.",
+        "L’autorisation et la publication du certificat révisé sont distinctes."
+      ],
+      [
+        "Verifique quem autorizou a solicitação.",
+        "A autorização e a emissão do certificado revisto são etapas distintas."
+      ]
+    ],
+    [
+      "published",
+      "To see an existing revision, open Reports from the menu. Choose View report for version two of sample thirteen.",
+      [
+        "Pour voir une révision déjà publiée, ouvrez Rapports dans le menu.",
+        "Affichez la version 2 du rapport de l’échantillon 13."
+      ],
+      [
+        "Para ver uma revisão já emitida, abra Relatórios no menu.",
+        "Consulte a versão 2 do relatório da amostra 13."
+      ]
+    ],
+    [
+      "revision",
+      "Read the amendment statement. It identifies the earlier report and explains the change.",
+      [
+        "Lisez la mention d’amendement.",
+        "Elle identifie le rapport précédent et explique la modification."
+      ],
+      [
+        "Leia a declaração de emenda.",
+        "Identifica o relatório anterior e explica a alteração."
+      ]
+    ],
+    [
+      "superseded",
+      "Now close the preview. Replaced by newer version lists the earlier certificate. Use the current published version for distribution.",
+      [
+        "Fermez l’aperçu. L’ancien figure sous Remplacé par une version plus récente.",
+        "Diffusez la version publiée en vigueur."
+      ],
+      [
+        "Feche a prévia. O anterior está em Substituído por uma versão mais recente.",
+        "Distribua a versão publicada em vigor."
+      ]
+    ],
+    [
+      "recap",
+      "Check the approved sample, release the certificate and verify the version. Record every amendment and follow your laboratory’s authorisation rules.",
+      [
+        "Vérifiez l’échantillon approuvé, publiez le certificat et contrôlez sa version.",
+        "Consignez chaque amendement selon les règles d’autorisation du laboratoire."
+      ],
+      [
+        "Verifique a amostra aprovada, emita o certificado e confirme a versão.",
+        "Registe cada emenda e siga as regras de autorização do laboratório."
+      ]
+    ]
+  ]
+}

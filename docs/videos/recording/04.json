@@ -1,0 +1,211 @@
+{
+  "title": "Check Kobo records and receive a box",
+  "role": "Sample Reception",
+  "summary": "Check two fictional field submissions and receive the matching bags in one consignment.",
+  "scenes": [
+    [
+      "reception",
+      "A field team records two bags in KoboToolbox. At the lab, open Sample Reception.",
+      [
+        "Une équipe de terrain enregistre deux sacs dans KoboToolbox.",
+        "Au labo, ouvrez Réception d’échantillons."
+      ],
+      [
+        "Uma equipe de campo registra dois sacos no KoboToolbox.",
+        "No laboratório, abra Recepção de amostras."
+      ]
+    ],
+    [
+      "kobo",
+      "Choose Check Kobo records before the bags arrive. These practice records are already in the demo.",
+      [
+        "Cliquez sur Vérifier les fiches Kobo avant l’arrivée des sacs.",
+        "Ces fiches fictives sont déjà chargées."
+      ],
+      [
+        "Abra Verificar os registos do Kobo antes da chegada dos sacos.",
+        "Os registros fictícios já estão carregados."
+      ]
+    ],
+    [
+      "check",
+      "Confirm the project. Look for identifier errors, including the same code used for two bags.",
+      [
+        "Vérifiez le projet. Recherchez les erreurs d’identifiant,",
+        "comme un code utilisé sur deux sacs."
+      ],
+      [
+        "Confirme o projeto. Procure erros nos identificadores,",
+        "como o mesmo código em dois sacos."
+      ]
+    ],
+    [
+      "filter",
+      "Here no records need checking. Clear Needs checking only to see the full list.",
+      "Rien à contrôler. Décochez À vérifier seulement pour voir toutes les fiches.",
+      "Sem pendências. Desmarque Só os que precisam de verificação para ver tudo."
+    ],
+    [
+      "rows",
+      "Open a row to compare the bag code, sampling site and depth with the field sheet.",
+      [
+        "Ouvrez une ligne. Comparez le code du sac,",
+        "le site et la profondeur avec la fiche de terrain."
+      ],
+      [
+        "Abra uma linha. Compare o código do saco,",
+        "o local e a profundidade com a ficha de campo."
+      ]
+    ],
+    [
+      "compare",
+      "If the details disagree, consult the field team before making corrections. Record the reason for any change.",
+      [
+        "En cas d’écart, consultez l’équipe de terrain avant toute correction.",
+        "Notez le motif de chaque modification."
+      ],
+      [
+        "Em caso de divergência, consulte a equipe de campo antes de corrigir.",
+        "Registre o motivo de cada alteração."
+      ]
+    ],
+    [
+      "session",
+      "Wait for physical delivery. Count the bags, return to reception and choose Project Sample.",
+      [
+        "Attendez la livraison.",
+        "Comptez les sacs, revenez à la réception et choisissez Échantillon de projet."
+      ],
+      [
+        "Aguarde a entrega.",
+        "Conte os sacos, volte à recepção e selecione Amostra de projeto."
+      ]
+    ],
+    [
+      "box",
+      "Select the same survey. Choose Receive a box to carry that project into the intake form.",
+      [
+        "Choisissez la même enquête.",
+        "Cliquez sur Réceptionner une boîte pour conserver le projet sur le formulaire."
+      ],
+      [
+        "Escolha a mesma pesquisa.",
+        "Clique em Receber uma caixa para manter o projeto no formulário."
+      ]
+    ],
+    [
+      "count",
+      "Enter the delivery reference, courier and declared bag count. Compare the count with your box.",
+      [
+        "Indiquez la référence de livraison, le transporteur et le nombre déclaré.",
+        "Vérifiez le nombre dans la boîte."
+      ],
+      [
+        "Informe a referência da entrega, o transportador e a quantidade declarada.",
+        "Compare com o conteúdo da caixa."
+      ]
+    ],
+    [
+      "bundle",
+      "Check the analysis bundle. These tests apply to the bags in this delivery.",
+      "Vérifiez le forfait d’analyses. Il s’applique aux sacs de cette livraison.",
+      "Confira o pacote de análises. Esses testes se aplicam aos sacos desta entrega."
+    ],
+    [
+      "condition",
+      "Inspect every bag. Use Mark all OK only when every check passes for every bag.",
+      "Examinez chaque sac. Utilisez Mark all OK seulement si tout est conforme.",
+      "Examine cada saco. Use Mark all OK só se todos passarem em todas as verificações."
+    ],
+    [
+      "picker",
+      "Enter shared sampling details from the paperwork. Then choose Add samples awaiting arrival.",
+      [
+        "Recopiez les données communes de prélèvement.",
+        "Ajouter des échantillons en attente d’arrivée."
+      ],
+      [
+        "Preencha os dados de coleta em comum.",
+        "Selecione Adicionar amostras a aguardar chegada."
+      ]
+    ],
+    [
+      "paste",
+      "Paste the identifiers from the courier sheet, one per line. Select Tick these.",
+      "Collez les identifiants du bordereau, un par ligne. Cliquez sur Cocher ceux-ci.",
+      "Cole os identificadores da guia, um por linha. Selecione Marcar estes."
+    ],
+    [
+      "choose",
+      "Check both selections against the physical bags. Leave out any bag on hold, then add the matching pair.",
+      [
+        "Comparez les deux sélections aux sacs reçus.",
+        "Écartez tout sac bloqué et ajoutez les deux sacs correspondants."
+      ],
+      [
+        "Compare as duas seleções com os sacos recebidos.",
+        "Separe os que estiverem bloqueados e adicione os dois correspondentes."
+      ]
+    ],
+    [
+      "apply",
+      "Both bags weigh six hundred grams and are dry. Apply these observations to all rows only when identical.",
+      [
+        "Les deux sacs pèsent chacun 600 grammes et sont secs.",
+        "N’appliquez que des observations identiques à toutes les lignes."
+      ],
+      [
+        "Cada saco pesa 600 gramas e ambos estão secos.",
+        "Aplique a todas as linhas apenas observações idênticas."
+      ]
+    ],
+    [
+      "review",
+      "Review each row for warnings. Use the pencil to edit any exceptions before submitting.",
+      [
+        "Vérifiez les alertes de chaque ligne.",
+        "Utilisez le crayon pour modifier les exceptions avant l’envoi."
+      ],
+      [
+        "Verifique os avisos de cada linha.",
+        "Use o lápis para editar as exceções antes de enviar."
+      ]
+    ],
+    [
+      "submit",
+      "Recount the rows. If each one matches a bag, select Submit Consignment.",
+      "Recomptez les lignes. Une ligne par sac ? Cliquez sur Soumettre le lot.",
+      "Reconte as linhas. Se houver um saco por linha, clique em Enviar remessa."
+    ],
+    [
+      "receipt",
+      "Compare the accepted count with the delivery receipt. Choose Print Sample Labels.",
+      [
+        "Comparez le nombre accepté et le bordereau.",
+        "Imprimer les étiquettes d’échantillons."
+      ],
+      [
+        "Compare o total aceito com a guia de entrega.",
+        "Imprimir etiquetas de amostras."
+      ]
+    ],
+    [
+      "labels",
+      "Check the selected codes and print. Match each sticker to its bag before handover.",
+      "Vérifiez les codes et imprimez. Étiquetez chaque sac avant le transfert.",
+      "Confira os códigos e imprima. Verifique a etiqueta de cada saco antes de entregar."
+    ],
+    [
+      "recap",
+      "Check the field records first. Count the bags, verify each row and match every printed label to the right bag.",
+      [
+        "Vérifiez les fiches de terrain. Comptez les sacs,",
+        "contrôlez chaque ligne et associez chaque étiquette au bon sac."
+      ],
+      [
+        "Confira as fichas de campo. Conte os sacos,",
+        "verifique cada linha e combine cada etiqueta com o saco correto."
+      ]
+    ]
+  ]
+}

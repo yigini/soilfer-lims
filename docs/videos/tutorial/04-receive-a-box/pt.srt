@@ -1,0 +1,159 @@
+1
+00:00:03,280 --> 00:00:06,252
+Uma equipe de campo registra
+dois sacos no KoboToolbox.
+
+2
+00:00:06,632 --> 00:00:08,820
+No laboratório, abra Recepção de amostras.
+
+3
+00:00:09,547 --> 00:00:12,565
+Abra Verificar os registos do
+Kobo antes da chegada dos sacos.
+
+4
+00:00:12,945 --> 00:00:15,674
+Os registros fictícios
+já estão carregados.
+
+5
+00:00:16,713 --> 00:00:19,941
+Confirme o projeto. Procure
+erros nos identificadores,
+
+6
+00:00:20,229 --> 00:00:22,853
+como o mesmo código em dois sacos.
+
+7
+00:00:23,413 --> 00:00:27,953
+Sem pendências. Desmarque Só os que
+precisam de verificação para ver tudo.
+
+8
+00:00:29,680 --> 00:00:32,165
+Abra uma linha. Compare o código do saco,
+
+9
+00:00:32,545 --> 00:00:35,076
+o local e a profundidade
+com a ficha de campo.
+
+10
+00:00:36,847 --> 00:00:41,252
+Em caso de divergência, consulte a
+equipe de campo antes de corrigir.
+
+11
+00:00:41,632 --> 00:00:43,489
+Registre o motivo de cada alteração.
+
+12
+00:00:44,447 --> 00:00:46,107
+Aguarde a entrega.
+
+13
+00:00:46,412 --> 00:00:50,153
+Conte os sacos, volte à recepção
+e selecione Amostra de projeto.
+
+14
+00:00:50,713 --> 00:00:52,095
+Escolha a mesma pesquisa.
+
+15
+00:00:52,475 --> 00:00:56,329
+Clique em Receber uma caixa para
+manter o projeto no formulário.
+
+16
+00:00:57,880 --> 00:01:01,556
+Informe a referência da entrega, o
+transportador e a quantidade declarada.
+
+17
+00:01:01,936 --> 00:01:03,701
+Compare com o conteúdo da caixa.
+
+18
+00:01:04,580 --> 00:01:08,982
+Confira o pacote de análises. Esses testes
+se aplicam aos sacos desta entrega.
+
+19
+00:01:10,413 --> 00:01:15,719
+Examine cada saco. Use Mark all OK só se
+todos passarem em todas as verificações.
+
+20
+00:01:17,094 --> 00:01:19,765
+Preencha os dados de coleta em comum.
+
+21
+00:01:20,026 --> 00:01:22,406
+Selecione Adicionar amostras
+a aguardar chegada.
+
+22
+00:01:22,947 --> 00:01:27,692
+Cole os identificadores da guia, um
+por linha. Selecione Marcar estes.
+
+23
+00:01:28,780 --> 00:01:31,737
+Compare as duas seleções
+com os sacos recebidos.
+
+24
+00:01:32,117 --> 00:01:35,542
+Separe os que estiverem bloqueados
+e adicione os dois correspondentes.
+
+25
+00:01:36,847 --> 00:01:40,237
+Cada saco pesa 600 gramas
+e ambos estão secos.
+
+26
+00:01:40,594 --> 00:01:44,353
+Aplique a todas as linhas
+apenas observações idênticas.
+
+27
+00:01:44,913 --> 00:01:46,912
+Verifique os avisos de cada linha.
+
+28
+00:01:47,253 --> 00:01:50,620
+Use o lápis para editar as
+exceções antes de enviar.
+
+29
+00:01:51,180 --> 00:01:55,513
+Reconte as linhas. Se houver um saco
+por linha, clique em Enviar remessa.
+
+30
+00:01:56,468 --> 00:01:59,440
+Compare o total aceito
+com a guia de entrega.
+
+31
+00:01:59,641 --> 00:02:01,499
+Imprimir etiquetas de amostras.
+
+32
+00:02:01,980 --> 00:02:07,239
+Confira os códigos e imprima. Verifique a
+etiqueta de cada saco antes de entregar.
+
+33
+00:02:08,247 --> 00:02:10,975
+Confira as fichas de
+campo. Conte os sacos,
+
+34
+00:02:11,355 --> 00:02:15,488
+verifique cada linha e combine
+cada etiqueta com o saco correto.

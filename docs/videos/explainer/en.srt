@@ -1,0 +1,200 @@
+1
+00:00:03,280 --> 00:00:07,669
+Which field did this soil come from? Weeks
+after a bag arrives, how can we tell?
+
+2
+00:00:10,447 --> 00:00:13,918
+A lost label, paper notes
+or an unchecked spreadsheet
+
+3
+00:00:14,298 --> 00:00:17,166
+can break the link between
+a field and a report.
+
+4
+00:00:18,864 --> 00:00:23,786
+The SoilFER laboratory information
+management system is called a LIMS.
+
+5
+00:00:23,983 --> 00:00:27,703
+It links field records to samples,
+tests and reviewed results.
+
+6
+00:00:28,180 --> 00:00:31,976
+At Demo Soil Lab, we find
+the bag by its field code.
+
+7
+00:00:33,547 --> 00:00:36,112
+When a project uses KoboToolbox,
+
+8
+00:00:36,492 --> 00:00:40,881
+reception staff can compare the field
+record with the site and depth on the bag.
+
+9
+00:00:42,431 --> 00:00:46,085
+A duplicate identifier needs
+attention before intake.
+
+10
+00:00:46,283 --> 00:00:49,836
+An expected bag still has to
+arrive at the laboratory.
+
+11
+00:00:50,313 --> 00:00:54,063
+Six steps follow. We’ll use
+different bags from the demo lab.
+
+12
+00:00:55,247 --> 00:00:59,610
+Reception accepts the bag and prints
+its laboratory barcode label.
+
+13
+00:01:00,247 --> 00:01:04,085
+Technicians record drying, sieving
+and grinding as required.
+
+14
+00:01:05,247 --> 00:01:08,578
+At the bench, they enter readings
+against each sample code.
+
+15
+00:01:10,247 --> 00:01:13,981
+Quality checks compare the measurements
+with the laboratory’s own limits.
+
+16
+00:01:15,247 --> 00:01:18,997
+A manager reviews the evidence
+and selects the reported value.
+
+17
+00:01:20,247 --> 00:01:24,391
+After approval, the laboratory can
+issue a certificate of analysis.
+
+18
+00:01:25,247 --> 00:01:28,798
+If a check fails, the manager
+can request another measurement.
+
+19
+00:01:29,178 --> 00:01:32,494
+The reason remains on record
+alongside the original evidence.
+
+20
+00:01:33,670 --> 00:01:36,027
+If a published certificate changes,
+
+21
+00:01:36,231 --> 00:01:40,863
+the amended version identifies the
+earlier report and explains the change.
+
+22
+00:01:41,347 --> 00:01:44,690
+Teams can filter approved
+results by project and download
+
+23
+00:01:45,070 --> 00:01:48,540
+them for use in a national
+soil information system.
+
+24
+00:01:49,413 --> 00:01:52,537
+One laboratory or a network
+can use the software.
+
+25
+00:01:52,917 --> 00:01:56,469
+It is free and open source
+under the MIT licence.
+
+26
+00:01:57,913 --> 00:02:01,233
+For a new laboratory, the
+setup wizard previews sample
+
+27
+00:02:01,613 --> 00:02:05,224
+codes and helps the manager
+choose tests and quality rules.
+
+28
+00:02:06,413 --> 00:02:09,095
+A practice sample lets the team try two
+
+29
+00:02:09,475 --> 00:02:12,401
+readings without using
+a real sample number.
+
+30
+00:02:13,113 --> 00:02:15,586
+The full version offers all modules.
+
+31
+00:02:15,966 --> 00:02:20,469
+The simple version has three jobs. A
+manager, analysts and an auditor.
+
+32
+00:02:21,180 --> 00:02:24,972
+On the shared workbench, an analyst
+can take an available test.
+
+33
+00:02:26,113 --> 00:02:29,932
+Where the auditor’s check is enabled,
+it follows the manager’s approval.
+
+34
+00:02:31,047 --> 00:02:35,360
+Managers can see which instruments are
+ready and when calibration is due.
+
+35
+00:02:36,413 --> 00:02:40,264
+Inventory tracks chemical lots
+and the amounts left in stock.
+
+36
+00:02:40,880 --> 00:02:43,655
+An audit log records who
+made a change and when.
+
+37
+00:02:45,271 --> 00:02:48,301
+Pilot laboratories in
+Tunisia and Mozambique began
+
+38
+00:02:48,506 --> 00:02:51,629
+using the system in
+November twenty twenty-six.
+
+39
+00:02:52,113 --> 00:02:54,888
+Open Help for guidance
+on the current page.
+
+40
+00:02:55,680 --> 00:02:58,095
+In the manual, start
+with The Sample Journey.
+
+41
+00:02:58,475 --> 00:03:01,006
+Then choose the first
+day guide for your role.

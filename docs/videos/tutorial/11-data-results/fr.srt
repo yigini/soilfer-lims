@@ -1,0 +1,167 @@
+1
+00:00:03,202 --> 00:00:06,073
+Responsable du laboratoire, ouvrez
+Résultats des données.
+
+2
+00:00:06,275 --> 00:00:09,665
+Chaque ligne représente un échantillon,
+parfois en attente de révision.
+
+3
+00:00:10,063 --> 00:00:14,837
+Dans Projet, choisissez le code de
+l’étude nationale de fertilité du sol.
+
+4
+00:00:15,236 --> 00:00:18,821
+Dans Origine des résultats,
+choisissez Mesurés dans le LIMS.
+
+5
+00:00:19,024 --> 00:00:22,730
+Historique indique les résultats
+importés depuis des fichiers.
+
+6
+00:00:23,213 --> 00:00:27,157
+Pour le tableau final, réglez Statut
+des résultats sur Résultats approuvés.
+
+7
+00:00:27,519 --> 00:00:29,353
+Le téléchargement suit ce filtre.
+
+8
+00:00:29,829 --> 00:00:32,674
+Choisissez Chimie humide
+pour examiner des mesures
+
+9
+00:00:32,870 --> 00:00:35,737
+comme le pH du sol et
+le carbone organique.
+
+10
+00:00:36,156 --> 00:00:40,046
+Un profil analytique regroupe les
+échantillons ayant les mêmes analyses,
+
+11
+00:00:40,269 --> 00:00:43,310
+méthodes et unités. Gardez tous
+les profils pour l’instant.
+
+12
+00:00:43,813 --> 00:00:47,829
+Saisissez l’identifiant de terrain de
+l’échantillon 13 pour vérifier sa ligne.
+
+13
+00:00:48,747 --> 00:00:51,696
+Ouvrez Colonnes pour choisir
+les détails à afficher.
+
+14
+00:00:52,076 --> 00:00:55,640
+Fermez ce menu et effacez la
+recherche avant d’exporter le groupe.
+
+15
+00:00:57,247 --> 00:00:59,843
+Cliquez sur Excel pour
+télécharger le classeur.
+
+16
+00:01:00,223 --> 00:01:04,647
+Chaque profil a sa feuille. La feuille
+Methods explique les colonnes.
+
+17
+00:01:05,668 --> 00:01:09,394
+Pour la lumière par longueur d’onde,
+choisissez Spectroscopie seule.
+
+18
+00:01:09,595 --> 00:01:11,532
+Voici les échantillons avec spectre.
+
+19
+00:01:11,930 --> 00:01:16,979
+CSV avec spectres relie chaque spectre
+approuvé à la chimie de l’échantillon.
+
+20
+00:01:17,176 --> 00:01:19,370
+Chaque longueur d’onde a sa colonne.
+
+21
+00:01:19,770 --> 00:01:24,240
+Rien à exporter signifie qu’aucun spectre
+approuvé ne correspond à ces filtres.
+
+22
+00:01:24,444 --> 00:01:26,663
+Vérifiez la sélection avant de réessayer.
+
+23
+00:01:27,147 --> 00:01:30,676
+Voici l’écran de consultation. Résultats
+des données est absent du menu.
+
+24
+00:01:31,056 --> 00:01:34,237
+Utilisez le lien direct du laboratoire.
+
+25
+00:01:35,646 --> 00:01:38,730
+Choisissez Chimie humide et
+les résultats approuvés.
+
+26
+00:01:39,009 --> 00:01:41,354
+Vérifiez le statut de l’échantillon.
+
+27
+00:01:41,913 --> 00:01:46,549
+Pour un seul tableau, choisissez le
+profil analytique de l’échantillon voulu.
+
+28
+00:01:48,180 --> 00:01:50,595
+Recherchez à nouveau
+l’identifiant de terrain.
+
+29
+00:01:50,975 --> 00:01:54,522
+Confirmez le code du laboratoire et
+le nombre de lignes correspondantes.
+
+30
+00:01:55,312 --> 00:02:00,040
+Cliquez sur CSV pour télécharger les
+valeurs séparées par des virgules.
+
+31
+00:02:00,285 --> 00:02:02,422
+Vérifiez les unités en tête de colonne.
+
+32
+00:02:02,947 --> 00:02:05,435
+Pour un certificat
+publié, ouvrez Rapports.
+
+33
+00:02:05,815 --> 00:02:08,892
+Vérifiez le code du labo et
+choisissez Consulter le rapport.
+
+34
+00:02:09,647 --> 00:02:13,145
+Vérifiez le projet, le statut et
+les identifiants des échantillons.
+
+35
+00:02:13,525 --> 00:02:18,436
+Choisissez Excel pour plusieurs profils
+ou CSV pour un seul tableau de résultats.

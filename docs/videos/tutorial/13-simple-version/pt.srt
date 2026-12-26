@@ -1,0 +1,140 @@
+1
+00:00:03,280 --> 00:00:06,723
+Na configuração do laboratório,
+confira a versão escolhida.
+
+2
+00:00:07,103 --> 00:00:09,425
+A versão simples tem um menu mais curto.
+
+3
+00:00:10,392 --> 00:00:12,157
+Três pessoas participam no exemplo.
+
+4
+00:00:12,382 --> 00:00:15,308
+O responsável abre a Bancada partilhada.
+
+5
+00:00:15,813 --> 00:00:17,683
+Veja À espera que você passe.
+
+6
+00:00:18,063 --> 00:00:21,314
+Confira o código da amostra
+e a análise no pedido.
+
+7
+00:00:22,980 --> 00:00:27,682
+Escolha Passar ao lado de uma análise. Os
+analistas já podem pegar nesta tarefa.
+
+8
+00:00:29,247 --> 00:00:31,743
+A análise passa para Aberto
+a qualquer analista.
+
+9
+00:00:32,123 --> 00:00:35,159
+Ainda ninguém a assumiu.
+
+10
+00:00:35,947 --> 00:00:40,959
+Abra a Bancada partilhada como analista.
+Localize o mesmo código na lista aberta.
+
+11
+00:00:42,647 --> 00:00:46,318
+Se a amostra e o método corresponderem
+ao seu trabalho, escolha Pegar.
+
+12
+00:00:47,580 --> 00:00:50,750
+Veja a secção Seus. Esta
+análise fica reservada para si.
+
+13
+00:00:51,130 --> 00:00:52,650
+Os colegas veem quem a assumiu.
+
+14
+00:00:54,747 --> 00:00:58,732
+Quando estiver pronto, Introduzir
+resultados abre a folha da análise.
+
+15
+00:01:00,580 --> 00:01:04,934
+Se escolheu a análise errada e ainda
+não começou, escolha Devolver.
+
+16
+00:01:06,413 --> 00:01:11,013
+Confirme que Pegar reaparece. O
+trabalho iniciado fica com o analista.
+
+17
+00:01:12,597 --> 00:01:16,763
+Este laboratório exige uma verificação
+independente antes do relatório.
+
+18
+00:01:16,960 --> 00:01:19,436
+Como auditor, abra OK do auditor.
+
+19
+00:01:19,913 --> 00:01:23,080
+Esta é outra amostra, já
+aprovada pelo responsável.
+
+20
+00:01:23,460 --> 00:01:25,617
+Abra o código para
+consultar os resultados.
+
+21
+00:01:27,080 --> 00:01:31,467
+Depois de conferir as provas, escolha
+Sim se for possível emitir o relatório.
+
+22
+00:01:32,447 --> 00:01:35,446
+Aqui é preciso conferir
+o código da amostra
+
+23
+00:01:35,826 --> 00:01:38,438
+na ficha de campo original. Escolha Não.
+
+24
+00:01:39,147 --> 00:01:43,157
+Explique o problema no campo. Indique
+ao responsável que registo conferir.
+
+25
+00:01:45,413 --> 00:01:49,082
+Releia o motivo e escolha Dizer
+não. O relatório fica em espera.
+
+26
+00:01:50,780 --> 00:01:53,764
+O auditor só deve escolher
+Sim agora depois de verificar
+
+27
+00:01:54,144 --> 00:01:56,315
+o seguimento e resolver a questão.
+
+28
+00:01:57,480 --> 00:02:01,250
+O responsável vê aqui o motivo e pode
+tratar da questão com o analista.
+
+29
+00:02:03,313 --> 00:02:07,679
+O responsável passa o trabalho. O analista
+pega ou devolve antes de começar.
+
+30
+00:02:08,059 --> 00:02:11,553
+O auditor explica as
+dúvidas antes do relatório.

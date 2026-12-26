@@ -1,0 +1,223 @@
+{
+  "title": "When a quality check fails",
+  "role": "Laboratory Technician and Laboratory Manager",
+  "summary": "Trace a failed instrument check to Sample 11 and document the manager’s decision to repeat the affected work.",
+  "scenes": [
+    [
+      "tech",
+      "In the technician's Workbench, find the failed Olsen phosphorus run. A quality control check needs attention.",
+      [
+        "Au Poste de travail du technicien, repérez la série de phosphore Olsen en échec.",
+        "Un contrôle qualité est à vérifier."
+      ],
+      [
+        "Na Bancada do técnico, localize a série de fósforo Olsen que falhou.",
+        "Um controlo de qualidade exige atenção."
+      ]
+    ],
+    [
+      "check",
+      "Open the worksheet. The calibration check reads thirty-one point eight. Compare it with the instrument file.",
+      [
+        "Ouvrez la feuille de travail. Le contrôle d’étalonnage indique 31,8.",
+        "Comparez au fichier de l’instrument."
+      ],
+      [
+        "Abra a folha de trabalho. O controlo da calibração indica 31,8.",
+        "Compare com o ficheiro do instrumento."
+      ]
+    ],
+    [
+      "protect",
+      "Keep the original readings. Give your manager the batch identifier and the bench record.",
+      [
+        "Gardez les mesures initiales.",
+        "Transmettez au responsable le numéro du lot et la feuille de travail."
+      ],
+      [
+        "Guarde as leituras originais.",
+        "Envie ao responsável a identificação do lote e o registo de bancada."
+      ]
+    ],
+    [
+      "manager",
+      "Now the manager takes over. Open the Manager Task List and select QC Exceptions.",
+      [
+        "Le responsable prend le relais.",
+        "Ouvrez la Liste de tâches et choisissez Exceptions CQ."
+      ],
+      [
+        "Agora é a vez do responsável.",
+        "Abra a Lista de tarefas e escolha Exceções de CQ."
+      ]
+    ],
+    [
+      "inspect",
+      "Match the batch identifier to the technician's notes, then choose Inspect Batch.",
+      [
+        "Vérifiez le numéro de lot dans les notes du technicien,",
+        "puis choisissez Inspecter le lot."
+      ],
+      [
+        "Confira o número do lote nas notas do técnico",
+        "e escolha Inspecionar lote."
+      ]
+    ],
+    [
+      "gate",
+      "The red banner tells us the batch failed. A manager must decide what happens next.",
+      "La bannière rouge signale l’échec du lot. Le responsable doit décider de la suite.",
+      "A faixa vermelha indica que o lote falhou. O responsável deve decidir como proceder."
+    ],
+    [
+      "evidence",
+      "Read the stored evaluation. It shows which versions of the rules and laboratory policy applied.",
+      [
+        "Lisez l’évaluation CQ enregistrée.",
+        "Elle précise les versions des règles et de la politique appliquées."
+      ],
+      [
+        "Consulte a avaliação QC armazenada.",
+        "Ela indica as versões das regras e da política aplicadas."
+      ]
+    ],
+    [
+      "expected",
+      "Find the failed calibration check. The expected reading for this standard was twenty-two point four.",
+      [
+        "Repérez le contrôle d’étalonnage en échec.",
+        "La valeur attendue de cet étalon était de 22,4."
+      ],
+      [
+        "Localize o controlo de calibração que falhou.",
+        "O valor esperado deste padrão era 22,4."
+      ]
+    ],
+    [
+      "measured",
+      "The measured value was thirty-one point eight. Check the original source for a possible typing error.",
+      [
+        "La valeur mesurée était de 31,8.",
+        "Vérifiez à la source s’il y a eu une erreur de saisie."
+      ],
+      [
+        "O valor medido foi 31,8.",
+        "Veja na fonte se houve um erro de digitação."
+      ]
+    ],
+    [
+      "outcome",
+      "In this example, the reading is genuine. The instrument failed its check at the end of the run.",
+      [
+        "Ici, la saisie est correcte.",
+        "L’instrument a échoué au contrôle de fin de série."
+      ],
+      [
+        "Neste exemplo a leitura está correta.",
+        "O instrumento falhou na verificação final da série."
+      ]
+    ],
+    [
+      "affected",
+      "Find Affected Work Items. Identify the tests covered by the failed check.",
+      "Dans les tâches concernées, repérez les analyses couvertes par ce contrôle.",
+      "Nas tarefas afetadas, identifique as análises abrangidas pela verificação."
+    ],
+    [
+      "sample",
+      "Check the field code. This is sample eleven, and the test in question is Olsen phosphorus.",
+      [
+        "Vérifiez le code terrain. C’est l’échantillon 11,",
+        "et l’analyse porte sur le phosphore Olsen."
+      ],
+      [
+        "Confira o código de campo. Trata-se da amostra 11",
+        "e da análise de fósforo Olsen."
+      ]
+    ],
+    [
+      "options",
+      "Follow your laboratory procedure. Re-analyze Batch would request a repeat of the whole batch.",
+      [
+        "Suivez la procédure du laboratoire.",
+        "Réanalyser le lot demanderait la reprise du lot entier."
+      ],
+      [
+        "Siga o procedimento do laboratório.",
+        "Reanalisar o lote pediria a repetição do lote inteiro."
+      ]
+    ],
+    [
+      "scope",
+      "Here we can narrow the repeat. Choose Repeat samples since last good instrument check.",
+      [
+        "Ici, on peut limiter la reprise.",
+        "Répétez les tests depuis le dernier contrôle valide de l’instrument."
+      ],
+      [
+        "Aqui podemos limitar a repetição.",
+        "Repita os testes desde a última verificação válida do instrumento."
+      ]
+    ],
+    [
+      "count",
+      "Check the analysis and count again. In this example, just one work item needs repeating.",
+      [
+        "Vérifiez encore l’analyse et le nombre.",
+        "Ici, une seule tâche doit être répétée."
+      ],
+      [
+        "Confira novamente a análise e o total.",
+        "Aqui, basta repetir uma tarefa."
+      ]
+    ],
+    [
+      "reason",
+      "Document the expected and measured readings. Explain why the affected sample needs a new measurement.",
+      [
+        "Notez les valeurs attendue et mesurée.",
+        "Expliquez pourquoi l’échantillon exige une nouvelle mesure."
+      ],
+      [
+        "Registe os valores esperado e medido.",
+        "Explique por que a amostra exige uma nova medição."
+      ]
+    ],
+    [
+      "confirm",
+      "Read back your justification before you select Confirm manager decision. This decision goes into the audit history.",
+      [
+        "Relisez le motif avant de choisir Confirmer la décision du responsable.",
+        "La décision reste dans l’historique d’audit."
+      ],
+      [
+        "Releia a justificação antes de escolher Confirmar a decisão do responsável.",
+        "A decisão fica no histórico de auditoria."
+      ]
+    ],
+    [
+      "recorded",
+      "Look for Re-analysis Required. Verify the instrument's calibration before measuring the affected sample in a new run.",
+      [
+        "Repérez Réanalyse requise. Vérifiez l’étalonnage de l’instrument",
+        "avant de remesurer l’échantillon dans une nouvelle série."
+      ],
+      [
+        "Veja se é necessária nova análise. Confira a calibração do instrumento",
+        "antes de voltar a medir a amostra numa nova série."
+      ]
+    ],
+    [
+      "recap",
+      "Keep the original readings. Check the instrument file, identify the affected samples, and document why the work needs repeating.",
+      [
+        "Gardez les mesures. Vérifiez le fichier de l’instrument,",
+        "identifiez les échantillons concernés et justifiez la répétition."
+      ],
+      [
+        "Guarde as leituras. Confira o ficheiro do instrumento,",
+        "identifique as amostras afetadas e justifique a repetição."
+      ]
+    ]
+  ]
+}

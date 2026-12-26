@@ -1,0 +1,160 @@
+1
+00:00:03,280 --> 00:00:05,120
+Mantenha a etiqueta com cada bandeja.
+
+2
+00:00:05,500 --> 00:00:08,948
+Abra Bancada de trabalho para
+registrar a preparação realizada.
+
+3
+00:00:09,972 --> 00:00:14,795
+Abra Folha de trabalho. Duas amostras,
+duas etapas. Comece pela secagem.
+
+4
+00:00:15,347 --> 00:00:19,474
+Em Tipo de trabalho, selecione
+Sample drying. Localize sua bandeja.
+
+5
+00:00:21,180 --> 00:00:23,827
+Localize a amostra cujo
+código termina em 002.
+
+6
+00:00:24,207 --> 00:00:26,517
+Compare a etiqueta do
+recipiente com o registro.
+
+7
+00:00:27,867 --> 00:00:29,702
+Confirme a identidade.
+
+8
+00:00:29,969 --> 00:00:34,033
+Verifique se a secagem seguiu o
+procedimento das análises solicitadas.
+
+9
+00:00:34,580 --> 00:00:37,018
+Marque o último item só após verificar
+
+10
+00:00:37,398 --> 00:00:40,092
+o ponto final da secagem
+e o estado do solo.
+
+11
+00:00:41,747 --> 00:00:46,780
+Escolha o método utilizado. Neste
+exemplo, usamos Estufa 40 °C.
+
+12
+00:00:47,580 --> 00:00:51,075
+Informe a temperatura medida
+e as duas massas em gramas.
+
+13
+00:00:51,455 --> 00:00:54,438
+Aqui o solo perdeu 40
+gramas durante a secagem.
+
+14
+00:00:55,180 --> 00:00:59,801
+Registre início e fim. Selecione o
+equipamento usado, se constar na lista.
+
+15
+00:01:00,933 --> 00:01:04,196
+Revise os dados. Clique em Confirmar
+que o trabalho está concluído.
+
+16
+00:01:04,395 --> 00:01:07,867
+Aqui o gerente precisa
+verificar a preparação.
+
+17
+00:01:08,303 --> 00:01:10,985
+Limpe a busca e selecione
+Sample preparation.
+
+18
+00:01:11,221 --> 00:01:14,530
+A secagem da outra bandeja
+já foi verificada.
+
+19
+00:01:15,047 --> 00:01:17,835
+Localize o código terminado em 003.
+
+20
+00:01:18,215 --> 00:01:21,366
+Confira a identidade da amostra
+e o registro de secagem.
+
+21
+00:01:22,130 --> 00:01:23,951
+Confirme cada etapa realizada,
+
+22
+00:01:24,147 --> 00:01:28,070
+incluindo a rotulagem do material
+preparado e das porções retidas.
+
+23
+00:01:28,547 --> 00:01:33,075
+Em Peneiração, informe a abertura da
+peneira em milímetros e a massa inicial.
+
+24
+00:01:34,380 --> 00:01:38,122
+Registre a fração grossa retida
+e o solo fino que passou.
+
+25
+00:01:38,502 --> 00:01:39,814
+Confira o balanço de massa.
+
+26
+00:01:41,547 --> 00:01:44,764
+Em Moagem, informe o tamanho
+final das partículas
+
+27
+00:01:45,144 --> 00:01:47,431
+e as massas da porção moída.
+
+28
+00:01:48,247 --> 00:01:52,415
+Em Quarteamento, informe as
+massas antes e depois da divisão.
+
+29
+00:01:52,795 --> 00:01:54,826
+Registre os horários de cada operação.
+
+30
+00:01:55,413 --> 00:01:59,663
+Confira unidades e horários. Clique em
+Confirmar que o trabalho está concluído.
+
+31
+00:02:01,165 --> 00:02:03,278
+Abra o Registo de confirmações guardadas.
+
+32
+00:02:03,476 --> 00:02:07,969
+Siga o procedimento de verificação
+do laboratório antes das análises.
+
+33
+00:02:08,447 --> 00:02:11,639
+Confira o registro de cada
+bandeja. Verifique a secagem,
+
+34
+00:02:12,019 --> 00:02:16,164
+registre massas e horários e
+confirme só o trabalho realizado.

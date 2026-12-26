@@ -1,0 +1,157 @@
+1
+00:00:03,238 --> 00:00:07,380
+Na Bancada de trabalho do técnico,
+abra a série de fósforo Olsen.
+
+2
+00:00:07,618 --> 00:00:09,929
+Confira o instrumento
+e a revisão do método.
+
+3
+00:00:10,377 --> 00:00:15,789
+Abra Importar arquivo do instrumento. Há
+uma medição de amostra e uma lavagem.
+
+4
+00:00:16,280 --> 00:00:18,045
+Em Mapeamento salvo,
+
+5
+00:00:18,425 --> 00:00:22,372
+escolha o formato de exportação que
+corresponde às colunas do ficheiro.
+
+6
+00:00:22,980 --> 00:00:26,533
+Escolha o ficheiro. As colunas
+indicam o código do laboratório,
+
+7
+00:00:26,913 --> 00:00:29,119
+a medição de fósforo e
+o fator de diluição.
+
+8
+00:00:29,597 --> 00:00:32,570
+Escolha Pré-visualizar arquivo.
+Compare os identificadores,
+
+9
+00:00:32,767 --> 00:00:35,403
+valores e unidades com
+a exportação original.
+
+10
+00:00:35,880 --> 00:00:40,989
+A amostra 5 corresponde à série. O valor
+é de 20,4 miligramas por quilograma.
+
+11
+00:00:42,067 --> 00:00:45,562
+A linha de lavagem fica sem
+correspondência. É normal aqui.
+
+12
+00:00:45,762 --> 00:00:48,966
+Investigue qualquer amostra
+em falta antes de continuar.
+
+13
+00:00:49,364 --> 00:00:52,063
+Escolha Importar rascunhos e CQ pendentes.
+
+14
+00:00:52,260 --> 00:00:55,836
+A medição ainda requer controlo
+de qualidade e revisão.
+
+15
+00:00:56,238 --> 00:01:00,233
+Para uma folha de cálculo, abra a
+folha correta e escolha Colar valores.
+
+16
+00:01:00,438 --> 00:01:02,729
+Usamos a condutividade elétrica.
+
+17
+00:01:03,157 --> 00:01:05,200
+Cole duas colunas sem cabeçalho.
+
+18
+00:01:05,424 --> 00:01:08,976
+Primeiro o identificador da
+amostra e depois a medição.
+
+19
+00:01:09,403 --> 00:01:12,039
+Mantenha o separador em
+Detetar automaticamente
+
+20
+00:01:12,242 --> 00:01:15,063
+e escolha Ver
+correspondências e exclusões.
+
+21
+00:01:15,547 --> 00:01:18,809
+Confira a correspondência da amostra
+7. Aplique o valor ao rascunho.
+
+22
+00:01:20,013 --> 00:01:22,997
+Confira o valor na folha de
+trabalho antes de o registar.
+
+23
+00:01:24,399 --> 00:01:28,242
+Para um espectro, abra a Biblioteca
+espectral e escolha Carregamento em Lote.
+
+24
+00:01:28,441 --> 00:01:31,401
+Usamos uma leitura simulada.
+
+25
+00:01:31,880 --> 00:01:37,012
+Escolha o espectrómetro calibrado e o tipo
+de medição, aqui infravermelho médio.
+
+26
+00:01:37,713 --> 00:01:43,077
+O código do laboratório inicia cada
+linha. Escolha Ler e pré-visualizar.
+
+27
+00:01:43,925 --> 00:01:45,214
+Confira a amostra.
+
+28
+00:01:45,439 --> 00:01:49,742
+Escolha a grandeza medida no eixo
+vertical, aqui a absorvância.
+
+29
+00:01:50,247 --> 00:01:55,243
+Confira a pré-visualização. Se o ficheiro
+corresponder à amostra, escolha Carregar.
+
+30
+00:01:56,080 --> 00:01:58,739
+Confira a confirmação. Um
+espectro foi guardado.
+
+31
+00:01:59,119 --> 00:02:01,193
+O responsável ainda precisa de o aprovar.
+
+32
+00:02:02,347 --> 00:02:06,224
+Confira o instrumento e as amostras do
+ficheiro. Pré-visualize cada importação,
+
+33
+00:02:06,604 --> 00:02:09,857
+verifique as unidades e leia a
+confirmação antes de continuar.

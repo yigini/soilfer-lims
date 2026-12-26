@@ -1,0 +1,147 @@
+1
+00:00:03,280 --> 00:00:07,057
+On a new installation, replace the
+temporary password, then sign in again.
+
+2
+00:00:08,647 --> 00:00:10,788
+Choose your language in the setup wizard.
+
+3
+00:00:11,168 --> 00:00:14,462
+Gather your methods and
+calibration dates, then start.
+
+4
+00:00:15,347 --> 00:00:19,944
+Choose Full for every role and module.
+Simple gives smaller teams a shorter menu.
+
+5
+00:00:21,613 --> 00:00:26,556
+Enter the lab name for certificates, city,
+time zone and staff help email.
+
+6
+00:00:27,367 --> 00:00:31,001
+Check the decimal separator
+and preview the sample codes.
+
+7
+00:00:31,201 --> 00:00:32,966
+Select Save and continue.
+
+8
+00:00:33,447 --> 00:00:36,001
+Choose how to handle
+failed quality checks.
+
+9
+00:00:36,381 --> 00:00:38,633
+Here, Strict stops the batch for review.
+
+10
+00:00:39,713 --> 00:00:44,799
+Search for an analysis you run. Tick
+Soil pH in water and check the method.
+
+11
+00:00:46,413 --> 00:00:50,850
+Review the selected tests below the
+catalogue. Save your list to continue.
+
+12
+00:00:51,780 --> 00:00:56,697
+Name a package, tick its tests and save.
+Reception can now order them together.
+
+13
+00:00:58,047 --> 00:01:00,578
+Compare the batch settings
+with your procedure.
+
+14
+00:01:00,958 --> 00:01:03,868
+Select We use different
+numbers to inspect them.
+
+15
+00:01:04,747 --> 00:01:07,951
+Here we need one duplicate
+every ten samples.
+
+16
+00:01:08,305 --> 00:01:10,453
+Choose Cancel to keep these settings.
+
+17
+00:01:11,013 --> 00:01:15,692
+Open See all steps and select Ready
+to find what still needs attention.
+
+18
+00:01:16,847 --> 00:01:21,756
+Two reference values are missing. While we
+gather them, select Try a practice sample.
+
+19
+00:01:23,113 --> 00:01:28,257
+A farmer requests our pH test. Find
+the sample code assigned at reception.
+
+20
+00:01:28,947 --> 00:01:33,831
+Now select Next. Check that the label
+carries the same code and our lab name.
+
+21
+00:01:35,647 --> 00:01:40,226
+Find the sample and its duplicate between
+the blank and the control sample.
+
+22
+00:01:41,480 --> 00:01:44,348
+Enter both readings and
+select Check these readings.
+
+23
+00:01:44,728 --> 00:01:46,759
+The difference falls within our limit.
+
+24
+00:01:47,721 --> 00:01:49,207
+One person can sign here.
+
+25
+00:01:49,462 --> 00:01:53,479
+The signer reviews each result
+alongside its quality checks.
+
+26
+00:01:54,013 --> 00:01:56,707
+Compare the practice
+certificate with our setup.
+
+27
+00:01:57,042 --> 00:02:00,153
+Check the lab name, code,
+result and method.
+
+28
+00:02:00,637 --> 00:02:04,144
+Finish practice. Nothing
+from this exercise is saved,
+
+29
+00:02:04,348 --> 00:02:06,763
+and the sample code remains available.
+
+30
+00:02:07,247 --> 00:02:11,693
+Return to setup. Enter the control
+sample and certified reference
+
+31
+00:02:12,073 --> 00:02:15,455
+values before opening the lab
+for its first real sample.

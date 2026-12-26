@@ -1,0 +1,162 @@
+1
+00:00:03,280 --> 00:00:07,181
+Place the bag beside its field
+sheet. Open Sample Reception.
+
+2
+00:00:07,747 --> 00:00:12,263
+Our bag belongs to a survey. Choose
+Project Sample in the Reception Console.
+
+3
+00:00:13,496 --> 00:00:16,389
+Match the project name and
+code to the paperwork.
+
+4
+00:00:16,585 --> 00:00:19,604
+Select National Topsoil Fertility Survey.
+
+5
+00:00:20,080 --> 00:00:23,891
+Now scan the bag label or
+type its full identifier.
+
+6
+00:00:24,271 --> 00:00:26,663
+Our code ends in zero one seven.
+
+7
+00:00:27,680 --> 00:00:30,037
+Select Look Up. Compare both codes.
+
+8
+00:00:30,417 --> 00:00:34,144
+Here the field sheet confirms the
+site despite missing coordinates.
+
+9
+00:00:34,847 --> 00:00:37,320
+Enter the sampling point
+from the field sheet.
+
+10
+00:00:37,700 --> 00:00:41,229
+Keep this site code distinct
+from the bag identifier.
+
+11
+00:00:42,363 --> 00:00:46,148
+Complete the sampling details.
+Under Requested Analysis,
+
+12
+00:00:46,344 --> 00:00:50,071
+choose Routine Fertility
+Package and verify each test.
+
+13
+00:00:50,547 --> 00:00:53,275
+Weigh the sample and
+enter the mass in grams.
+
+14
+00:00:53,655 --> 00:00:56,372
+Check the amount needed
+for testing and retention.
+
+15
+00:00:58,117 --> 00:01:02,550
+This soil crumbles easily. Select
+Dry and check for foreign material.
+
+16
+00:01:03,080 --> 00:01:06,366
+Inspect the seal, label,
+quantity and condition.
+
+17
+00:01:06,668 --> 00:01:09,687
+Check that the handover
+paperwork came with the bag.
+
+18
+00:01:10,157 --> 00:01:15,277
+Here every check passes. Choose Mark all
+OK. Record any failures individually.
+
+19
+00:01:15,747 --> 00:01:19,418
+Verify the handover time and
+enter who delivered the bag.
+
+20
+00:01:19,798 --> 00:01:21,865
+Add the tracking number if available.
+
+21
+00:01:22,834 --> 00:01:24,761
+Check the receiving officer's name,
+
+22
+00:01:24,962 --> 00:01:28,233
+confirm sign-off and
+describe what you observed.
+
+23
+00:01:28,637 --> 00:01:32,100
+Review the entries before
+selecting Complete Intake.
+
+24
+00:01:32,303 --> 00:01:35,763
+The laboratory now takes
+responsibility for this sample.
+
+25
+00:01:36,247 --> 00:01:41,065
+In Print labels, match the format to your
+printer stock. We're using Standard.
+
+26
+00:01:42,080 --> 00:01:46,618
+Set Copies per label to two, one for
+the bag and one for the drying tray.
+
+27
+00:01:49,247 --> 00:01:50,988
+Verify the barcode preview.
+
+28
+00:01:51,368 --> 00:01:54,829
+Select Print labels, then
+confirm the job on your printer.
+
+29
+00:01:55,513 --> 00:01:59,246
+If a sticker is damaged, enter
+a reason before reprinting.
+
+30
+00:01:59,606 --> 00:02:01,220
+Otherwise close the dialog.
+
+31
+00:02:01,780 --> 00:02:05,361
+Match the permanent laboratory
+code on both stickers.
+
+32
+00:02:05,741 --> 00:02:08,787
+Label the bag and tray
+before choosing Next Sample.
+
+33
+00:02:09,380 --> 00:02:14,076
+Match the bag, record its condition,
+verify the tests and confirm custody.
+
+34
+00:02:14,456 --> 00:02:17,498
+Check both labels before
+handing the sample over.
