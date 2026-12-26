@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Antes de abrir o laboratório,
+simule uma análise de pH.
+
+2
+00:00:08,000 --> 00:00:12,980
+Reúna o método, as datas de
+calibração e os certificados.
+
+3
+00:00:13,000 --> 00:00:17,980
+Escolha a versão completa para
+separar as funções da equipa.
+
+4
+00:00:18,000 --> 00:00:22,980
+Indique o nome oficial do
+laboratório e o fuso horário local.
+
+5
+00:00:23,000 --> 00:00:27,980
+O separador decimal coincide
+com o da folha de trabalho?
+
+6
+00:00:28,000 --> 00:00:32,980
+Confirme o formato do código antes
+de etiquetar o primeiro saco.
+
+7
+00:00:33,000 --> 00:00:37,980
+O modo Rigoroso bloqueia o
+lote quando um controlo falha.
+
+8
+00:00:38,000 --> 00:00:42,980
+Selecione o pH do solo em
+água e confirme o método.
+
+9
+00:00:43,000 --> 00:00:47,980
+Guarde apenas as análises que
+a equipa já consegue realizar.
+
+10
+00:00:48,000 --> 00:00:52,980
+Crie um pacote que a receção
+reconheça e possa pedir.
+
+11
+00:00:53,000 --> 00:00:57,980
+Compare os valores do lote com o
+procedimento de controlo escrito.
+
+12
+00:00:58,000 --> 00:01:02,980
+Aqui usamos um duplicado por
+cada grupo de dez amostras.
+
+13
+00:01:03,000 --> 00:01:07,980
+Veja todos os passos e escolha
+Pronto para identificar pendências.
+
+14
+00:01:08,000 --> 00:01:12,980
+Faltam dois valores de referência.
+Experimente uma amostra de treino.
+
+15
+00:01:13,000 --> 00:01:17,980
+Localize o código que a receção
+atribuiria a este saco.
+
+16
+00:01:18,000 --> 00:01:22,980
+Leia o código na etiqueta, sem
+omitir o último caráter.
+
+17
+00:01:23,000 --> 00:01:27,980
+Mostre ao analista o branco,
+o duplicado e o controlo.
+
+18
+00:01:28,000 --> 00:01:32,980
+Introduza as duas leituras e
+verifique a diferença entre elas.
+
+19
+00:01:33,000 --> 00:01:37,980
+A diferença é de quatro
+centésimas. O duplicado passou.
+
+20
+00:01:38,000 --> 00:01:42,980
+Para treinar, altere uma leitura
+até ultrapassar o limite.
+
+21
+00:01:43,000 --> 00:01:47,980
+No certificado de treino, confirme
+o código, o método e o resultado.
+
+22
+00:01:48,000 --> 00:01:52,980
+Ao terminar, o código continua
+disponível para uma amostra real.
+
+23
+00:01:53,000 --> 00:01:57,980
+Antes de abrir a receção, introduza
+os dois valores de referência.
+
+24
+00:01:58,000 --> 00:02:02,980
+Peça a cada colega que entre
+e pratique a sua tarefa.

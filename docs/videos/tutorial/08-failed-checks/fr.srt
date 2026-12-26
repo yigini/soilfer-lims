@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Pour cet exercice, travaillez à deux.
+Un technicien et un responsable.
+
+2
+00:00:08,000 --> 00:00:12,980
+Repérez la série de phosphore
+Olsen en échec. Notez le lot.
+
+3
+00:00:13,000 --> 00:00:17,980
+Ouvrez la feuille. Quel
+contrôle a échoué vers la fin ?
+
+4
+00:00:18,000 --> 00:00:22,980
+Conservez les lectures. Transmettez
+le code du lot et la feuille.
+
+5
+00:00:23,000 --> 00:00:27,980
+Comme responsable, ouvrez Exceptions
+CQ dans la Liste de tâches.
+
+6
+00:00:28,000 --> 00:00:32,980
+Comparez le numéro du lot aux notes
+du technicien avant l’inspection.
+
+7
+00:00:33,000 --> 00:00:37,980
+Cet avertissement rouge signale
+que le lot attend une décision.
+
+8
+00:00:38,000 --> 00:00:42,980
+Vérifiez les règles appliquées lors
+de l’évaluation de cette série.
+
+9
+00:00:43,000 --> 00:00:47,980
+À la position huit, on attendait
+vingt-deux virgule quatre.
+
+10
+00:00:48,000 --> 00:00:52,980
+L’appareil indique trente et un virgule
+huit. Vérifiez le fichier initial.
+
+11
+00:00:53,000 --> 00:00:57,980
+Le fichier confirme cette valeur. On
+peut exclure une faute de frappe.
+
+12
+00:00:58,000 --> 00:01:02,980
+Avant toute reprise, repérez les
+tâches concernées par cet échec.
+
+13
+00:01:03,000 --> 00:01:07,980
+Lisez le code terrain. Il faut redoser
+le phosphore de l’échantillon onze.
+
+14
+00:01:08,000 --> 00:01:12,980
+Faut-il reprendre toute la série ?
+Suivez la procédure du laboratoire.
+
+15
+00:01:13,000 --> 00:01:17,980
+Ici, reprenez les analyses depuis le
+dernier contrôle valide de l’appareil.
+
+16
+00:01:18,000 --> 00:01:22,980
+Vérifiez que la sélection couvre
+un seul dosage du phosphore Olsen.
+
+17
+00:01:23,000 --> 00:01:27,980
+Notez la valeur attendue et
+la lecture de l’instrument.
+
+18
+00:01:28,000 --> 00:01:32,980
+Expliquez pourquoi il faut vérifier
+l’étalonnage avant de recommencer.
+
+19
+00:01:33,000 --> 00:01:37,980
+Lisez le motif à votre
+collègue avant de confirmer.
+
+20
+00:01:38,000 --> 00:01:42,980
+Cherchez la décision en rouge qui
+demande une nouvelle analyse.
+
+21
+00:01:43,000 --> 00:01:47,980
+Le voyant vert du lot ne suffit
+pas pour libérer cet échantillon.
+
+22
+00:01:48,000 --> 00:01:52,980
+Indiquez au technicien quelle analyse
+refaire dans une nouvelle série.
+
+23
+00:01:53,000 --> 00:01:57,980
+Inversez les rôles. Pouvez-vous relier
+la décision au contrôle en échec ?
+
+24
+00:01:58,000 --> 00:02:02,980
+Conservez les données initiales et
+consignez la nouvelle mesure séparément.

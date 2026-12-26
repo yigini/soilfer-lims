@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Un collègue demande si le sac
+d’exercice est arrivé au laboratoire.
+
+2
+00:00:08,000 --> 00:00:12,980
+Choisissez votre langue et
+connectez-vous avec votre propre compte.
+
+3
+00:00:13,000 --> 00:00:17,980
+Vérifiez votre nom et votre
+rôle en haut à droite.
+
+4
+00:00:18,000 --> 00:00:22,980
+Ouvrez le menu du profil et
+vérifiez aussi le fuseau horaire.
+
+5
+00:00:23,000 --> 00:00:27,980
+Le globe permet de changer de
+langue en cours de travail.
+
+6
+00:00:28,000 --> 00:00:32,980
+Ce responsable voit l’activité de
+tout le laboratoire sur son tableau.
+
+7
+00:00:33,000 --> 00:00:37,980
+Ouvrez Échantillons. Si le menu
+manque, contactez votre responsable.
+
+8
+00:00:38,000 --> 00:00:42,980
+Travail de labo actif affiche les
+sacs que le laboratoire a reçus.
+
+9
+00:00:43,000 --> 00:00:47,980
+Les arrivées attendues regroupent
+les sacs enregistrés sur le terrain.
+
+10
+00:00:48,000 --> 00:00:52,980
+La fiche de terrain seule
+ne prouve pas la livraison.
+
+11
+00:00:53,000 --> 00:00:57,980
+Besoin de place pour comparer les
+codes ? Réduisez le menu gauche.
+
+12
+00:00:58,000 --> 00:01:02,980
+Cliquez au même endroit pour
+rétablir les noms des pages.
+
+13
+00:01:03,000 --> 00:01:07,980
+Recopiez le code de terrain
+complet de votre fiche d’exercice.
+
+14
+00:01:08,000 --> 00:01:12,980
+Avec une étiquette du laboratoire, vous
+pouvez scanner le code-barres.
+
+15
+00:01:13,000 --> 00:01:17,980
+Le code finit par zéro, zéro,
+un. Vérifiez le projet.
+
+16
+00:01:18,000 --> 00:01:22,980
+Ouvrez la ligne et comparez
+les deux codes au bordereau.
+
+17
+00:01:23,000 --> 00:01:27,980
+La mention Accepté confirme la
+prise en charge par le laboratoire.
+
+18
+00:01:28,000 --> 00:01:32,980
+Un doute sur un état ?
+Ouvrez l’aide de cette page.
+
+19
+00:01:33,000 --> 00:01:37,980
+Toujours bloqué ? Notez la page,
+le code et le message exact.
+
+20
+00:01:38,000 --> 00:01:42,980
+Fermez l’aide. Dites à votre
+collègue quel sac a été accepté.
+
+21
+00:01:43,000 --> 00:01:47,980
+Sur un poste partagé, cliquez sur
+votre nom puis sur Déconnexion.
+
+22
+00:01:48,000 --> 00:01:52,980
+Votre collègue peut maintenant se
+connecter avec son propre compte.
+
+23
+00:01:53,000 --> 00:01:57,980
+Avant de commencer, refaites l’exercice
+avec un collègue et un autre sac.
+
+24
+00:01:58,000 --> 00:02:02,980
+Vos codes concordent-ils ? Pouvez-vous
+tous deux confirmer la réception ?

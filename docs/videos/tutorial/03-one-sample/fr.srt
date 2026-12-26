@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Apportez un sac d’exercice
+et sa fiche à la réception.
+
+2
+00:00:08,000 --> 00:00:12,980
+Ce sac provient d’une enquête.
+Choisissez Échantillon de projet.
+
+3
+00:00:13,000 --> 00:00:17,980
+Comparez le code du projet
+sur la fiche à cette liste.
+
+4
+00:00:18,000 --> 00:00:22,980
+Deux enquêtes peuvent avoir des noms
+proches. Vérifiez avant de poursuivre.
+
+5
+00:00:23,000 --> 00:00:27,980
+Scannez l’étiquette du sac, ou
+saisissez le code en entier.
+
+6
+00:00:28,000 --> 00:00:32,980
+Ici, les trois derniers
+chiffres sont zéro, un, sept.
+
+7
+00:00:33,000 --> 00:00:37,980
+La recherche retrouve le sac, mais
+les coordonnées manquent.
+
+8
+00:00:38,000 --> 00:00:42,980
+Recopiez le point de prélèvement
+de la fiche. Ne devinez rien.
+
+9
+00:00:43,000 --> 00:00:47,980
+Choisissez le forfait demandé et
+vérifiez les analyses qu’il comprend.
+
+10
+00:00:48,000 --> 00:00:52,980
+Pesez le sol. En avez-vous assez
+pour les analyses et l’archivage ?
+
+11
+00:00:53,000 --> 00:00:57,980
+Ce sol s’émiette facilement. Indiquez
+qu’il est sec à l’arrivée.
+
+12
+00:00:58,000 --> 00:01:02,980
+Vérifiez la fermeture et
+l’étiquette. Et si le sac fuit ?
+
+13
+00:01:03,000 --> 00:01:07,980
+Signalez tout problème. Utilisez
+Mark all OK si tout est conforme.
+
+14
+00:01:08,000 --> 00:01:12,980
+Ce sac est conforme. Indiquez
+qui l’a livré et quand.
+
+15
+00:01:13,000 --> 00:01:17,980
+Confirmez votre nom et décrivez
+ce que vous avez constaté.
+
+16
+00:01:18,000 --> 00:01:22,980
+Finaliser la réception enregistre la
+prise en charge par le laboratoire.
+
+17
+00:01:23,000 --> 00:01:27,980
+Choisissez le format des étiquettes
+chargées dans votre imprimante.
+
+18
+00:01:28,000 --> 00:01:32,980
+Imprimez deux exemplaires, pour
+le sac et le plateau de séchage.
+
+19
+00:01:33,000 --> 00:01:37,980
+Choisissez Imprimer les étiquettes
+puis confirmez sur votre imprimante.
+
+20
+00:01:38,000 --> 00:01:42,980
+Si l’encre a bavé, indiquez
+le motif avant de réimprimer.
+
+21
+00:01:43,000 --> 00:01:47,980
+Comparez les deux étiquettes au
+code permanent affiché à l’écran.
+
+22
+00:01:48,000 --> 00:01:52,980
+Étiquetez le sac et le plateau
+avant de passer au suivant.
+
+23
+00:01:53,000 --> 00:01:57,980
+Avant de commencer, scannez une
+étiquette test dans Échantillons.
+
+24
+00:01:58,000 --> 00:02:02,980
+La bonne fiche apparaît ? Vérifiez
+les deux codes avant le transfert.

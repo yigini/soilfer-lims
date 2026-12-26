@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Pegue em dois sacos de treino.
+Veja as séries em curso.
+
+2
+00:00:08,000 --> 00:00:12,980
+Inicie uma série apenas se as duas
+análises estiverem por começar.
+
+3
+00:00:13,000 --> 00:00:17,980
+Escolha carbono orgânico do solo.
+Confira os dois pedidos de análise.
+
+4
+00:00:18,000 --> 00:00:22,980
+Os dois sacos exigem a mesma
+revisão do método Walkley Black.
+
+5
+00:00:23,000 --> 00:00:27,980
+Aqui usamos Método manual. Caso contrário,
+indique o instrumento utilizado.
+
+6
+00:00:28,000 --> 00:00:32,980
+Leia o lote do solo de referência
+diretamente no frasco.
+
+7
+00:00:33,000 --> 00:00:37,980
+Procure os códigos terminados
+em sete e oito. Conte os sacos.
+
+8
+00:00:38,000 --> 00:00:42,980
+Resolva diferenças antes de confirmar.
+O método e as regras ficam fixos.
+
+9
+00:00:43,000 --> 00:00:47,980
+Confiram juntos o analista, o
+método e a hora de início.
+
+10
+00:00:48,000 --> 00:00:52,980
+O lote de referência ainda
+corresponde à folha de trabalho?
+
+11
+00:00:53,000 --> 00:00:57,980
+Insira a leitura do branco. Este
+controlo não leva solo.
+
+12
+00:00:58,000 --> 00:01:02,980
+A amostra sete deu dezoito vírgula
+três gramas por quilograma.
+
+13
+00:01:03,000 --> 00:01:07,980
+A amostra oito deu catorze
+vírgula oito. São dois rascunhos.
+
+14
+00:01:08,000 --> 00:01:12,980
+Use o código de campo da duplicata
+para encontrar a amostra original.
+
+15
+00:01:13,000 --> 00:01:17,980
+Insira a medição inicial no campo
+de observação da amostra original.
+
+16
+00:01:18,000 --> 00:01:22,980
+Insira a leitura independente
+de outra porção do mesmo solo.
+
+17
+00:01:23,000 --> 00:01:27,980
+Guarde estas observações. Qual dos
+controlos ainda precisa de uma leitura?
+
+18
+00:01:28,000 --> 00:01:32,980
+Para o solo de referência, indique
+o valor que realmente mediu.
+
+19
+00:01:33,000 --> 00:01:37,980
+O valor esperado serve para
+comparar com a sua leitura.
+
+20
+00:01:38,000 --> 00:01:42,980
+Avalie os controlos segundo os limites
+definidos pelo seu laboratório.
+
+21
+00:01:43,000 --> 00:01:47,980
+Três controlos aprovados. O branco, o
+solo de referência e a duplicata.
+
+22
+00:01:48,000 --> 00:01:52,980
+Dois resultados prontos. Registar e
+submeter são duas etapas distintas.
+
+23
+00:01:53,000 --> 00:01:57,980
+Antes do trabalho real, peça a um
+colega que localize a duplicata.
+
+24
+00:01:58,000 --> 00:02:02,980
+Consegue encontrar as duas
+leituras e explicar o resultado?

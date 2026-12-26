@@ -1,0 +1,227 @@
+[
+  {
+    "title": "SoilFER LIMS · First week in the lab",
+    "lead": "Keep your usual log for five days. Review both records daily. If a check fails, pause the affected work and tell the lab manager.",
+    "team": "Team",
+    "date": "Date",
+    "evidence": "Evidence",
+    "sign": "Initials",
+    "rows": [
+      [
+        "Setup",
+        "Check personal logins, roles, test methods and control limits. Ask IT to test a backup restore.",
+        "Check calibration dates, reference values and the restore log. Resolve any gaps before intake."
+      ],
+      [
+        "Rehearsal",
+        "Run a practice bag from intake to certificate. Print and scan both label sizes on your equipment.",
+        "Both labels find the same bag. Check the lab name, sample code, units and QR code on the PDF."
+      ],
+      [
+        "Day 1",
+        "Receive one box of 10–20 bags for 2–3 routine tests. Label each bag and start drying.",
+        "Match the delivery count and scan each label. Set aside any bag with a missing or mismatched code."
+      ],
+      [
+        "Day 2",
+        "Confirm drying. Record the sieve size, starting mass, coarse fraction and fine soil for each bag.",
+        "Check the mass balance and preparation status. Hold any sample with an unexplained difference."
+      ],
+      [
+        "Day 3",
+        "Include a blank, duplicate and reference soil in the run. Compare decimal places with the worksheet.",
+        "Check the batch number and control results. Hold affected readings if a control fails."
+      ],
+      [
+        "Day 4",
+        "Review submitted readings. Return doubtful results with a reason and check any repeat separately.",
+        "Match the original and repeat to the sample. Withhold approval until every discrepancy is resolved."
+      ],
+      [
+        "Day 5",
+        "Compare the certificate PDF with your usual log line by line. Check the laboratory name and logo.",
+        "If a code, value or unit differs, stop release. Record the report number and who checked it."
+      ]
+    ]
+  },
+  {
+    "title": "SoilFER LIMS · Première semaine au laboratoire",
+    "lead": "Gardez le registre habituel pendant cinq jours. Comparez les deux suivis chaque jour. En cas d’écart, suspendez le travail concerné et prévenez le responsable.",
+    "team": "Équipe",
+    "date": "Date",
+    "evidence": "Justificatif",
+    "sign": "Initiales",
+    "rows": [
+      [
+        "Préparatifs",
+        "Vérifiez comptes individuels, rôles, méthodes et seuils. Faites tester la restauration d’une sauvegarde.",
+        "Vérifiez étalonnages, valeurs de référence et preuve de restauration. Corrigez tout écart avant réception."
+      ],
+      [
+        "Essai",
+        "Suivez un sac fictif de la réception au certificat. Imprimez et scannez les deux formats d’étiquette.",
+        "Les deux formats ouvrent la même fiche. Vérifiez le nom du labo, le code, les unités et le code QR du PDF."
+      ],
+      [
+        "Jour 1",
+        "Recevez 10 à 20 sacs pour 2 ou 3 analyses courantes. Étiquetez chaque sac et lancez le séchage.",
+        "Vérifiez le nombre de sacs et scannez chaque étiquette. Isolez tout sac sans code ou au code discordant."
+      ],
+      [
+        "Jour 2",
+        "Confirmez le séchage. Notez la maille du tamis, la masse initiale et les fractions grossière et fine.",
+        "Vérifiez le bilan des masses et l’état de préparation. Bloquez tout échantillon avec un écart inexpliqué."
+      ],
+      [
+        "Jour 3",
+        "Incluez un blanc, un duplicata et un sol de référence. Comparez les décimales à la feuille de travail.",
+        "Vérifiez le numéro de lot et les contrôles. Si un contrôle échoue, bloquez les résultats concernés."
+      ],
+      [
+        "Jour 4",
+        "Examinez les mesures soumises. Motivez toute demande de reprise et vérifiez chaque nouvel essai séparément.",
+        "Rattachez les deux essais au même échantillon. Suspendez la validation tant qu’un écart subsiste."
+      ],
+      [
+        "Jour 5",
+        "Comparez le certificat PDF au registre habituel ligne par ligne. Vérifiez le nom et le logo du laboratoire.",
+        "Code, valeur ou unité en désaccord ? Suspendez l’envoi. Notez le numéro du rapport et le nom du vérificateur."
+      ]
+    ]
+  },
+  {
+    "title": "SoilFER LIMS · Primeira semana no laboratório",
+    "lead": "Mantenha o registo habitual durante cinco dias. Compare os dois registos diariamente. Se houver falha, suspenda a tarefa afectada e avise o gestor.",
+    "team": "Equipa",
+    "date": "Data",
+    "evidence": "Comprovativo",
+    "sign": "Rubrica",
+    "rows": [
+      [
+        "Preparação",
+        "Confira contas individuais, funções, métodos e limites. Peça um teste de restauro da cópia de segurança.",
+        "Confirme calibrações, valores de referência e prova de restauro. Resolva falhas antes da recepção."
+      ],
+      [
+        "Ensaio",
+        "Siga um saco de treino da recepção ao certificado. Imprima e leia os dois formatos de etiqueta com o leitor.",
+        "Ambas as etiquetas abrem a mesma ficha. Confira no PDF o nome do laboratório, o código, as unidades e o QR."
+      ],
+      [
+        "Dia 1",
+        "Receba uma caixa de 10 a 20 sacos para 2 ou 3 análises de rotina. Etiquete os sacos e inicie a secagem.",
+        "Confirme o total e leia cada etiqueta. Separe qualquer saco com código em falta ou diferente do registo."
+      ],
+      [
+        "Dia 2",
+        "Confirme a secagem. Registe a abertura do peneiro, a massa inicial e as fracções grossa e fina.",
+        "Confira o balanço de massas e o estado da preparação. Retenha amostras com diferenças por explicar."
+      ],
+      [
+        "Dia 3",
+        "Inclua um branco, um duplicado e um solo de referência. Compare as casas decimais com a folha de trabalho.",
+        "Confira o número do lote e os controlos. Se algum falhar, bloqueie os resultados afectados."
+      ],
+      [
+        "Dia 4",
+        "Reveja as leituras submetidas. Justifique cada pedido de repetição e avalie a nova medição em separado.",
+        "Associe as duas medições à mesma amostra. Só aprove depois de resolver todas as diferenças."
+      ],
+      [
+        "Dia 5",
+        "Compare o certificado PDF com o registo habitual, linha a linha. Confira o nome e o logótipo do laboratório.",
+        "Se um código, valor ou unidade diferir, suspenda o envio. Anote o número do relatório e quem o verificou."
+      ]
+    ]
+  },
+  {
+    "title": "SoilFER LIMS · Primera semana en el laboratorio",
+    "lead": "Conserva el registro habitual cinco días. Compara los dos registros a diario. Si falla un control, detén la tarea afectada y avisa al responsable.",
+    "team": "Equipo",
+    "date": "Fecha",
+    "evidence": "Justificante",
+    "sign": "Iniciales",
+    "rows": [
+      [
+        "Configuración",
+        "Revisa cuentas individuales, roles, métodos y límites. Pide a informática una prueba de restauración.",
+        "Revisa calibraciones, valores de referencia y copia restaurada. Resuelve los fallos antes de recibir muestras."
+      ],
+      [
+        "Ensayo",
+        "Sigue una bolsa de prácticas de recepción a certificado. Imprime y escanea ambos tamaños de etiqueta.",
+        "Ambas etiquetas abren la misma ficha. Verifica en el PDF el laboratorio, el código, las unidades y el QR."
+      ],
+      [
+        "Día 1",
+        "Recibe una caja de 10 a 20 bolsas para 2 o 3 análisis de rutina. Etiqueta las bolsas e inicia el secado.",
+        "Comprueba el total y escanea cada etiqueta. Aparta cualquier bolsa sin código o con un código que no coincida."
+      ],
+      [
+        "Día 2",
+        "Confirma el secado. Anota la abertura del tamiz, la masa inicial y las fracciones gruesa y fina.",
+        "Revisa el balance de masas y el estado de preparación. Retén las muestras con diferencias sin explicar."
+      ],
+      [
+        "Día 3",
+        "Incluye un blanco, un duplicado y un suelo de referencia. Coteja los decimales con la hoja de trabajo.",
+        "Comprueba el número de lote y los controles. Si falla alguno, bloquea los resultados afectados."
+      ],
+      [
+        "Día 4",
+        "Revisa las lecturas enviadas. Justifica las peticiones de repetición y evalúa cada nuevo ensayo por separado.",
+        "Comprueba que ambos ensayos sean de la misma muestra. No apruebes hasta aclarar todas las diferencias."
+      ],
+      [
+        "Día 5",
+        "Coteja el certificado PDF con el registro línea a línea. Revisa el nombre y el logo del laboratorio.",
+        "Si difiere un código, valor o unidad, detén el envío. Anota el número del informe y quién lo revisó."
+      ]
+    ]
+  },
+  {
+    "title": "SoilFER LIMS · Primera semana en el laboratorio",
+    "lead": "Mantén el registro habitual durante cinco días. Compara ambos registros a diario. Si algo falla, detén el trabajo afectado y avisa al supervisor.",
+    "team": "Equipo",
+    "date": "Fecha",
+    "evidence": "Evidencia",
+    "sign": "Iniciales",
+    "rows": [
+      [
+        "Configuración",
+        "Verifica cuentas individuales, roles, métodos y límites. Pide al equipo técnico una prueba de restauración.",
+        "Verifica calibraciones, valores de referencia y respaldo restaurado. Corrige las fallas antes de la recepción."
+      ],
+      [
+        "Práctica",
+        "Sigue una bolsa de práctica de recepción a certificado. Imprime y escanea ambos tamaños de etiqueta.",
+        "Las dos etiquetas abren la misma ficha. Verifica en el PDF el laboratorio, el código, las unidades y el QR."
+      ],
+      [
+        "Día 1",
+        "Recibe una caja de 10 a 20 bolsas para 2 o 3 análisis de rutina. Etiqueta cada bolsa e inicia el secado.",
+        "Verifica el total y escanea cada etiqueta. Separa las bolsas sin código o con un código que no coincida."
+      ],
+      [
+        "Día 2",
+        "Confirma el secado. Registra la abertura del tamiz, la masa inicial y las fracciones gruesa y fina.",
+        "Revisa el balance de masas y el estado de preparación. Retén las muestras con diferencias sin explicar."
+      ],
+      [
+        "Día 3",
+        "Incluye un blanco, un duplicado y un suelo de referencia. Compara los decimales con la hoja de trabajo.",
+        "Verifica el número de lote y los controles. Si alguno falla, bloquea los resultados afectados."
+      ],
+      [
+        "Día 4",
+        "Revisa las lecturas. Explica por qué solicitas una repetición y evalúa cada nuevo ensayo por separado.",
+        "Confirma que ambos ensayos correspondan a la misma muestra. Aclara las diferencias antes de aprobar."
+      ],
+      [
+        "Día 5",
+        "Compara el certificado PDF con el registro línea por línea. Revisa el nombre y el logo del laboratorio.",
+        "Si cambia un código, valor o unidad, detén el envío. Anota el número del informe y quién lo revisó."
+      ]
+    ]
+  }
+]

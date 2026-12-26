@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Your survey team needs approved
+results. Which rows belong in the file?
+
+2
+00:00:08,000 --> 00:00:12,980
+In Data Results, select the project
+for the national fertility survey.
+
+3
+00:00:13,000 --> 00:00:17,980
+Choose Measured in the LIMS to
+exclude historical imports.
+
+4
+00:00:18,000 --> 00:00:22,980
+Filter for approved results. How
+many samples still match?
+
+5
+00:00:23,000 --> 00:00:27,980
+One sample remains. Select Wet
+Chemistry for the soil measurements.
+
+6
+00:00:28,000 --> 00:00:32,980
+An analysis profile groups samples
+sharing tests, methods and units.
+
+7
+00:00:33,000 --> 00:00:37,980
+Search for sample thirteen using
+the code from the field sheet.
+
+8
+00:00:38,000 --> 00:00:42,980
+Display the original identifier
+and compare it with the lab code.
+
+9
+00:00:43,000 --> 00:00:47,980
+Clear the search before downloading
+the whole group to Excel.
+
+10
+00:00:48,000 --> 00:00:52,980
+Each profile gets a sheet. The
+Methods sheet explains each column.
+
+11
+00:00:53,000 --> 00:00:57,980
+The team also requested spectra.
+Switch to Spectral Only.
+
+12
+00:00:58,000 --> 00:01:02,980
+CSV with spectra pairs approved
+scans with the sample’s chemistry.
+
+13
+00:01:03,000 --> 00:01:07,980
+Nothing to export means no approved
+spectrum matches these filters.
+
+14
+00:01:08,000 --> 00:01:12,980
+Check the project and scan
+status before promising a file.
+
+15
+00:01:13,000 --> 00:01:17,980
+Now the viewer opens Data Results
+through the lab’s direct link.
+
+16
+00:01:18,000 --> 00:01:22,980
+Reapply the approval filter and
+select Wet Chemistry again.
+
+17
+00:01:23,000 --> 00:01:27,980
+For a single table, choose the
+routine fertility profile.
+
+18
+00:01:28,000 --> 00:01:32,980
+Find sample thirteen again. Does
+its laboratory code still match?
+
+19
+00:01:33,000 --> 00:01:37,980
+Download the CSV and read
+the units in the headings.
+
+20
+00:01:38,000 --> 00:01:42,980
+Check the row count after
+opening it in your spreadsheet.
+
+21
+00:01:43,000 --> 00:01:47,980
+For the official certificate, find
+that sample under Reports.
+
+22
+00:01:48,000 --> 00:01:52,980
+Open version two and compare
+its values with your download.
+
+23
+00:01:53,000 --> 00:01:57,980
+Hand over the project code, filters
+and expected row count.
+
+24
+00:01:58,000 --> 00:02:02,980
+Can a colleague reproduce the
+same table from those details?

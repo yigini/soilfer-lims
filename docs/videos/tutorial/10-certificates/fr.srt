@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Un client demande un certificat. Ouvrez
+Rapports sur l’échantillon douze.
+
+2
+00:00:08,000 --> 00:00:12,980
+Les dix résultats requis ont
+été examinés et acceptés.
+
+3
+00:00:13,000 --> 00:00:17,980
+Comparez le code du laboratoire
+à la demande avant publication.
+
+4
+00:00:18,000 --> 00:00:22,980
+Vérifiez avant de confirmer. Cette
+version sera conservée définitivement.
+
+5
+00:00:23,000 --> 00:00:27,980
+Notez le numéro du rapport, le
+code de l’échantillon et la date.
+
+6
+00:00:28,000 --> 00:00:32,980
+Comparez chaque valeur, méthode et
+unité à votre feuille de travail.
+
+7
+00:00:33,000 --> 00:00:37,980
+Qui a approuvé les résultats ?
+Vérifiez la signature et les écarts.
+
+8
+00:00:38,000 --> 00:00:42,980
+Cliquez sur l’icône de l’imprimante
+pour télécharger le certificat publié.
+
+9
+00:00:43,000 --> 00:00:47,980
+Le client souhaite préciser la profondeur
+du prélèvement sur le certificat.
+
+10
+00:00:48,000 --> 00:00:52,980
+Choisissez Amendement du rapport
+puisque les mesures restent inchangées.
+
+11
+00:00:53,000 --> 00:00:57,980
+La fiche confirme un prélèvement
+entre zéro et vingt centimètres.
+
+12
+00:00:58,000 --> 00:01:02,980
+Précisez le point à clarifier et
+pourquoi. Envoyez la demande.
+
+13
+00:01:03,000 --> 00:01:07,980
+La demande reste en attente du contrôle
+d’une autre personne habilitée.
+
+14
+00:01:08,000 --> 00:01:12,980
+Le second responsable compare le
+texte proposé à la fiche terrain.
+
+15
+00:01:13,000 --> 00:01:17,980
+Si les données concordent, le second
+responsable autorise la demande.
+
+16
+00:01:18,000 --> 00:01:22,980
+Vérifiez les deux noms dans l’historique.
+La publication reste à faire.
+
+17
+00:01:23,000 --> 00:01:27,980
+Pour voir un rapport révisé, cherchez
+l’échantillon treize dans Rapports.
+
+18
+00:01:28,000 --> 00:01:32,980
+Ouvrez la version deux. Quel rapport
+antérieur la note cite-t-elle ?
+
+19
+00:01:33,000 --> 00:01:37,980
+Lisez le motif. Cette version
+précise l’horizon du sol prélevé.
+
+20
+00:01:38,000 --> 00:01:42,980
+Retrouvez la première version dans
+les rapports remplacés pour vérifier.
+
+21
+00:01:43,000 --> 00:01:47,980
+Gardez l’ancienne version pour
+suivre les modifications du rapport.
+
+22
+00:01:48,000 --> 00:01:52,980
+Avant tout envoi, revenez à la
+version publiée en vigueur.
+
+23
+00:01:53,000 --> 00:01:57,980
+Simulez la relève. Donnez à votre
+collègue le seul code d’échantillon.
+
+24
+00:01:58,000 --> 00:02:02,980
+Peut-il retrouver le certificat en
+vigueur et expliquer la modification ?

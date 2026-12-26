@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+El equipo pide resultados aprobados. ¿Qué
+filas incluirías en el archivo?
+
+2
+00:00:08,000 --> 00:00:12,980
+En Resultados de datos, elige el
+estudio nacional de fertilidad.
+
+3
+00:00:13,000 --> 00:00:17,980
+Elige Medidos en el LIMS para excluir
+los datos históricos importados.
+
+4
+00:00:18,000 --> 00:00:22,980
+Filtra los resultados aprobados. ¿Cuántas
+muestras quedan en la lista?
+
+5
+00:00:23,000 --> 00:00:27,980
+Queda una muestra. Elige Química
+húmeda para los análisis del suelo.
+
+6
+00:00:28,000 --> 00:00:32,980
+El perfil agrupa muestras con los
+mismos análisis, métodos y unidades.
+
+7
+00:00:33,000 --> 00:00:37,980
+Busca la muestra trece con el
+código de la ficha de campo.
+
+8
+00:00:38,000 --> 00:00:42,980
+Muestra el código original y
+compáralo con el del laboratorio.
+
+9
+00:00:43,000 --> 00:00:47,980
+Borra la búsqueda antes de descargar
+el grupo completo en Excel.
+
+10
+00:00:48,000 --> 00:00:52,980
+Cada perfil tiene una hoja. La
+hoja Methods explica las columnas.
+
+11
+00:00:53,000 --> 00:00:57,980
+El equipo también pide espectros.
+Selecciona solo los datos espectrales.
+
+12
+00:00:58,000 --> 00:01:02,980
+El CSV con espectros asocia los
+espectros aprobados con datos químicos.
+
+13
+00:01:03,000 --> 00:01:07,980
+Nada que exportar. Ningún espectro
+aprobado cumple estos filtros.
+
+14
+00:01:08,000 --> 00:01:12,980
+Comprueba el proyecto y el estado
+del espectro antes de ofrecer datos.
+
+15
+00:01:13,000 --> 00:01:17,980
+El lector abre Resultados de datos
+desde el enlace del laboratorio.
+
+16
+00:01:18,000 --> 00:01:22,980
+Vuelve a filtrar los resultados
+aprobados y elige Química húmeda.
+
+17
+00:01:23,000 --> 00:01:27,980
+Para obtener una tabla, elige el
+perfil de fertilidad habitual.
+
+18
+00:01:28,000 --> 00:01:32,980
+Vuelve a la muestra trece. ¿Sigue
+coincidiendo el código del laboratorio?
+
+19
+00:01:33,000 --> 00:01:37,980
+Descarga el CSV y revisa las
+unidades en los encabezados.
+
+20
+00:01:38,000 --> 00:01:42,980
+Comprueba cuántas filas hay
+al abrir la hoja de cálculo.
+
+21
+00:01:43,000 --> 00:01:47,980
+Para obtener el certificado oficial,
+busca la muestra en Informes.
+
+22
+00:01:48,000 --> 00:01:52,980
+Abre la segunda versión y compara
+los valores con el archivo.
+
+23
+00:01:53,000 --> 00:01:57,980
+Comparte el código del proyecto, los
+filtros y el total de filas.
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Puede un compañero reproducir
+la misma tabla con esos datos?

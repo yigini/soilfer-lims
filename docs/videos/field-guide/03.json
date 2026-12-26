@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Receive and label one bag",
+    "Réceptionner et étiqueter un sac",
+    "Receber e etiquetar um saco",
+    "Recibir y etiquetar una bolsa",
+    "Recibir y etiquetar una bolsa"
+  ],
+  "role": [
+    "Sample reception",
+    "Réception des échantillons",
+    "Recepção de amostras",
+    "Recepción de muestras",
+    "Recepción de muestras"
+  ],
+  "scenes": [
+    [
+      "desk",
+      "mode",
+      [
+        "Bring one practice bag and its field sheet to Sample Reception.",
+        "The bag belongs to a survey. Choose Project Sample."
+      ],
+      [
+        "Apportez un sac d’exercice et sa fiche à la réception.",
+        "Ce sac provient d’une enquête. Choisissez Échantillon de projet."
+      ],
+      [
+        "Leve um saco de treino e a ficha à recepção.",
+        "Este saco pertence a um levantamento. Escolha Amostra de projecto."
+      ],
+      [
+        "Lleva una bolsa de prácticas y su ficha a recepción.",
+        "La bolsa viene de una campaña. Elige Muestra de proyecto."
+      ],
+      [
+        "Lleva una bolsa de práctica y su ficha a recepción.",
+        "La bolsa es de una campaña. Selecciona Muestra de proyecto."
+      ]
+    ],
+    [
+      "survey",
+      "survey",
+      [
+        "Compare the project code on the paperwork with this list.",
+        "Two surveys might have similar names. Check before you continue."
+      ],
+      [
+        "Comparez le code du projet sur la fiche à cette liste.",
+        "Deux enquêtes peuvent avoir des noms proches. Vérifiez avant de poursuivre."
+      ],
+      [
+        "Compare o código do projecto na ficha com esta lista.",
+        "Dois levantamentos podem ter nomes parecidos. Confirme antes de avançar."
+      ],
+      [
+        "Coteja el código del proyecto en la ficha con esta lista.",
+        "Dos campañas pueden tener nombres parecidos. Compruébalo antes de seguir."
+      ],
+      [
+        "Compara el código del proyecto de la ficha con esta lista.",
+        "Dos campañas pueden llamarse casi igual. Confirma antes de continuar."
+      ]
+    ],
+    [
+      "barcode",
+      "barcode",
+      [
+        "Scan the label on the bag, or type in the full code.",
+        "Here, the last three digits are zero, one, seven."
+      ],
+      [
+        "Scannez l’étiquette du sac, ou saisissez le code en entier.",
+        "Ici, les trois derniers chiffres sont zéro, un, sept."
+      ],
+      [
+        "Leia a etiqueta do saco com o leitor ou introduza o código completo.",
+        "Neste caso, o código termina em zero, um, sete."
+      ],
+      [
+        "Escanea la etiqueta de la bolsa o escribe el código completo.",
+        "En este caso, el código termina en cero, uno, siete."
+      ],
+      [
+        "Escanea la etiqueta de la bolsa o ingresa el código completo.",
+        "Aquí, los últimos tres dígitos son cero, uno, siete."
+      ]
+    ],
+    [
+      "lookup",
+      "site",
+      [
+        "Look Up finds our bag, but the coordinates are missing.",
+        "Use the sampling point on the field sheet. Never guess."
+      ],
+      [
+        "La recherche retrouve le sac, mais les coordonnées manquent.",
+        "Recopiez le point de prélèvement de la fiche. Ne devinez rien."
+      ],
+      [
+        "A pesquisa encontrou o saco, mas faltam as coordenadas.",
+        "Use o ponto de amostragem da ficha. Nunca o invente."
+      ],
+      [
+        "La búsqueda encuentra la bolsa, pero faltan las coordenadas.",
+        "Usa el punto de muestreo de la ficha. No lo inventes."
+      ],
+      [
+        "La búsqueda muestra la bolsa, pero faltan las coordenadas.",
+        "Usa el punto de muestreo de la ficha. No lo inventes."
+      ]
+    ],
+    [
+      "tests",
+      "mass",
+      [
+        "Choose the requested test package and check which tests it includes.",
+        "Weigh the soil. Will there be enough for testing and storage?"
+      ],
+      [
+        "Choisissez le forfait demandé et vérifiez les analyses qu’il comprend.",
+        "Pesez le sol. En avez-vous assez pour les analyses et l’archivage ?"
+      ],
+      [
+        "Escolha o pacote pedido e confirme as análises incluídas.",
+        "Pese o solo. Chega para as análises e para guardar uma parte?"
+      ],
+      [
+        "Elige el paquete solicitado y comprueba qué análisis incluye.",
+        "Pesa la tierra. ¿Hay suficiente para analizar y guardar una parte?"
+      ],
+      [
+        "Elige el paquete solicitado y revisa qué análisis incluye.",
+        "Pesa el suelo. ¿Alcanza para analizar y reservar una parte?"
+      ]
+    ],
+    [
+      "moisture",
+      "inspect",
+      [
+        "This soil crumbles easily. Record it as dry on arrival.",
+        "Inspect the seal and label. What if the bag leaks?"
+      ],
+      [
+        "Ce sol s’émiette facilement. Indiquez qu’il est sec à l’arrivée.",
+        "Vérifiez la fermeture et l’étiquette. Et si le sac fuit ?"
+      ],
+      [
+        "Este solo desfaz-se facilmente. Registe que chegou seco ao laboratório.",
+        "Verifique o selo e a etiqueta. E se o saco perder solo?"
+      ],
+      [
+        "La tierra se desmenuza fácilmente. Indica que llegó seca.",
+        "Revisa el cierre y la etiqueta. ¿Y si pierde tierra?"
+      ],
+      [
+        "El suelo se desmorona fácilmente. Indica que llegó seco.",
+        "Revisa el sello y la etiqueta. ¿La bolsa pierde tierra?"
+      ]
+    ],
+    [
+      "passed",
+      "custody",
+      [
+        "Record any problem. Use Mark all OK only when everything passes.",
+        "This bag passed. Record who delivered it and when."
+      ],
+      [
+        "Signalez tout problème. Utilisez Mark all OK si tout est conforme.",
+        "Ce sac est conforme. Indiquez qui l’a livré et quand."
+      ],
+      [
+        "Registe qualquer problema. Use Mark all OK se tudo estiver conforme.",
+        "Este saco está conforme. Registe quem o entregou e quando."
+      ],
+      [
+        "Registra cualquier incidencia. Usa Mark all OK si todo está bien.",
+        "Esta bolsa cumple los requisitos. Anota quién la entregó y cuándo."
+      ],
+      [
+        "Registra cualquier problema. Usa Mark all OK si todo está bien.",
+        "Esta bolsa cumple los requisitos. Registra quién la entregó y cuándo."
+      ]
+    ],
+    [
+      "observations",
+      "accept",
+      [
+        "Confirm your name and describe what you actually saw.",
+        "Complete Intake records that the laboratory now has custody."
+      ],
+      [
+        "Confirmez votre nom et décrivez ce que vous avez constaté.",
+        "Finaliser la réception enregistre la prise en charge par le laboratoire."
+      ],
+      [
+        "Confirme o seu nome e descreva o que observou.",
+        "Concluir a recepção regista que o laboratório assumiu a custódia."
+      ],
+      [
+        "Confirma tu nombre y describe lo que has observado.",
+        "Completar recepción deja constancia de la custodia del laboratorio."
+      ],
+      [
+        "Confirma tu nombre y describe lo que observaste al recibirla.",
+        "Completar recepción registra que el laboratorio asume la custodia."
+      ]
+    ],
+    [
+      "format",
+      "copies",
+      [
+        "Choose the format that matches the labels in your printer.",
+        "Print two copies, one each for the bag and drying tray."
+      ],
+      [
+        "Choisissez le format des étiquettes chargées dans votre imprimante.",
+        "Imprimez deux exemplaires, pour le sac et le plateau de séchage."
+      ],
+      [
+        "Escolha o formato das etiquetas que colocou na impressora.",
+        "Imprima duas cópias, para o saco e o tabuleiro de secagem."
+      ],
+      [
+        "Elige el formato de las etiquetas que lleva la impresora.",
+        "Imprime dos copias, para la bolsa y la bandeja de secado."
+      ],
+      [
+        "Elige el formato de las etiquetas que tiene la impresora.",
+        "Imprime dos copias, para la bolsa y la bandeja de secado."
+      ]
+    ],
+    [
+      "print",
+      "reprint",
+      [
+        "Select Print labels and confirm the job on your printer.",
+        "If a label smudges, record the reason before reprinting."
+      ],
+      [
+        "Choisissez Imprimer les étiquettes puis confirmez sur votre imprimante.",
+        "Si l’encre a bavé, indiquez le motif avant de réimprimer."
+      ],
+      [
+        "Seleccione Imprimir etiquetas e confirme a impressão na impressora.",
+        "Se a tinta borrar, indique o motivo antes de reimprimir."
+      ],
+      [
+        "Pulsa Imprimir etiquetas y confirma el envío a la impresora.",
+        "Si la tinta se corre, indica el motivo antes de reimprimir."
+      ],
+      [
+        "Elige Imprimir etiquetas y confirma el envío a la impresora.",
+        "Si la impresión sale borrosa, indica el motivo antes de reimprimir."
+      ]
+    ],
+    [
+      "confirmed",
+      "confirmed",
+      [
+        "Compare both labels with the permanent laboratory code on screen.",
+        "Label the bag and tray before reaching for another sample."
+      ],
+      [
+        "Comparez les deux étiquettes au code permanent affiché à l’écran.",
+        "Étiquetez le sac et le plateau avant de passer au suivant."
+      ],
+      [
+        "Compare ambas as etiquetas com o código permanente no ecrã.",
+        "Etiquete o saco e o tabuleiro antes da próxima amostra."
+      ],
+      [
+        "Compara ambas etiquetas con el código permanente que aparece en pantalla.",
+        "Etiqueta la bolsa y la bandeja antes de pasar a otra muestra."
+      ],
+      [
+        "Compara las dos etiquetas con el código permanente en pantalla.",
+        "Etiqueta la bolsa y la bandeja antes de tomar otra muestra."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Before your first delivery, scan a practice label into Samples.",
+        "Does the right record open? Check both codes before handover."
+      ],
+      [
+        "Avant de commencer, scannez une étiquette test dans Échantillons.",
+        "La bonne fiche apparaît ? Vérifiez les deux codes avant le transfert."
+      ],
+      [
+        "Antes da primeira entrega, leia uma etiqueta de treino em Amostras.",
+        "Aparece a ficha certa? Confirme os dois códigos antes da entrega."
+      ],
+      [
+        "Antes de empezar, escanea una etiqueta de prueba en Muestras.",
+        "¿Aparece la ficha correcta? Comprueba ambos códigos antes de la entrega."
+      ],
+      [
+        "Antes de empezar, escanea una etiqueta de práctica en Muestras.",
+        "¿Aparece la ficha correcta? Verifica ambos códigos antes de la entrega."
+      ]
+    ]
+  ]
+}

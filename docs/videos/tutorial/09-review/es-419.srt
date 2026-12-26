@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Dos mediciones de pH para un
+informe. ¿Cuál aceptarías?
+
+2
+00:00:08,000 --> 00:00:12,980
+Primero ubica la muestra cuyo
+código termina en cero cero cinco.
+
+3
+00:00:13,000 --> 00:00:17,980
+Revisa la solicitud antes de
+asignar solo el pH del suelo.
+
+4
+00:00:18,000 --> 00:00:22,980
+Elige al analista y verifica
+que solo marcaste un análisis.
+
+5
+00:00:23,000 --> 00:00:27,980
+Pide al analista que ubique la
+tarea en su mesa de trabajo.
+
+6
+00:00:28,000 --> 00:00:32,980
+En Revisar envíos, abre la muestra
+diez para decidir qué informar.
+
+7
+00:00:33,000 --> 00:00:37,980
+Revisa la fila del pH antes
+de elegir una lectura.
+
+8
+00:00:38,000 --> 00:00:42,980
+Verifica el analista, el método
+y los controles del lote.
+
+9
+00:00:43,000 --> 00:00:47,980
+El lote pasó los controles. ¿Por
+qué se repitió la medición?
+
+10
+00:00:48,000 --> 00:00:52,980
+No hay controles cruzados registrados.
+Busca la explicación del analista.
+
+11
+00:00:53,000 --> 00:00:57,980
+La primera lectura, seis punto
+cuarenta y dos, generó dudas.
+
+12
+00:00:58,000 --> 00:01:02,980
+El analista repitió la medición
+cercana al límite para confirmarla.
+
+13
+00:01:03,000 --> 00:01:07,980
+La segunda dio seis punto
+cuarenta y seis. Haz una pausa.
+
+14
+00:01:08,000 --> 00:01:12,980
+¿Qué lectura podrías justificar? Aquí
+seleccionamos el segundo intento.
+
+15
+00:01:13,000 --> 00:01:17,980
+Aceptar elemento registra tu
+decisión solo para este análisis.
+
+16
+00:01:18,000 --> 00:01:22,980
+¿Sigues con dudas? Devuelve el
+análisis con una pregunta específica.
+
+17
+00:01:23,000 --> 00:01:27,980
+Faltan nueve análisis. Revisa cada
+uno por separado antes de aprobar.
+
+18
+00:01:28,000 --> 00:01:32,980
+Para finalizar, abre la muestra
+doce en Aprobaciones finales.
+
+19
+00:01:33,000 --> 00:01:37,980
+Compara la cantidad de análisis
+solicitados con los resultados aceptados.
+
+20
+00:01:38,000 --> 00:01:42,980
+Coinciden los diez. Si falta
+alguno, investiga antes de aprobar.
+
+21
+00:01:43,000 --> 00:01:47,980
+Confirma que terminó la preparación
+y aprueba esta muestra.
+
+22
+00:01:48,000 --> 00:01:52,980
+La muestra quedó aprobada. El responsable
+ya puede emitir el certificado.
+
+23
+00:01:53,000 --> 00:01:57,980
+Practica el cambio de turno. Explica
+por qué elegiste la segunda lectura.
+
+24
+00:01:58,000 --> 00:02:02,980
+Pide a tu colega que ubique
+ambos intentos en el registro.

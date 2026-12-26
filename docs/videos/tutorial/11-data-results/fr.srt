@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+L’équipe demande les résultats approuvés.
+Quelles lignes faut-il exporter ?
+
+2
+00:00:08,000 --> 00:00:12,980
+Dans Résultats des données, choisissez
+le projet national sur la fertilité.
+
+3
+00:00:13,000 --> 00:00:17,980
+Choisissez Mesurés dans le LIMS pour
+exclure les données historiques.
+
+4
+00:00:18,000 --> 00:00:22,980
+Filtrez les résultats approuvés. Combien
+d’échantillons reste-t-il à voir ?
+
+5
+00:00:23,000 --> 00:00:27,980
+Un échantillon reste. Choisissez Chimie
+humide pour les analyses du sol.
+
+6
+00:00:28,000 --> 00:00:32,980
+Un profil regroupe les échantillons de
+mêmes analyses, méthodes et unités.
+
+7
+00:00:33,000 --> 00:00:37,980
+Cherchez l’échantillon treize
+avec le code de la fiche terrain.
+
+8
+00:00:38,000 --> 00:00:42,980
+Affichez l’identifiant d’origine et
+comparez-le au code du laboratoire.
+
+9
+00:00:43,000 --> 00:00:47,980
+Effacez la recherche avant de
+télécharger tout le groupe dans Excel.
+
+10
+00:00:48,000 --> 00:00:52,980
+Chaque profil a sa feuille. La feuille
+Methods explique chaque colonne.
+
+11
+00:00:53,000 --> 00:00:57,980
+L’équipe demande aussi les spectres.
+Passez au filtre Spectroscopie seule.
+
+12
+00:00:58,000 --> 00:01:02,980
+CSV avec spectres associe les spectres
+approuvés aux résultats chimiques.
+
+13
+00:01:03,000 --> 00:01:07,980
+Aucun spectre approuvé ne correspond
+aux filtres. Rien à exporter.
+
+14
+00:01:08,000 --> 00:01:12,980
+Vérifiez le projet et le statut
+du spectre avant tout engagement.
+
+15
+00:01:13,000 --> 00:01:17,980
+Le lecteur ouvre Résultats des
+données via le lien du laboratoire.
+
+16
+00:01:18,000 --> 00:01:22,980
+Filtrez à nouveau les résultats
+approuvés et choisissez Chimie humide.
+
+17
+00:01:23,000 --> 00:01:27,980
+Pour obtenir un tableau unique, choisissez
+le profil de fertilité courant.
+
+18
+00:01:28,000 --> 00:01:32,980
+Retrouvez l’échantillon treize. Le
+code du labo correspond-il toujours ?
+
+19
+00:01:33,000 --> 00:01:37,980
+Téléchargez le fichier CSV et lisez
+les unités dans les en-têtes.
+
+20
+00:01:38,000 --> 00:01:42,980
+Une fois le fichier ouvert,
+vérifiez le nombre de lignes.
+
+21
+00:01:43,000 --> 00:01:47,980
+Pour le certificat officiel, retrouvez
+cet échantillon dans Rapports.
+
+22
+00:01:48,000 --> 00:01:52,980
+Ouvrez la deuxième version et comparez
+ses valeurs au fichier téléchargé.
+
+23
+00:01:53,000 --> 00:01:57,980
+Transmettez le code du projet, les
+filtres et le total attendu.
+
+24
+00:01:58,000 --> 00:02:02,980
+Votre collègue peut-il reproduire le
+même tableau avec ces indications ?

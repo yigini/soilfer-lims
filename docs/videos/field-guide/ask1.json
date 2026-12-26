@@ -1,0 +1,226 @@
+{
+  "00": [
+    [
+      "A label comes off a bag in transit. What should reception do first?",
+      "Set it aside and check the paperwork with the field team.",
+      "Assign the next code on the delivery list.",
+      "Guessing the bag’s identity could put another field’s result on the certificate."
+    ],
+    [
+      "L’étiquette d’un sac se détache pendant le trajet. Que faire à la réception ?",
+      "Isoler le sac et vérifier le bordereau avec l’équipe de terrain.",
+      "Lui attribuer le code suivant sur le bordereau.",
+      "Une erreur de sac peut faire figurer le résultat d’une autre parcelle sur le certificat."
+    ],
+    [
+      "A etiqueta de um saco soltou-se no transporte. O que fazer na receção?",
+      "Separar o saco e conferir a ficha com a equipa de campo.",
+      "Atribuir ao saco o código seguinte na lista de entrega.",
+      "Um engano na identificação pode levar ao certificado o resultado de outra parcela."
+    ],
+    [
+      "Se ha despegado la etiqueta de una bolsa. ¿Qué haces en recepción?",
+      "Apartar la bolsa y comprobar el albarán con el equipo de campo.",
+      "Asignarle el siguiente código del albarán.",
+      "Si te equivocas de bolsa, el certificado puede incluir el resultado de otra parcela."
+    ],
+    [
+      "Una bolsa perdió su etiqueta durante el traslado. ¿Qué haces en recepción?",
+      "Separar la bolsa y revisar la guía con el equipo de campo.",
+      "Asignarle el siguiente código de la guía.",
+      "Si confundes las bolsas, el certificado podría incluir el resultado de otra parcela."
+    ]
+  ],
+  "01": [
+    [
+      "A bag appears in Expected Arrivals. Can you tell a colleague it was received?",
+      "Check the matching sample for an acceptance record first.",
+      "Yes, a field record confirms delivery.",
+      "Expected Arrivals shows registrations. Acceptance confirms the lab took charge of the bag."
+    ],
+    [
+      "Un sac figure dans les arrivées attendues. Pouvez-vous confirmer sa réception ?",
+      "Vérifier d’abord que le laboratoire a accepté l’échantillon.",
+      "Oui, la fiche de terrain confirme la livraison.",
+      "La fiche signale un envoi attendu. L’acceptation confirme la prise en charge du sac."
+    ],
+    [
+      "Um saco aparece em Chegadas esperadas. Pode confirmar que o laboratório o recebeu?",
+      "Primeiro, verificar se a amostra foi aceite.",
+      "Sim, o registo de campo confirma a entrega.",
+      "O registo prevê a chegada. A aceitação confirma que o laboratório recebeu o saco."
+    ],
+    [
+      "Una bolsa figura en Muestras esperadas. ¿Puedes confirmar que ha llegado?",
+      "Primero hay que comprobar si la muestra está aceptada.",
+      "Sí, la ficha de campo acredita la entrega.",
+      "La ficha indica que se espera una bolsa. La aceptación confirma que el laboratorio la recibió."
+    ],
+    [
+      "Una bolsa aparece en Muestras esperadas. ¿Puedes confirmar que llegó?",
+      "Verificar primero si la muestra fue aceptada.",
+      "Sí, el registro de campo confirma la entrega.",
+      "El registro anuncia la llegada. La aceptación confirma que el laboratorio recibió la bolsa."
+    ]
+  ],
+  "02": [
+    [
+      "A quality check fails during a trial in Strict mode. What should the manager expect?",
+      "The batch is blocked.",
+      "The batch continues with a warning only.",
+      "Strict mode stops the batch when a quality check fails. Verify this during practice."
+    ],
+    [
+      "Un contrôle échoue pendant un essai en mode Strict. Que doit constater le responsable ?",
+      "Le lot est bloqué.",
+      "Le traitement du lot continue avec un simple avertissement.",
+      "Le mode Strict bloque le lot en cas d’échec. Vérifiez ce point pendant l’exercice."
+    ],
+    [
+      "Um controlo falha num ensaio em modo Rigoroso. O que deve observar o responsável?",
+      "O lote fica bloqueado.",
+      "O lote avança apenas com um aviso.",
+      "O modo Rigoroso bloqueia o lote quando um controlo falha. Confirme durante o ensaio."
+    ],
+    [
+      "Falla un control durante un ensayo en modo Estricto. ¿Qué debe observar el director?",
+      "El lote queda bloqueado.",
+      "El lote sigue adelante con un aviso.",
+      "El modo Estricto bloquea el lote si falla un control. Compruébalo durante el ensayo."
+    ],
+    [
+      "Durante una práctica en modo Estricto falla un control. ¿Qué debe observar el gerente?",
+      "El lote queda bloqueado.",
+      "El lote avanza solo con una advertencia.",
+      "El modo Estricto bloquea el lote si falla un control. Verifícalo durante la práctica."
+    ]
+  ],
+  "03": [
+    [
+      "Reception finds the bag in the project, but its coordinates are missing. Which point do you use?",
+      "The sampling point on the matching field sheet.",
+      "The nearest point already in the project.",
+      "A nearby point can belong to a different sample. Check the code on the field sheet."
+    ],
+    [
+      "Le sac figure dans le projet sans coordonnées. Quel point retenir à la réception ?",
+      "Le point de prélèvement sur la fiche de terrain du sac.",
+      "Le point le plus proche déjà enregistré dans le projet.",
+      "Un point voisin peut désigner un autre échantillon. Vérifiez le code sur la fiche."
+    ],
+    [
+      "O saco consta do projeto, mas faltam as coordenadas. Que ponto usar na receção?",
+      "O ponto de amostragem da ficha de campo do saco.",
+      "O ponto mais próximo já registado no projeto.",
+      "Um ponto próximo pode pertencer a outra amostra. Confira o código na ficha de campo."
+    ],
+    [
+      "La bolsa figura en el proyecto sin coordenadas. ¿Qué punto eliges en recepción?",
+      "El punto de muestreo de la ficha de campo de la bolsa.",
+      "El punto más cercano ya registrado en el proyecto.",
+      "El punto vecino puede corresponder a otra muestra. Comprueba el código de la ficha."
+    ],
+    [
+      "La bolsa aparece en el proyecto sin coordenadas. ¿Qué punto eliges en recepción?",
+      "El punto de muestreo de la ficha de campo de esa bolsa.",
+      "El punto más cercano que ya tiene el proyecto.",
+      "El punto cercano podría ser de otra muestra. Verifica el código de la ficha."
+    ]
+  ],
+  "04": [
+    [
+      "One bag in a box is leaking soil. How should reception handle it?",
+      "Separate the leaking bag and record the problem.",
+      "Mark the whole box as intact and add a note later.",
+      "The condition checks apply to every bag in the box. Record exceptions separately."
+    ],
+    [
+      "Un sac de la boîte perd de la terre. Que faire à la réception ?",
+      "Isoler ce sac et signaler le problème.",
+      "Déclarer la boîte intacte et ajouter une note plus tard.",
+      "Les contrôles concernent tous les sacs. Il faut signaler les exceptions séparément."
+    ],
+    [
+      "Um saco da caixa está a perder solo. O que fazer na receção?",
+      "Separar o saco e registar o problema.",
+      "Marcar a caixa como intacta e acrescentar uma nota depois.",
+      "Os controlos abrangem todos os sacos. Registe as exceções em separado."
+    ],
+    [
+      "Una bolsa de la caja pierde tierra. ¿Qué haces en recepción?",
+      "Separar esa bolsa y registrar la incidencia.",
+      "Dar por buena toda la caja y añadir una nota después.",
+      "Los controles se aplican a todas las bolsas. Registra las incidencias por separado."
+    ],
+    [
+      "Una bolsa de la caja pierde tierra. ¿Qué haces en recepción?",
+      "Separar la bolsa y registrar el problema.",
+      "Marcar toda la caja como intacta y agregar una nota después.",
+      "Los controles se aplican a todas las bolsas. Registra por separado cualquier problema."
+    ]
+  ],
+  "05": [
+    [
+      "The sieve retained 35 g and 450 g passed through. What mass accounts for both portions?",
+      "485 g",
+      "415 g",
+      "Add the retained and passing portions. Compare the sum with the mass before sieving."
+    ],
+    [
+      "Le tamis retient 35 g et laisse passer 450 g. Quelle masse retrouve-t-on au total ?",
+      "485 g",
+      "415 g",
+      "Additionnez les deux fractions et comparez la somme à la masse avant tamisage."
+    ],
+    [
+      "O peneiro reteve 35 g e deixou passar 450 g. Qual é a massa total das duas frações?",
+      "485 g",
+      "415 g",
+      "Some as duas frações e compare o total com a massa antes da peneiração."
+    ],
+    [
+      "El tamiz retuvo 35 g y pasaron 450 g. ¿Qué masa suman las dos fracciones?",
+      "485 g",
+      "415 g",
+      "Suma las dos fracciones y compara el total con la masa anterior al tamizado."
+    ],
+    [
+      "El tamiz retuvo 35 g y pasaron 450 g. ¿Cuál es la masa total de las dos fracciones?",
+      "485 g",
+      "415 g",
+      "Suma las dos fracciones y compara el total con la masa antes de tamizar."
+    ]
+  ],
+  "06": [
+    [
+      "Your reference soil reads 15.3 g/kg. The expected value is 15.2 g/kg. Which value do you enter?",
+      "15.3 g/kg, the measurement",
+      "15.2 g/kg, the expected value",
+      "Enter the actual reading. The quality check compares it with the expected value."
+    ],
+    [
+      "Le sol de référence donne 15,3 g/kg. La valeur attendue est de 15,2 g/kg. Que saisir ?",
+      "15,3 g/kg, la valeur mesurée",
+      "15,2 g/kg, la valeur attendue",
+      "Saisissez la mesure réelle. Le contrôle qualité la compare à la valeur attendue."
+    ],
+    [
+      "O solo de referência deu 15,3 g/kg. O valor esperado é 15,2 g/kg. Que valor registar?",
+      "15,3 g/kg, o valor medido",
+      "15,2 g/kg, o valor esperado",
+      "Registe a leitura real. O controlo de qualidade compara a medição com o valor esperado."
+    ],
+    [
+      "El suelo de referencia da 15,3 g/kg. Se esperaban 15,2 g/kg. ¿Qué valor introduces?",
+      "15,3 g/kg, el valor medido",
+      "15,2 g/kg, el valor esperado",
+      "Introduce la lectura real. El control de calidad la compara con el valor esperado."
+    ],
+    [
+      "El suelo de referencia dio 15.3 g/kg. Se esperaban 15.2 g/kg. ¿Qué valor ingresas?",
+      "15.3 g/kg, el valor medido",
+      "15.2 g/kg, el valor esperado",
+      "Ingresa la lectura real. El control de calidad la compara con el valor esperado."
+    ]
+  ]
+}

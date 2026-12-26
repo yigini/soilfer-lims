@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoilFER LIMS · 1.28.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#322012;background:#f8f6f1;font:16px/1.5 "Open Sans",Arial,sans-serif}
+header{background:#322012;color:white;border-bottom:5px solid #febc10}
+header>div,main{max-width:1530px;margin:auto;padding:16px 3.4%}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header b{font-size:23px;border-left:7px solid #febc10;padding-left:13px}header span{font-size:14px;color:#eddfce}
+main{display:grid;grid-template-columns: minmax(0,1fr) minmax(275px,29%);gap:30px;padding-top:30px}
+button,select,a{font:inherit;font-weight:600;cursor:pointer}
+a{color:#903a1f}header a{color:white;text-decoration-color:#febc10}
+select,button{background:white;color:#322012;border:1px solid #cfc6ba;border-radius:6px;padding:8px 13px}
+button:hover,select:hover{border-color:#903a1f;background:#fff2d6}
+:focus-visible{outline:3px solid #b95427;outline-offset:3px}
+h1{font-size:clamp(23px,2.1vw,38px);line-height:1.16;letter-spacing:-.7px;margin:6px 0 19px}
+h2{font-size:21px;line-height:1.25;margin:5px 0 16px}
+small,.eyebrow{font-weight:bold;font-size:13px;letter-spacing:.06em;color:#903a1f}
+video{width:100%;display:block;aspect-ratio:16/9;background:#322012;box-shadow:0 6px 22px #32201218}
+.tools{margin:14px 0 22px;font-size:15px}.tools div{display:flex;gap:8px;flex-wrap:wrap}
+nav{display:flex;flex-direction:column;gap:3px;max-height:calc(100vh - 200px);overflow:auto;padding-right:6px}
+nav button{text-align:left;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;padding:10px 11px;background:transparent;border:1px solid transparent;border-bottom-color:#ddd6ca;font-size:15px;line-height:1.3}
+nav button b{font-size:16px;color:#903a1f}nav button span:last-child{font-size:13px}
+nav button[aria-current=true]{background:#322012;color:white}nav button[aria-current=true] b{color:#febc10}
+nav button span em{display:block;color:#665c53;font-size:13px;font-weight:400;margin-top:3px;font-style:normal}
+nav button[aria-current=true] em{color:#ede0cd}
+aside{min-width:0}aside select{width:100%;margin-bottom:13px}
+#quiz{padding:21px 24px;border-left:6px solid #febc10;background:white}
+#quiz button{margin:0 7px 5px 0;text-align:left}#feedback{margin:8px 0 0;color:#71311b}
+#quiz button[data-ok=yes]{background:#e2f0df;color:#244a2a;border-color:#487940}
+#quiz button[data-ok=no]{background:#fcece5;color:#772509;border-color:#b75732}
+details{margin:20px 0 0;border-top:1px solid #cfc6ba;padding-top:16px}summary{cursor:pointer;font-weight:700}
+#lines button{display:flex;width:100%;gap:16px;border:0;border-bottom:1px solid #ede5d9;text-align:left;border-radius:0;font-weight:400}
+#lines b{color:#903a1f;font-variant-numeric:tabular-nums}#lines button[aria-current=true]{background:#ffefc4}
+footer{padding:18px 0;font-size:14px;color:#665c53}
+#next{background:#febc10;border-color:#febc10}#next:hover{background:#ffce53}
+@media(max-width:940px){main{grid-template-columns:1fr;padding-top:22px;gap:14px}nav{max-height:none}header>div{justify-content:flex-start}header select{max-width:100%}#quiz{padding:15px}.tools a{font-size:14px}}
+</style>
+<header><div><b>SoilFER LIMS</b><span>1.28.1 &nbsp; / &nbsp; Demo Soil Lab</span>
+<a id="sheet" href="week.html" target="_blank"></a><a id="pdf" download>PDF</a><select id="lang" aria-label="Language"></select></div></header>
+<main><article><div id="role" class="eyebrow"></div><h1></h1>
+<video controls playsinline preload="metadata"></video>
+<div class="tools row"><div><button id="back"></button><button id="next"></button></div><div><a id="download" download>MP4</a> · <a id="capt" download>SRT</a> · <a id="manual" target="_blank" rel="noopener"></a></div></div>
+<section id="quiz"><small></small><h2></h2><div id="answers"></div><p role="status" id="feedback"></p></section>
+<details><summary></summary><div id="lines"></div></details><footer></footer></article>
+<aside><h2></h2><select id="filter"></select><nav></nav></aside></main>
+<script>
+const only=__ONLY__, data=__DATA__, languages=__LANG__, names=__NAMES__;
+const $=q=>document.querySelector(q), video=$('video');
+const ui=[
+['First week checklist','Choose a chapter','All roles','Reception','Bench','Management','Quality & audit','Viewer','Try this decision','Correct.','Check again.','Replay 10 s','Next chapter','Manual','Transcript · select a line to replay','Training copy · Synthetic voices. Use your laboratory’s approved methods, limits and procedures.'],
+['Fiche de la première semaine','Choisir un chapitre','Tous les rôles','Réception','Paillasse','Direction','Qualité et audit','Consultation','Que faire ?','Exact.','À revoir.','Revoir 10 s','Chapitre suivant','Manuel','Transcription · choisissez une phrase pour la revoir','Formation · Voix de synthèse. Utilisez les méthodes, limites et procédures approuvées par votre laboratoire.'],
+['Lista da primeira semana','Escolha um capítulo','Todas as funções','Recepção','Bancada','Gestão','Qualidade e auditoria','Consulta','O que faria?','Correto.','Reveja a decisão.','Voltar 10 s','Próximo capítulo','Manual','Transcrição · selecione uma frase para repetir','Treino · Vozes sintéticas. Use os métodos, limites e procedimentos aprovados pelo laboratório.'],
+['Lista de la primera semana','Elige un capítulo','Todas las funciones','Recepción','Mesa de trabajo','Dirección','Calidad y auditoría','Consulta','¿Qué harías?','Correcto.','Revísalo de nuevo.','Retroceder 10 s','Siguiente capítulo','Manual','Transcripción · pulsa una frase para repetirla','Formación · Voces sintéticas. Usa los métodos, límites y procedimientos aprobados por tu laboratorio.'],
+['Lista de la primera semana','Elige un capítulo','Todos los roles','Recepción','Banco de trabajo','Gerencia','Calidad y auditoría','Consulta','¿Qué harías?','Correcto.','Revisa tu decisión.','Volver 10 s','Siguiente capítulo','Manual','Transcripción · selecciona una frase para repetirla','Capacitación · Voces sintéticas. Usa los métodos, límites y procedimientos aprobados por tu laboratorio.']
+];
+const paths=[[0,1,2,3,4,5,6,7,8,9,10,11,12,13],[0,1,3,4],[0,1,5,6,7,8,13],[0,1,2,8,9,10,11,12,13],[0,1,2,8,9,10,13],[0,1,11]];
+const make=(tag,txt)=>{const a=document.createElement(tag);a.textContent=txt;return a};
+const pad=n=>String(n).padStart(2,'0');
+let k=Math.max(0,languages.indexOf(only||location.hash.slice(1))), chapter=0,filter=0;
+if(only)$('#lang').hidden=true;
+names.forEach((v,i)=>$('#lang').add(new Option(v,i)));$('#lang').value=k;
+function loadChapter(n,at=0){
+  chapter=n;const d=data[n],t=ui[k],l=languages[k],f=l+'/'+pad(n)+'-'+l;
+  document.documentElement.lang=l;
+  $('h1').textContent=d.title[k];$('#role').textContent=pad(n)+'    /    '+d.role[k];
+  document.title=d.title[k]+' · SoilFER LIMS';
+  $('#download').href=f+'.mp4';$('#capt').href=f+'.srt';
+  video.poster=l+'/'+pad(n)+'.jpg';video.src=f+'.mp4';video.onloadedmetadata=()=>{if(at)video.currentTime=at};
+  $('#pdf').href='week-'+l+'.pdf';$('#sheet').textContent=t[0];$('#sheet').href='week-'+l+'.html';
+  $('#manual').textContent=t[13];$('#manual').href='https://github.com/yigini/soilfer-lims/blob/main/docs/book/src/'+d.help;
+  $('aside h2').textContent=t[1];$('#filter').setAttribute('aria-label',t[2]);
+  $('#filter').replaceChildren(...t.slice(2,8).map((s,i)=>new Option(s,i)));$('#filter').value=filter;
+  $('#back').textContent='↶  '+t[11];$('#next').textContent=t[12]+'   →';
+  $('#next').hidden=paths[filter].at(-1)===n;
+  $('nav').replaceChildren(...paths[filter].map(i=>{
+    const b=make('button',''),row=make('span',data[i].title[k]);row.append(make('em',data[i].role[k]));
+    b.append(make('b',pad(i)),row,make('span',i?'2:08':'3:18'));b.setAttribute('aria-current',i===n);
+    b.onclick=()=>{loadChapter(i);window.scrollTo(0,0)};return b
+  }));
+  const q=d.quiz[k];$('#quiz small').textContent=t[8].toUpperCase();$('#quiz h2').textContent=q[0];$('#feedback').textContent='';
+  $('#answers').replaceChildren(...((n*7+k*3)%5>1?[2,1]:[1,2]).map(i=>{
+    const b=make('button',q[i]);b.onclick=()=>{
+      for(const a of $('#answers').children)delete a.dataset.ok;
+      b.dataset.ok=i===1?'yes':'no';$('#feedback').textContent=t[i===1?9:10]+' '+q[3];
+    };return b
+  }));
+  $('summary').textContent=t[14];$('footer').textContent=t[15];
+  $('#lines').replaceChildren(...d.scenes.flatMap(s=>s[2+k]).map((line,i)=>{
+    const b=make('button',''),a=3+5*i;
+    b.append(make('b',Math.floor(a/60)+':'+pad(a%60)),make('span',line));
+    b.onclick=()=>{video.currentTime=a;video.play();video.scrollIntoView({block:'center'})};return b
+  }));
+}
+$('#lang').onchange=e=>{k=+e.target.value;location.hash=languages[k];loadChapter(chapter,video.currentTime)};
+$('#filter').onchange=e=>{filter=+e.target.value;loadChapter(paths[filter].includes(chapter)?chapter:0)};
+$('#next').onclick=()=>{loadChapter(paths[filter][paths[filter].indexOf(chapter)+1]);window.scrollTo(0,0)};
+$('#back').onclick=()=>{video.currentTime=Math.max(0,video.currentTime-10);video.play()};
+video.ontimeupdate=()=>[...$('#lines').children].forEach((el,i)=>el.setAttribute('aria-current',i===Math.floor((video.currentTime-3)/5)));
+video.onended=()=>$('#quiz').scrollIntoView({block:'center',behavior:'smooth'});
+loadChapter(chapter);
+</script>
+</html>

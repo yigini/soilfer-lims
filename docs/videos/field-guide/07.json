@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Catch import mistakes",
+    "Repérer les erreurs d’import",
+    "Detetar erros de importação",
+    "Detectar errores de importación",
+    "Detectar errores de importación"
+  ],
+  "role": [
+    "Laboratory technician",
+    "Technicien de laboratoire",
+    "Técnico de laboratório",
+    "Técnico de laboratorio",
+    "Técnico de laboratorio"
+  ],
+  "scenes": [
+    [
+      "run",
+      "import",
+      [
+        "Open the practice run for Olsen phosphorus. Check the instrument.",
+        "Our instrument file contains a sample and a rinse."
+      ],
+      [
+        "Ouvrez la série d’exercice de phosphore Olsen. Vérifiez l’instrument.",
+        "Notre fichier contient une lecture d’échantillon et une de rinçage."
+      ],
+      [
+        "Abra a série de treino de fósforo Olsen. Confira o instrumento.",
+        "O nosso ficheiro contém uma amostra e uma linha de lavagem."
+      ],
+      [
+        "Abre la serie de práctica de fósforo Olsen. Comprueba el equipo.",
+        "El archivo del equipo contiene una muestra y un lavado."
+      ],
+      [
+        "Abre la serie de práctica de fósforo Olsen. Verifica el equipo.",
+        "El archivo del instrumento incluye una muestra y un enjuague."
+      ]
+    ],
+    [
+      "mapping",
+      "file",
+      [
+        "Check which columns the saved mapping expects before importing.",
+        "Here we need the laboratory code, phosphorus reading and dilution."
+      ],
+      [
+        "Avant l’import, vérifiez les colonnes de la correspondance enregistrée.",
+        "Il faut le code laboratoire, la mesure du phosphore et la dilution."
+      ],
+      [
+        "Antes de importar, confira as colunas previstas no mapeamento salvo.",
+        "Precisamos do código do laboratório, da leitura de fósforo e da diluição."
+      ],
+      [
+        "Antes de importar, revisa las columnas de la correspondencia guardada.",
+        "Necesitamos el código del laboratorio, la lectura de fósforo y la dilución."
+      ],
+      [
+        "Antes de importar, revisa las columnas de la correspondencia guardada.",
+        "Necesitamos el código del laboratorio, la lectura de fósforo y la dilución."
+      ]
+    ],
+    [
+      "preview",
+      "match",
+      [
+        "Preview the file. How many sample matches should you see?",
+        "One match. Sample five reads twenty point four milligrams per kilogram."
+      ],
+      [
+        "Prévisualisez le fichier. Combien de lignes devraient avoir un code connu ?",
+        "Échantillon cinq reconnu, vingt virgule quatre milligrammes par kilo."
+      ],
+      [
+        "Veja a pré-visualização do ficheiro. Quantas amostras espera encontrar?",
+        "Amostra cinco identificada, vinte vírgula quatro miligramas por quilo."
+      ],
+      [
+        "Abre la vista previa. ¿Cuántas muestras deberían coincidir con la serie?",
+        "Una coincidencia. Muestra cinco, veinte coma cuatro miligramos por kilo."
+      ],
+      [
+        "Abre la vista previa. ¿Cuántas muestras deberían coincidir con la serie?",
+        "Una coincidencia. Muestra cinco, veinte punto cuatro miligramos por kilo."
+      ]
+    ],
+    [
+      "unmatched",
+      "unmatched",
+      [
+        "The unmatched row is a rinse. Leave it out.",
+        "What if that were a sample? Check its code first."
+      ],
+      [
+        "La ligne sans correspondance est un rinçage. Laissez-la de côté.",
+        "Et pour un échantillon sans correspondance ? Vérifiez d’abord son code."
+      ],
+      [
+        "A linha sem correspondência é uma lavagem. Deixe-a de fora.",
+        "E se fosse uma amostra? Confira primeiro o código dela."
+      ],
+      [
+        "La fila sin coincidencia corresponde al lavado. Déjala fuera.",
+        "¿Y si fuese una muestra? Comprueba primero su código."
+      ],
+      [
+        "La fila sin coincidencia corresponde al enjuague. Déjala fuera.",
+        "¿Y si fuera una muestra? Verifica primero su código."
+      ]
+    ],
+    [
+      "commit",
+      "paste",
+      [
+        "Import the matching draft. Quality control and review still follow.",
+        "For a spreadsheet, switch to conductivity and choose Paste Values."
+      ],
+      [
+        "Importez le brouillon. Il reste le contrôle qualité et la révision.",
+        "Pour un tableur, passez à la conductivité et choisissez Coller des valeurs."
+      ],
+      [
+        "Importe o rascunho. Faltam o controlo de qualidade e a revisão.",
+        "Para uma folha de cálculo, escolha condutividade e depois Colar valores."
+      ],
+      [
+        "Importa el borrador correcto. Faltan el control de calidad y la revisión.",
+        "Para una hoja de cálculo, abre conductividad y elige Pegar valores."
+      ],
+      [
+        "Importa el borrador correcto. Faltan el control de calidad y la revisión.",
+        "Para una hoja de cálculo, abre conductividad y elige Pegar valores."
+      ]
+    ],
+    [
+      "columns",
+      "separator",
+      [
+        "Paste two columns without headings. Sample code, then reading.",
+        "Preview the matches. Check how the separator split each row."
+      ],
+      [
+        "Collez deux colonnes sans en-tête. Code de l’échantillon puis mesure.",
+        "Vérifiez dans l’aperçu comment le séparateur divise chaque ligne."
+      ],
+      [
+        "Cole duas colunas sem cabeçalho. Código da amostra e depois leitura.",
+        "Confira na pré-visualização como o separador dividiu cada linha."
+      ],
+      [
+        "Pega dos columnas sin encabezados. Código de muestra y después lectura.",
+        "Comprueba en la vista previa cómo el separador dividió cada fila."
+      ],
+      [
+        "Pega dos columnas sin encabezados. Código de muestra y después lectura.",
+        "Verifica en la vista previa cómo se dividió cada fila."
+      ]
+    ],
+    [
+      "apply",
+      "draft",
+      [
+        "Check sample seven. Does the decimal point match your spreadsheet?",
+        "Apply the draft and read back zero point three eight."
+      ],
+      [
+        "Pour l’échantillon sept, vérifiez la place de la virgule dans le tableur.",
+        "Appliquez le brouillon. Relisez la valeur, zéro virgule trente-huit."
+      ],
+      [
+        "Na amostra sete, a casa decimal coincide com a folha de cálculo?",
+        "Aplique o rascunho e leia o valor, zero vírgula trinta e oito."
+      ],
+      [
+        "En la muestra siete, ¿coinciden los decimales con la hoja de cálculo?",
+        "Aplica el borrador y lee el valor, cero coma treinta y ocho."
+      ],
+      [
+        "En la muestra siete, ¿coinciden los decimales con la hoja de cálculo?",
+        "Aplica el borrador y lee el valor, cero punto treinta y ocho."
+      ]
+    ],
+    [
+      "library",
+      "instrument",
+      [
+        "Now open Spectral Library to practise uploading a simulated scan.",
+        "Match the spectrometer and scan type to the instrument export."
+      ],
+      [
+        "Ouvrez la Bibliothèque spectrale pour vous exercer avec un spectre simulé.",
+        "Vérifiez le spectromètre et le type de mesure dans le fichier exporté."
+      ],
+      [
+        "Abra a Biblioteca espectral para praticar com um espectro simulado.",
+        "Confira o espectrómetro e o tipo de medição no ficheiro exportado."
+      ],
+      [
+        "Abre la Biblioteca espectral para practicar con un espectro simulado.",
+        "Comprueba el espectrómetro y el tipo de lectura en el archivo."
+      ],
+      [
+        "Abre la Biblioteca espectral para practicar con un espectro simulado.",
+        "Verifica el espectrómetro y el tipo de lectura en el archivo."
+      ]
+    ],
+    [
+      "spectrum",
+      "quantity",
+      [
+        "Read and preview the file. Each row needs its laboratory code.",
+        "Which quantity does the vertical axis represent? Here it's absorbance."
+      ],
+      [
+        "Prévisualisez le fichier. Chaque ligne doit porter son code laboratoire.",
+        "Quelle grandeur indique l’axe vertical ? Ici, on mesure l’absorbance."
+      ],
+      [
+        "Leia e pré-visualize o ficheiro. Cada linha precisa do código laboratorial.",
+        "Que grandeza representa o eixo vertical? Aqui medimos a absorvância."
+      ],
+      [
+        "Abre la vista previa. Cada fila necesita su código de laboratorio.",
+        "¿Qué magnitud representa el eje vertical? Aquí medimos la absorbancia."
+      ],
+      [
+        "Abre la vista previa. Cada fila necesita su código de laboratorio.",
+        "¿Qué magnitud representa el eje vertical? Aquí medimos la absorbancia."
+      ]
+    ],
+    [
+      "upload",
+      "receipt",
+      [
+        "Before uploading, verify one spectrum, one match and zero errors.",
+        "Check the confirmation. It says one spectrum was saved."
+      ],
+      [
+        "Avant l’envoi, vérifiez un spectre, une correspondance et zéro erreur.",
+        "Vérifiez la confirmation. Elle indique qu’un spectre a été enregistré."
+      ],
+      [
+        "Antes do envio, confira um espectro, uma correspondência e zero erros.",
+        "Leia a confirmação. O sistema guardou um único espectro."
+      ],
+      [
+        "Antes de subirlo, confirma un espectro, una coincidencia y cero errores.",
+        "Comprueba la confirmación. El sistema ha guardado un solo espectro."
+      ],
+      [
+        "Antes de cargarlo, confirma un espectro, una coincidencia y cero errores.",
+        "Revisa la confirmación. El sistema guardó un solo espectro."
+      ]
+    ],
+    [
+      "receipt",
+      "receipt",
+      [
+        "That scan still needs approval before joining the library.",
+        "Give your manager the sample code and original file."
+      ],
+      [
+        "Le spectre doit encore être approuvé pour intégrer la bibliothèque.",
+        "Transmettez au responsable le code de l’échantillon et le fichier initial."
+      ],
+      [
+        "O espectro ainda precisa de aprovação para entrar na biblioteca.",
+        "Entregue ao responsável o código da amostra e o ficheiro original."
+      ],
+      [
+        "El espectro necesita aprobación antes de incorporarse a la biblioteca.",
+        "Entrega al director el código de muestra y el archivo original."
+      ],
+      [
+        "El espectro necesita aprobación antes de incorporarse a la biblioteca.",
+        "Entrega al gerente el código de muestra y el archivo original."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Try a practice file with one sample code deliberately mistyped.",
+        "Can your colleague spot the missing match before importing?"
+      ],
+      [
+        "Essayez un fichier d’exercice avec une erreur volontaire dans un code.",
+        "Votre collègue trouve-t-il le code sans correspondance avant l’import ?"
+      ],
+      [
+        "Teste um ficheiro de treino com um código de amostra errado.",
+        "O seu colega deteta a amostra sem correspondência antes de importar?"
+      ],
+      [
+        "Prueba con un archivo de práctica que tenga un código erróneo.",
+        "¿Detecta tu compañero la muestra sin coincidencia antes de importar?"
+      ],
+      [
+        "Usa un archivo de práctica con un código de muestra incorrecto.",
+        "¿Detecta tu colega la muestra sin coincidencia antes de importar?"
+      ]
+    ]
+  ]
+}

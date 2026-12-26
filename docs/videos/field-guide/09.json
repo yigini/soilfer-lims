@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Which pH goes on the report?",
+    "Quel pH inscrire au rapport ?",
+    "Que pH indicar no relatório?",
+    "¿Qué pH debe figurar en el informe?",
+    "¿Qué pH va en el informe?"
+  ],
+  "role": [
+    "Lab manager",
+    "Responsable du laboratoire",
+    "Responsável do laboratório",
+    "Responsable del laboratorio",
+    "Responsable del laboratorio"
+  ],
+  "scenes": [
+    [
+      "queue",
+      "assign",
+      [
+        "Two pH readings, one report. Which result would you accept?",
+        "Start with assignment. Find the sample ending in zero zero five."
+      ],
+      [
+        "Deux mesures du pH pour un seul rapport. Laquelle accepteriez-vous ?",
+        "Repérez l’échantillon dont le code se termine par zéro zéro cinq."
+      ],
+      [
+        "Duas leituras de pH para um relatório. Qual aceitaria?",
+        "Para começar, procure a amostra cujo código termina em zero zero cinco."
+      ],
+      [
+        "Dos lecturas de pH para un informe. ¿Cuál aceptarías?",
+        "Para empezar, busca la muestra cuyo código termina en cero cero cinco."
+      ],
+      [
+        "Dos mediciones de pH para un informe. ¿Cuál aceptarías?",
+        "Primero ubica la muestra cuyo código termina en cero cero cinco."
+      ]
+    ],
+    [
+      "task",
+      "technician",
+      [
+        "Check the request before assigning just the soil pH test.",
+        "Choose the analyst and confirm that one test is selected."
+      ],
+      [
+        "Relisez la demande avant d’attribuer uniquement le pH du sol.",
+        "Choisissez l’analyste et vérifiez qu’une seule analyse est cochée."
+      ],
+      [
+        "Confira o pedido antes de atribuir apenas o pH do solo.",
+        "Escolha o analista e confirme que selecionou apenas uma análise."
+      ],
+      [
+        "Comprueba la solicitud antes de asignar solo el pH del suelo.",
+        "Elige al analista y comprueba que solo hay un análisis marcado."
+      ],
+      [
+        "Revisa la solicitud antes de asignar solo el pH del suelo.",
+        "Elige al analista y verifica que solo marcaste un análisis."
+      ]
+    ],
+    [
+      "assigned",
+      "submissions",
+      [
+        "After assignment, ask the analyst to find it on their workbench.",
+        "In Review Submissions, open sample ten for our decision."
+      ],
+      [
+        "Une fois l’analyse attribuée, demandez à l’analyste de la retrouver.",
+        "Dans Examiner les soumissions, ouvrez l’échantillon dix pour trancher."
+      ],
+      [
+        "Depois de atribuir a análise, peça ao analista que a localize.",
+        "Em Revisar envios, abra a amostra dez para tomar uma decisão."
+      ],
+      [
+        "Tras asignarlo, pide al analista que lo localice en su puesto.",
+        "En Revisar envíos, abre la muestra diez para tomar la decisión."
+      ],
+      [
+        "Pide al analista que ubique la tarea en su mesa de trabajo.",
+        "En Revisar envíos, abre la muestra diez para decidir qué informar."
+      ]
+    ],
+    [
+      "submission",
+      "evidence",
+      [
+        "Inspect the pH entry before choosing either of the readings.",
+        "Verify the analyst, method and quality checks for this batch."
+      ],
+      [
+        "Examinez la ligne du pH avant de choisir une mesure.",
+        "Vérifiez l’analyste, la méthode et les contrôles qualité de ce lot."
+      ],
+      [
+        "Inspecione a linha do pH antes de escolher uma leitura.",
+        "Confirme o analista, o método e os controlos deste lote."
+      ],
+      [
+        "Inspecciona la fila del pH antes de elegir una lectura.",
+        "Comprueba el analista, el método y los controles del lote."
+      ],
+      [
+        "Revisa la fila del pH antes de elegir una lectura.",
+        "Verifica el analista, el método y los controles del lote."
+      ]
+    ],
+    [
+      "evidence",
+      "plausibility",
+      [
+        "The batch passed. Why did the analyst repeat the measurement?",
+        "No cross-checks were recorded here. Look for the analyst’s explanation."
+      ],
+      [
+        "Le lot est conforme. Pourquoi l’analyste a-t-il refait la mesure ?",
+        "Aucun contrôle croisé enregistré ici. Cherchez l’explication de l’analyste."
+      ],
+      [
+        "O lote passou. Porque repetiu o analista a medição?",
+        "Sem controlos cruzados registados. Procure a justificação do analista."
+      ],
+      [
+        "El lote cumple los criterios. ¿Por qué se repitió la medición?",
+        "No constan comprobaciones cruzadas. Busca la explicación del analista."
+      ],
+      [
+        "El lote pasó los controles. ¿Por qué se repitió la medición?",
+        "No hay controles cruzados registrados. Busca la explicación del analista."
+      ]
+    ],
+    [
+      "readings",
+      "readings",
+      [
+        "The first reading, six point four two, was questioned.",
+        "The analyst repeated the borderline measurement to confirm the result."
+      ],
+      [
+        "La première mesure, six virgule quarante-deux, a été mise en doute.",
+        "L’analyste a répété cette mesure limite pour confirmer le résultat."
+      ],
+      [
+        "A primeira leitura, seis vírgula quarenta e dois, suscitou dúvidas.",
+        "O analista repetiu a medição próxima do limite para confirmar."
+      ],
+      [
+        "La primera lectura, seis coma cuarenta y dos, generó dudas.",
+        "El analista repitió la medición cercana al límite para confirmarla."
+      ],
+      [
+        "La primera lectura, seis punto cuarenta y dos, generó dudas.",
+        "El analista repitió la medición cercana al límite para confirmarla."
+      ]
+    ],
+    [
+      "choice",
+      "choice",
+      [
+        "The second reading was six point four six. Pause here.",
+        "Which reading would you defend? We select the second attempt."
+      ],
+      [
+        "La seconde mesure donne six virgule quarante-six. Faites une pause.",
+        "Quelle mesure justifieriez-vous ? Nous retenons ici le deuxième essai."
+      ],
+      [
+        "A segunda leitura deu seis vírgula quarenta e seis. Faça uma pausa.",
+        "Que leitura conseguiria justificar? Aqui escolhemos a segunda tentativa."
+      ],
+      [
+        "La segunda dio seis coma cuarenta y seis. Haz una pausa.",
+        "¿Qué lectura podrías justificar? Aquí elegimos el segundo intento."
+      ],
+      [
+        "La segunda dio seis punto cuarenta y seis. Haz una pausa.",
+        "¿Qué lectura podrías justificar? Aquí seleccionamos el segundo intento."
+      ]
+    ],
+    [
+      "decision",
+      "decision",
+      [
+        "Accept Item records your decision for this test alone.",
+        "Still unsure? Return it with a specific question for the analyst."
+      ],
+      [
+        "Accepter l’élément enregistre votre décision pour cette seule analyse.",
+        "Un doute persiste ? Renvoyez l’analyse avec une question précise."
+      ],
+      [
+        "Aceitar item regista a sua decisão apenas para esta análise.",
+        "Ainda tem dúvidas? Devolva a análise com uma pergunta concreta."
+      ],
+      [
+        "Aceptar elemento registra tu decisión solo para este análisis.",
+        "¿Aún tienes dudas? Devuelve el análisis con una pregunta concreta."
+      ],
+      [
+        "Aceptar elemento registra tu decisión solo para este análisis.",
+        "¿Sigues con dudas? Devuelve el análisis con una pregunta específica."
+      ]
+    ],
+    [
+      "remaining",
+      "final",
+      [
+        "Nine tests remain. Each one needs its own review.",
+        "For final approval, switch to sample twelve in Final Approvals."
+      ],
+      [
+        "Il reste neuf analyses. Chacune doit être examinée séparément.",
+        "Pour signer, ouvrez l’échantillon douze dans les Approbations finales."
+      ],
+      [
+        "Faltam nove análises. Cada uma requer uma revisão individual.",
+        "Em Aprovações finais, passe para a amostra doze para concluir."
+      ],
+      [
+        "Quedan nueve análisis. Hay que revisar cada uno por separado.",
+        "Para terminar, abre la muestra doce en Aprobaciones finales."
+      ],
+      [
+        "Faltan nueve análisis. Revisa cada uno por separado antes de aprobar.",
+        "Para finalizar, abre la muestra doce en Aprobaciones finales."
+      ]
+    ],
+    [
+      "coverage",
+      "coverage",
+      [
+        "Compare the number of ordered tests with the accepted results.",
+        "All ten match. If one were missing, investigate before approval."
+      ],
+      [
+        "Comparez le nombre d’analyses demandées au nombre de résultats acceptés.",
+        "Les dix concordent. S’il en manquait un, vérifiez avant d’approuver."
+      ],
+      [
+        "Compare o número de análises pedidas com o de resultados aceites.",
+        "Os dez coincidem. Se faltar algum, investigue antes de aprovar."
+      ],
+      [
+        "Compara el número de análisis solicitados con el de resultados aceptados.",
+        "Coinciden los diez. Si faltase alguno, investiga antes de aprobar."
+      ],
+      [
+        "Compara la cantidad de análisis solicitados con los resultados aceptados.",
+        "Coinciden los diez. Si falta alguno, investiga antes de aprobar."
+      ]
+    ],
+    [
+      "approve",
+      "approved",
+      [
+        "Confirm preparation is complete, then give final approval for this sample.",
+        "The sample is approved. A manager can now release its certificate."
+      ],
+      [
+        "Vérifiez que la préparation est terminée, puis approuvez cet échantillon.",
+        "Échantillon approuvé. Le responsable peut à présent publier le certificat."
+      ],
+      [
+        "Confirme que terminou a preparação e aprove esta amostra.",
+        "A amostra está aprovada. O responsável já pode emitir o certificado."
+      ],
+      [
+        "Confirma que la preparación ha terminado y aprueba esta muestra.",
+        "La muestra está aprobada. El responsable ya puede emitir el certificado."
+      ],
+      [
+        "Confirma que terminó la preparación y aprueba esta muestra.",
+        "La muestra quedó aprobada. El responsable ya puede emitir el certificado."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Rehearse the handover. Explain why you selected the second reading.",
+        "Ask your colleague to find both attempts in the record."
+      ],
+      [
+        "Simulez la relève. Expliquez pourquoi vous avez choisi la seconde mesure.",
+        "Demandez à votre collègue de retrouver les deux essais dans le dossier."
+      ],
+      [
+        "Treine a passagem de turno. Justifique a escolha da segunda leitura.",
+        "Peça ao colega que localize as duas tentativas no registo."
+      ],
+      [
+        "Ensaya el relevo. Explica por qué elegiste la segunda lectura.",
+        "Pide a tu compañero que localice ambos intentos en el registro."
+      ],
+      [
+        "Practica el cambio de turno. Explica por qué elegiste la segunda lectura.",
+        "Pide a tu colega que ubique ambos intentos en el registro."
+      ]
+    ]
+  ]
+}

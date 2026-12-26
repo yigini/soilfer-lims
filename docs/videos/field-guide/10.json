@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Release and amend a certificate",
+    "Publier et modifier un certificat",
+    "Emitir e corrigir um certificado",
+    "Emite y corrige un certificado",
+    "Emite y corrige un certificado"
+  ],
+  "role": [
+    "Lab manager",
+    "Responsable du laboratoire",
+    "Responsável do laboratório",
+    "Responsable del laboratorio",
+    "Responsable del laboratorio"
+  ],
+  "scenes": [
+    [
+      "sample",
+      "checks",
+      [
+        "A client needs a certificate. Open Reports on sample twelve.",
+        "All ten required results have been reviewed and accepted."
+      ],
+      [
+        "Un client demande un certificat. Ouvrez Rapports sur l’échantillon douze.",
+        "Les dix résultats requis ont été examinés et acceptés."
+      ],
+      [
+        "O cliente pede um certificado. Abra Relatórios na amostra doze.",
+        "Os dez resultados obrigatórios foram todos revistos e aceites."
+      ],
+      [
+        "Un cliente pide un certificado. Abre Informes en la muestra doce.",
+        "Se han revisado y aceptado los diez resultados obligatorios."
+      ],
+      [
+        "Un cliente solicita un certificado. Abre Informes en la muestra doce.",
+        "Se revisaron y aceptaron los diez resultados que se requieren."
+      ]
+    ],
+    [
+      "release",
+      "snapshot",
+      [
+        "Match the lab code to the request before authorising release.",
+        "Confirm only when ready. This version becomes a permanent record."
+      ],
+      [
+        "Comparez le code du laboratoire à la demande avant publication.",
+        "Vérifiez avant de confirmer. Cette version sera conservée définitivement."
+      ],
+      [
+        "Compare o código do laboratório com o pedido antes da emissão.",
+        "Confirme só depois de verificar. Esta versão fica guardada em definitivo."
+      ],
+      [
+        "Contrasta el código del laboratorio con la solicitud antes de emitirlo.",
+        "Compruébalo antes de confirmar. Esta versión se conserva para siempre."
+      ],
+      [
+        "Compara el código del laboratorio con la solicitud antes de emitirlo.",
+        "Revisa antes de confirmar. Esta versión queda registrada para siempre."
+      ]
+    ],
+    [
+      "report",
+      "certificate",
+      [
+        "Record the report number alongside the sample code and date.",
+        "Compare each value, method and unit against your pilot worksheet."
+      ],
+      [
+        "Notez le numéro du rapport, le code de l’échantillon et la date.",
+        "Comparez chaque valeur, méthode et unité à votre feuille de travail."
+      ],
+      [
+        "Anote o número do relatório, o código da amostra e a data.",
+        "Confira valores, métodos e unidades na folha de trabalho do piloto."
+      ],
+      [
+        "Anota el número del informe, el código de muestra y la fecha.",
+        "Contrasta valores, métodos y unidades con la hoja de trabajo del piloto."
+      ],
+      [
+        "Registra el número del informe, el código de muestra y la fecha.",
+        "Compara valores, métodos y unidades con la hoja del proyecto piloto."
+      ]
+    ],
+    [
+      "quality",
+      "pdf",
+      [
+        "Who approved the results? Check the signature and any deviations.",
+        "Use the printer icon to download the issued certificate."
+      ],
+      [
+        "Qui a approuvé les résultats ? Vérifiez la signature et les écarts.",
+        "Cliquez sur l’icône de l’imprimante pour télécharger le certificat publié."
+      ],
+      [
+        "Quem aprovou os resultados? Confirme a assinatura e eventuais desvios.",
+        "Use o ícone da impressora para descarregar o certificado emitido."
+      ],
+      [
+        "¿Quién aprobó los resultados? Comprueba la firma y las desviaciones.",
+        "Usa el icono de impresora para descargar el certificado emitido."
+      ],
+      [
+        "¿Quién aprobó los resultados? Verifica la firma y las desviaciones.",
+        "Utiliza el ícono de impresora para descargar el certificado emitido."
+      ]
+    ],
+    [
+      "amend",
+      "type",
+      [
+        "Now the client wants the sampling depth stated explicitly.",
+        "Choose Report amendment because the original measurements still stand."
+      ],
+      [
+        "Le client souhaite préciser la profondeur du prélèvement sur le certificat.",
+        "Choisissez Amendement du rapport puisque les mesures restent inchangées."
+      ],
+      [
+        "Agora o cliente pede que a profundidade da recolha fique explícita.",
+        "Escolha Emenda do relatório porque as medições continuam iguais."
+      ],
+      [
+        "Ahora el cliente quiere que conste la profundidad del muestreo.",
+        "Elige Enmienda del informe porque las mediciones siguen siendo las mismas."
+      ],
+      [
+        "Ahora el cliente pide que se indique la profundidad del muestreo.",
+        "Elige Enmienda del informe porque las mediciones siguen sin cambios."
+      ]
+    ],
+    [
+      "reason",
+      "request",
+      [
+        "The field record confirms a depth from zero to twenty centimetres.",
+        "State what needs clarifying and why. Submit the amendment request."
+      ],
+      [
+        "La fiche confirme un prélèvement entre zéro et vingt centimètres.",
+        "Précisez le point à clarifier et pourquoi. Envoyez la demande."
+      ],
+      [
+        "A ficha confirma uma profundidade de zero a vinte centímetros.",
+        "Indique o que pretende esclarecer e porquê. Envie o pedido."
+      ],
+      [
+        "La ficha confirma una profundidad de cero a veinte centímetros.",
+        "Indica qué quieres aclarar y por qué. Envía la solicitud."
+      ],
+      [
+        "La ficha confirma una profundidad de cero a veinte centímetros.",
+        "Indica qué se debe aclarar y por qué. Envía la solicitud."
+      ]
+    ],
+    [
+      "pending",
+      "authorise",
+      [
+        "The request stays pending until another authorised person checks it.",
+        "The second manager compares the proposed wording with the field record."
+      ],
+      [
+        "La demande reste en attente du contrôle d’une autre personne habilitée.",
+        "Le second responsable compare le texte proposé à la fiche terrain."
+      ],
+      [
+        "O pedido aguarda a verificação de outra pessoa autorizada.",
+        "Outro responsável compara o texto proposto com a ficha de campo."
+      ],
+      [
+        "La solicitud queda pendiente de revisión por otra persona autorizada.",
+        "Otro responsable contrasta el texto propuesto con la ficha de campo."
+      ],
+      [
+        "La solicitud queda pendiente hasta que otra persona autorizada la revise.",
+        "Otro responsable compara el texto propuesto con la ficha de campo."
+      ]
+    ],
+    [
+      "authorise",
+      "authorised",
+      [
+        "If the records agree, the second manager authorises the request.",
+        "Check both names in the history. Release is still separate."
+      ],
+      [
+        "Si les données concordent, le second responsable autorise la demande.",
+        "Vérifiez les deux noms dans l’historique. La publication reste à faire."
+      ],
+      [
+        "Se os dados coincidirem, o segundo responsável autoriza o pedido.",
+        "Confirme ambos os nomes no histórico. Falta emitir o relatório."
+      ],
+      [
+        "Si los datos coinciden, el segundo responsable autoriza la solicitud.",
+        "Comprueba ambos nombres en el historial. Queda emitir el informe."
+      ],
+      [
+        "Si los datos coinciden, el segundo responsable autoriza la solicitud.",
+        "Verifica ambos nombres en el historial. Falta emitir el informe."
+      ]
+    ],
+    [
+      "published",
+      "revision",
+      [
+        "For an already published revision, find sample thirteen in Reports.",
+        "Open version two. Which earlier report does the statement identify?"
+      ],
+      [
+        "Pour voir un rapport révisé, cherchez l’échantillon treize dans Rapports.",
+        "Ouvrez la version deux. Quel rapport antérieur la note cite-t-elle ?"
+      ],
+      [
+        "Para ver um relatório revisto, procure a amostra treze em Relatórios.",
+        "Abra a segunda versão. Que relatório anterior identifica a nota?"
+      ],
+      [
+        "Para ver una revisión publicada, busca la muestra trece en Informes.",
+        "Abre la segunda versión. ¿Qué informe anterior identifica la nota?"
+      ],
+      [
+        "Para ver una revisión publicada, ubica la muestra trece en Informes.",
+        "Abre la segunda versión. ¿Qué informe anterior identifica la nota?"
+      ]
+    ],
+    [
+      "revision",
+      "superseded",
+      [
+        "Read the reason. This version adds the field horizon note.",
+        "Find version one under Replaced by newer version to verify."
+      ],
+      [
+        "Lisez le motif. Cette version précise l’horizon du sol prélevé.",
+        "Retrouvez la première version dans les rapports remplacés pour vérifier."
+      ],
+      [
+        "Leia o motivo. Esta versão identifica o horizonte do solo amostrado.",
+        "Para confirmar, procure a primeira versão entre os relatórios substituídos."
+      ],
+      [
+        "Lee el motivo. Esta versión indica el horizonte del suelo muestreado.",
+        "Busca la primera versión entre los informes sustituidos para comprobarlo."
+      ],
+      [
+        "Lee el motivo. Esta versión indica el horizonte del suelo muestreado.",
+        "Busca la primera versión entre los informes reemplazados para verificarlo."
+      ]
+    ],
+    [
+      "superseded",
+      "superseded",
+      [
+        "Keep the earlier copy for tracing the history of changes.",
+        "Before sending anything, return to the current published version."
+      ],
+      [
+        "Gardez l’ancienne version pour suivre les modifications du rapport.",
+        "Avant tout envoi, revenez à la version publiée en vigueur."
+      ],
+      [
+        "Mantenha a versão anterior para acompanhar o histórico de alterações.",
+        "Antes do envio, volte à versão publicada que está em vigor."
+      ],
+      [
+        "Conserva la versión anterior para consultar el historial de cambios.",
+        "Antes de enviarlo, vuelve a la versión publicada vigente."
+      ],
+      [
+        "Conserva la versión anterior para consultar el historial de cambios.",
+        "Antes de enviarlo, regresa a la versión publicada vigente."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Practise the handover. Give your colleague the sample code alone.",
+        "Can they identify the current certificate and explain what changed?"
+      ],
+      [
+        "Simulez la relève. Donnez à votre collègue le seul code d’échantillon.",
+        "Peut-il retrouver le certificat en vigueur et expliquer la modification ?"
+      ],
+      [
+        "Treine a passagem de turno. Dê apenas o código da amostra.",
+        "Consegue o colega identificar o certificado atual e explicar a alteração?"
+      ],
+      [
+        "Ensaya el relevo. Da a tu compañero solo el código de muestra.",
+        "¿Puede identificar el certificado vigente y explicar qué ha cambiado?"
+      ],
+      [
+        "Practica el relevo. Dale a tu colega solo el código de muestra.",
+        "¿Puede identificar el certificado vigente y explicar qué cambió?"
+      ]
+    ]
+  ]
+}

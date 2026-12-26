@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Check a delivery of two bags",
+    "Vérifier une livraison de deux sacs",
+    "Conferir uma entrega de dois sacos",
+    "Comprobar una entrega de dos bolsas",
+    "Verificar una entrega de dos bolsas"
+  ],
+  "role": [
+    "Sample reception",
+    "Réception des échantillons",
+    "Recepção de amostras",
+    "Recepción de muestras",
+    "Recepción de muestras"
+  ],
+  "scenes": [
+    [
+      "reception",
+      "kobo",
+      [
+        "Expecting a box from the field? Open Sample Reception.",
+        "Check the Kobo records before the courier reaches the laboratory."
+      ],
+      [
+        "Une boîte arrive du terrain ? Ouvrez la réception des échantillons.",
+        "Vérifiez les fiches Kobo avant l’arrivée du transporteur au laboratoire."
+      ],
+      [
+        "Espera uma caixa do campo? Abra a Recepção de amostras.",
+        "Verifique os registos do Kobo antes da chegada do transportador."
+      ],
+      [
+        "¿Esperas una caja del equipo de campo? Abre Recepción de muestras.",
+        "Revisa los registros de Kobo antes de que llegue el transportista."
+      ],
+      [
+        "¿Esperas una caja del equipo de campo? Abre Recepción de muestras.",
+        "Revisa los registros de Kobo antes de que llegue el mensajero."
+      ]
+    ],
+    [
+      "check",
+      "filter",
+      [
+        "Two sites sharing one code? Ask the field coordinator to investigate.",
+        "Here no errors appear. Clear the filter to see every record."
+      ],
+      [
+        "Deux sites ont le même code ? Prévenez le coordinateur de terrain.",
+        "Ici, aucune erreur. Retirez le filtre pour voir toutes les fiches."
+      ],
+      [
+        "Dois locais com o mesmo código? Avise o coordenador de campo.",
+        "Aqui não há erros. Retire o filtro para ver todos os registos."
+      ],
+      [
+        "¿Dos puntos con el mismo código? Consulta al coordinador de campo.",
+        "Aquí no hay errores. Quita el filtro para ver los registros."
+      ],
+      [
+        "¿Dos sitios con el mismo código? Consulta al coordinador de campo.",
+        "Aquí no hay errores. Quita el filtro para ver los registros."
+      ]
+    ],
+    [
+      "rows",
+      "compare",
+      [
+        "Open a row and check the site against the field sheet.",
+        "Compare the depth too. One site can have several layers."
+      ],
+      [
+        "Ouvrez une ligne et comparez le site à la fiche terrain.",
+        "Vérifiez aussi la profondeur. Un même site peut avoir plusieurs couches."
+      ],
+      [
+        "Abra uma linha e compare o local com a ficha de campo.",
+        "Confira a profundidade. Um local pode ter várias camadas de solo."
+      ],
+      [
+        "Abre una fila y coteja el punto con la ficha de campo.",
+        "Comprueba la profundidad. En un mismo punto puede haber varias capas."
+      ],
+      [
+        "Abre una fila y compara el sitio con la ficha de campo.",
+        "Verifica la profundidad. Un mismo sitio puede tener varias capas."
+      ]
+    ],
+    [
+      "session",
+      "box",
+      [
+        "Now the box has arrived. Choose Project Sample and confirm the survey.",
+        "Select Receive a box to keep this project on the form."
+      ],
+      [
+        "La boîte arrive. Choisissez Échantillon de projet et confirmez l’enquête.",
+        "Choisissez Réceptionner une boîte pour conserver le projet sur la fiche."
+      ],
+      [
+        "A caixa chegou. Escolha Amostra de projecto e confirme o levantamento.",
+        "Escolha Receber uma caixa para manter o projecto nesta ficha."
+      ],
+      [
+        "Ya tienes la caja. Elige Muestra de proyecto y confirma la campaña.",
+        "Pulsa Recibir una caja para mantener el proyecto en el formulario."
+      ],
+      [
+        "Llegó la caja. Elige Muestra de proyecto y confirma la campaña.",
+        "Elige Recibir una caja para conservar el proyecto en el formulario."
+      ]
+    ],
+    [
+      "count",
+      "bundle",
+      [
+        "Record the courier and reference. Two bags declared. Count them yourself.",
+        "Check that both bags need the same package of tests."
+      ],
+      [
+        "Notez le transporteur et la référence. Deux sacs annoncés. Recomptez-les.",
+        "Les deux sacs nécessitent-ils bien le même forfait d’analyses ?"
+      ],
+      [
+        "Registe o transportador e a referência. Dois sacos declarados. Conte-os.",
+        "Confirme se ambos os sacos exigem o mesmo conjunto de análises."
+      ],
+      [
+        "Anota transportista y referencia. Se declaran dos bolsas. Cuéntalas tú.",
+        "Comprueba que ambas bolsas necesiten el mismo paquete de análisis."
+      ],
+      [
+        "Anota transportista y referencia. Se declaran dos bolsas. Cuéntalas tú.",
+        "Verifica que ambas bolsas requieran el mismo paquete de análisis."
+      ]
+    ],
+    [
+      "condition",
+      "condition",
+      [
+        "Inspect every seal. These checks cover the whole box.",
+        "If one bag leaks, separate it and record the problem."
+      ],
+      [
+        "Examinez chaque fermeture. Ces contrôles concernent toute la boîte.",
+        "Si un sac fuit, isolez-le et signalez le problème."
+      ],
+      [
+        "Verifique cada selo. Estes controlos abrangem a caixa inteira.",
+        "Se algum saco perder solo, separe-o e registe o problema."
+      ],
+      [
+        "Comprueba cada cierre. Estos controles afectan a toda la caja.",
+        "Si una bolsa pierde tierra, sepárala y registra la incidencia."
+      ],
+      [
+        "Revisa cada sello. Estos controles se aplican a toda la caja.",
+        "Si una bolsa pierde tierra, sepárala y registra el problema."
+      ]
+    ],
+    [
+      "picker",
+      "paste",
+      [
+        "Choose Add samples awaiting arrival. Have the delivery sheet ready.",
+        "Paste one code per line and choose Tick these."
+      ],
+      [
+        "Préparez le bon. Choisissez Ajouter des échantillons en attente d’arrivée.",
+        "Collez un code par ligne et choisissez Cocher ceux-ci."
+      ],
+      [
+        "Escolha Adicionar amostras a aguardar chegada. Prepare a guia de entrega.",
+        "Cole um código por linha e escolha Marcar estes."
+      ],
+      [
+        "Elige Agregar muestras en espera de llegada. Ten preparado el albarán.",
+        "Pega un código por línea y pulsa Marcar estos."
+      ],
+      [
+        "Selecciona Agregar muestras en espera de llegada. Prepara la guía.",
+        "Pega un código por línea y selecciona Marcar estos."
+      ]
+    ],
+    [
+      "choose",
+      "choose",
+      [
+        "Compare each selected code with a bag on your desk.",
+        "Leave out bags on hold. Both practice bags can proceed."
+      ],
+      [
+        "Comparez chaque code coché au sac correspondant devant vous.",
+        "Écartez les sacs bloqués. Nos deux sacs peuvent être ajoutés."
+      ],
+      [
+        "Compare cada código marcado com o saco correspondente na bancada.",
+        "Exclua sacos bloqueados. Podemos adicionar os dois sacos de treino."
+      ],
+      [
+        "Coteja cada código marcado con la bolsa que tienes delante.",
+        "Excluye las bolsas bloqueadas. Puedes añadir las dos de prácticas."
+      ],
+      [
+        "Compara cada código marcado con la bolsa que tienes enfrente.",
+        "Excluye las bolsas bloqueadas. Podemos agregar las dos de práctica."
+      ]
+    ],
+    [
+      "apply",
+      "review",
+      [
+        "Both weigh six hundred grams. Apply shared values only when identical.",
+        "Use the pencil to correct any difference, including sampling dates."
+      ],
+      [
+        "Chaque sac pèse six cents grammes. Appliquez les seules valeurs communes.",
+        "Cliquez sur le crayon pour corriger les écarts, même les dates."
+      ],
+      [
+        "Cada saco pesa seiscentos gramas. Aplique apenas valores comuns.",
+        "Use o lápis para corrigir diferenças, incluindo datas de colheita."
+      ],
+      [
+        "Cada bolsa pesa seiscientos gramos. Aplica únicamente los valores comunes.",
+        "Usa el lápiz para corregir diferencias, incluidas las fechas de muestreo."
+      ],
+      [
+        "Cada bolsa pesa seiscientos gramos. Aplica solo los valores compartidos.",
+        "Usa el lápiz para corregir diferencias, incluso las fechas de muestreo."
+      ]
+    ],
+    [
+      "submit",
+      "receipt",
+      [
+        "Two bags, two rows, no unresolved warnings. Select Submit Consignment.",
+        "Check the receipt. Both bags were accepted. Neither was rejected."
+      ],
+      [
+        "Deux sacs, deux lignes, aucune alerte en suspens. Soumettez le lot.",
+        "Vérifiez le reçu. Les deux sacs sont acceptés, aucun rejet."
+      ],
+      [
+        "Dois sacos, duas linhas, nenhum aviso pendente. Escolha Enviar remessa.",
+        "Confira o recibo. Dois sacos aceites e nenhum rejeitado."
+      ],
+      [
+        "Dos bolsas, dos filas, ningún aviso pendiente. Pulsa Enviar remesa.",
+        "Comprueba el recibo. Dos bolsas aceptadas y ninguna rechazada."
+      ],
+      [
+        "Dos bolsas, dos filas, ninguna alerta pendiente. Confirma el envío.",
+        "Revisa el recibo. Dos bolsas aceptadas y ninguna rechazada."
+      ]
+    ],
+    [
+      "labels",
+      "labels",
+      [
+        "Print the selected labels. Work with one bag at a time.",
+        "Match each field code before attaching the new laboratory label."
+      ],
+      [
+        "Imprimez les étiquettes sélectionnées. Traitez un seul sac à la fois.",
+        "Vérifiez chaque code de terrain avant de coller l’étiquette du laboratoire."
+      ],
+      [
+        "Imprima as etiquetas seleccionadas. Trate um saco de cada vez.",
+        "Confirme cada código de campo antes de colar a nova etiqueta."
+      ],
+      [
+        "Imprime las etiquetas elegidas. Trabaja con una bolsa cada vez.",
+        "Coteja cada código de campo antes de pegar la nueva etiqueta."
+      ],
+      [
+        "Imprime las etiquetas seleccionadas. Trabaja con una bolsa a la vez.",
+        "Verifica cada código de campo antes de pegar la nueva etiqueta."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Try again with a practice box containing one damaged bag.",
+        "Can you account for every bag, including the damaged one?"
+      ],
+      [
+        "Recommencez avec une boîte d’exercice contenant un sac abîmé.",
+        "Connaissez-vous le sort de chaque sac, même celui qui est abîmé ?"
+      ],
+      [
+        "Repita o exercício com uma caixa que contenha um saco danificado.",
+        "Consegue explicar o destino de cada saco, incluindo o danificado?"
+      ],
+      [
+        "Repite la práctica con una caja que incluya una bolsa rota.",
+        "¿Puedes explicar el destino de cada bolsa, incluida la rota?"
+      ],
+      [
+        "Repite el ejercicio con una caja que tenga una bolsa dañada.",
+        "¿Puedes explicar qué pasó con cada bolsa, incluida la dañada?"
+      ]
+    ]
+  ]
+}

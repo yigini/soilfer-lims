@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Check equipment and stock",
+    "Vérifier le matériel et les stocks",
+    "Verificar equipamentos e stocks",
+    "Comprobar equipos y existencias",
+    "Verificar equipos e inventario"
+  ],
+  "role": [
+    "Laboratory manager",
+    "Responsable de laboratoire",
+    "Responsável do laboratório",
+    "Director de laboratorio",
+    "Gerente de laboratorio"
+  ],
+  "scenes": [
+    [
+      "equipment",
+      "equipment",
+      [
+        "Before the first samples arrive, check the drying oven.",
+        "It's in service. How soon is its next calibration due?"
+      ],
+      [
+        "Avant les premiers échantillons, vérifiez l’étuve utilisée pour le séchage.",
+        "Elle est en service. Quand faut-il prévoir le prochain étalonnage ?"
+      ],
+      [
+        "Antes de chegarem as primeiras amostras, verifique a estufa de secagem.",
+        "Está em serviço. Quando vence o prazo da próxima calibração?"
+      ],
+      [
+        "Antes de recibir las primeras muestras, comprueba la estufa de secado.",
+        "Está en servicio. ¿Cuánto falta para la próxima calibración?"
+      ],
+      [
+        "Antes de recibir las primeras muestras, revisa la estufa de secado.",
+        "Está en servicio. ¿Cuánto falta para la próxima calibración?"
+      ]
+    ],
+    [
+      "register",
+      "name",
+      [
+        "Practise registering a spectrometer. Search the equipment list first.",
+        "Choose a name technicians recognise and select the instrument type."
+      ],
+      [
+        "Exercez-vous avec un spectromètre. Consultez d’abord la liste du matériel.",
+        "Choisissez un nom connu des techniciens et le type d’appareil."
+      ],
+      [
+        "Treine o registo de um espectrómetro. Consulte primeiro a lista.",
+        "Escolha um nome familiar aos técnicos e o tipo de instrumento."
+      ],
+      [
+        "Practica el registro de un espectrómetro. Consulta primero la lista.",
+        "Elige un nombre conocido por los técnicos y el tipo de equipo."
+      ],
+      [
+        "Practica cómo registrar un espectrómetro. Revisa primero la lista.",
+        "Elige un nombre conocido por los técnicos y el tipo de equipo."
+      ]
+    ],
+    [
+      "tag",
+      "serial",
+      [
+        "Copy the asset tag from your laboratory's inventory label.",
+        "Now read the serial number from the manufacturer's plate."
+      ],
+      [
+        "Recopiez le code figurant sur l’étiquette d’inventaire du laboratoire.",
+        "Lisez maintenant le numéro de série sur la plaque du fabricant."
+      ],
+      [
+        "Copie o código da etiqueta de património do laboratório.",
+        "Leia agora o número de série na placa do fabricante."
+      ],
+      [
+        "Copia el código de la etiqueta de inventario del laboratorio.",
+        "Ahora lee el número de serie en la placa del fabricante."
+      ],
+      [
+        "Copia el código de la etiqueta de inventario del laboratorio.",
+        "Ahora lee el número de serie en la placa del fabricante."
+      ]
+    ],
+    [
+      "create",
+      "asset",
+      [
+        "Set the location and criticality using your laboratory's policy.",
+        "Find the new row. Registration alone leaves calibration outstanding."
+      ],
+      [
+        "Indiquez le lieu et la criticité selon les règles du laboratoire.",
+        "Retrouvez la nouvelle ligne. Il reste à enregistrer l’étalonnage."
+      ],
+      [
+        "Indique o local e a criticidade conforme as regras do laboratório.",
+        "Localize a nova linha. Ainda falta registar a calibração."
+      ],
+      [
+        "Indica la ubicación y la criticidad según las normas del laboratorio.",
+        "Busca la nueva fila. La calibración sigue pendiente de registro."
+      ],
+      [
+        "Indica la ubicación y la criticidad según las normas del laboratorio.",
+        "Ubica la fila nueva. Aún falta registrar la calibración."
+      ]
+    ],
+    [
+      "task",
+      "calibration",
+      [
+        "Open Calibration Task with the actual certificate beside you.",
+        "Check the tag again. Is this certificate for this instrument?"
+      ],
+      [
+        "Ouvrez la tâche d’étalonnage avec le certificat sous les yeux.",
+        "Vérifiez l’étiquette. Ce certificat concerne-t-il bien le bon appareil ?"
+      ],
+      [
+        "Abra a tarefa de calibração com o certificado à mão.",
+        "Confira a etiqueta. Este certificado corresponde mesmo a este instrumento?"
+      ],
+      [
+        "Abre la tarea de calibración con el certificado delante.",
+        "Comprueba la etiqueta. ¿Corresponde este certificado al equipo elegido?"
+      ],
+      [
+        "Abre la tarea de calibración con el certificado a mano.",
+        "Verifica la etiqueta. ¿El certificado corresponde al equipo elegido?"
+      ]
+    ],
+    [
+      "certificate",
+      "dates",
+      [
+        "Enter a certificate reference another person can look up.",
+        "Copy the calibration date. Use your schedule for the next one."
+      ],
+      [
+        "Notez une référence de certificat que vos collègues pourront retrouver.",
+        "Recopiez la date d’étalonnage. Consultez le calendrier pour la prochaine."
+      ],
+      [
+        "Indique uma referência que permita aos colegas localizar o certificado.",
+        "Copie a data da calibração. Consulte o calendário para a próxima."
+      ],
+      [
+        "Introduce una referencia que permita a otros localizar el certificado.",
+        "Copia la fecha de calibración. Consulta el calendario para la próxima."
+      ],
+      [
+        "Ingresa una referencia que permita a otros localizar el certificado.",
+        "Copia la fecha de calibración. Consulta el calendario para la próxima."
+      ]
+    ],
+    [
+      "outcome",
+      "save",
+      [
+        "Record the documented outcome. Here the spectrometer passed its check.",
+        "Add what was checked, then save the calibration record."
+      ],
+      [
+        "Saisissez le résultat du certificat. Ici, le spectromètre est conforme.",
+        "Précisez le contrôle effectué, puis enregistrez la fiche d’étalonnage."
+      ],
+      [
+        "Registe o resultado documentado. Aqui o espectrómetro passou no controlo.",
+        "Descreva o que verificou e guarde o registo da calibração."
+      ],
+      [
+        "Registra el resultado documentado. Aquí el espectrómetro superó el control.",
+        "Describe qué se comprobó y guarda el registro de calibración."
+      ],
+      [
+        "Registra el resultado documentado. Aquí el espectrómetro pasó el control.",
+        "Describe qué se verificó y guarda el registro de calibración."
+      ]
+    ],
+    [
+      "ready",
+      "inventory",
+      [
+        "Find the tag again. Check for Ready and Calibrated.",
+        "Next, check Inventory for low stock and approaching expiry dates."
+      ],
+      [
+        "Retrouvez le code du matériel. Vérifiez le statut Prêt et Étalonné.",
+        "Dans Inventaire, vérifiez les stocks faibles et les péremptions proches."
+      ],
+      [
+        "Localize novamente o código. Confirme o estado Pronto e Calibrado.",
+        "No Inventário, confira os stocks baixos e os prazos de validade."
+      ],
+      [
+        "Vuelve a buscar el código. Comprueba que figura listo y calibrado.",
+        "Revisa en Inventario las existencias bajas y las próximas caducidades."
+      ],
+      [
+        "Busca el código de nuevo. Verifica que figure listo y calibrado.",
+        "Revisa en Inventario las existencias bajas y los próximos vencimientos."
+      ]
+    ],
+    [
+      "consume",
+      "lot",
+      [
+        "Choose Quick Consume for the sodium bicarbonate solution here.",
+        "Compare the selected lot with the bottle before continuing."
+      ],
+      [
+        "Pour la solution de bicarbonate de sodium, choisissez Consommation rapide.",
+        "Comparez le lot sélectionné à celui du flacon avant de continuer."
+      ],
+      [
+        "Na solução de bicarbonato de sódio, escolha Consumo rápido.",
+        "Compare o lote selecionado com o do frasco antes de continuar."
+      ],
+      [
+        "Para la solución de bicarbonato de sodio, elige Consumo rápido.",
+        "Compara el lote seleccionado con el del frasco antes de continuar."
+      ],
+      [
+        "Para la solución de bicarbonato de sodio, elige Consumo rápido.",
+        "Compara el lote seleccionado con el del frasco antes de continuar."
+      ]
+    ],
+    [
+      "amount",
+      "amount",
+      [
+        "This lot holds twenty-five litres. We used half a litre.",
+        "Enter the amount used. What balance do you expect?"
+      ],
+      [
+        "Ce lot contient vingt-cinq litres. Nous avons utilisé un demi-litre.",
+        "Saisissez la quantité utilisée. Quel stock devrait rester à présent ?"
+      ],
+      [
+        "Este lote tem vinte e cinco litros. Usámos meio litro.",
+        "Insira a quantidade usada. Que saldo espera ver a seguir?"
+      ],
+      [
+        "Este lote contiene veinticinco litros. Hemos usado medio litro.",
+        "Introduce la cantidad consumida. ¿Cuánto debería quedar al confirmar?"
+      ],
+      [
+        "Este lote contiene veinticinco litros. Ya usamos medio litro.",
+        "Ingresa la cantidad utilizada. ¿Cuánto debería quedar al confirmar?"
+      ]
+    ],
+    [
+      "balance",
+      "balance",
+      [
+        "Confirm and check that twenty-four and a half litres remain.",
+        "If that differs, check the lot and unit before another entry."
+      ],
+      [
+        "Confirmez et vérifiez qu’il reste vingt-quatre litres et demi.",
+        "En cas d’écart, vérifiez le lot et l’unité avant toute nouvelle saisie."
+      ],
+      [
+        "Confirme e verifique se restam vinte e quatro litros e meio.",
+        "Se houver diferenças, confira o lote e a unidade antes de prosseguir."
+      ],
+      [
+        "Confirma y comprueba que quedan veinticuatro litros y medio.",
+        "Si difiere, comprueba lote y unidad antes de registrar otro consumo."
+      ],
+      [
+        "Confirma y verifica que quedan veinticuatro litros y medio.",
+        "Si difiere, verifica lote y unidad antes de registrar otro consumo."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Ask another manager to find the certificate from your entry.",
+        "Can they also explain why the stock balance changed?"
+      ],
+      [
+        "Demandez à un autre responsable de retrouver le certificat enregistré.",
+        "Peut-il aussi expliquer pourquoi la quantité en stock a changé ?"
+      ],
+      [
+        "Peça a outro responsável que localize o certificado pelo registo.",
+        "Consegue também explicar a alteração na quantidade em stock?"
+      ],
+      [
+        "Pide a otro director que localice el certificado desde el registro.",
+        "¿Puede explicar también por qué han cambiado las existencias?"
+      ],
+      [
+        "Pide a otro gerente que ubique el certificado desde el registro.",
+        "¿Puede explicar también por qué cambió el saldo del inventario?"
+      ]
+    ]
+  ]
+}
