@@ -254,7 +254,12 @@ function checkRecords(records, rules) {
         add(byId, norm(record.fieldSampleId), record);
         add(bySubmission, record.key.slice(0, record.key.lastIndexOf(':')), record);
     }
-    const submissions = list => new Set(list.map(r => r.key.slice(0, r.key.lastIndexOf(':')))).size;
+    // Counted once per group: a big group would otherwise be counted again for each of its records.
+    const submissionCounts = new Map();
+    const submissions = list => {
+        if (!submissionCounts.has(list)) submissionCounts.set(list, new Set(list.map(r => r.key.slice(0, r.key.lastIndexOf(':')))).size);
+        return submissionCounts.get(list);
+    };
     let pattern = null;
     if (rules?.pattern) { try { pattern = new RegExp(rules.pattern); } catch { pattern = null; } }
 
@@ -325,11 +330,20 @@ function checkRecords(records, rules) {
     const SITE_KIN = [FLAGS.ID_SITE_MISMATCH, FLAGS.SITES_SWAPPED];
     const siteConfirmed = entry => (entry.record.confirmedFlags || []).some(flag => SITE_KIN.includes(flag));
     const stemOf = entry => (entry.info.configured && entry.info.stem !== null ? entry.info.stem : null);
+    // Possible partners are looked up by depth, ID stem and site, not searched for in every record: with
+    // tens of thousands of Kobo records that search took many seconds and held up the Samples page.
+    const siteSwapKey = (depth, stem, site) => JSON.stringify([depth, stem, site]);
+    const siteSwapCandidates = new Map();
+    for (const other of checked) {
+        if (!other.flags.has(FLAGS.ID_SITE_MISMATCH) || stemOf(other) === null) continue;
+        const key = siteSwapKey(norm(other.record.depth), stemOf(other), norm(other.record.siteId));
+        if (!siteSwapCandidates.has(key)) siteSwapCandidates.set(key, []);
+        siteSwapCandidates.get(key).push(other);
+    }
     for (const entry of checked) {
         if (entry.swapWith || !entry.flags.has(FLAGS.ID_SITE_MISMATCH) || stemOf(entry) === null) continue;
-        const partners = checked.filter(other => other !== entry && !other.swapWith && other.flags.has(FLAGS.ID_SITE_MISMATCH)
-            && norm(other.record.depth) === norm(entry.record.depth)
-            && stemOf(other) === norm(entry.record.siteId) && stemOf(entry) === norm(other.record.siteId));
+        const candidates = siteSwapCandidates.get(siteSwapKey(norm(entry.record.depth), norm(entry.record.siteId), stemOf(entry))) || [];
+        const partners = candidates.filter(other => other !== entry && !other.swapWith && other.flags.has(FLAGS.ID_SITE_MISMATCH));
         if (partners.length !== 1 || siteConfirmed(entry) || siteConfirmed(partners[0])) continue;
         for (const [one, two] of [[entry, partners[0]], [partners[0], entry]]) {
             one.swapWith = two.record.id;
@@ -418,9 +432,18 @@ async function checkProject(prisma, { projectCode, labId, project } = {}) {
 // samples list (Attention column, filter and count). Kept for a few seconds: the list asks often.
 let needsCheckCache = null;
 const NEEDS_CHECK_TTL_MS = 15000;
-function clearNeedsCheckCache() { needsCheckCache = null; }
+let needsCheckRun = null, needsCheckGeneration = 0;
+function clearNeedsCheckCache() { needsCheckCache = null; needsCheckRun = null; needsCheckGeneration++; }
 async function sampleIdsNeedingCheck(prisma) {
     if (needsCheckCache && Date.now() - needsCheckCache.at < NEEDS_CHECK_TTL_MS) return needsCheckCache.ids;
+    // Several people opening the Samples page at once share one check instead of each running it.
+    if (needsCheckRun) return needsCheckRun;
+    const run = computeSampleIdsNeedingCheck(prisma).finally(() => { if (needsCheckRun === run) needsCheckRun = null; });
+    needsCheckRun = run;
+    return run;
+}
+async function computeSampleIdsNeedingCheck(prisma) {
+    const generation = needsCheckGeneration;
     const configs = await prisma.koboConfig.findMany({ where: { projectCode: { not: null } }, select: { projectCode: true } });
     const ids = new Set();
     for (const code of [...new Set(configs.map(c => c.projectCode).filter(Boolean))]) {
@@ -429,8 +452,9 @@ async function sampleIdsNeedingCheck(prisma) {
         const { rows } = await checkProject(prisma, { projectCode: code, project });
         for (const row of rows) if (row.needsChecking && (row.sampleId || row.hostSampleId)) ids.add(row.sampleId || row.hostSampleId);
     }
-    needsCheckCache = { at: Date.now(), ids: [...ids] };
-    return needsCheckCache.ids;
+    // A record fixed while this check ran makes its result out of date: it is returned but not kept.
+    if (generation === needsCheckGeneration) needsCheckCache = { at: Date.now(), ids: [...ids] };
+    return [...ids];
 }
 
 module.exports = { sampleIdsNeedingCheck, clearNeedsCheckCache, FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };
