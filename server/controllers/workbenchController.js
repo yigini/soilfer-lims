@@ -830,9 +830,10 @@ exports.batchSave = async (req, res) => {
                 continue;
             }
 
-            if (entry.batchId !== undefined && entry.batchId !== null) {
-                const run = runMembers.get(entry.batchId);
-                if (!run || !run.ids.has(item.id)) {
+            // An unknown run id is left to the result batch check below (RESULT_BATCH_MISMATCH).
+            const run = entry.batchId ? runMembers.get(entry.batchId) : null;
+            if (run) {
+                if (!run.ids.has(item.id) && item.batchId !== entry.batchId) {
                     errors.push({ workItemId: entry.workItemId, code: 'NOT_IN_RUN', error: 'This sample is not in the selected run.' });
                     continue;
                 }
