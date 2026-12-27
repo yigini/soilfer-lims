@@ -11,6 +11,9 @@ const sampleDownload = require('../services/sampleDownload');
 const TABLE_SAMPLES = 500;       // the table on the page; it says when there are more
 
 const EXCLUDED_ANALYSES = new Set(['DRYING', 'PREPARATION', 'ARCHIVING', 'DISPOSAL', 'ARCH', 'DISP', 'DISPOSAL_PENDING']);
+// UX-010: the downloads search the same fields as the table's search box: lab ID, field ID and project code.
+const matchesSearch = (term, sample) => !term || [sample.labId, sample.originalId, sample.projectCode]
+    .some(value => String(value || '').toLowerCase().includes(term));
 const SPECTRAL_ANALYSES = new Set(['SPEC_VIS_NIR', 'SPEC_MIR', 'Vis-NIR Soil Spectra', 'MIR Soil Spectra']);
 const parseJson = value => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch (_) { return null; } };
 
@@ -80,7 +83,8 @@ async function getResults(req, res) {
         const term = String(req.query.search || '').trim().toLowerCase();
         const where = stageWhere ? { AND: [scopedWhere, stageWhere] } : scopedWhere;
         // For the downloads the search is part of the query; the table searches on the page.
-        const searched = term ? { AND: [where, { OR: [{ labId: { contains: term } }, { originalId: { contains: term } }] }] } : where;
+        // UX-010: the same three fields as the table's search box (lab ID, field ID, project code).
+        const searched = term ? { AND: [where, { OR: [{ labId: { contains: term } }, { originalId: { contains: term } }, { projectCode: { contains: term } }] }] } : where;
         const profilesDownload = req.query.format === 'profiles';
         const newest = { orderBy: [{ receptionDate: 'desc' }, { originalId: 'asc' }], take: TABLE_SAMPLES };
         const stageCounts = {};
@@ -202,7 +206,7 @@ async function getResults(req, res) {
         for (const row of data) row.profileId = profileOfSample.get(row.sampleId) || null;
         if (spectraDownload) {
             const chosen = samples.filter(sample => (!req.query.profile || profileOfSample.get(sample.id) === req.query.profile) &&
-                (!term || String(sample.labId || '').toLowerCase().includes(term) || String(sample.originalId || '').toLowerCase().includes(term)));
+                matchesSearch(term, sample));
             const spectra = await spectralExport.buildSpectra({ samples: chosen, profiles, chosen: chosenSpectra,
                 sampleValues: sample => resultProfiles.sampleValues(sample, labNames) });
             return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS.filter(column => column !== 'Results accepted'), ...spectra });
@@ -210,7 +214,7 @@ async function getResults(req, res) {
         if (req.query.format === 'profiles') {
             const chosen = profiles.filter(profile => !req.query.profile || profile.id === req.query.profile).map(profile => ({
                 ...profile,
-                rows: term ? profile.rows.filter(row => row.labId.toLowerCase().includes(term) || row.originalId.toLowerCase().includes(term)) : profile.rows
+                rows: term ? profile.rows.filter(row => matchesSearch(term, row)) : profile.rows
             })).filter(profile => profile.rows.length);
             return res.json({ sampleColumns: resultProfiles.SAMPLE_COLUMNS, profiles: chosen, stageCounts });
         }
