@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.28.2] - 2026-12-27
+
+### Fixed
+- Samples page: the list opens quickly again on projects with many Kobo records. The check for swapped site IDs no longer compares every record with every other record, and people who open the page at the same time share one check (#639).
+
 ## [1.28.1] - 2026-12-25
 
 ### Fixed
