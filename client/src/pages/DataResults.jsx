@@ -199,8 +199,8 @@ const DataResults = () => {
         }
     };
 
-    const toggleColumn = (key) => {
-        setVisibleColumns(prev => ({ ...prev, [key]: !prev[key] }));
+    const setColumnVisible = (key, visible) => {
+        setVisibleColumns(prev => ({ ...prev, [key]: visible }));
     };
 
     // The page filters, for the downloads.
@@ -447,7 +447,7 @@ const DataResults = () => {
     return (
         <div className="h-full flex flex-col bg-sf-canvas p-4 md:p-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <div className="flex flex-wrap justify-between items-start xl:items-center gap-4 mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-sf-text flex items-center gap-2">
                         <Table className="text-emerald-600" /> {t('dataResults.title', 'Analytical Results Master')}
@@ -457,23 +457,24 @@ const DataResults = () => {
                     </p>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <div className="relative">
                         <button
+                            aria-expanded={showColumnMenu}
                             onClick={() => setShowColumnMenu(!showColumnMenu)}
                             className="bg-sf-surface text-sf-text border border-sf-divider hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm"
                         >
                             <Filter size={16} /> {t('dataResults.columns', 'Columns')}
                         </button>
                         {showColumnMenu && (
-                            <div className="absolute right-0 top-12 w-48 bg-sf-surface border dark:border-gray-700 shadow-lg rounded-lg z-50 p-2">
+                            <div className="absolute left-0 top-full mt-1 w-56 max-w-[calc(100vw-4rem)] max-h-[50vh] overflow-y-auto bg-sf-surface border dark:border-gray-700 shadow-lg rounded-lg z-50 p-2">
                                 <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2 px-2">{t('dataResults.metadataColumns', 'Metadata Columns')}</h4>
                                 {columns.filter(c => !c.isResult && !c.frozen && !['country', 'receptionDate'].includes(c.key)).map(col => (
-                                    <label key={col.key} className="flex items-center gap-2 px-2 py-1 hover:bg-sf-raised rounded cursor-pointer text-sm">
+                                    <label key={col.key} className="flex items-center gap-2 min-h-11 md:min-h-0 px-2 py-1 hover:bg-sf-raised rounded cursor-pointer text-sm">
                                         <input
                                             type="checkbox"
-                                            checked={!!visibleColumns[col.key]}
-                                            onChange={() => toggleColumn(col.key)}
+                                            checked={isColVisible(col.key, false)}
+                                            onChange={e => setColumnVisible(col.key, e.target.checked)}
                                             className="rounded text-emerald-600 focus:ring-emerald-500"
                                         />
                                         {columnLabel(col)}
@@ -553,7 +554,7 @@ const DataResults = () => {
                     data-testid="data-results-status"
                     value={statusFilter}
                     onChange={e => setStatusFilter(e.target.value)}
-                    className="input-base border rounded px-3 py-2 text-sm w-72 bg-white"
+                    className="input-base border rounded px-3 py-2 text-sm w-72 max-w-full bg-white"
                     aria-label={t('dataResults.statusFilter', 'Result status')}
                 >
                     <option value="">{t('dataResults.allStatuses', 'All statuses')}</option>
@@ -578,11 +579,11 @@ const DataResults = () => {
                     <option value="HISTORICAL">{t('dataResults.historical')}</option>
                 </select>
 
-                <div className="relative ml-auto">
+                <div className="relative ml-auto max-w-full">
                     <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
                     <input type="text" data-testid="data-results-search"
                         placeholder={t('dataResults.searchSamplePlaceholder', 'Lab ID or field sample ID...')} value={search} onChange={e => setSearch(e.target.value)}
-                        className="input-base pl-9 pr-4 py-2 border rounded text-sm w-64 focus:ring-2 focus:ring-emerald-500 outline-none" />
+                        className="input-base pl-9 pr-4 py-2 border rounded text-sm w-64 max-w-full focus:ring-2 focus:ring-emerald-500 outline-none" />
                 </div>
             </div>
 
