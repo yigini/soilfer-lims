@@ -1462,9 +1462,13 @@ describe('Kobo Duplicate Provenance & Expected Arrivals Contracts (Issue #146)',
                 expect(args.select).toBeDefined();
                 expect(args.select.metadata).toBeUndefined();
                 expect(args.select.fieldMetadata).toBeUndefined();
+                // Coordinates can sit after the JSON columns in the table: reading them for every sample
+                // read the whole table each sync (27 Dec 2026). They are read with the matched specimen.
+                expect(args.select.latitude).toBeUndefined();
+                expect(args.select.longitude).toBeUndefined();
             }
             const metadataReads = findUnique.mock.calls.map(([args]) => args).filter(args => args?.select?.metadata);
-            expect(metadataReads).toEqual([{ where: { id: before.id }, select: { metadata: true, fieldMetadata: true } }]);
+            expect(metadataReads).toEqual([{ where: { id: before.id }, select: { metadata: true, fieldMetadata: true, latitude: true, longitude: true } }]);
         } finally {
             findMany.mockRestore();
             findUnique.mockRestore();

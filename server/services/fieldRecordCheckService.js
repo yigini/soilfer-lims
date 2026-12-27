@@ -429,18 +429,30 @@ async function checkProject(prisma, { projectCode, labId, project } = {}) {
 }
 
 // Samples (in any project with a Kobo connection) whose Kobo record still needs checking, for the
-// samples list (Attention column, filter and count). Kept for a few seconds: the list asks often.
+// samples list (Attention column, filter and count). The check reads every Kobo record, which takes
+// seconds on a large lab, so the list does not wait for it: a result up to 15 s old is used as it is;
+// an older one (up to 10 min) is used while a fresh check runs in the background. Fixing a record
+// clears it (clearNeedsCheckCache), so the next list waits for a fresh check.
 let needsCheckCache = null;
 const NEEDS_CHECK_TTL_MS = 15000;
+const NEEDS_CHECK_STALE_MS = 10 * 60 * 1000;
 let needsCheckRun = null, needsCheckGeneration = 0;
 function clearNeedsCheckCache() { needsCheckCache = null; needsCheckRun = null; needsCheckGeneration++; }
-async function sampleIdsNeedingCheck(prisma) {
-    if (needsCheckCache && Date.now() - needsCheckCache.at < NEEDS_CHECK_TTL_MS) return needsCheckCache.ids;
+function startNeedsCheck(prisma) {
     // Several people opening the Samples page at once share one check instead of each running it.
     if (needsCheckRun) return needsCheckRun;
     const run = computeSampleIdsNeedingCheck(prisma).finally(() => { if (needsCheckRun === run) needsCheckRun = null; });
     needsCheckRun = run;
     return run;
+}
+async function sampleIdsNeedingCheck(prisma) {
+    const age = needsCheckCache ? Date.now() - needsCheckCache.at : Infinity;
+    if (age < NEEDS_CHECK_TTL_MS) return needsCheckCache.ids;
+    if (age < NEEDS_CHECK_STALE_MS) {
+        startNeedsCheck(prisma).catch(error => console.error('[SAMPLES] Kobo check refresh failed:', error.message));
+        return needsCheckCache.ids;
+    }
+    return startNeedsCheck(prisma);
 }
 async function computeSampleIdsNeedingCheck(prisma) {
     const generation = needsCheckGeneration;

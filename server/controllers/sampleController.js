@@ -265,7 +265,7 @@ exports.getSamples = async (req, res) => {
         const skip = (pageNum - 1) * limitNum;
 
         // --- 1. BUILD WHERE CLAUSE (shared with the CSV export, so both show the same samples) ---
-        const { baseWhere, where, heldIds, koboCheckIds, heldCountWhere, koboCheckCountWhere } = await require('../services/sampleListWhere').build(prisma, user, req.query);
+        const { baseWhere, where, heldIds, koboCheckIds, heldCountWhere, koboCheckCountWhere, order: changeOrder } = await require('../services/sampleListWhere').build(prisma, user, req.query, { scan: true });
         const heldSet = new Set(heldIds);
         const koboCheckSet = new Set(koboCheckIds);
         // --- 2. SORT ALLOWLIST & ATTENTION-FIRST ORDERING ---
@@ -279,10 +279,11 @@ exports.getSamples = async (req, res) => {
         const [total, samples, baseStatusCounts, projectCounts, countryCounts, labCounts, heldCount, koboCheckCount, startedAcceptedCount] = await Promise.all([
             prisma.sample.count({ where }),
             // --- Phase 1: Lightweight ranking query (ALL matching rows, minimal fields) ---
+            // The order of last change comes from the list's one pass over the table (changeOrder):
+            // updatedAt sits after the large metadata columns, so reading it here would read them too.
             prisma.sample.findMany({
                 where,
-                select: { id: true, status: true, updatedAt: true, workItems: {  select: { status: true } } },
-                orderBy: { updatedAt: 'desc' }
+                select: { id: true, status: true, workItems: {  select: { status: true } } }
             }),
             prisma.sample.groupBy({
                 by: ['status'],
@@ -372,13 +373,14 @@ exports.getSamples = async (req, res) => {
                 else if (pendingReview) rank = 2;
                 else if (s.status === 'PROCESSING') rank = 3;
                 else if (['RECEIVED', 'COLLECTED', 'ACCEPTED'].includes(s.status)) rank = 4;
-                return { id: s.id, rank, updatedAt: s.updatedAt };
+                // A sample created after the pass has no place yet: it is the newest.
+                return { id: s.id, rank, changed: changeOrder.get(s.id) ?? -1 };
             });
 
-            // Sort all rows by attention rank, then updatedAt desc
+            // Sort all rows by attention rank, then most recently changed first
             ranked.sort((a, b) => {
                 if (a.rank !== b.rank) return a.rank - b.rank;
-                return new Date(b.updatedAt) - new Date(a.updatedAt);
+                return a.changed - b.changed;
             });
 
             // Slice for current page

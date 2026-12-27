@@ -590,9 +590,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
             assignedLab: true,
             projectCode: true,
             status: true,
-            rejectionReason: true,
-            latitude: true,
-            longitude: true
+            rejectionReason: true
         }
     });
     const existingSamplesByNormId = new Map();
@@ -618,10 +616,14 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
     // provenance and hold check sees the same columns it did before.
     async function hydrateExistingEntry(entry) {
         if (Object.hasOwn(entry, 'metadata')) return;
-        const stored = await prisma.sample.findUnique({ where: { id: entry.id }, select: { metadata: true, fieldMetadata: true } });
+        // Coordinates are read here too: on a table where they sit after the large JSON columns,
+        // reading them for every sample in the index above meant reading the whole table each sync.
+        const stored = await prisma.sample.findUnique({ where: { id: entry.id }, select: { metadata: true, fieldMetadata: true, latitude: true, longitude: true } });
         if (!stored) throw new Error(`EXISTING_SAMPLE_NOT_FOUND: Specimen '${entry.originalId}' not found while reading stored metadata`);
         entry.metadata = stored.metadata;
         entry.fieldMetadata = stored.fieldMetadata;
+        entry.latitude = stored.latitude;
+        entry.longitude = stored.longitude;
     }
 
     let newCount = 0;
