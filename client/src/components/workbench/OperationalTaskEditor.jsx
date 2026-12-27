@@ -2,6 +2,7 @@ import checklists from '../../../../server/data/operationalChecklists.json';
 import React from 'react';
 import { CheckSquare, Square, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
 import PreparationRecordFields from './PreparationRecordFields';
+import { missingPreparationFields, operationSteps } from './preparationRequired';
 import { useLanguage } from '../../context/LanguageContext';
 
 /**
@@ -51,7 +52,12 @@ export default function OperationalTaskEditor({
     };
 
     const completedCount = rawChecks.filter(c => c === true).length;
-    const isAllComplete = sopSteps.length > 0 && completedCount === sopSteps.length;
+    const checksDone = sopSteps.length > 0 && completedCount === sopSteps.length;
+    // UX-017: "complete" also needs every required record field, as the server checks on confirm.
+    const recordSteps = operationSteps(analysis, preparationSteps);
+    const missingFields = onRecordsChange ? missingPreparationFields(recordSteps, records) : [];
+    const isAllComplete = checksDone && missingFields.length === 0;
+    const fieldName = ({ code, field }) => `${recordSteps.length > 1 ? `${t(`workbench.preparationRecord.steps.${code}`, code)}: ` : ''}${t(`workbench.preparationRecord.${field}`, field)}`;
 
     // 1. Evidence Gap State (Legacy "Done" with no checklist)
     if (isEvidenceGap) {
@@ -132,8 +138,13 @@ export default function OperationalTaskEditor({
                 })}
             </div>
 
-            <PreparationRecordFields steps={preparationSteps || (analysis === 'DRYING' ? ['DRYING'] : [])} records={records}
-                onChange={onRecordsChange} equipment={equipment} disabled={disabled} />
+            <PreparationRecordFields steps={recordSteps} records={records}
+                onChange={onRecordsChange} equipment={equipment} disabled={disabled} missing={checksDone ? missingFields : []} />
+            {checksDone && missingFields.length > 0 && (
+                <p className="text-[11px] text-amber-800 dark:text-amber-200 font-medium" role="status" data-testid="preparation-missing-fields">
+                    {t('workbenchRare.recordFieldsMissing', { fields: missingFields.map(fieldName).join(', ') })}
+                </p>
+            )}
 
             <div className="flex items-center justify-between gap-2 mt-1">
                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium
@@ -147,6 +158,8 @@ export default function OperationalTaskEditor({
                             <CheckCircle2 size={12} />
                             <span>{t('workbenchRare.checklistComplete')}</span>
                         </>
+                    ) : checksDone ? (
+                        <span>{t('workbenchRare.recordFieldsCount', { count: missingFields.length })}</span>
                     ) : (
                         <span>{t('workbenchRare.checklistCount', { count: completedCount, total: sopSteps.length })}</span>
                     )}

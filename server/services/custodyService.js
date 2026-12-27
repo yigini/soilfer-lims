@@ -31,6 +31,9 @@ async function acknowledgeReceipt(tx, { sample, consignment, actor, input = {} }
     rules.requireTransaction(tx);
     if (!hasPermission(actor, 'RECEIVE_SAMPLE')) throw fail('CUSTODY_FORBIDDEN', 'Physical receipt permission is required.', 403);
     const by = authenticated(actor);
+    // UX-008: a receipt is always the officer's acknowledgement; an explicit "not signed off" is refused, never saved as acknowledged.
+    if (input?.coc?.counterSigned === false || input?.counterSigned === false)
+        throw fail('CUSTODY_ACKNOWLEDGEMENT_REQUIRED', 'Receiving the samples is your acknowledgement. Complete intake only when you have them.', 422);
     const labId = sample ? sample.assignedLab : consignment.labId;
     if (!labId) throw fail('CUSTODY_LAB_REQUIRED', 'Record the receiving laboratory before acknowledging custody.', 409);
     if (sample) rules.assertScope(actor, sample);

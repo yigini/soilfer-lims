@@ -28,6 +28,7 @@ import NativeRunPanel from './NativeRunPanel';
 import RunHeader from './RunHeader';
 import QcRunHistory, { isHistoricalRun } from './QcRunHistory';
 import { runWorksheetRows, advanceWorksheetCell } from './qcWorksheetNavigation';
+import { itemMissingFields } from './preparationRequired';
 import { isResultDraftReady, resultDraftSignature } from './worksheetReady';
 
 const isOperationalGroup = group => group?.category === 'Operational Gates' ||
@@ -604,7 +605,10 @@ export default function WorksheetArea({
                                                             <CheckCircle2 size={10} /> {t(`workbenchUi.closedStatus${item.status}`)}</span>
                                                     ) : <>
                                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                                        {item.readiness?.isReady ? (
+                                                        {item.readiness?.isReady && itemMissingFields(item).length > 0 ? (
+                                                            <span data-testid={`record-incomplete-${item.workItemId}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                                                <AlertTriangle size={10} /> {t("workbenchUi.recordIncomplete")}</span>
+                                                        ) : item.readiness?.isReady ? (
                                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                                                                 <CheckCircle2 size={10} /> {t("workbenchUi.ready")}</span>
                                                         ) : (
