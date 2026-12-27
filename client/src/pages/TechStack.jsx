@@ -83,6 +83,15 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.28.2',
+        date: 'December 27, 2026',
+        tag: 'Samples page performance fix for large Kobo projects',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Samples page opens quickly again on projects with many Kobo records: the swapped site ID check no longer compares every record pairwise, and concurrent page loads share a single check.'
+        ]
+    },
+    {
         version: 'v1.28.1',
         date: 'December 25, 2026',
         tag: 'Certificate of Analysis spectroscopy section & light-theme side menu contrast',
