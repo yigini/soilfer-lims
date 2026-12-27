@@ -47,6 +47,7 @@ function harness(page, { offline, axios = {}, search = '', user = { role: 'SAMPL
             if (name.includes('coordinateResolver')) return { resolveCoordinates: () => ({ isRecorded: false }) };
             if (name.includes('sampleDepth')) return { sampleDepthInterval: () => ({ top: null, bottom: null }), receptionDepth: () => ({ top: null, bottom: null, source: null }) };
             if (name.includes('mapConfig')) return { parseCoordinates: () => null };
+            if (name.includes('localDateTime')) { const util = { exports: {} }; vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname, '../../../client/src/utils/localDateTime.js'), 'utf8'), { loader: 'js', format: 'cjs' }).code, { module: util, exports: util.exports, String, Number, Date }); return util.exports; }
             if (name.includes('audioCues')) return new Proxy({}, { get: () => () => {} });
             return () => null;
         }

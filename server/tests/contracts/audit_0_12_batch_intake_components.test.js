@@ -47,7 +47,7 @@ function harness(name) {
             if (dependency.includes('coordParser')) return { parseCoordinates: () => ({ lat: 14.5, lng: -89.4, uncertaintyM: 10 }) };
             if (dependency.includes('spreadsheetImport')) return { MAX_FILE_SIZE: 5242880 };
             if (dependency === 'xlsx') return {};
-            const util = ['sampleDepth', 'bagSampling'].find(name => dependency.includes(`utils/${name}`));
+            const util = ['sampleDepth', 'bagSampling', 'localDateTime'].find(name => dependency.includes(`utils/${name}`));
             if (util) {
                 const utilModule = { exports: {} };
                 vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname, `../../../client/src/utils/${util}.js`), 'utf8'), { loader: 'js', format: 'cjs' }).code,

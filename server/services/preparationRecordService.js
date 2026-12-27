@@ -92,12 +92,19 @@ async function validateRecords(tx, { gate, sample, records, now = new Date() }) 
         { gate, required, missing });
     const extra = codes.filter((code, index) => !required.includes(code) || codes.indexOf(code) !== index);
     if (extra.length) throw invalid('Submitted steps are not required by this gate.', { gate, required, extra });
+    const suitability = require('./equipmentSuitabilityService');
+    const labId = sample.assignedLab || sample.labId;
+    const linked = rows.some(value => value.equipmentId) ? await suitability.linkedEquipmentIds(tx, labId, gate) : null;
     for (const row of rows.filter(value => value.equipmentId)) {
         const asset = await tx.equipmentAsset.findUnique({ where: { id: row.equipmentId } });
-        const labId = sample.assignedLab || sample.labId;
         if (!asset || labId && asset.labId !== labId || asset.status !== 'IN_SERVICE') {
             throw new TransitionError('The preparation equipment is not in service in this laboratory.', 422, 'PREPARATION_EQUIPMENT_INVALID',
                 { gateCode: row.gateCode, equipmentId: row.equipmentId });
+        }
+        // UX-009: the lab's own links for this step win; otherwise the instrument type must fit the step.
+        if (linked ? !linked.has(asset.id) : !suitability.typeFitsJob(row.gateCode, asset.assetType)) {
+            throw new TransitionError(`${asset.name} cannot be used for ${row.gateCode.toLowerCase()}. Choose suitable equipment.`, 422, 'PREPARATION_EQUIPMENT_UNSUITABLE',
+                { gateCode: row.gateCode, equipmentId: row.equipmentId, assetType: asset.assetType });
         }
     }
     return { required, rows };

@@ -466,7 +466,8 @@ export default function WorkbenchShell({
                             replicateNo: extra.replicateNo || currentItem?.draft?.replicateNo || 1,
                             equipmentId: entryInstrumentId(currentItem, extra.instrumentId),
                             version: currentItem?.version || 0,
-                            draftVersion: nextDraftVersion
+                            draftVersion: nextDraftVersion,
+                            ...(extra.batchId ? { batchId: extra.batchId } : {})
                         }
                     ]
                 });

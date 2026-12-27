@@ -342,9 +342,15 @@ export default function WorksheetArea({
         else onDraftChange(id, value, extra);
     };
 
+    // UX-001: paste only reaches the samples on screen. Inside a run that is the run's own
+    // sample positions, and the run is named so the server checks membership again.
+    const pasteTargets = visibleItems.filter(item => !isClosedItem(item));
     const handlePasteApply = (pastedUpdates) => {
-        pastedUpdates.forEach(update => {
-            onDraftChange(update.workItemId, update.value);
+        const allowed = new Set(pasteTargets.map(item => item.workItemId));
+        const runExtra = selectedRun && runBatch?.id ? { batchId: runBatch.id } : undefined;
+        pastedUpdates.filter(update => allowed.has(update.workItemId)).forEach(update => {
+            if (runExtra) onDraftChange(update.workItemId, update.value, runExtra);
+            else onDraftChange(update.workItemId, update.value);
         });
     };
 
@@ -774,7 +780,6 @@ export default function WorksheetArea({
                     </label>}
                     <button
                         type="button"
-                        disabled={Boolean(selectedRun)}
                         onClick={() => setViewMode(prev => prev === 'single' ? 'table' : 'single')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-sf-divider bg-sf-surface hover:bg-sf-hover transition-colors flex items-center gap-1.5 text-sf-text"
                         title={viewMode === 'single' ? t("workbenchUi.switchToBatchTable") : t("workbenchUi.switchToSingleSampleCard")}
@@ -826,7 +831,7 @@ export default function WorksheetArea({
                         </span>
                     )}
                     <span className="px-2.5 py-1 rounded text-xs font-semibold bg-sf-surface text-sf-text border border-sf-divider shadow-xs">
-                        {t(filteredItems.length === 1 ? "workbenchUi.assignedSampleOne" : "workbenchUi.assignedSampleMany", { count: filteredItems.length })}
+                        {t(visibleItems.length === 1 ? "workbenchUi.assignedSampleOne" : "workbenchUi.assignedSampleMany", { count: visibleItems.length })}
                     </span>
                 </div>
             </div>
@@ -836,10 +841,10 @@ export default function WorksheetArea({
                     onBarcodeRejected={scanner.rejectValueBurst}
                     onInputRef={(id, node) => node ? inputRefs.current.set(id, node) : inputRefs.current.delete(id)}
                     activeGroup={activeGroup}
-                    items={filteredItems}
-                    currentIndex={Math.max(0, filteredItems.findIndex(i => i.workItemId === inspectedItem?.workItemId))}
+                    items={visibleItems}
+                    currentIndex={Math.max(0, visibleItems.findIndex(i => i.workItemId === inspectedItem?.workItemId))}
                     onIndexChange={(idx) => {
-                        if (filteredItems[idx]) setSelectedItemId(filteredItems[idx].workItemId);
+                        if (visibleItems[idx]) setSelectedItemId(visibleItems[idx].workItemId);
                     }}
                     onDraftChange={onDraftChange}
                     onUpdateItemMeta={onUpdateItemMeta}
@@ -869,7 +874,7 @@ export default function WorksheetArea({
                 isOpen={isPasteModalOpen}
                 onClose={() => setIsPasteModalOpen(false)}
                 onApply={handlePasteApply}
-                currentItems={items}
+                currentItems={pasteTargets}
                 analysisCode={activeGroup?.analysis || ''}
             />
 

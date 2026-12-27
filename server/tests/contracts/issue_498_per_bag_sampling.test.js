@@ -57,7 +57,7 @@ function harness(name, rules) {
             if (dependency.includes('coordParser')) return { parseCoordinates: () => null };
             if (dependency.includes('spreadsheetImport')) return { MAX_FILE_SIZE: 5242880 };
             if (dependency.includes('useUploadMediaUrls')) return () => value => value;
-            const util = ['sampleDepth', 'bagSampling'].find(util => dependency.includes(`utils/${util}`));
+            const util = ['sampleDepth', 'bagSampling', 'localDateTime'].find(util => dependency.includes(`utils/${util}`));
             if (util) return loadUtil(util);
             const child = path.basename(dependency);
             return children[child] || (children[child] = () => null);

@@ -6079,6 +6079,8 @@
     "operatingSpectrometer": "Espectrómetro utilizado (obligatorio)",
     "verifiedSpectrometer": "-- Seleccionar espectrómetro verificado --",
     "verifiedSelected": "✓ Instrumento verificado seleccionado",
+    "noSpectrometer": "No hay ningún espectrómetro en servicio en este laboratorio. Agregue uno en Equipos o consulte a su responsable.",
+    "reviewInstrument": "Instrumento: {name}",
     "qualifiedHint": "El espectrómetro debe estar activo y cualificado en el registro de equipos.",
     "modalityMethod": "Modalidad y método de adquisición",
     "resetDefault": "Restablecer valor predeterminado ({{modality}})",
