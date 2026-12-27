@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -16,6 +16,15 @@ import InventoryImportDialog from '../components/inventory/InventoryImportDialog
 // ─── Constants ───────────────────────────────────────────────────
 const ITEM_TYPES = ['ALL', 'REAGENT', 'CHEMICAL', 'CONSUMABLE', 'STANDARD', 'CRM', 'CONTAINER', 'OTHER'];
 const LOCATION_TYPES = ['ROOM', 'FRIDGE', 'FREEZER', 'CABINET', 'SHELF', 'OTHER'];
+
+// Use significant digits so that a small positive balance stays visible even in
+// larger units (e.g. litres). Keep arithmetic and submitted values untouched.
+function useQuantityFormatter(locale) {
+    return useMemo(() => {
+        const number = new Intl.NumberFormat(locale, { maximumSignificantDigits: 12 });
+        return (value, subtotal = false) => value == null ? '—' : (subtotal ? '≥ ' : '') + number.format(value);
+    }, [locale]);
+}
 
 function buildLocationTree(rows = []) {
     const byId = new Map(rows.map(r => [r.id, r]));
@@ -116,7 +125,8 @@ const AlertBanner = ({ alerts, alertFilter, onSelectFilter, onViewAlerts }) => {
 
 // ─── Quick Consume Modal (New) ──────────────────────────────────
 const QuickConsumeModal = ({ show, onClose, item, locations, onSuccess }) => {
-    const { t } = useLanguage();
+    const { t, locale } = useLanguage();
+    const formatQuantity = useQuantityFormatter(locale);
     const [lot, setLot] = useState(null);
     const [loading, setLoading] = useState(true);
     const [quantity, setQuantity] = useState('');
@@ -168,7 +178,7 @@ const QuickConsumeModal = ({ show, onClose, item, locations, onSuccess }) => {
                                     <p className="text-gray-500 mb-1">{t('inventory.dialogs.item')}: <b className="text-sf-text">{item.name}</b></p>
                                     <div className="p-2 rounded bg-sf-canvas/50 border dark:border-gray-600">
                                         <p className="flex justify-between"><span>{t('inventory.dialogs.autoSelectedLot')}:</span> <b className="font-mono text-xs">{lot.lotNumber}</b></p>
-                                        <p className="flex justify-between"><span>{t('inventory.dialogs.available')}:</span> <b>{lot.currentQuantity} {item.unitOfMeasure}</b></p>
+                                        <p className="flex justify-between"><span>{t('inventory.dialogs.available')}:</span> <b>{formatQuantity(lot.currentQuantity)} {item.unitOfMeasure}</b></p>
                                         {lot.expiryDate && <p className="flex justify-between text-amber-600"><span>{t('inventory.dialogs.expires')}:</span> <b>{new Date(lot.expiryDate).toLocaleDateString()}</b></p>}
                                     </div>
                                 </div>
@@ -364,7 +374,8 @@ const ReceiveStockModal = ({ show, onClose, items, locations, onSuccess, initial
 
 // ─── Item Detail Drawer ──────────────────────────────────────────
 const ItemDrawer = ({ item, show, onClose, onAction, canManage, canConsume, locations, canPrepare = false, onPrepare, onEdit }) => {
-    const { t } = useLanguage();
+    const { t, locale } = useLanguage();
+    const formatQuantity = useQuantityFormatter(locale);
     const [actionModal, setActionModal] = useState(null); // { type, lotId }
     const [actionForm, setActionForm] = useState({ quantity: '', reason: '', locationId: '' });
     const [actionError, setActionError] = useState('');
@@ -443,7 +454,7 @@ const ItemDrawer = ({ item, show, onClose, onAction, canManage, canConsume, loca
                 <div className="grid grid-cols-3 gap-3 p-6 pb-3">
                     <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-center">
                         <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                            {totalAvailable === null ? '—' : `${item.isUsableStockSubtotal ? '≥ ' : ''}${totalAvailable.toFixed(1)}`}
+                            {formatQuantity(totalAvailable, item.isUsableStockSubtotal)}
                         </div>
                         <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                             {totalAvailable === null
@@ -454,7 +465,7 @@ const ItemDrawer = ({ item, show, onClose, onAction, canManage, canConsume, loca
                         </div>
                         {item.expiredStock > 0 && (
                             <div className="text-[10px] text-red-500 font-semibold mt-0.5">
-                                ({item.expiredStock.toFixed(1)} expired)
+                                ({formatQuantity(item.expiredStock)} expired)
                             </div>
                         )}
                     </div>
@@ -475,7 +486,7 @@ const ItemDrawer = ({ item, show, onClose, onAction, canManage, canConsume, loca
                             {item.defaultLocationId && <p>📍 <b>{t('inventory.dialogs.defaultLocationLabel')}:</b> {locations.find(l => l.id === item.defaultLocationId)?.name || item.defaultLocationId}</p>}
                             {item.hazardClass && <p>⚠️ <b>Hazard:</b> {item.hazardClass}</p>}
                             {item.preferredVendor && <p>🏪 <b>Vendor:</b> {item.preferredVendor}</p>}
-                            {item.reorderPoint > 0 && <p>📦 <b>Reorder at:</b> {item.reorderPoint} {item.unitOfMeasure}</p>}
+                            {item.reorderPoint > 0 && <p>📦 <b>Reorder at:</b> {formatQuantity(item.reorderPoint)} {item.unitOfMeasure}</p>}
                             {item.sopLink && <p>📄 <a href={item.sopLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">View SOP</a></p>}
                             {item.notes && <p className="text-gray-500">{item.notes}</p>}
                         </div>
@@ -514,7 +525,7 @@ const ItemDrawer = ({ item, show, onClose, onAction, canManage, canConsume, loca
                                                 {lot.status === 'QUARANTINED' && <p data-testid="lot-quarantine-explanation" className="text-xs text-amber-700 dark:text-amber-300 mt-1">{quarantineExplanation(lot)}</p>}
                                             </td>
                                             <td className="px-3 py-2 text-right font-bold">
-                                                {lot.currentQuantity != null ? lot.currentQuantity : <span className="text-amber-500 font-medium">{t('inventory.missing')}</span>} <span className="text-xs font-normal text-gray-400">{lot.unitOfMeasure}</span>
+                                                {lot.currentQuantity != null ? formatQuantity(lot.currentQuantity) : <span className="text-amber-500 font-medium">{t('inventory.missing')}</span>} <span className="text-xs font-normal text-gray-400">{lot.unitOfMeasure}</span>
                                             </td>
                                             <td className={`px-3 py-2 text-xs text-center ${isExpired ? 'text-red-600 font-bold' : ''}`}>
                                                 {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString() : '—'}
@@ -858,7 +869,8 @@ const readInitialInventoryTab = () => {
 const Inventory = () => {
     const { user, hasPermission } = useAuth();
     const { showDialog } = useDialog();
-    const { t } = useLanguage();
+    const { t, locale } = useLanguage();
+    const formatQuantity = useQuantityFormatter(locale);
     const canManage = hasPermission('MANAGE_INVENTORY');
     const canPrepare = hasPermission('PREPARE_INVENTORY_LOT');
     const canAddLot = item => canManage || (canPrepare && item.isActive !== false && ['REAGENT', 'STANDARD'].includes(item.itemType));
@@ -1206,7 +1218,7 @@ const Inventory = () => {
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <span className={`font-bold ${item.isOutOfStock ? 'text-red-600 dark:text-red-400' : (item.isLowStock && !item.hasMissingQuantityInUsableLots) ? 'text-amber-600 dark:text-amber-400' : 'text-sf-text'}`}>
-                                            {item.usableStock === null ? '—' : (typeof item.usableStock === 'number' ? `${item.isUsableStockSubtotal ? '≥ ' : ''}${item.usableStock.toFixed(1)}` : (item.totalStock?.toFixed(1) || '0.0'))}
+                                            {formatQuantity(item.usableStock === undefined ? item.totalStock : item.usableStock, item.isUsableStockSubtotal)}
                                         </span>
                                         <span className="text-xs text-gray-400 ml-1">{item.unitOfMeasure}</span>
                                         {item.isUsableStockSubtotal && (
@@ -1244,7 +1256,7 @@ const Inventory = () => {
                                                     </span>
                                                 )
                                             )}
-                                            {item.hasExpired && <span title={`${item.expiredStock != null ? `${item.expiredStock} ${item.unitOfMeasure}` : ''} in expired lots`} className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 flex items-center gap-0.5"><XCircle size={10} /> {t('inventory.expired', 'EXPIRED')}</span>}
+                                            {item.hasExpired && <span title={`${item.expiredStock != null ? `${formatQuantity(item.expiredStock)} ${item.unitOfMeasure}` : ''} in expired lots`} className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 flex items-center gap-0.5"><XCircle size={10} /> {t('inventory.expired', 'EXPIRED')}</span>}
                                             {item.isExpiringSoon && <span title="Expiring soon" className="text-amber-500"><Clock size={14} /></span>}
                                             {item.hasQuarantined && <span title="Has quarantined lots" className="text-yellow-500"><ShieldAlert size={14} /></span>}
                                             {item.hasMissingQuantity && !item.isUsableStockSubtotal && <span title={t('inventory.missingQuantityTitle', 'Missing quantity on one or more lots')} className="text-purple-500 font-bold text-xs">?</span>}
