@@ -62,6 +62,25 @@ describe('UX-013 and UX-014 on the server', () => {
         expect(page.ready.map(row => row.sampleId)).toContain(other);
     });
 
+    test('UX-014: a sample approved again after an amendment comes back until its new version is published', async () => {
+        const { view } = require('../../services/auditorReleaseService');
+        const manager = jwt.decode(tokens[SIMPLE].LAB_MANAGER);
+        const sampleId = await sample(SIMPLE);
+        const firstApproval = new Date(Date.now() - 60 * 60 * 1000);
+        await prisma.sample.update({ where: { id: sampleId }, data: { approvedAt: firstApproval } });
+        await prisma.report.create({ data: { id: crypto.randomUUID(), sampleId, labId: SIMPLE, version: 1, status: 'PUBLISHED', generatedBy: 'fixture',
+            generatedAt: firstApproval, publishedAt: new Date(firstApproval.getTime() + 60 * 1000) } });
+        const listed = async () => { const page = await view(manager); return [...page.waiting, ...page.refused, ...page.ready].map(row => row.sampleId); };
+        expect(await listed()).not.toContain(sampleId);
+        // A scientific or order amendment: the sample is approved again, after v1 was published.
+        await prisma.sample.update({ where: { id: sampleId }, data: { approvedAt: new Date() } });
+        expect(await listed()).toContain(sampleId);
+        // Once v2 is published for the new approval, it leaves the page again.
+        await prisma.report.create({ data: { id: crypto.randomUUID(), sampleId, labId: SIMPLE, version: 2, status: 'PUBLISHED', generatedBy: 'fixture',
+            generatedAt: new Date(), publishedAt: new Date(Date.now() + 1000) } });
+        expect(await listed()).not.toContain(sampleId);
+    });
+
     test('UX-014: released samples never crowd new ones out of the 500-row page', async () => {
         const { view } = require('../../services/auditorReleaseService');
         const manager = jwt.decode(tokens[SIMPLE].LAB_MANAGER);
@@ -71,7 +90,7 @@ describe('UX-013 and UX-014 on the server', () => {
         await prisma.sample.createMany({ data: old.map(row => ({ id: row.id, originalId: row.id, labId: row.id, assignedLab: SIMPLE, status: 'APPROVED',
             approvedAt: row.approvedAt, createdAt: row.approvedAt })) });
         await prisma.report.createMany({ data: old.map(row => ({ id: crypto.randomUUID(), sampleId: row.id, labId: SIMPLE, version: 1, status: 'PUBLISHED',
-            generatedBy: 'fixture', generatedAt: row.approvedAt })) });
+            generatedBy: 'fixture', generatedAt: row.approvedAt, publishedAt: row.approvedAt })) });
         const page = await view(manager);
         const listed = [...page.waiting, ...page.refused, ...page.ready].map(row => row.sampleId);
         expect(listed).toContain(fresh);

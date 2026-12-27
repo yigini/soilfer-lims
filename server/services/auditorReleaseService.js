@@ -68,8 +68,10 @@ function row(sample, answer) {
         decidedBy: answer?.decidedBy || null, decidedByName: answer?.decidedByName || null, decidedAt: answer?.decidedAt || null };
 }
 
-// UX-014: a sample stays APPROVED after its certificate is released. Released samples (a published or
-// superseded report) are done, so they leave this page; otherwise the oldest 500 would fill it for good.
+// UX-014: a sample stays APPROVED after its certificate is released. A sample whose current approval
+// already has a published certificate is done, so it leaves this page; otherwise the oldest 500 would
+// fill it for good. A scientific or order amendment brings a new approval (a later approvedAt), and the
+// auditor answers that new approval, so such a sample comes back until its new version is published.
 // Read page by page (each page's report check stays well under SQLite's variable limit).
 async function unreleasedApproved(db, labId) {
     const kept = [];
@@ -78,9 +80,15 @@ async function unreleasedApproved(db, labId) {
         const batch = await db.sample.findMany({ where: { AND: [labWhere(labId)], status: workflow.SAMPLE_STATES.APPROVED },
             orderBy: [{ approvedAt: 'asc' }, { id: 'asc' }], take: LIST_LIMIT, skip: page * LIST_LIMIT });
         if (!batch.length) break;
-        const released = new Set((await db.report.findMany({ where: { sampleId: { in: batch.map(sample => sample.id) },
-            status: { in: ['PUBLISHED', 'SUPERSEDED'] } }, select: { sampleId: true } })).map(report => report.sampleId));
-        kept.push(...batch.filter(sample => !released.has(sample.id)));
+        const lastPublished = new Map();
+        for (const report of await db.report.findMany({ where: { sampleId: { in: batch.map(sample => sample.id) }, status: 'PUBLISHED' },
+            select: { sampleId: true, publishedAt: true, generatedAt: true } })) {
+            const at = new Date(report.publishedAt || report.generatedAt).getTime();
+            if (!(lastPublished.get(report.sampleId) >= at)) lastPublished.set(report.sampleId, at);
+        }
+        const publishedForThisApproval = sample => lastPublished.has(sample.id)
+            && (!sample.approvedAt || lastPublished.get(sample.id) >= new Date(sample.approvedAt).getTime());
+        kept.push(...batch.filter(sample => !publishedForThisApproval(sample)));
         if (batch.length < LIST_LIMIT) break;
     }
     return kept.slice(0, LIST_LIMIT);
