@@ -11,7 +11,7 @@ const prisma = require('../../prisma');
 const { getAuthToken, ensureTestLab } = require('../setup');
 const policyService = require('../../services/policyService');
 const { createExecutionResultFixture } = require('../helpers/workAttemptFixtures');
-const { createSampleFixture, createWorkItemFixture } = require('../helpers/workflowFixtures');
+const { createSampleFixture, createSamplesFixture, createWorkItemFixture } = require('../helpers/workflowFixtures');
 const { setFixtureQcRequirement } = require('../helpers/qcPolicyFixture');
 const { localeTranslator } = require('../helpers/clientTranslation');
 
@@ -87,7 +87,7 @@ describe('UX-013 and UX-014 on the server', () => {
         const fresh = await sample(SIMPLE);
         // 600 older approved samples that already have a published certificate.
         const old = Array.from({ length: 600 }, (_, index) => ({ id: id(`OLD-${index}`), approvedAt: new Date(Date.UTC(2020, 0, 1, 0, index)) }));
-        await prisma.sample.createMany({ data: old.map(row => ({ id: row.id, originalId: row.id, labId: row.id, assignedLab: SIMPLE, status: 'APPROVED',
+        await createSamplesFixture(prisma, { data: old.map(row => ({ id: row.id, originalId: row.id, labId: row.id, assignedLab: SIMPLE, status: 'APPROVED',
             approvedAt: row.approvedAt, createdAt: row.approvedAt })) });
         await prisma.report.createMany({ data: old.map(row => ({ id: crypto.randomUUID(), sampleId: row.id, labId: SIMPLE, version: 1, status: 'PUBLISHED',
             generatedBy: 'fixture', generatedAt: row.approvedAt, publishedAt: row.approvedAt })) });
