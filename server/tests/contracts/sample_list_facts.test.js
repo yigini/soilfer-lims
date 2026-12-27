@@ -163,8 +163,11 @@ test('the samples list reads the same held, withheld and order from the facts as
 });
 
 test('the Kobo check keeps its records and re-reads only changed samples, with the same result as a full read', async () => {
-    const plain = async () => (await check.checkProject(prisma, { projectCode: project })).rows;
-    const cached = async () => (await check.checkProject(prisma, { projectCode: project, records: (await check.cachedRecords(prisma))(project) })).rows;
+    // The cache keeps only the fields the check reads, so flags and needsChecking are compared.
+    const checked = rows => rows.map(row => ({ key: row.key, hostSampleId: row.hostSampleId, sampleId: row.sampleId, siteId: row.siteId,
+        flags: row.flags, needsChecking: row.needsChecking, swapWith: row.swapWith, suggestedId: row.suggestedId }));
+    const plain = async () => checked((await check.checkProject(prisma, { projectCode: project })).rows);
+    const cached = async () => checked((await check.checkProject(prisma, { projectCode: project, records: (await check.cachedRecords(prisma))(project) })).rows);
     check.clearRecordCache();
     expect(await cached()).toEqual(await plain());
     expect((await cached()).map(row => row.hostSampleId)).not.toContain(sampleId('CANCELLED'));

@@ -433,20 +433,57 @@ async function hiddenRecords(prisma, { projectCode }) {
 }
 
 // Kobo records kept between checks (Samples page facts installed, see sampleListFacts.js): the
-// records of every sample with a Kobo ID, and the facts version they were read at. Each check
+// checked fields of every Kobo record, and the facts version they were read at. Each check
 // re-reads only the samples changed since then, instead of the metadata of every sample (27 Dec 2026:
 // about 15 s of work on the live server every couple of minutes). Used by the background check of the
 // samples list only; the Kobo check page and the fixes still read the database themselves.
 const RECORD_REREAD_LIMIT = 5000;
 let recordCache = null, recordCacheRun = null;
+// Only the fields checkRecords and the list need are kept, and repeated words (depths, statuses,
+// photo questions) are stored once: the full records of a large lab took about 250 MB of the
+// server's ~384 MB heap on a copy of the live data (audit of #643, run 3).
+const NONE = Object.freeze([]);
+const words = new Map();
+const word = value => {
+    if (typeof value !== 'string') return value ?? null;
+    let kept = words.get(value);
+    if (kept === undefined) { kept = value; if (words.size < 50000) words.set(value, value); }
+    return kept;
+};
+function checkFields(record) {
+    return {
+        id: record.id,
+        key: record.key,
+        hidden: record.hidden,
+        sampleId: record.sampleId,
+        hostSampleId: record.hostSampleId,
+        sampleStatus: word(record.sampleStatus),
+        fieldSampleId: record.fieldSampleId,
+        siteId: record.siteId,
+        depth: word(record.depth),
+        depthEvidence: record.depthEvidence ? { collected: record.depthEvidence.collected } : null,
+        confirmedFlags: record.confirmedFlags?.length ? record.confirmedFlags.map(word) : NONE,
+        koboEdit: record.koboEdit?.changes?.length ? { changes: record.koboEdit.changes.map(change => ({ field: word(change.field), to: change.to })) } : null,
+        photos: record.photos?.length ? photoList(record.photos) : NONE
+    };
+}
+// Most records carry the same few photo questions: each distinct list is kept once.
+const photoLists = new Map();
+function photoList(photos) {
+    const list = photos.map(photo => ({ category: word(photo.category), question: word(photo.question) }));
+    const id = JSON.stringify(list.map(photo => [photo.category, photo.question]));
+    let kept = photoLists.get(id);
+    if (!kept) { kept = Object.freeze(list.map(photo => Object.freeze(photo))); if (photoLists.size < 20000) photoLists.set(id, kept); }
+    return kept;
+}
 function cacheRow(samples, row) {
     const records = recordsFromSample(row);
-    if (records.length) samples.set(row.id, { projectCode: row.projectCode, status: row.status, assignedLab: row.assignedLab, withheld: Number(row.withheld) === 1, records });
+    if (records.length) samples.set(row.id, { projectCode: word(row.projectCode), status: word(row.status), withheld: Number(row.withheld) === 1, records: records.map(checkFields) });
     else samples.delete(row.id);
 }
 async function readAllRecords(prisma, version) {
     const { WITHHELD_KEY } = require('./koboValidationSync');
-    const samples = new Map(), sql = `SELECT rowid AS "rowid", "id", "originalId", "status", "metadata", "projectCode", "assignedLab",
+    const samples = new Map(), sql = `SELECT rowid AS "rowid", "id", "originalId", "status", "metadata", "projectCode",
         CASE WHEN "status" = 'EXPECTED' AND "metadata" LIKE '%"${WITHHELD_KEY}"%' THEN 1 ELSE 0 END AS "withheld"
         FROM "Sample" WHERE rowid > ? AND "metadata" LIKE '%"kobo_id"%' ORDER BY rowid LIMIT ${PAGE}`;
     let after = 0;
@@ -472,7 +509,7 @@ async function refreshRecordCache(prisma) {
     const { WITHHELD_KEY } = require('./koboValidationSync');
     for (let i = 0; i < ids.length; i += PAGE) {
         const chunk = ids.slice(i, i + PAGE), found = new Set();
-        const sql = `SELECT "id", "originalId", "status", "metadata", "projectCode", "assignedLab",
+        const sql = `SELECT "id", "originalId", "status", "metadata", "projectCode",
             CASE WHEN "status" = 'EXPECTED' AND "metadata" LIKE '%"${WITHHELD_KEY}"%' THEN 1 ELSE 0 END AS "withheld"
             FROM "Sample" WHERE "id" IN (${chunk.map(() => '?').join(',')})`;
         for (const row of await prisma.$queryRawUnsafe(sql, ...chunk)) { found.add(row.id); cacheRow(samples, row); }
@@ -481,7 +518,11 @@ async function refreshRecordCache(prisma) {
     }
     return (recordCache = { version, samples });
 }
-/** The cached records of a project, filtered and ordered as loadRecords does; null when the facts are not installed. */
+/**
+ * The cached records of a project, filtered and ordered as loadRecords does, holding only the fields
+ * checkRecords reads: its flags and needsChecking are the same, the other page fields are left out.
+ * null when the facts are not installed.
+ */
 async function cachedRecords(prisma) {
     if (!(await require('./sampleListFacts').factsReady(prisma))) return null;
     if (!recordCacheRun) recordCacheRun = refreshRecordCache(prisma).finally(() => { recordCacheRun = null; });

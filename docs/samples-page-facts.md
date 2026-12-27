@@ -21,7 +21,7 @@ node scripts/install_sample_list_facts.js --db /path/to/copy.db --dry-run
 node scripts/install_sample_list_facts.js --db /path/to/copy.db --apply
 ```
 
-On a 41,000-sample copy (678 MB) the apply step took about 7 s and 100 MB of memory.
+On a copy of the live backup (41,500 samples) the apply step took about 70 s and 134 MB of memory, so the first start of this release is about a minute longer. A second run finds it complete in about 3 s.
 
 ## Going back to an older release
 
