@@ -2801,7 +2801,7 @@
         "my-work"
       ],
       "minutes": 3,
-      "quick": "Ouvrez Mon travail ou Poste de travail, sélectionnez votre méthode dans le sélecteur de feuille de travail. Vérifiez les filtres de statut et d'attribution pour voir quels échantillons sont prêts à être analysés aujourd'hui.",
+      "quick": "En version simple, ouvrez Poste de travail partagé. Le responsable clique sur Passer pour une analyse acceptée, puis un analyste clique sur Prendre. En version complète, ouvrez Mon travail ou Poste de travail.",
       "before": [
         "Vérifiez la barre supérieure pour confirmer le nom de votre laboratoire actif.",
         "Effacez tout ancien texte de recherche ou filtre de projet datant de votre session précédente."
@@ -2811,8 +2811,8 @@
           "title": "Procédure étape par étape",
           "steps": [
             {
-              "action": "Cliquez sur Mon travail ou Poste de travail dans le menu latéral. Vérifiez les onglets de file d'attente ainsi que le sélecteur de méthode.",
-              "expected": "Vous voyez les tâches de préparation et les analyses attribuées directement à vous ou ouvertes pour votre équipe de paillasse."
+              "action": "En version simple, ouvrez Poste de travail partagé. Le responsable clique sur Passer pour une analyse acceptée, puis un analyste clique sur Prendre. En version complète, ouvrez Mon travail ou Poste de travail.",
+              "expected": "En version simple, seul l’analyste qui a pris l’analyse peut la traiter. Les instructions relatives aux méthodes et aux séries ci-dessous concernent la version complète."
             },
             {
               "action": "Filtrez par méthode d'analyse (telle que le pH, le phosphore Olsen ou le carbone organique Walkley-Black). Cela permet de regrouper tous les échantillons prêts pour une même série d'instrument.",
@@ -2859,7 +2859,7 @@
         "client/src/components/workbench/ReviewSubmissionView.jsx"
       ],
       "steps": [
-        "Cliquez sur Mon travail ou Poste de travail dans le menu latéral. Vérifiez les onglets de file d'attente ainsi que le sélecteur de méthode. (Attendu : Vous voyez les tâches de préparation et les analyses attribuées directement à vous ou ouvertes pour votre équipe de paillasse.)",
+        "En version simple, ouvrez Poste de travail partagé. Le responsable clique sur Passer pour une analyse acceptée, puis un analyste clique sur Prendre. En version complète, ouvrez Mon travail ou Poste de travail. (Attendu : En version simple, seul l’analyste qui a pris l’analyse peut la traiter. Les instructions relatives aux méthodes et aux séries ci-dessous concernent la version complète.)",
         "Filtrez par méthode d'analyse (telle que le pH, le phosphore Olsen ou le carbone organique Walkley-Black). Cela permet de regrouper tous les échantillons prêts pour une même série d'instrument. (Attendu : La feuille de travail liste tous les échantillons pour cette méthode avec leur état de préparation et leur priorité.)",
         "Vérifiez le badge de statut sur chaque ligne : traitez les lignes prêtes ou au statut Retourné pour reprise. Laissez les lignes bloquées tant que leur porte de séchage ou de tamisage n'est pas terminée. (Attendu : Vous démarrez votre série analytique avec des échantillons physiquement préparés et prêts sur la paillasse.)"
       ],
@@ -5013,7 +5013,7 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "Ouvrez Rapports, sélectionnez un échantillon au statut Approuvé ou un lot de projet, prévisualisez le Certificat d’analyse pour vérifier les méthodes, les unités, les valeurs calculées et les éventuelles notes d’état. Émettez le rapport officiel Actuel.",
+      "quick": "En version simple, consultez Accord de l'auditeur après l’approbation du responsable. Si cette étape est activée, attendez l’accord de l’auditeur. En cas de refus, traitez le motif et redemandez son accord. Ouvrez Rapports pour vérifier les identifiants, les méthodes, les unités et l’état de publication.",
       "before": [
         "Vérifiez que l’échantillon a franchi l’étape Approbations finales et affiche le statut Approuvé.",
         "Assurez-vous que le logo, l’en-tête et les titres des signataires de votre laboratoire sont configurés dans Gestion de laboratoire."
@@ -5022,6 +5022,10 @@
         {
           "title": "Procédure étape par étape",
           "steps": [
+            {
+              "action": "En version simple, consultez Accord de l'auditeur après l’approbation du responsable. Si cette étape est activée, attendez l’accord de l’auditeur. En cas de refus, traitez le motif et redemandez son accord.",
+              "expected": "Les échantillons sous Prêts pour le rapport peuvent être publiés. Si cette étape est désactivée, l’approbation du responsable est définitive et le certificat indique qu’il n’a pas été audité. Cette étape ne concerne pas la version complète."
+            },
             {
               "action": "Cliquez sur Rapports dans le menu latéral et filtrez sur les échantillons au statut Approuvé prêts pour l’édition du rapport.",
               "expected": "Vous voyez tous les échantillons approuvés ainsi que l’état actuel de leur rapport."
@@ -5070,6 +5074,7 @@
         "client/src/pages/ResultReports.jsx"
       ],
       "steps": [
+        "En version simple, consultez Accord de l'auditeur après l’approbation du responsable. Si cette étape est activée, attendez l’accord de l’auditeur. En cas de refus, traitez le motif et redemandez son accord. (Attendu : Les échantillons sous Prêts pour le rapport peuvent être publiés. Si cette étape est désactivée, l’approbation du responsable est définitive et le certificat indique qu’il n’a pas été audité. Cette étape ne concerne pas la version complète.)",
         "Cliquez sur Rapports dans le menu latéral et filtrez sur les échantillons au statut Approuvé prêts pour l’édition du rapport. (Attendu : Vous voyez tous les échantillons approuvés ainsi que l’état actuel de leur rapport.)",
         "Sélectionnez l’échantillon, choisissez la langue du rapport si nécessaire et prévisualisez le Certificat d’analyse. (Attendu : L’aperçu affiche les identifiants de l’échantillon, les notes d’état à la réception, les Valeurs rapportées approuvées, les unités, les noms de méthodes et tout badge Prédit ou de réserve.)",
         "Émettez le rapport. Téléchargez le Certificat d’analyse en PDF. (Attendu : Le rapport est publié avec le statut Actuel, un numéro de rapport unique, un code QR de vérification et des résultats verrouillés.)"
@@ -7526,11 +7531,15 @@
               "expected": "L’assistant commence à l’écran d’accueil. Pour revenir au tableau de bord pendant cette session, choisissez Je le ferai plus tard ou Quitter la configuration et aller au tableau de bord."
             },
             {
+              "action": "Choisissez Version simple ou Version complète. En version simple, vérifiez les Politiques avant d’inviter le personnel. Si l’accord de l’auditeur est requis, invitez un auditeur distinct à l’étape Équipe.",
+              "expected": "Le responsable approuve l’échantillon. Si cette étape est activée, l’auditeur doit ensuite donner son accord. Sinon, l’approbation est définitive et le certificat indique qu’il n’a pas été audité."
+            },
+            {
               "action": "Répondez à chaque question : votre laboratoire, le niveau d’exigence du système (Souple, Strict ou Simple suivi), vos groupes d’analyses, les contrôles de série, les instruments, les sols de contrôle et l’équipe. La plupart des réponses sont déjà remplies : si elles vous conviennent, appuyez sur Suivant. Utilisez Passer pour le moment pour y revenir plus tard.",
               "expected": "Chaque réponse s’enregistre via les écrans habituels, avec un motif noté pour les changements de règles."
             },
             {
-              "action": "À l’étape Essayez, cliquez sur Imprimer l’étiquette de test et scannez-la. À la dernière étape, corrigez chaque point sous À faire avant le premier vrai échantillon avec Aller à cette étape.",
+              "action": "À l’étape Étiquettes, imprimez et scannez l’étiquette de test si vous utilisez une imprimante. À l’étape Prêt, cliquez sur Aller à cette étape pour chaque point obligatoire restant.",
               "expected": "Ouvrir le laboratoire devient disponible. Les points qui peuvent attendre restent sur votre tableau de bord jusqu’à ce qu’ils soient faits."
             }
           ]
@@ -7555,9 +7564,10 @@
         "docs/book/src/admin/setup-wizard.md"
       ],
       "steps": [
-        "Si la configuration bloque encore le premier échantillon réel, l’assistant s’ouvre automatiquement à la connexion du responsable du laboratoire. Pour y revenir depuis le tableau de bord, cliquez sur Continuer la configuration. (Attendu: L’assistant commence à l’écran d’accueil. Pour revenir au tableau de bord pendant cette session, choisissez Je le ferai plus tard ou Quitter la configuration et aller au tableau de bord.)",
+        "Si la configuration bloque encore le premier échantillon réel, l’assistant s’ouvre automatiquement à la connexion du responsable du laboratoire. Pour y revenir depuis le tableau de bord, cliquez sur Continuer la configuration. (Attendu : L’assistant commence à l’écran d’accueil. Pour revenir au tableau de bord pendant cette session, choisissez Je le ferai plus tard ou Quitter la configuration et aller au tableau de bord.)",
+        "Choisissez Version simple ou Version complète. En version simple, vérifiez les Politiques avant d’inviter le personnel. Si l’accord de l’auditeur est requis, invitez un auditeur distinct à l’étape Équipe. (Attendu : Le responsable approuve l’échantillon. Si cette étape est activée, l’auditeur doit ensuite donner son accord. Sinon, l’approbation est définitive et le certificat indique qu’il n’a pas été audité.)",
         "Répondez à chaque question : votre laboratoire, le niveau d’exigence du système (Souple, Strict ou Simple suivi), vos groupes d’analyses, les contrôles de série, les instruments, les sols de contrôle et l’équipe. La plupart des réponses sont déjà remplies : si elles vous conviennent, appuyez sur Suivant. Utilisez Passer pour le moment pour y revenir plus tard. (Attendu : Chaque réponse s’enregistre via les écrans habituels, avec un motif noté pour les changements de règles.)",
-        "À l’étape Essayez, cliquez sur Imprimer l’étiquette de test et scannez-la. À la dernière étape, corrigez chaque point sous À faire avant le premier vrai échantillon avec Aller à cette étape. (Attendu : Ouvrir le laboratoire devient disponible. Les points qui peuvent attendre restent sur votre tableau de bord jusqu’à ce qu’ils soient faits.)"
+        "À l’étape Étiquettes, imprimez et scannez l’étiquette de test si vous utilisez une imprimante. À l’étape Prêt, cliquez sur Aller à cette étape pour chaque point obligatoire restant. (Attendu : Ouvrir le laboratoire devient disponible. Les points qui peuvent attendre restent sur votre tableau de bord jusqu’à ce qu’ils soient faits.)"
       ],
       "caution": "L’assistant ne bloque rien et vous pouvez modifier chaque réponse plus tard. Changer le niveau d’exigence change ce qui se passe quand un contrôle de série échoue : décidez-le avec votre responsable qualité.",
       "related": [

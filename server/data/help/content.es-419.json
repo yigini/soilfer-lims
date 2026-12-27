@@ -2801,7 +2801,7 @@
         "my-work"
       ],
       "minutes": 3,
-      "quick": "Abra Mis Asignaciones o Mesa de trabajo, seleccione su método en el selector de hoja de trabajo. Verifique los filtros de estado y asignación para ver qué muestras están listas para analizar hoy.",
+      "quick": "En la versión sencilla, abra Mesa de trabajo compartida. El responsable selecciona Pasar para un análisis aceptado y un analista selecciona Tomar. En la versión completa, abra Mis Asignaciones o Mesa de trabajo.",
       "before": [
         "Verifique la barra superior para confirmar el nombre de su laboratorio activo.",
         "Borre cualquier texto de búsqueda antiguo o filtro de proyecto de su sesión anterior."
@@ -2811,8 +2811,8 @@
           "title": "Procedimiento paso a paso",
           "steps": [
             {
-              "action": "Haga clic en Mis Asignaciones o Mesa de trabajo en el menú lateral. Verifique las pestañas de la cola y el selector de método.",
-              "expected": "Verá las tareas de preparación y los ensayos analíticos asignados a usted o abiertos para su equipo de mesa."
+              "action": "En la versión sencilla, abra Mesa de trabajo compartida. El responsable selecciona Pasar para un análisis aceptado y un analista selecciona Tomar. En la versión completa, abra Mis Asignaciones o Mesa de trabajo.",
+              "expected": "En la versión sencilla, el análisis queda asignado a quien lo tomó. Las instrucciones sobre métodos y lotes siguientes corresponden a la versión completa."
             },
             {
               "action": "Filtre por método de análisis (como pH, fósforo disponible Olsen o carbono orgánico) para agrupar todas las muestras listas de una corrida instrumental.",
@@ -2859,7 +2859,7 @@
         "client/src/components/workbench/ReviewSubmissionView.jsx"
       ],
       "steps": [
-        "Haga clic en Mis Asignaciones o Mesa de trabajo en el menú lateral. Verifique las pestañas de la cola y el selector de método. (Esperado: Verá las tareas de preparación y los ensayos analíticos asignados a usted o abiertos para su equipo de mesa.)",
+        "En la versión sencilla, abra Mesa de trabajo compartida. El responsable selecciona Pasar para un análisis aceptado y un analista selecciona Tomar. En la versión completa, abra Mis Asignaciones o Mesa de trabajo. (Esperado: En la versión sencilla, el análisis queda asignado a quien lo tomó. Las instrucciones sobre métodos y lotes siguientes corresponden a la versión completa.)",
         "Filtre por método de análisis (como pH, fósforo disponible Olsen o carbono orgánico) para agrupar todas las muestras listas de una corrida instrumental. (Esperado: La hoja de trabajo enumera todas las muestras para ese método junto con su disponibilidad de preparación y prioridad.)",
         "Verifique el distintivo de estado en cada fila: trabaje en las filas que estén listas o en estado Devuelto para repetición. Deje las filas bloqueadas hasta que finalice su puerta de secado o tamizado. (Esperado: Inicia su corrida analítica con muestras que están preparadas físicamente y listas en la mesa.)"
       ],
@@ -5013,7 +5013,7 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "Abra Informes (Informes de resultados), seleccione una muestra en estado Aprobado o un lote de proyecto, previsualice el Certificado de análisis para verificar los métodos, las unidades, los valores derivados y cualquier nota de condición, y emita el informe oficial Actual.",
+      "quick": "En la versión sencilla, consulte Visto bueno del auditor después de la aprobación del responsable. Si el paso está activado, espere el visto bueno. Si hay un rechazo, resuelva el motivo y vuelva a solicitarlo. Abra Informes para verificar los identificadores, los métodos, las unidades y el estado de emisión.",
       "before": [
         "Confirme que la muestra haya completado Aprobaciones finales y muestre el estado Aprobado.",
         "Verifique que el logotipo, el texto de encabezado y los cargos firmantes de su laboratorio estén configurados en Laboratorios."
@@ -5022,6 +5022,10 @@
         {
           "title": "Procedimiento paso a paso",
           "steps": [
+            {
+              "action": "En la versión sencilla, consulte Visto bueno del auditor después de la aprobación del responsable. Si el paso está activado, espere el visto bueno. Si hay un rechazo, resuelva el motivo y vuelva a solicitarlo.",
+              "expected": "Las muestras de Listas para el informe pueden avanzar. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado. La versión completa no tiene este paso."
+            },
             {
               "action": "Haga clic en Informes en el menú lateral para abrir Informes de resultados y filtre por muestras en estado Aprobado listas para reportar.",
               "expected": "Verá todas las muestras aprobadas y el estado actual de sus informes."
@@ -5070,6 +5074,7 @@
         "client/src/pages/ResultReports.jsx"
       ],
       "steps": [
+        "En la versión sencilla, consulte Visto bueno del auditor después de la aprobación del responsable. Si el paso está activado, espere el visto bueno. Si hay un rechazo, resuelva el motivo y vuelva a solicitarlo. (Esperado: Las muestras de Listas para el informe pueden avanzar. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado. La versión completa no tiene este paso.)",
         "Haga clic en Informes en el menú lateral para abrir Informes de resultados y filtre por muestras en estado Aprobado listas para reportar. (Esperado: Verá todas las muestras aprobadas y el estado actual de sus informes.)",
         "Seleccione la muestra, elija el idioma del informe si es necesario y previsualice el Certificado de análisis. (Esperado: La vista previa muestra los identificadores de la muestra, las notas de condición de recepción, los Valores reportados aprobados, las unidades, los nombres de los métodos y cualquier indicador de Predicho o salvedad.)",
         "Emita el informe. Descargue el Certificado de análisis en PDF. (Esperado: El informe se publica con el estado Actual, un número de informe único, un código QR de verificación y los resultados bloqueados.)"
@@ -7526,11 +7531,15 @@
               "expected": "El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel."
             },
             {
+              "action": "Elija Versión sencilla o Versión completa. En la versión sencilla, consulte Políticas antes de invitar al personal. Si el visto bueno del auditor está activado, invite a otra persona como auditor en Equipo.",
+              "expected": "El responsable aprueba la muestra. Si el paso está activado, el auditor debe dar el visto bueno antes de emitir el informe. Si está desactivado, la aprobación es definitiva y el certificado indica que no fue auditado."
+            },
+            {
               "action": "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde.",
               "expected": "Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas."
             },
             {
-              "action": "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso.",
+              "action": "En Etiquetas, imprima y escanee la etiqueta de prueba si utiliza una impresora. En Listo, pulse Ir a este paso para cada punto obligatorio pendiente.",
               "expected": "Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho."
             }
           ]
@@ -7556,8 +7565,9 @@
       ],
       "steps": [
         "Si la configuración aún impide recibir la primera muestra real, el asistente se abre automáticamente al iniciar sesión como responsable del laboratorio. Para volver desde el panel, haga clic en Continuar la configuración. (Esperado: El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel.)",
+        "Elija Versión sencilla o Versión completa. En la versión sencilla, consulte Políticas antes de invitar al personal. Si el visto bueno del auditor está activado, invite a otra persona como auditor en Equipo. (Esperado: El responsable aprueba la muestra. Si el paso está activado, el auditor debe dar el visto bueno antes de emitir el informe. Si está desactivado, la aprobación es definitiva y el certificado indica que no fue auditado.)",
         "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde. (Esperado: Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas.)",
-        "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
+        "En Etiquetas, imprima y escanee la etiqueta de prueba si utiliza una impresora. En Listo, pulse Ir a este paso para cada punto obligatorio pendiente. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
       ],
       "caution": "El asistente no bloquea nada y puede cambiar cada respuesta más tarde. Cambiar qué tan exigente es el sistema cambia lo que pasa cuando falla un control del lote, así que acuérdelo con su responsable de calidad.",
       "related": [

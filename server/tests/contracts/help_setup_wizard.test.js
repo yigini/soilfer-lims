@@ -48,3 +48,27 @@ test('the release manifest binds the guide to all five translations and both set
         expect(entry.localeHashes[locale]).toBe(crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'));
     }
 });
+
+test.each(locales)('%s describes the Simple handoff on the setup, shared work and auditor screens', async locale => {
+    const labels = require('../../../client/src/translations/' + locale + '.json');
+    const wizard = await help.getArticleById(id, manager, locale);
+    expect(wizard.steps.join(' ')).toContain(labels.labVersion.SIMPLE.title);
+    expect(wizard.steps.join(' ')).toContain(labels.labVersion.ADVANCED.title);
+    const manifest = require('../../data/help/RELEASE_MANIFEST_v1.json');
+    for (const [route, articleId, role, label] of [
+        ['/shared-workbench', 'bench-find', 'LAB_TECHNICIAN', labels.nav.sharedWorkbench],
+        ['/auditor-ok', 'review-report', 'AUDIT_USER', labels.nav.auditorOk]
+    ]) {
+        const reader = { ...manager, role };
+        const context = await help.getContextHelp({ route, user: reader, locale });
+        expect(context.articles[0]).toMatchObject({ id: articleId, isFallback: false });
+        const article = await help.getArticleById(articleId, reader, locale);
+        expect(article.steps[0]).toContain(label);
+        expect(await help.getArticleById(articleId, null, locale)).toBeNull();
+        const entry = manifest.articles.find(a => a.id === articleId);
+        expect(entry.mappedRoutes).toContain(route);
+        const { title, summary, steps, success, caution } = registry(locale).articles.find(a => a.id === articleId);
+        const payload = JSON.stringify({ title, summary, steps, success, caution });
+        expect(entry.localeHashes[locale]).toBe(crypto.createHash('sha256').update(payload).digest('hex'));
+    }
+});

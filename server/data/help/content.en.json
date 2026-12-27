@@ -2801,7 +2801,7 @@
         "my-work"
       ],
       "minutes": 3,
-      "quick": "Open My Work or Workbench, select your method in the worksheet selector, and check the status and assignment filters to see which samples are ready to test today.",
+      "quick": "In Simple, open Shared workbench. The manager selects Pass for an accepted test and an analyst selects Take. In Full, open My Work or Workbench.",
       "before": [
         "Check the top bar to confirm your active laboratory name.",
         "Clear any old search text or project filter from your previous session."
@@ -2811,8 +2811,8 @@
           "title": "Step-by-step procedure",
           "steps": [
             {
-              "action": "Click My Work or Workbench in the side menu and check the queue tabs and method selector.",
-              "expected": "You see the preparation tasks and analytical tests assigned to you or open for your bench team."
+              "action": "In Simple, open Shared workbench. The manager selects Pass for an accepted test and an analyst selects Take. In Full, open My Work or Workbench.",
+              "expected": "In Simple, the test belongs to the analyst who took it. The method and batch instructions below apply to Full."
             },
             {
               "action": "Filter by analysis method (such as pH, Olsen P, or organic carbon) to group all ready samples for one instrument run.",
@@ -2859,7 +2859,7 @@
         "client/src/components/workbench/ReviewSubmissionView.jsx"
       ],
       "steps": [
-        "Click My Work or Workbench in the side menu and check the queue tabs and method selector. (Expected: You see the preparation tasks and analytical tests assigned to you or open for your bench team.)",
+        "In Simple, open Shared workbench. The manager selects Pass for an accepted test and an analyst selects Take. In Full, open My Work or Workbench. (Expected: In Simple, the test belongs to the analyst who took it. The method and batch instructions below apply to Full.)",
         "Filter by analysis method (such as pH, Olsen P, or organic carbon) to group all ready samples for one instrument run. (Expected: The worksheet lists all samples for that method along with their preparation readiness and priority.)",
         "Check the status badge on each row—work on rows that are ready or Returned for re-test, and leave blocked rows until their drying or sieving gate is finished. (Expected: You start your analytical run with samples that are physically prepared and ready at the bench.)"
       ],
@@ -5013,7 +5013,7 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "Open Reports (Result Reports), select an Approved sample or project batch, preview the Certificate of Analysis to verify the methods, units, derived values, and any condition notes, and issue the official Current report.",
+      "quick": "In Simple, check Auditor's OK after manager approval. If enabled, wait for the auditor to agree. Follow up a refusal and ask again. Open Reports to check identifiers, methods, units and release status.",
       "before": [
         "Confirm the sample has completed Final Approvals and shows status Approved.",
         "Check that your laboratory's logo, header text, and signatory titles are configured in Laboratories."
@@ -5022,6 +5022,10 @@
         {
           "title": "Step-by-step procedure",
           "steps": [
+            {
+              "action": "In Simple, check Auditor's OK after manager approval. If enabled, wait for the auditor to agree. Follow up a refusal and ask again.",
+              "expected": "A sample under Ready to report can proceed. When the step is off, manager approval is final and the certificate says it was not audited. Full has no auditor step."
+            },
             {
               "action": "Click Reports in the side menu to open Result Reports and filter for Approved samples ready for reporting.",
               "expected": "You see all approved samples and their current report status."
@@ -5070,6 +5074,7 @@
         "client/src/pages/ResultReports.jsx"
       ],
       "steps": [
+        "In Simple, check Auditor's OK after manager approval. If enabled, wait for the auditor to agree. Follow up a refusal and ask again. (Expected: A sample under Ready to report can proceed. When the step is off, manager approval is final and the certificate says it was not audited. Full has no auditor step.)",
         "Click Reports in the side menu to open Result Reports and filter for Approved samples ready for reporting. (Expected: You see all approved samples and their current report status.)",
         "Select the sample, choose the report language if needed, and preview the Certificate of Analysis. (Expected: The preview displays the sample identifiers, reception condition notes, approved Final report values, units, method names, and any Predicted or caveat badges.)",
         "Issue the report and download the PDF Certificate of Analysis. (Expected: The report is published with status Current, a unique report number, a verification QR code, and locked results.)"
@@ -7526,11 +7531,15 @@
               "expected": "The wizard starts on the welcome screen. Choose I'll do this later or Leave setup and go to the dashboard to leave it for this sign-in session."
             },
             {
+              "action": "Choose Simple version or Full version. In Simple, check Policies before inviting staff. When the auditor step is on, invite a separate auditor at Team.",
+              "expected": "The manager approves the sample. With the auditor step on, the auditor must agree before release. With it off, approval is final and the certificate says it was not audited."
+            },
+            {
               "action": "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later.",
               "expected": "Each answer saves through the normal screens, with a reason recorded for rule changes."
             },
             {
-              "action": "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step.",
+              "action": "On Labels, print and scan the test label if you use a printer. At Ready, use Go to this step for anything still required.",
               "expected": "Open the lab becomes available. Items that can wait stay on your dashboard until they are done."
             }
           ]
@@ -7556,8 +7565,9 @@
       ],
       "steps": [
         "If setup still blocks the first real sample, the wizard opens automatically for a laboratory manager on sign-in. To return to it from the dashboard, click Continue setup. (Expected: The wizard starts on the welcome screen. Choose I'll do this later or Leave setup and go to the dashboard to leave it for this sign-in session.)",
+        "Choose Simple version or Full version. In Simple, check Policies before inviting staff. When the auditor step is on, invite a separate auditor at Team. (Expected: The manager approves the sample. With the auditor step on, the auditor must agree before release. With it off, approval is final and the certificate says it was not audited.)",
         "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later. (Expected: Each answer saves through the normal screens, with a reason recorded for rule changes.)",
-        "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step. (Expected: Open the lab becomes available. Items that can wait stay on your dashboard until they are done.)"
+        "On Labels, print and scan the test label if you use a printer. At Ready, use Go to this step for anything still required. (Expected: Open the lab becomes available. Items that can wait stay on your dashboard until they are done.)"
       ],
       "caution": "The wizard does not lock anything and you can change every answer later. Changing how careful the system should be changes what happens when a batch check fails, so agree it with your quality person.",
       "related": [
