@@ -23,7 +23,7 @@ function render(file, exportName, user, simple, props = {}) {
                 if (name === 'react-router-dom') return { Link, useLocation: () => ({ pathname: '/' }), useNavigate: () => () => {} };
                 if (name === 'lucide-react') return new Proxy({}, { get: () => Empty });
                 if (name === 'clsx') return (...values) => values.filter(Boolean).join(' ');
-                if (name.endsWith('AuthContext')) return { useAuth: () => ({ user, hasPermission: () => false, logout() {} }) };
+                if (name.endsWith('AuthContext')) return { useAuth: () => ({ user, hasPermission: key => user.permissions?.includes(key) || false, logout() {} }) };
                 if (name.endsWith('LabModeContext')) return { useLabMode: () => ({ simple }) };
                 if (name.endsWith('LanguageContext')) return { useLanguage: () => ({ t: (key, fallback) => fallback ?? key }) };
                 if (name.endsWith('SyncContext')) return { useSync: () => ({ openSyncCentre() {}, pendingCount: 0, conflictCount: 0, isOnline: true }) };
@@ -67,4 +67,33 @@ test('people who only read get their reports in the bottom bar, not a Workbench 
     }
     expect(bar({ role: 'LAB_TECHNICIAN' })).toContain('href="/workbench"');
     expect(bar({ role: 'LAB_MANAGER' })).toContain('href="/manager-queue"');
+});
+
+test('the manager can reach setup, policies and reader help in both versions, with full tools only in full', () => {
+    const manager = { role: 'LAB_MANAGER', labId: 'LAB-1', permissions: ['HELP_EDIT_LAB'] };
+    const simple = sheet(manager, true);
+    const full = sheet(manager, false);
+    for (const html of [simple, full]) {
+        for (const path of ['/setup', '/lab-policies', '/help', '/help/faq']) {
+            expect(html).toContain(`href="${path}"`);
+        }
+    }
+    for (const path of ['/admin', '/admin/help', '/admin/labs?labId=LAB-1', '/data-results',
+        '/spectral-library', '/inventory', '/admin/legacy-import']) {
+        expect(simple).not.toContain(`href="${path}"`);
+        expect(full).toContain(`href="${path}"`);
+    }
+    expect(full).toContain('Open Article &amp; Revision Editor');
+    expect(sheet({ ...manager, permissions: [] }, false)).not.toContain('href="/admin/help"');
+});
+
+test('the platform administrator sees lab setup, while viewers retain their existing menu access', () => {
+    expect(sheet({ role: 'SUPER_ADMIN' }, false)).toContain('href="/setup"');
+    for (const simple of [true, false]) {
+        const html = sheet({ role: 'VIEWER', labId: 'LAB-1' }, simple);
+        expect(html).toContain('href="/lab-policies"');
+        for (const path of ['/setup', '/admin/help', '/data-results']) {
+            expect(html).not.toContain(`href="${path}"`);
+        }
+    }
 });

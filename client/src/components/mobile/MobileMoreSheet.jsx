@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
     X,
     User,
@@ -18,12 +18,11 @@ import {
     Info,
     HelpCircle,
     ChevronRight,
-    Sparkles,
-    CheckCircle2
+    FileEdit
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLabMode } from '../../context/LabModeContext';
-import { showsSharedWorkbench, showsAuditorOk } from '../../navigationConfig';
+import { buildNavItems } from '../../navigationConfig';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSync } from '../../context/SyncContext';
 import { LanguageSwitcher } from '../LanguageSwitcher';
@@ -36,15 +35,17 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
     const { user, logout, hasPermission } = useAuth();
     const { t } = useLanguage();
     const { openSyncCentre, pendingCount, conflictCount, isOnline } = useSync();
-    const navigate = useNavigate();
     const { simple } = useLabMode() || {};
 
     if (!isOpen) return null;
 
-    const handleNavigate = (path) => {
-        onClose();
-        navigate(path);
-    };
+    // Dashboard and Samples are always in the bottom bar. The rest of the
+    // laboratory menu follows the desktop's role and version rules.
+    const items = buildNavItems(user, t, {
+        Package, ClipboardList, Beaker, ShieldAlert, FileText, Activity, Monitor,
+        FileSpreadsheet, Table, User, Settings, Info
+    }, { simple }).filter(item => item.path !== '/' && item.path !== '/samples');
+    const canEditHelp = items.some(item => item.path === '/admin') && hasPermission('HELP_EDIT_LAB');
 
     const handleLogout = () => {
         onClose();
@@ -126,202 +127,30 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
 
                 {/* Permitted Links Scrollable Area */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                    {/* Section: Daily Operations */}
-                    <div className="space-y-1">
-                        <div className="px-2 text-[10px] font-black uppercase tracking-wider text-sf-muted">
-                            Operations
-                        </div>
-                        {showsSharedWorkbench(user, simple) && (
+                    <nav className="space-y-1">
+                        {items.map(({ path, icon: Icon, label }) => (
                             <Link
-                                to="/shared-workbench"
+                                key={path}
+                                to={path}
                                 onClick={onClose}
-                                data-testid="mobile-link-shared-workbench"
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
+                                data-testid={`mobile-link-${path.split('?')[0].slice(1)}`}
+                                className="flex items-center gap-3 min-h-11 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
                             >
-                                <ClipboardList size={18} className="text-sf-muted" />
-                                <span>{t('nav.sharedWorkbench', 'Shared workbench')}</span>
+                                <Icon size={18} className="shrink-0 text-sf-muted" aria-hidden="true" />
+                                <span>{label}</span>
                             </Link>
-                        )}
-                        {showsAuditorOk(user, simple) && (
-                            <Link
-                                to="/auditor-ok"
-                                onClick={onClose}
-                                data-testid="mobile-link-auditor-ok"
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <CheckCircle2 size={18} className="text-sf-muted" />
-                                <span>{t('nav.auditorOk', "Auditor's OK")}</span>
-                            </Link>
-                        )}
-                        {user?.role === 'LAB_TECHNICIAN' && (
-                            <>
-                                <Link
-                                    to="/my-work"
-                                    onClick={onClose}
-                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                                >
-                                    <ClipboardList size={18} className="text-sf-muted" />
-                                    <span>{t('nav.myWork', 'My Work')}</span>
-                                </Link>
-                                <Link
-                                    to="/workbench"
-                                    onClick={onClose}
-                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                                >
-                                    <Beaker size={18} className="text-sf-muted" />
-                                    <span>{t('nav.workbench', 'Workbench')}</span>
-                                </Link>
-                            </>
-                        )}
-                        {['SAMPLE_RECEPTION', 'LAB_MANAGER', 'SUPER_ADMIN'].includes(user?.role) && (
-                            <Link
-                                to="/reception"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <Package size={18} className="text-sf-muted" />
-                                <span>{t('nav.reception', 'Sample Reception')}</span>
-                            </Link>
-                        )}
-                        {['LAB_MANAGER', 'SUPER_ADMIN'].includes(user?.role) && (
-                            <Link
-                                to="/manager-queue"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <ShieldAlert size={18} className="text-sf-muted" />
-                                <span>{t('nav.managerQueue', 'Manager Task List')}</span>
-                            </Link>
-                        )}
-                        {['AUDIT_USER', 'LAB_MANAGER', 'SUPER_ADMIN'].includes(user?.role) && (
-                            <Link
-                                to="/qa"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <ShieldAlert size={18} className="text-sf-muted" />
-                                <span>{t('nav.qa', 'Quality Assurance')}</span>
-                            </Link>
-                        )}
-                        {['SUPER_ADMIN', 'LAB_MANAGER', 'LAB_TECHNICIAN', 'SAMPLE_RECEPTION', 'AUDIT_USER'].includes(user?.role) && (
-                            <Link
-                                to="/equipment"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <Monitor size={18} className="text-sf-muted" />
-                                <span>{t('nav.equipment', 'Equipment')}</span>
-                            </Link>
-                        )}
-                        {['SUPER_ADMIN', 'LAB_MANAGER', 'LAB_TECHNICIAN', 'MASTER_USER'].includes(user?.role) && (
-                            <Link
-                                to="/inventory"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <Package size={18} className="text-sf-muted" />
-                                <span>{t('nav.inventory', 'Inventory')}</span>
-                            </Link>
-                        )}
-                    </div>
-
-                    {/* Section: Data & Reports */}
-                    <div className="space-y-1">
-                        <div className="px-2 text-[10px] font-black uppercase tracking-wider text-sf-muted">
-                            Data & Results
-                        </div>
-                        {user?.role !== 'SAMPLE_RECEPTION' && (
-                            <Link
-                                to="/spectral-library"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <Activity size={18} className="text-sf-muted" />
-                                <span>{t('nav.spectral', 'Spectral Library')}</span>
-                            </Link>
-                        )}
-                        <Link
-                            to="/result-reports"
-                            onClick={onClose}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                        >
-                            <FileText size={18} className="text-sf-muted" />
-                            <span>{t('nav.reports', 'Result Reports')}</span>
-                        </Link>
-                        {['SUPER_ADMIN', 'PROJECT_MANAGER', 'LAB_MANAGER'].includes(user?.role) && (
-                            <>
-                                <Link
-                                    to="/projects"
-                                    onClick={onClose}
-                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                                >
-                                    <FileSpreadsheet size={18} className="text-sf-muted" />
-                                    <span>{t('nav.projects', 'Projects')}</span>
-                                </Link>
-                                <Link
-                                    to="/data-results"
-                                    onClick={onClose}
-                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                                >
-                                    <Table size={18} className="text-sf-muted" />
-                                    <span>{t('nav.dataResults', 'Data Results')}</span>
-                                </Link>
-                            </>
-                        )}
-                        {!simple && hasPermission('RECEIVE_SAMPLE') && (
-                            <Link
-                                to="/admin/legacy-import"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <FileSpreadsheet size={18} className="text-sf-muted" />
-                                <span>{t('nav.historicalImport', 'Import historical data')}</span>
-                            </Link>
-                        )}
-                    </div>
-
-                    {/* Section: Administration (if authorized) */}
-                    {['SUPER_ADMIN', 'LAB_MANAGER'].includes(user?.role) && (
-                        <div className="space-y-1">
-                            <div className="px-2 text-[10px] font-black uppercase tracking-wider text-sf-muted">
-                                Administration
-                            </div>
-                            <Link
-                                to="/users"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <User size={18} className="text-sf-muted" />
-                                <span>{t('nav.labStaff', 'Laboratory Staff')}</span>
-                            </Link>
-                            {user?.role === 'SUPER_ADMIN' && (
-                                <Link
-                                    to="/admin/labs"
-                                    onClick={onClose}
-                                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                                >
-                                    <Beaker size={18} className="text-sf-muted" />
-                                    <span>{t('nav.labs', 'Labs')}</span>
-                                </Link>
-                            )}
-                            <Link
-                                to="/admin"
-                                onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                            >
-                                <Settings size={18} className="text-sf-muted" />
-                                <span>{t('nav.admin', 'Admin Panel')}</span>
-                            </Link>
+                        ))}
+                        {canEditHelp && (
                             <Link
                                 to="/admin/help"
                                 onClick={onClose}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
+                                className="flex items-center gap-3 min-h-11 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
                             >
-                                <HelpCircle size={18} className="text-sf-primary" />
-                                <span>{t('help.guides', 'Knowledge Base Editor')}</span>
+                                <FileEdit size={18} className="shrink-0 text-sf-muted" aria-hidden="true" />
+                                <span>{t('help.openArticleEditor', 'Open Article & Revision Editor')}</span>
                             </Link>
-                        </div>
-                    )}
+                        )}
+                    </nav>
 
                     {/* Section: Info & Tech Stack */}
                     <div className="space-y-1">
@@ -343,14 +172,6 @@ export const MobileMoreSheet = ({ isOpen, onClose }) => {
                         >
                             <HelpCircle size={18} className="text-sf-muted" />
                             <span>{t('help.faq', 'Common Questions (FAQs)')}</span>
-                        </Link>
-                        <Link
-                            to="/about"
-                            onClick={onClose}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sf-text hover:bg-sf-hover font-medium"
-                        >
-                            <Info size={18} className="text-sf-muted" />
-                            <span>{t('nav.about', 'About SoilFER')}</span>
                         </Link>
                     </div>
                 </div>

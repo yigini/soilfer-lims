@@ -1289,8 +1289,15 @@ function ReadyStep({ labId, readiness, reload, t }) {
                         {blocks.map(row => (
                             <li key={`${row.code}-${row.params?.analysisCode || ''}`} className="flex items-start gap-2 text-sm">
                                 <Circle size={18} className="text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                                <span className="flex-1">{checkText(t, row)}</span>
-                                <Link to={link(row)} className="text-blue-700 font-semibold hover:underline shrink-0">{t('setupWizard.ready.goThere', 'Go to this step')}</Link>
+                                <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-start">
+                                    <span className="flex-1">{checkText(t, row)}</span>
+                                    <div className="flex flex-wrap gap-x-4 gap-y-2 font-semibold text-blue-700">
+                                        <Link to={link(row)} className="hover:underline">{t('setupWizard.ready.goThere', 'Go to this step')}</Link>
+                                        {row.code === 'PERSON_AUDITS' && (
+                                            <Link to={`/lab-policies?labId=${encodeURIComponent(labId)}`} className="hover:underline">{t('policies.title', 'Policies')}</Link>
+                                        )}
+                                    </div>
+                                </div>
                             </li>
                         ))}
                     </ul>
