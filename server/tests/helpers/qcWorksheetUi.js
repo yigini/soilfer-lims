@@ -50,10 +50,10 @@ function mountUi(filename, props = {}, { canEdit = true, user = null, responses 
                 if (name === '@lims/result-value-validation') return require('../../../shared/resultValueValidation');
                 if (name === '@lims/soil-calculation') return require('../../../shared/soilCalculation');
                 if (name === '@lims/workflow-contract') return require('../../workflowContract');
-                if (['./entryReadiness', './qcWorksheetNavigation', './worksheetReady', '../../utils/soilCalculations', './useRunBarcodeScan', './BarcodeSafeInput',
+                if (['./entryReadiness', './qcWorksheetNavigation', './worksheetReady', './preparationRequired', '../../utils/soilCalculations', './useRunBarcodeScan', './BarcodeSafeInput',
                     './QcRunHistory', '../qc/BatchInspectionModal', '../../utils/audioCues', '../../utils/i18nHelper'].includes(name))
                     return load(path.resolve(path.dirname(file), name +
-                        (/Navigation$|Readiness$|worksheetReady$|soilCalculations$|useRunBarcodeScan$|audioCues$|i18nHelper$/.test(name) ? '.js' : '.jsx')));
+                        (/Navigation$|Readiness$|worksheetReady$|preparationRequired$|soilCalculations$|useRunBarcodeScan$|audioCues$|i18nHelper$/.test(name) ? '.js' : '.jsx')));
                 return children[name] || (children[name] = () => null);
             } });
         return cache[file] = module.exports;

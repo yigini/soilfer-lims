@@ -13,7 +13,7 @@ function text(node) {
     if (Array.isArray(node)) return node.map(text).join(' ');
     return node && typeof node === 'object' ? text(node.props?.children) : String(node ?? '');
 }
-function harness(name) {
+function harness(name, { answerChecks = true } = {}) {
     const states = [], effects = [], cleanups = [], children = {};
     let stateIndex = 0, effectIndex = 0;
     const axios = { get: jest.fn().mockResolvedValue({ data: [] }), post: jest.fn().mockImplementation(async url =>
@@ -58,7 +58,25 @@ function harness(name) {
             return children[child] || (children[child] = () => null);
         }
     });
-    return { states, children, axios, alert, render(props = {}) { stateIndex = 0; effectIndex = 0; return module.exports.default(props); } };
+    // UX-016: the box refuses to submit with its checks unanswered. These tests are about other things,
+    // so the checks are answered (all pass) unless a test asks to leave them open.
+    const render = (props = {}) => {
+        stateIndex = 0; effectIndex = 0;
+        const tree = module.exports.default(props);
+        const checklist = answerChecks && elements(tree, node => node.type === children.ComplianceChecklist)[0];
+        if (checklist && checklist.props.rules) {
+            const items = { ...(checklist.props.value?.items || {}) };
+            const open = Object.entries(checklist.props.rules.criteria || {}).filter(([key, rule]) => rule?.enabled && rule?.required && !items[key]?.status);
+            if (open.length) {
+                open.forEach(([key]) => { items[key] = { status: 'PASS' }; });
+                checklist.props.onChange({ ...checklist.props.value, items });
+                stateIndex = 0; effectIndex = 0;
+                return module.exports.default(props);
+            }
+        }
+        return tree;
+    };
+    return { states, children, axios, alert, render };
 }
 const button = (tree, label) => elements(tree, node => node.type === 'button').find(node => text(node).includes(label));
 const field = (tree, label) => elements(tree, node => node.props?.['aria-label'] === label)[0];
@@ -157,7 +175,9 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
         let payload = await submit();
         expect(payload.samples[0]).toMatchObject({ receivedMass: null, moistureOnArrival: null, massWarningAcknowledged: false, positionalUncertaintyM: null });
         expect(payload.bulkApplications).toEqual([]);
-        expect(payload.defaults.checklist.items).toEqual({});
+        // Only the box checks the harness answered (UX-016); nothing from the bulk inputs.
+        expect(payload.defaults.checklist.items).toEqual(Object.fromEntries(Object.entries(require('../helpers/intakeRulesFixture')().criteria)
+            .filter(([, rule]) => rule.enabled && rule.required).map(([key]) => [key, { status: 'PASS' }])));
         expect(payload.defaults.samplingDetails).toEqual({});
         expect(payload.samples[0]).not.toHaveProperty('depthTopCm');
         expect(payload.samples[0]).not.toHaveProperty('depthBottomCm');
@@ -185,6 +205,30 @@ describe('Audit 0.12: batch observation entry and explicit actions', () => {
         checkbox = elements(h.render(props), node => node.type === 'input' && node.props.type === 'checkbox')[0];
         expect(checkbox.props.checked).toBe(false);
     });
+    test('UX-016: scanned bags are not called accepted, and unanswered box checks stop the box before anything is sent', async () => {
+        const h = harness('BatchIntake', { answerChecks: false }), props = { user: { role: 'SAMPLE_RECEPTION', labId: 'lab' } };
+        let tree = h.render(props);
+        elements(tree, node => node.type === h.children.ManifestImportModal)[0].props.onImport([
+            { originalId: 'bag-18', status: 'ACCEPTED' }, { originalId: 'bag-19', status: 'ACCEPTED' }]);
+        h.render(props); await settle(); tree = h.render(props);
+        const testid = id => elements(tree, node => node.props?.['data-testid'] === id);
+        expect(testid('box-row-scanned')).toHaveLength(2);
+        expect(text(tree)).not.toContain('status.ACCEPTED');
+        expect(testid('box-checks-pending')).toHaveLength(1);
+        expect(text(tree)).not.toContain('batchReception.ready');
+        await button(tree, 'batchReception.submit').props.onClick();
+        tree = h.render(props);
+        expect(h.axios.post).not.toHaveBeenCalledWith('/api/reception/consignments', expect.anything());
+        expect(testid('box-checks-missing')).toHaveLength(1);
+        const checklist = elements(tree, node => node.type === h.children.ComplianceChecklist)[0];
+        const items = Object.fromEntries(Object.entries(checklist.props.rules.criteria).filter(([, rule]) => rule.enabled && rule.required).map(([key]) => [key, { status: 'PASS' }]));
+        checklist.props.onChange({ ...checklist.props.value, items });
+        tree = h.render(props);
+        expect(testid('box-checks-pending')).toHaveLength(0);
+        expect(testid('box-checks-missing')).toHaveLength(0);
+        expect(text(tree)).toContain('batchReception.ready');
+    });
+
     test('opening and saving the row editor never invents moisture', () => {
         const h = harness('BatchExceptionModal'), save = jest.fn();
         const tree = h.render({ isOpen: true, sample: { originalId: 'blank', receivedMass: null, moistureOnArrival: null }, onSave: save, onClose() {} });

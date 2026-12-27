@@ -165,6 +165,8 @@ const BatchIntake = ({
     const koboIdCheck = lastKoboCheck?.projectCode === (consignment.projectCode || '') ? lastKoboCheck : { isKoboProject: false, canRegister: true, needsManager: false };
     const [notInKoboReason, setNotInKoboReason] = useState('');
     const [reasonMissing, setReasonMissing] = useState(false);
+    const [checksMissing, setChecksMissing] = useState(false);
+    const checklistRef = useRef(null);
     const reasonRef = useRef(null);
     useEffect(() => {
         // A new project: check again every bag the project doesn't already expect.
@@ -364,6 +366,15 @@ const BatchIntake = ({
             alert(t('batchReception.noSamples'));
             return;
         }
+        // UX-016: the box checks must be answered first. Take the clerk to them instead of a server error.
+        if (pendingCheckKeys.length > 0) {
+            playErrorBuzz();
+            setChecksMissing(true);
+            checklistRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            checklistRef.current?.focus?.();
+            return;
+        }
+        setChecksMissing(false);
 
         if (consignment.declaredExpectedCount.trim() && (!Number.isSafeInteger(Number(consignment.declaredExpectedCount)) || Number(consignment.declaredExpectedCount) < 1)) {
             alert(t('reception.expectedCountInvalid'));
@@ -474,6 +485,9 @@ const BatchIntake = ({
 
     const expectedNum = consignment.declaredExpectedCount.trim() ? Number(consignment.declaredExpectedCount) : null;
     const acceptedCount = samples.filter(s => s.status === 'ACCEPTED').length;
+    // UX-016: nothing is accepted until the box is saved; scanned rows wait for the box checks.
+    const pendingCheckKeys = Object.entries(intakeRules?.criteria || {})
+        .filter(([key, rule]) => rule?.enabled && rule?.required && !defaults.checklist?.items?.[key]?.status).map(([key]) => key);
     const rejectedCount = samples.filter(s => s.status === 'REJECTED').length;
 
     // --- SUCCESS SCREEN ---
@@ -789,8 +803,11 @@ const BatchIntake = ({
 
             {massCheckFailed && <p className="text-amber-700 text-sm" role="alert">{t('batchIntake.massCheckFailed')}</p>}
 
-            <section className="bg-sf-surface p-4 border rounded-xl space-y-4">
+            <section ref={checklistRef} tabIndex={-1} data-testid="box-checks"
+                className={`bg-sf-surface p-4 border rounded-xl space-y-4 ${checksMissing && pendingCheckKeys.length ? 'border-[var(--sf-danger)] border-2' : ''}`}>
                 <h3 className="font-semibold">{t('intakeRules.batchObservations')}</h3>
+                {checksMissing && pendingCheckKeys.length > 0 && <p className="text-[var(--sf-danger)] font-semibold text-sm" role="alert" data-testid="box-checks-missing">
+                    {t('batchReception.answerChecks', { count: pendingCheckKeys.length })}</p>}
                 <p>{t('intakeRules.batchHelp')}</p>
                 {intakeRulesFailed && <p role="alert">{intakeRulesErrorText(intakeRulesFailed, t)}</p>}
                 <ComplianceChecklist rules={intakeRules} value={defaults.checklist} onChange={checklist => setDefaults(previous => ({ ...previous, checklist }))} />
@@ -897,7 +914,8 @@ const BatchIntake = ({
                             {samples.length} <span className="text-sm font-normal text-sf-muted">{expectedNum === null ? t('reception.notDeclared') : t('batchReception.expected', { count: expectedNum })}</span>
                         </div>
                         <div className="flex gap-2 text-[11px] mt-1 font-medium">
-                            <span className="text-emerald-600 dark:text-emerald-400">{t('batchReception.acceptedCount', { count: acceptedCount })}</span>
+                            <span className="text-sf-text" data-testid="box-scanned-count">{t('batchReception.scannedCount', { count: acceptedCount })}</span>
+                            {pendingCheckKeys.length > 0 && <span className="text-amber-700 dark:text-amber-300 font-bold">• {t('batchReception.checksPendingShort', { count: pendingCheckKeys.length })}</span>}
                             {rejectedCount > 0 && (
                                 <span className="text-red-600 dark:text-red-400 font-bold">• {t('batchReception.rejectedCount', { count: rejectedCount })}</span>
                             )}
@@ -1038,8 +1056,8 @@ const BatchIntake = ({
                                                     <AlertTriangle size={10} /> {t('status.REJECTED')}
                                                 </span>
                                             ) : (
-                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 flex items-center gap-1 w-max">
-                                                    <CheckCircle size={10} /> {t('status.ACCEPTED')}
+                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sf-canvas text-sf-text border border-sf-divider flex items-center gap-1 w-max" data-testid="box-row-scanned">
+                                                    <CheckCircle size={10} /> {t('batchReception.scanned')}
                                                 </span>
                                             )}
                                         </td>
@@ -1117,6 +1135,10 @@ const BatchIntake = ({
                             {labMissing ? (
                                 <span className="text-[var(--sf-danger)] font-semibold" role="alert" data-testid="box-missing-fields">
                                     {t('batchIntake.completeRequired', 'Complete the required fields marked in red: Receiving laboratory.')}
+                                </span>
+                            ) : pendingCheckKeys.length > 0 ? (
+                                <span className="text-amber-800 dark:text-amber-200 font-semibold" data-testid="box-checks-pending">
+                                    {t('batchReception.scannedChecksPending', { count: samples.length, checks: pendingCheckKeys.length })}
                                 </span>
                             ) : t('batchReception.ready', { count: samples.length })}
                         </div>

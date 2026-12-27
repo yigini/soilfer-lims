@@ -63,7 +63,19 @@ function harness(name, rules) {
             return children[child] || (children[child] = () => null);
         } });
     return { states, children, axios, alert, exports: module.exports,
-        render(props = {}) { stateIndex = 0; effectIndex = 0; return module.exports.default(props); } };
+        render(props = {}) {
+            stateIndex = 0; effectIndex = 0;
+            const tree = module.exports.default(props);
+            // UX-016: answer the box checks (all pass) so a submit reaches the per-bag checks under test.
+            const checklist = elements(tree, node => node.type === children.ComplianceChecklist)[0];
+            const items = { ...(checklist?.props.value?.items || {}) };
+            const open = Object.entries(checklist?.props.rules?.criteria || {}).filter(([key, rule]) => rule?.enabled && rule?.required && !items[key]?.status);
+            if (!open.length) return tree;
+            open.forEach(([key]) => { items[key] = { status: 'PASS' }; });
+            checklist.props.onChange({ ...checklist.props.value, items });
+            stateIndex = 0; effectIndex = 0;
+            return module.exports.default(props);
+        } };
 }
 const rulesWith = required => {
     const rules = require('../helpers/intakeRulesFixture')();
