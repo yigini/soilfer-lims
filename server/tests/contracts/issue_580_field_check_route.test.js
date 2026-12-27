@@ -93,6 +93,24 @@ describe('#580 field check route and sync report', () => {
         expect(hidden).toMatchObject({ depth: 'D2', fieldSampleId: site + '-T', suggestedId: site + '-S', sampleId: null });
     });
 
+    test('the scheduled sync does not run the whole-project check: nobody reads its result (27 Dec 2026)', async () => {
+        const site = 'GHA0299-' + SUFFIX;
+        koboService.fetchSubmissions.mockResolvedValueOnce([{ _id: 58002, _uuid: 'u-58002', _submission_time: '2026-12-01T11:00:00', surveyor_name: 'kc', _attachments: [] }]);
+        koboService.transformSubmission.mockReturnValueOnce([
+            { original_id: site + '-T', depth: 'D1', site_id: site, lat: 10.1, lng: -1.2, collected_at: '2026-12-01', kobo_submission_id: 58002 }
+        ]);
+        const check = require('../../services/fieldRecordCheckService');
+        const spy = jest.spyOn(check, 'checkProject');
+        try {
+            const result = await koboController._syncLabSubmissions(config, 'KOBO_SCHEDULER');
+            expect(result.newSamples).toBe(1);
+            expect(result.fieldCheck).toBeUndefined();
+            expect(spy).not.toHaveBeenCalled();
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
     test('a record hidden by a repeated ID keeps its own photos, served through the media proxy', async () => {
         const site1 = 'GHA0190-1-' + SUFFIX, site2 = 'GHA0190-2-' + SUFFIX, id = site1 + '-T';
         const photo = n => ({ question_xpath: 'group/photo_sample', filename: `bags${n}.jpg`, mimetype: 'image/jpeg',

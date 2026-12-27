@@ -567,6 +567,7 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
             // Every new submission was left out and remembered: the cursor moves past them.
             const cursor = maxExcludedId > originalCursor ? String(maxExcludedId) : currentConfig.lastSubmissionId;
             await prisma.koboConfig.update({ where: { id: currentConfig.id }, data: { lastSyncAt: new Date(), ...(cursor !== currentConfig.lastSubmissionId && { lastSubmissionId: cursor }) } });
+            require('../services/fieldRecordCheckService').markNeedsCheckStale();
             return { newSamples: 0, skipped: 0, message: 'No new submissions', fetched: 0, lastSubmissionId: cursor, excludedByValidation: validationSummary };
         }
         await prisma.koboConfig.update({
@@ -1469,14 +1470,19 @@ async function syncLabSubmissions(config, performedBy, options = {}) {
 
     console.log(`[KOBO] Sync complete for ${currentConfig.labId}: ${newCount} new, ${skippedCount} skipped`);
 
-    // #580: count the field records that need checking before reception, by kind.
+    // #580: count the field records that need checking before reception, by kind, for the person
+    // who ran the sync. The scheduled sync only logs its result, and this check reads every Kobo record
+    // of the project (about 16 s of CPU on the live server, 27 Dec 2026), so it is not run there.
     // A failure here must never fail the sync itself.
     let fieldCheck;
     try {
-        if (projectCode) fieldCheck = (await require('../services/fieldRecordCheckService').checkProject(prisma, { projectCode, labId: currentConfig.labId })).summary;
+        if (projectCode && performedBy !== 'KOBO_SCHEDULER') fieldCheck = (await require('../services/fieldRecordCheckService').checkProject(prisma, { projectCode, labId: currentConfig.labId })).summary;
     } catch (error) {
         console.warn('[KOBO] Field record check skipped:', error.message);
     }
+
+    // New or changed Kobo records: the Samples list's "needs checking" flags are refreshed.
+    if (newCount || notInKoboLinked || validationSummary) require('../services/fieldRecordCheckService').markNeedsCheckStale();
 
     return {
         newSamples: newCount,
