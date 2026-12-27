@@ -23,8 +23,8 @@ These one-page A4 reference cards and wall posters are designed to be printed an
 ## How to Print Cleanly on A4 Paper
 
 1. Open the card you want to print from the table above.
-2. Click the printer icon in the top-right bar of this manual (or press Ctrl+P on Windows / Cmd+P on Mac).
-3. Select your printer (or save as a PDF), choose *A4* paper size, and set margins to *Default* or *Minimum* so the entire card fits on one single sheet.
+2. Use **Ctrl+P** on Windows or Linux, or **Cmd+P** on Mac, to print just this card. The printer icon in the manual opens the **entire book**.
+3. Choose **A4**, portrait, 100% scale and default margins. Turn off browser headers and footers. Check that the preview shows one page before printing.
 4. Put the printed sheet inside a clear plastic sleeve if it will sit near wet-chemistry benches or soil sieves.
 
 {{#include ../_includes/pilot-support.md}}
