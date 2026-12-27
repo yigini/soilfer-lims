@@ -605,6 +605,7 @@ class SampleWorkspaceService {
             if (!['AUDITOR_OK_REQUIRED', 'AUDITOR_SAID_NO'].includes(error.code)) throw error;
             auditorGate = { code: error.code, message: error.message };
         }
+        const finallyApproved = ['APPROVED', 'PUBLISHED', 'ARCHIVED'].includes(sample.status);
         const auditorWaiting = Boolean(auditorGate) && !isDisposed && acceptedCount > 0 && acceptedCount >= orderedCount && submittedCount === 0 && !hasHistoricalGap;
         const capabilities = {
             canReceive: {
@@ -645,8 +646,10 @@ class SampleWorkspaceService {
                 reason: finalApprovalEval.reason
             },
             canReleaseReport: {
-                allowed: isManagerOrAdmin && !isDisposed && acceptedCount > 0 && submittedCount === 0 && !hasHistoricalGap && !auditorGate,
-                reason: hasHistoricalGap ? 'Historical evidence verification gap blocks release' : (submittedCount > 0 ? 'Pending submitted reviews must be completed' : (acceptedCount === 0 ? 'No accepted results to release' : auditorGate?.message || null)),
+                // UX-013: the server only publishes a finally approved sample, so release is never offered before that.
+                allowed: isManagerOrAdmin && !isDisposed && acceptedCount > 0 && submittedCount === 0 && !hasHistoricalGap && !auditorGate && finallyApproved,
+                reason: hasHistoricalGap ? 'Historical evidence verification gap blocks release' : (submittedCount > 0 ? 'Pending submitted reviews must be completed' : (acceptedCount === 0 ? 'No accepted results to release' : (!finallyApproved ? 'Final approval is needed before release' : auditorGate?.message || null))),
+                ...(!finallyApproved && !isDisposed && acceptedCount > 0 && acceptedCount >= orderedCount && submittedCount === 0 && !hasHistoricalGap && { code: 'FINAL_APPROVAL_REQUIRED' }),
                 // The auditor's answer is only named once it is the one thing left;
                 // an unfinished sample keeps reading as unfinished.
                 ...(auditorWaiting && { code: auditorGate.code })

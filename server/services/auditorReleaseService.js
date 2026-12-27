@@ -68,6 +68,24 @@ function row(sample, answer) {
         decidedBy: answer?.decidedBy || null, decidedByName: answer?.decidedByName || null, decidedAt: answer?.decidedAt || null };
 }
 
+// UX-014: a sample stays APPROVED after its certificate is released. Released samples (a published or
+// superseded report) are done, so they leave this page; otherwise the oldest 500 would fill it for good.
+// Read page by page (each page's report check stays well under SQLite's variable limit).
+async function unreleasedApproved(db, labId) {
+    const kept = [];
+    // Plain offset pages: Prisma's cursor paging over a DateTime sort returns nothing on SQLite.
+    for (let page = 0; page < 200 && kept.length < LIST_LIMIT; page++) {
+        const batch = await db.sample.findMany({ where: { AND: [labWhere(labId)], status: workflow.SAMPLE_STATES.APPROVED },
+            orderBy: [{ approvedAt: 'asc' }, { id: 'asc' }], take: LIST_LIMIT, skip: page * LIST_LIMIT });
+        if (!batch.length) break;
+        const released = new Set((await db.report.findMany({ where: { sampleId: { in: batch.map(sample => sample.id) },
+            status: { in: ['PUBLISHED', 'SUPERSEDED'] } }, select: { sampleId: true } })).map(report => report.sampleId));
+        kept.push(...batch.filter(sample => !released.has(sample.id)));
+        if (batch.length < LIST_LIMIT) break;
+    }
+    return kept.slice(0, LIST_LIMIT);
+}
+
 // What the auditor and the manager see: approved samples waiting for an answer,
 // the ones the auditor refused (the manager follows these up) and the ones with a yes.
 async function view(user, db = prisma) {
@@ -78,8 +96,7 @@ async function view(user, db = prisma) {
     if (!await stepOn(db, labId)) {
         return { labId, me: user.username, canDecide: false, stepOff: true, waiting: [], refused: [], ready: [], limit: LIST_LIMIT };
     }
-    const samples = await db.sample.findMany({ where: { AND: [labWhere(labId)], status: workflow.SAMPLE_STATES.APPROVED },
-        orderBy: [{ approvedAt: 'asc' }, { id: 'asc' }], take: LIST_LIMIT });
+    const samples = await unreleasedApproved(db, labId);
     const answers = await currentAnswers(db, samples);
     const rows = samples.map(sample => row(sample, answers.get(sample.id)));
     return { labId, me: user.username, canDecide: user.role === 'AUDIT_USER', stepOff: false,

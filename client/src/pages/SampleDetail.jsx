@@ -402,6 +402,18 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
     const isTech = userRole === 'LAB_TECHNICIAN';
     const isReception = ['SAMPLE_RECEPTION', 'LAB_MANAGER', 'SUPER_ADMIN', 'MASTER_USER'].includes(userRole);
 
+    // UX-004: an authorised amendment is issued from the Reports tab, next to the report it replaces.
+    const releasedReportId = workspace?.currentReleasedReport?.id || existingReport?.id || null;
+    const [issuableAmendments, setIssuableAmendments] = useState([]);
+    useEffect(() => {
+        if (!isManager || !releasedReportId) { setIssuableAmendments(previous => (previous.length ? [] : previous)); return undefined; }
+        let active = true;
+        axios.get(`/api/samples/${id}/amendments`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+            .then(({ data }) => { if (active) setIssuableAmendments((data?.amendments || []).filter(row => row.canIssueRevision)); })
+            .catch(() => { if (active) setIssuableAmendments([]); });
+        return () => { active = false; };
+    }, [id, isManager, releasedReportId, workspace?.amendmentSummary, workspace?.currentReleasedReport?.version, token]);
+
     const roleBadgeText = useMemo(() => {
         if (isManager) return 'Lab manager · review authority';
         if (isTech) return `Technician · ${user?.name || user?.username || 'Analyst'}`;
@@ -534,14 +546,16 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
         }
     };
 
-    const handleGenerateReport = async () => {
-        requestConfirmation('Generate & Release Report', 'Authorize and release an official analysis report? This will create an immutable version snapshot.', async () => {
+    const handleGenerateReport = async (chosenAmendmentId = null) => {
+        const amendmentChosen = typeof chosenAmendmentId === 'string' ? chosenAmendmentId : null;
+        requestConfirmation(amendmentChosen ? t('reportRelease.issueAmendedTitle') : 'Generate & Release Report',
+            amendmentChosen ? t('reportRelease.issueAmendedConfirm') : 'Authorize and release an official analysis report? This will create an immutable version snapshot.', async () => {
             const headers = token ? { Authorization: `Bearer ${token}` } : {};
             const issue = async (amendmentId) => axios.post(`/api/reports/generate/${id}`, amendmentId ? { amendmentId } : {}, { headers });
             try {
                 let res;
                 try {
-                    res = await issue();
+                    res = await issue(amendmentChosen);
                 } catch (first) {
                     // #211: a revised report must name the approved amendment it issues.
                     if (first.response?.data?.code !== 'REPORT_AMENDMENT_REQUIRED') throw first;
@@ -670,7 +684,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
     const capabilities = workspace?.capabilities || {
         canManageAnalyses: { allowed: isManager && !materialCustody.isDisposed },
         canReview: { allowed: isManager && counters.submitted > 0 },
-        canReleaseReport: { allowed: isManager && !integrity.hasHistoricalGap && counters.accepted > 0 },
+        canReleaseReport: { allowed: isManager && !integrity.hasHistoricalGap && counters.accepted > 0 && ['APPROVED', 'PUBLISHED', 'ARCHIVED'].includes(sample?.status) },
         canArchive: { allowed: isManager && sample?.status === 'APPROVED' },
         canDispose: { allowed: isManager && ['APPROVED', 'ARCHIVED'].includes(sample?.status) },
         canAmend: { allowed: isManager && ['APPROVED', 'ARCHIVED', 'DISPOSED'].includes(sample?.status) }
@@ -1646,7 +1660,11 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                             <span className="text-amber-600 flex items-center gap-1.5" data-release-auditor={capabilities.canReleaseReport.code}>
                                                 <Clock size={15} /> {capabilities.canReleaseReport.code === 'AUDITOR_SAID_NO' ? t('reportRelease.auditorSaidNo') : t('reportRelease.awaitingAuditor')}
                                             </span>
-                                        ) : counters.accepted > 0 && counters.accepted >= counters.ordered ? (
+                                        ) : capabilities.canReleaseReport?.code === 'FINAL_APPROVAL_REQUIRED' ? (
+                                            <span className="text-amber-600 flex items-center gap-1.5" data-release-final-approval="true">
+                                                <Clock size={15} /> {t('reportRelease.awaitingFinalApproval')}
+                                            </span>
+                                        ) : counters.accepted > 0 && counters.accepted >= counters.ordered && capabilities.canReleaseReport?.allowed ? (
                                             <span className="text-emerald-600 flex items-center gap-1.5">
                                                 <CheckCircle size={15} /> Ready for official release
                                             </span>
@@ -1667,6 +1685,18 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                         >
                                             <Eye size={14} /> View Report v{currentReleasedReport.version || 1}
                                         </button>
+                                        {isManager && issuableAmendments.map(amendment => (
+                                            <button
+                                                key={amendment.id}
+                                                type="button"
+                                                data-testid={`issue-amended-report-${amendment.id}`}
+                                                onClick={() => handleGenerateReport(amendment.id)}
+                                                title={amendment.reason || undefined}
+                                                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition-colors"
+                                            >
+                                                {t('reportRelease.issueAmended', { replaces: currentReleasedReport.version || 1, type: t('amendment.types.' + amendment.type) })}
+                                            </button>
+                                        ))}
                                         {isManager && (
                                             <button
                                                 onClick={() => setAmendmentModal({ isOpen: true, type: 'CLERICAL', reason: '', impact: '' })}
@@ -1678,7 +1708,7 @@ const SampleDetail = ({ initialWorkspace = null, initialSample = null }) => {
                                     </>
                                 ) : (
                                     <button
-                                        onClick={handleGenerateReport}
+                                        onClick={() => handleGenerateReport()}
                                         disabled={!capabilities.canReleaseReport?.allowed}
                                         className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold shadow-md transition-all"
                                     >
