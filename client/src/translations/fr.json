@@ -923,6 +923,18 @@
     "password": "Mot de passe",
     "signin": "Se connecter",
     "error": "Identifiants invalides",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetTitle": "Réinitialiser votre mot de passe",
+    "staff": "Techniciens et personnel",
+    "staffInstructions": "Demandez au responsable du laboratoire de réinitialiser votre accès dans la console de gestion.",
+    "managers": "Responsables et administrateurs",
+    "managerInstructions": "Contactez votre administrateur système par votre canal d’assistance habituel.",
+    "close": "Fermer",
+    "support": "Assistance",
+    "updatingLanguages": "Mise à jour des langues…",
+    "offlineLanguages": "Les traductions intégrées sont utilisées.",
     "firstRun": {
       "title": "Bienvenue. Ceci est une nouvelle installation.",
       "signIn": "Connectez-vous avec le nom d'utilisateur « {username} » et le mot de passe à usage unique créé pendant l'installation.",
@@ -3086,6 +3098,7 @@
     }
   },
   "help": {
+    "noGuides": "Aucun guide publié n’est disponible pour ce rôle.",
     "help": "Aide",
     "centre": "Centre d'aide",
     "faq": "Foire aux questions (FAQ)",

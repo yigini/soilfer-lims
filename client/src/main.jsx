@@ -17,6 +17,8 @@ import { retryAfterRelogin } from './lib/sessionBridge';
 import { AuthenticatedAppearanceBridge } from './components/AuthenticatedAppearanceBridge';
 
 import axios from 'axios';
+// The optional web font must not block first paint on slow or offline links.
+document.getElementById('inter-font')?.setAttribute('media', 'all');
 axios.defaults.baseURL = import.meta.env.DEV ? 'http://localhost:3000' : ''; // Use relative URLs in production
 axios.interceptors.request.use(config => {
     const token = localStorage.getItem('token');
@@ -45,7 +47,7 @@ axios.interceptors.response.use(
 
                 // Issue #111 Guard: If user has already logged in with a newer token,
                 // do NOT allow a delayed 401 from an older request to wipe out the new active session!
-                if (requestToken && currentToken && requestToken !== currentToken) {
+                if (currentToken && requestToken !== currentToken) {
                     console.warn('[AUTH] Ignored 401 from stale request with superseded token');
                     return Promise.reject(error);
                 }

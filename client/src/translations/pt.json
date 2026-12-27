@@ -923,6 +923,18 @@
     "password": "Senha",
     "signin": "Entrar",
     "error": "Credenciais inválidas",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "forgotPassword": "Esqueceu a senha?",
+    "resetTitle": "Redefinir sua senha",
+    "staff": "Técnicos e equipe",
+    "staffInstructions": "Peça ao gerente do laboratório para redefinir seu acesso no painel de gestão.",
+    "managers": "Gerentes e administradores",
+    "managerInstructions": "Entre em contato com o administrador do sistema pelo canal de suporte habitual.",
+    "close": "Fechar",
+    "support": "Suporte",
+    "updatingLanguages": "Atualizando idiomas…",
+    "offlineLanguages": "Usando as traduções integradas.",
     "firstRun": {
       "title": "Bem-vindo. Esta é uma instalação nova.",
       "signIn": "Entre com o nome de utilizador \"{username}\" e a palavra-passe de utilização única criada durante a instalação.",
@@ -3086,6 +3098,7 @@
     }
   },
   "help": {
+    "noGuides": "Nenhum guia publicado está disponível para esta função.",
     "help": "Ajuda",
     "centre": "Centro de Ajuda",
     "faq": "Perguntas Frequentes (FAQ)",

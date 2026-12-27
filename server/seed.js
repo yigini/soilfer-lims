@@ -43,6 +43,17 @@ async function seed() {
         return;
     }
 
+    // Shared by Docker and setup.sh. Install only the bundled release on an
+    // empty Help Centre, before creating the first user. A failed publication
+    // rolls back its drafts so the next start can safely retry.
+    await prisma.$transaction(async tx => {
+        if (await tx.helpArticle.count()) return;
+        const { seedHelpContent } = require('./scripts/seed_help_content.cjs');
+        const { publishHelpRelease } = require('./scripts/publish_help_release.cjs');
+        await seedHelpContent(tx);
+        await publishHelpRelease({ transaction: tx, writeManifest: false });
+    }, { timeout: 60000 });
+
     const { prepareInitialAdminPassword, reportInitialAdminPassword } = require('./utils/initialAdminPassword');
     const { password: initialPassword, handoffFile } = prepareInitialAdminPassword(process.env.ADMIN_INITIAL_PASSWORD);
     const defaultPassword = await bcrypt.hash(initialPassword, 10);
