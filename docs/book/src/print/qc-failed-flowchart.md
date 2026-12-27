@@ -1,3 +1,5 @@
+<div class="print-card">
+
 # Wall Poster: QC Failed — What Now?
 
 > *Print this A4 poster and pin it above the wet-chemistry and quality control benches.*
@@ -26,3 +28,5 @@ When a batch **Blank**, **Duplicate**, or **Control** (**Laboratory reference ma
 *A failed QC check is not a punishment. It is the safety net that catches a drifted meter or contaminated reagent before a wrong fertilizer recommendation reaches a farmer.*
 
 {{#include ../_includes/pilot-support.md}}
+
+</div>

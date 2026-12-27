@@ -2801,7 +2801,7 @@
         "my-work"
       ],
       "minutes": 3,
-      "quick": "Abra Mis Asignaciones o Mesa de trabajo, seleccione su método en el selector de hoja de trabajo. Verifique los filtros de estado y asignación para ver qué muestras están listas para analizar hoy.",
+      "quick": "En la versión sencilla, abra Mesa de trabajo compartida. El responsable selecciona Pasar para un análisis aceptado y un analista selecciona Tomar. En la versión completa, abra Mis Asignaciones o Mesa de trabajo.",
       "before": [
         "Verifique la barra superior para confirmar el nombre de su laboratorio activo.",
         "Borre cualquier texto de búsqueda antiguo o filtro de proyecto de su sesión anterior."
@@ -2811,8 +2811,8 @@
           "title": "Procedimiento paso a paso",
           "steps": [
             {
-              "action": "Haga clic en Mis Asignaciones o Mesa de trabajo en el menú lateral. Verifique las pestañas de la cola y el selector de método.",
-              "expected": "Verá las tareas de preparación y los ensayos analíticos asignados a usted o abiertos para su equipo de mesa."
+              "action": "En la versión sencilla, abra Mesa de trabajo compartida. El responsable selecciona Pasar para un análisis aceptado y un analista selecciona Tomar. En la versión completa, abra Mis Asignaciones o Mesa de trabajo.",
+              "expected": "En la versión sencilla, el análisis queda asignado a quien lo tomó. Las instrucciones sobre métodos y lotes siguientes corresponden a la versión completa."
             },
             {
               "action": "Filtre por método de análisis (como pH, fósforo disponible Olsen o carbono orgánico) para agrupar todas las muestras listas de una corrida instrumental.",
@@ -2859,7 +2859,7 @@
         "client/src/components/workbench/ReviewSubmissionView.jsx"
       ],
       "steps": [
-        "Haga clic en Mis Asignaciones o Mesa de trabajo en el menú lateral. Verifique las pestañas de la cola y el selector de método. (Esperado: Verá las tareas de preparación y los ensayos analíticos asignados a usted o abiertos para su equipo de mesa.)",
+        "En la versión sencilla, abra Mesa de trabajo compartida. El responsable selecciona Pasar para un análisis aceptado y un analista selecciona Tomar. En la versión completa, abra Mis Asignaciones o Mesa de trabajo. (Esperado: En la versión sencilla, el análisis queda asignado a quien lo tomó. Las instrucciones sobre métodos y lotes siguientes corresponden a la versión completa.)",
         "Filtre por método de análisis (como pH, fósforo disponible Olsen o carbono orgánico) para agrupar todas las muestras listas de una corrida instrumental. (Esperado: La hoja de trabajo enumera todas las muestras para ese método junto con su disponibilidad de preparación y prioridad.)",
         "Verifique el distintivo de estado en cada fila: trabaje en las filas que estén listas o en estado Devuelto para repetición. Deje las filas bloqueadas hasta que finalice su puerta de secado o tamizado. (Esperado: Inicia su corrida analítica con muestras que están preparadas físicamente y listas en la mesa.)"
       ],
@@ -5000,8 +5000,8 @@
       "id": "review-report",
       "category": "review",
       "kind": "guide",
-      "title": "Generar. Verificar el informe de resultados actual",
-      "summary": "Genere, previsualice y emita un Certificado de análisis oficial en PDF dentro de Informes.",
+      "title": "De la aprobación de la muestra a la emisión del certificado de análisis",
+      "summary": "El auditor registra su decisión cuando es obligatoria. El responsable del laboratorio emite el certificado desde la ficha de la muestra aprobada. El menú Informes muestra solo los informes ya emitidos.",
       "roles": [
         "LAB_MANAGER",
         "AUDIT_USER",
@@ -5013,68 +5013,79 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "Abra Informes (Informes de resultados), seleccione una muestra en estado Aprobado o un lote de proyecto, previsualice el Certificado de análisis para verificar los métodos, las unidades, los valores derivados y cualquier nota de condición, y emita el informe oficial Actual.",
+      "quick": "Tras el Visto bueno del auditor, si es obligatorio, el responsable del laboratorio sigue la ruta Muestras → muestra aprobada → pestaña Reports → Authorize & release report. Para consultar un certificado emitido, abra Informes en el menú lateral.",
       "before": [
-        "Confirme que la muestra haya completado Aprobaciones finales y muestre el estado Aprobado.",
-        "Verifique que el logotipo, el texto de encabezado y los cargos firmantes de su laboratorio estén configurados en Laboratorios."
+        "Confirme que el responsable ha aprobado la muestra y que se han aceptado todos los resultados necesarios.",
+        "En la versión sencilla, consulte Políticas para saber si se requiere un auditor distinto. La versión completa no incluye este paso."
       ],
       "sections": [
         {
           "title": "Procedimiento paso a paso",
           "steps": [
             {
-              "action": "Haga clic en Informes en el menú lateral para abrir Informes de resultados y filtre por muestras en estado Aprobado listas para reportar.",
-              "expected": "Verá todas las muestras aprobadas y el estado actual de sus informes."
+              "action": "En la versión sencilla, si este paso es obligatorio, el auditor abre Visto bueno del auditor tras la aprobación del responsable. Revisa los resultados y elige Sí o explica el motivo del No.",
+              "expected": "Con el Sí, la muestra pasa a Listas para el informe. El responsable aún debe emitir el certificado. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado."
             },
             {
-              "action": "Seleccione la muestra, elija el idioma del informe si es necesario y previsualice el Certificado de análisis.",
-              "expected": "La vista previa muestra los identificadores de la muestra, las notas de condición de recepción, los Valores reportados aprobados, las unidades, los nombres de los métodos y cualquier indicador de Predicho o salvedad."
+              "action": "El responsable del laboratorio abre Muestras, selecciona la muestra con el estado Aprobado y abre la pestaña Reports de la ficha.",
+              "expected": "En Analytical Report Releases comprueba el identificador, los resultados aceptados y las condiciones de emisión."
             },
             {
-              "action": "Emita el informe. Descargue el Certificado de análisis en PDF.",
-              "expected": "El informe se publica con el estado Actual, un número de informe único, un código QR de verificación y los resultados bloqueados."
+              "action": "El responsable del laboratorio selecciona Authorize & release report y confirma la emisión.",
+              "expected": "Para el primer certificado aparecen el estado Report v1 Released y el botón View Report v1."
+            },
+            {
+              "action": "Abra View Report v1, verifique los métodos, las unidades, los resultados y los controles de calidad y seleccione Imprimir / Guardar en PDF.",
+              "expected": "La opción Informes del menú lateral muestra solo los informes ya emitidos. Puede consultar una versión o gestionar sus enlaces de uso compartido."
             }
           ]
         }
       ],
       "fields": [
         [
-          "Certificado de análisis",
-          "Informe oficial de resultados de laboratorio en PDF generado en Informes",
-          "Incluye la identidad institucional del laboratorio, la procedencia de la muestra, las referencias de métodos, las unidades y el enlace de verificación QR."
+          "Pestaña Reports",
+          "Ficha de la muestra aprobada",
+          "El responsable comprueba aquí las condiciones y emite el certificado."
         ],
         [
-          "Actuales",
-          "Indicador de estado de la revisión activa del informe publicado",
-          "Indica cuál es el informe oficial válido para clientes y auditores."
+          "Informes en el menú lateral",
+          "Lista de informes emitidos",
+          "Busque el certificado por identificador de muestra para consultarlo o gestionar sus enlaces."
         ],
         [
-          "Valor final del informe",
-          "Valor oficial aprobado impreso en el Certificado de análisis",
-          "Se bloquea al aprobarse. Así, los informes, las exportaciones CSV y los flujos de datos muestren siempre exactamente el mismo número."
+          "View Report v1",
+          "Primera versión emitida",
+          "Verifique el identificador y la versión antes de imprimir o compartir el certificado."
         ]
       ],
-      "example": "En Informes, seleccione la muestra Aprobada DEMO-26-000142, previsualice el Certificado de análisis para verificar sus 6 parámetros de fertilidad y la clase textural Franca, y emita el informe RPT-DEMO-2026-00042 (Actual).",
-      "success": "Se emite un Certificado de análisis oficial en PDF a prueba de alteraciones, listo para compartir con el cliente.",
-      "nextActor": "Gerente de Laboratorio o Cliente / Gerente de Proyecto",
+      "example": "Tras el Sí del auditor para DEMO-26-000142, el responsable abre la ficha en Muestras y emite el certificado en la pestaña Reports. La versión emitida aparece entonces en Informes en el menú lateral.",
+      "success": "La ficha de la muestra indica la versión emitida y permite consultar el certificado.",
+      "nextActor": "El responsable del laboratorio emite el informe y verifica la versión emitida antes de compartirla.",
       "problems": [
         {
-          "symptom": "Una muestra se analizó en el mesón, pero no se puede seleccionar para un Certificado de análisis final en Informes.",
-          "why": "La muestra aún no ha completado la etapa 1 (Revisar envíos) ni la etapa 2 (Aprobaciones finales) en Lista de tareas.",
-          "action": "Abra Lista de tareas, complete Revisar envíos y Aprobaciones finales para la muestra y luego regrese a Informes."
+          "symptom": "Una muestra aprobada no aparece en la lista de informes.",
+          "why": "La opción Informes del menú lateral muestra solo los informes ya emitidos.",
+          "action": "El responsable abre la ficha en Muestras y comprueba la pestaña Reports."
+        },
+        {
+          "symptom": "La emisión está bloqueada.",
+          "why": "Puede faltar una revisión, un justificante o el visto bueno obligatorio del auditor.",
+          "action": "Lea el mensaje. Si el auditor ha rechazado la muestra, el responsable revisa el motivo con el analista y vuelve a pedir el visto bueno. Una nueva aprobación requiere una nueva decisión."
         }
       ],
       "sources": [
-        "client/src/pages/ManagerQueue.jsx",
-        "client/src/components/sample/SubmissionPanel.jsx",
-        "client/src/pages/ResultReports.jsx"
+        "client/src/pages/AuditorOk.jsx",
+        "client/src/pages/SampleDetail.jsx",
+        "client/src/pages/ResultReports.jsx",
+        "client/src/components/report/ReportViewer.jsx"
       ],
       "steps": [
-        "Haga clic en Informes en el menú lateral para abrir Informes de resultados y filtre por muestras en estado Aprobado listas para reportar. (Esperado: Verá todas las muestras aprobadas y el estado actual de sus informes.)",
-        "Seleccione la muestra, elija el idioma del informe si es necesario y previsualice el Certificado de análisis. (Esperado: La vista previa muestra los identificadores de la muestra, las notas de condición de recepción, los Valores reportados aprobados, las unidades, los nombres de los métodos y cualquier indicador de Predicho o salvedad.)",
-        "Emita el informe. Descargue el Certificado de análisis en PDF. (Esperado: El informe se publica con el estado Actual, un número de informe único, un código QR de verificación y los resultados bloqueados.)"
+        "En la versión sencilla, si este paso es obligatorio, el auditor abre Visto bueno del auditor tras la aprobación del responsable. Revisa los resultados y elige Sí o explica el motivo del No. Con el Sí, la muestra pasa a Listas para el informe. El responsable aún debe emitir el certificado. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado.",
+        "El responsable del laboratorio abre Muestras, selecciona la muestra con el estado Aprobado y abre la pestaña Reports de la ficha. En Analytical Report Releases comprueba el identificador, los resultados aceptados y las condiciones de emisión.",
+        "El responsable del laboratorio selecciona Authorize & release report y confirma la emisión. Para el primer certificado aparecen el estado Report v1 Released y el botón View Report v1.",
+        "Abra View Report v1, verifique los métodos, las unidades, los resultados y los controles de calidad y seleccione Imprimir / Guardar en PDF. La opción Informes del menú lateral muestra solo los informes ya emitidos. Puede consultar una versión o gestionar sus enlaces de uso compartido."
       ],
-      "caution": "Una vez emitido un Certificado de análisis, los campos y resultados de la muestra se bloquean automáticamente. Cualquier cambio posterior requiere una modificación formal del informe.",
+      "caution": "La versión emitida queda bloqueada. Para corregirla, siga el procedimiento formal de modificación.",
       "related": [
         "start-first-login",
         "quality-support"
@@ -7526,11 +7537,15 @@
               "expected": "El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel."
             },
             {
+              "action": "Elija Versión sencilla o Versión completa. En la versión sencilla, consulte Políticas antes de invitar al personal. Si el visto bueno del auditor está activado, invite a otra persona como auditor en Equipo.",
+              "expected": "El responsable aprueba la muestra. Si el paso está activado, el auditor debe dar el visto bueno antes de emitir el informe. Si está desactivado, la aprobación es definitiva y el certificado indica que no fue auditado."
+            },
+            {
               "action": "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde.",
               "expected": "Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas."
             },
             {
-              "action": "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso.",
+              "action": "En Etiquetas, imprima y escanee la etiqueta de prueba si utiliza una impresora. En Listo, pulse Ir a este paso para cada punto obligatorio pendiente.",
               "expected": "Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho."
             }
           ]
@@ -7556,8 +7571,9 @@
       ],
       "steps": [
         "Si la configuración aún impide recibir la primera muestra real, el asistente se abre automáticamente al iniciar sesión como responsable del laboratorio. Para volver desde el panel, haga clic en Continuar la configuración. (Esperado: El asistente comienza en la pantalla de bienvenida. Para volver al panel durante esta sesión, elija Lo haré más tarde o Salir de la configuración e ir al panel.)",
+        "Elija Versión sencilla o Versión completa. En la versión sencilla, consulte Políticas antes de invitar al personal. Si el visto bueno del auditor está activado, invite a otra persona como auditor en Equipo. (Esperado: El responsable aprueba la muestra. Si el paso está activado, el auditor debe dar el visto bueno antes de emitir el informe. Si está desactivado, la aprobación es definitiva y el certificado indica que no fue auditado.)",
         "Responda cada pregunta: su laboratorio, qué tan exigente debe ser el sistema (Flexible, Estricto o Solo registrar), sus grupos de análisis, los controles del lote, los instrumentos, los suelos de control y el equipo. La mayoría de las respuestas ya están rellenas; si le parecen bien, pulse Siguiente. Use Omitir por ahora para volver más tarde. (Esperado: Cada respuesta se guarda a través de las pantallas habituales, con un motivo registrado en los cambios de reglas.)",
-        "En el paso Pruébelo, haga clic en Imprimir la etiqueta de prueba y escanéela. En el último paso, corrija cada punto en Pendiente antes de la primera muestra real con Ir a este paso. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
+        "En Etiquetas, imprima y escanee la etiqueta de prueba si utiliza una impresora. En Listo, pulse Ir a este paso para cada punto obligatorio pendiente. (Esperado: Abrir el laboratorio queda disponible. Lo que puede esperar sigue en su panel hasta que esté hecho.)"
       ],
       "caution": "El asistente no bloquea nada y puede cambiar cada respuesta más tarde. Cambiar qué tan exigente es el sistema cambia lo que pasa cuando falla un control del lote, así que acuérdelo con su responsable de calidad.",
       "related": [

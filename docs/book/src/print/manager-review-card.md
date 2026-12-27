@@ -1,3 +1,5 @@
+<div class="print-card">
+
 # Manager Card: Reviewing, Failed QC & Reports
 
 > *Pin this A4 card at the Laboratory Manager and QA Officer desks.*
@@ -7,9 +9,9 @@
 ## 1. Reviewing a Submitted Batch in Manager Task List
 
 1. *Open the review queue:* Click **Manager Task List** in the left menu to see batches and samples with status **Submitted** (**Awaiting Review**).
-2. *Check the batch QC verdict first:* Verify that the batch **Blank**, **Duplicate pair**, and **Control** (**Laboratory reference material (LRM)** (your lab's own in-house check soil) or **Certified reference material (CRM)** (official standard soil with a certified value)) passed your laboratory's **Policies** criteria.
+2. *Check the batch QC verdict first:* Check the **Blank**, **Duplicate pair** and **Control** against the limits in **Policies**.
 3. *Check cross-parameter plausibility flags:* Review any warning flags (for example, texture sum of fractions, exchangeable bases vs. CEC, C:N ratio, or carbonate vs. water pH).
-4. *Select the final report number (when multiple tries or replicates exist):*
+4. *Select the final report value (for multiple tries or replicates):*
    - Open **Final report value** (**Choose the value to report**).
    - Pick **Use this try on report**, **Report mean** (average of agreeing tries within the **Repeatability limit**), **Report class from selected fractions** (for texture), or **Not reportable** (with a written **Reason**).
    - Click **Save final report value**.
@@ -21,7 +23,7 @@
 
 ## 2. What to Do When a Batch Fails QC
 
-1. *Inspect the failure in* **QA Dashboard** *or* **Manager Task List**: Check which control slot failed (**Blank**, **Duplicate pair**, **LRM** (laboratory reference material — your lab's own in-house check soil), **CRM** (certified reference material — official standard soil with a certified value), or calibration check).
+1. *Inspect the failure in* **QA Dashboard** *or* **Manager Task List**: Find the failed blank, duplicate, in-house control soil (LRM), certified reference material (CRM) or calibration check.
 2. *Choose the right action:*
    - *Typing or dilution-factor mistake on the raw reading:* Use a reviewed transcription correction with a mandatory reason (when **Allow reviewed transcription correction of undispositioned failed QC** is enabled).
    - *Continuing calibration drift mid-run:* Select **Repeat samples since last good instrument check** to re-run only the affected samples after recalibrating.
@@ -31,7 +33,10 @@
 
 ## 3. Issuing & Amending Official PDF Reports
 
-1. *Issue the report:* Once all required tests on a sample are **Approved**, open **Reports** (**Result Reports**), preview the **Certificate of Analysis** PDF, and issue or download it.
-2. *Amend a released report:* Approved and reported results are locked. If a correction or client retest is ever needed after release, open a formal report amendment (co-signed by a second person when **Require a second person for amendments** is enabled). Issuing the new revision automatically retires public links to the replaced report version.
+1. *Check the approval.* In Simple, when **Auditor's OK** is on, wait for a separate auditor to accept the approved sample. Follow up a refusal and ask again. When this step is off, the manager's approval is final and the certificate says it was not audited.
+2. *Issue the report.* Open the sample's **Reports** tab, check readiness and select **Authorize & release report**. Open the released certificate to print or download it.
+3. *Amend a released report:* Approved and reported results are locked. If a correction or client retest is ever needed after release, open a formal report amendment (co-signed by a second person when **Require a second person for amendments** is enabled). Issuing the new revision automatically retires public links to the replaced report version.
 
 {{#include ../_includes/pilot-support.md}}
+
+</div>

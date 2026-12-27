@@ -6335,7 +6335,7 @@
       "yes": "Oui, c'est comme ça que nous travaillons",
       "chooseFirst": "Choisissez d'abord le niveau d'exigence du contrôle qualité. Cette page montre ensuite ce que ce choix demande dans chaque lot.",
       "goChoose": "Aller à cette étape",
-      "fineTune": "Si votre laboratoire travaille avec d'autres chiffres, modifiez-les ici. Pour changer le choix général, revenez une étape en arrière.",
+      "fineTune": "Vous pouvez modifier les valeurs ici ou revenir à Contrôle qualité pour changer de profil.",
       "modeOff": "La vérification du contrôle qualité est désactivée.",
       "fineTuneAsk": "Si votre laboratoire travaille avec d'autres chiffres, demandez au responsable du laboratoire de les modifier.",
       "edit": {
@@ -6358,7 +6358,8 @@
         "cancel": "Annuler",
         "saved": "Enregistré. La liste ci-dessus montre vos chiffres.",
         "open": "Nous utilisons d'autres chiffres"
-      }
+      },
+      "changePreset": "Revenir à Contrôle qualité"
     },
     "instruments": {
       "lastCalibrated": "Dernier étalonnage le {date}",
@@ -6426,7 +6427,9 @@
       "newLink": "Créer un nouveau lien",
       "cancelInvite": "Annuler l'invitation",
       "newLinkHint": "Un nouveau lien remplace l'ancien, qui ne fonctionne plus.",
-      "refresh": "Vérifier à nouveau"
+      "refresh": "Vérifier à nouveau",
+      "auditorRequired": "Une fois l’échantillon approuvé par le responsable, une autre personne ayant le rôle d’auditeur doit donner son accord avant l’émission du rapport.",
+      "auditorJob": "Auditeur"
     },
     "connections": {
       "explain": "KoboToolbox est une application mobile que certains projets utilisent pour enregistrer les échantillons sur le terrain. Si vous l'utilisez, les échantillons peuvent arriver d'eux-mêmes à la réception.",
@@ -6526,7 +6529,7 @@
         "short": "Équipe",
         "question": "Qui travaille dans votre laboratoire ?",
         "why": "Ajoutez chaque personne et ce qu'elle fait. Chacun a son propre identifiant.",
-        "skipNote": "Personne ne peut vérifier et signer les résultats tant qu'un responsable de laboratoire n'est pas ajouté."
+        "skipNote": "Ajoutez les membres requis de l’équipe avant d’ouvrir le laboratoire."
       },
       "connections": {
         "short": "Échantillons de terrain",
@@ -6723,14 +6726,17 @@
       "record": "Utiliser cette lecture",
       "tryAgain": "Modifiez une lecture et vérifiez de nouveau pour voir ce qui se passe. Rien de tout cela n'est enregistré.",
       "real": "les lectures sont saisies à la paillasse ou chargées depuis un fichier d'instrument, et le système vérifie chaque échantillon de contrôle qualité de la même façon.",
-      "censoredPair": "Les deux lectures sont en dessous de ce que la méthode peut mesurer, il n'y a donc pas de différence à vérifier."
+      "censoredPair": "Les deux lectures sont en dessous de ce que la méthode peut mesurer, il n'y a donc pas de différence à vérifier.",
+      "invalidSingle": "Saisissez un nombre pour l’échantillon.",
+      "checkFirst": "Vérifiez les deux lectures pour continuer.",
+      "retry": "Essayez une autre paire de lectures et vérifiez à nouveau. La paire doit réussir le contrôle pour continuer."
     },
     "review": {
       "body": "Avant qu'un certificat ne sorte, une personne autorisée à signer regarde les résultats avec leur contrôle qualité, puis signe.",
       "managers": "{count, plural, one {1 personne peut} other {# personnes peuvent}} signer dans votre laboratoire.",
       "technicians": "{count, plural, one {1 technicien peut} other {# techniciens peuvent}} saisir des résultats.",
       "reception": "{count, plural, one {1 personne peut} other {# personnes peuvent}} recevoir des échantillons à la réception.",
-      "managerToo": "Un responsable de laboratoire peut aussi recevoir des échantillons et saisir des résultats, un petit laboratoire peut donc commencer avec une seule personne.",
+      "managerToo": "Le responsable du laboratoire peut aussi recevoir les échantillons et saisir les résultats.",
       "real": "la personne qui signe voit chaque résultat à côté de son contrôle qualité avant de signer."
     },
     "certificate": {
@@ -6740,7 +6746,9 @@
       "result": "Résultat",
       "method": "Méthode",
       "noLogo": "Votre laboratoire n'a pas encore de logo. Vous pouvez en ajouter un à la première étape de la configuration.",
-      "real": "le certificat est un PDF avec son propre numéro, tous les résultats de l'échantillon et le nom de la personne qui a signé."
+      "real": "le certificat est un PDF avec son propre numéro, tous les résultats de l'échantillon et le nom de la personne qui a signé.",
+      "audited": "Dans cet exemple, supposons que le responsable ait approuvé l’échantillon et que l’auditeur ait donné son accord.",
+      "example": "Cet exemple montre la première lecture. En situation réelle, la personne chargée de la vérification sélectionne la valeur à publier selon les règles du laboratoire."
     },
     "noLab": "Ouvrez l'échantillon d'essai depuis la configuration d'un laboratoire.",
     "error": "Nous n'avons pas pu charger l'échantillon d'essai. Veuillez réessayer.",

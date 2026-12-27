@@ -1,3 +1,5 @@
+<div class="print-card">
+
 # Reception Card: Receiving a Box in 8 Steps
 
 > *Pin this A4 card next to the reception desk computer and label printer.*
@@ -29,3 +31,5 @@
 | *Label barcode will not scan* | Check that the printer ribbon or thermal head is clean, reprint using **Print labels**, or type the laboratory sample code into the search box. |
 
 {{#include ../_includes/pilot-support.md}}
+
+</div>

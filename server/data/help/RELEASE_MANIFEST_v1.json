@@ -781,15 +781,16 @@
         "pt"
       ],
       "localeHashes": {
-        "en": "30a2a06f264664a9f4656d97f836bcf9965c210a2eedf126c91201a3f2f216f7",
-        "es": "2481209341578fc48b4b3a6c25c60b52e9d273f9f51a3f3abc23d94e2a9122bf",
-        "es-419": "4fb33d64e0bae8e067f06c6ff4aafdbb806112318fc2d0b3957e35a7195fc1e9",
-        "fr": "03538bda6b0caad9eecf59ec5645b1fc45b9c5e8721dbe537cd3357097625592",
-        "pt": "ebcb3350e4d5fae9cf413ee2e05bff234cf26790a8d475e7079c510de3825f46"
+        "en": "5262d6b98666c537d8505378c12404fb3e9f6e976128626b09a415f3c31af28b",
+        "es": "e943c3f4b07711cc20e2741492bdb7fd6dbbe94c7443411ae448647db94f27d7",
+        "es-419": "0c7a10eca19a385c288abc545fb1e9cff644791eb558846bdc45a9bc6504cbd2",
+        "fr": "bb6fbe54a6e5ca64f30e40f6411762cf9733d6a2af5cbef279f6df5e3ed89c86",
+        "pt": "6500212ecae5ed8b7b0ac6c3f36984c31b23af56875d1d49ecbf359b6742ac2c"
       },
       "mappedRoutes": [
         "/my-work",
-        "/workbench"
+        "/workbench",
+        "/shared-workbench"
       ]
     },
     {
@@ -1412,16 +1413,17 @@
         "pt"
       ],
       "localeHashes": {
-        "en": "3bf93c2723d299ac65c4af5d1ddfdcfa79651f8f0b072958a2895ec6e5f39939",
-        "es": "43c368e9546520c088fa0dba4be87ca1a13cfe2d7f01547662d5fcfcac92f31a",
-        "es-419": "35d976ed2f82036ea14274d4c8d9e8fff13e66e97f6916f82ae34049965250fc",
-        "fr": "b524315acef8b94e97e9f225c6d257e338f4d51aac8b51f273be38d6ad96626e",
-        "pt": "b0e366e8179bb8ffe304ef203722d69494f2f9c70caebf41bc8e96640748df94"
+        "en": "feb363c033d665fe60f37d63b9fb8e545e7c795aab9fefb4edc25bf093924502",
+        "es": "accafbfdf17b75b349d034b4d0e809a0c66ed901903cfafe0d784fd115c694cc",
+        "es-419": "ec672d8c473fb24caadee41ce739062d0a911c73bb140d92c8f8ae8032b3954b",
+        "fr": "bbd8de3b90d2e0a1df7ee554144724924eb99a989cbca910ea9928f8e2eedec4",
+        "pt": "a66695134c8126c2f1333943cfcf55f469bcbc8a666d146433c300a2d4008e90"
       },
       "mappedRoutes": [
         "/result-reports",
         "/reports",
-        "/report/:token"
+        "/report/:token",
+        "/auditor-ok"
       ]
     },
     {
@@ -2144,11 +2146,11 @@
         "pt"
       ],
       "localeHashes": {
-        "en": "04fd0e3aee43bfc22da9e8339fec19e3c395e6b0e6e7fa421aea305d7c3b1bf1",
-        "es": "63b51a2ebcf3cfe5cabd0382065cd2bf9c566e5b84aa0d4892119a560a43ff2b",
-        "es-419": "63b51a2ebcf3cfe5cabd0382065cd2bf9c566e5b84aa0d4892119a560a43ff2b",
-        "fr": "92d2754b193d65f598d7298b8576111df869efa71b302b58479b1821f6f8bac1",
-        "pt": "6e1bd98ad77190447f57871bbd12ae6bb879a59dd94718680ffe636a84830727"
+        "en": "f5273f3eb332f0aa650ec3041082675715b89e0f3541e5d65228bb805ab30962",
+        "es": "84101200232bcad8ff772c4e36e0da6ddeb2fcc772e43f1027f14652b1265d25",
+        "es-419": "84101200232bcad8ff772c4e36e0da6ddeb2fcc772e43f1027f14652b1265d25",
+        "fr": "28addef76f5f3c5fbaeba5285b3decbe33fab6fc8bd4299cee25af13c2f24eb1",
+        "pt": "42596bd5582d68a35d86416d02b0147070c2a366a0066c00404c7859f6ada932"
       },
       "mappedRoutes": [
         "/setup",

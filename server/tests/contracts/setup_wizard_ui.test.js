@@ -286,3 +286,12 @@ describe('setup wizard screens', () => {
         expect(steps).toContain("const first = needsManager && list.includes('LAB_MANAGER') ? 'LAB_MANAGER' : list.includes('LAB_TECHNICIAN') ? 'LAB_TECHNICIAN' : list[0] || '';");
     });
 });
+
+// CI builds the manual before Jest. Local runs can point to an existing build
+// with LIMS_MANUAL_BUILD or run mdbook build docs/book first.
+const manualBuild = process.env.LIMS_MANUAL_BUILD || path.resolve(__dirname, '../../../docs/book/book');
+const printTest = process.env.GITHUB_ACTIONS === 'true' || fs.existsSync(manualBuild) ? test : test.skip;
+printTest('all six printable cards fit a single portrait A4 page at 100% scale', () => {
+    const script = path.resolve(__dirname, '../../../tools/docs/check_print_cards.cjs');
+    require('node:child_process').execFileSync(process.execPath, [script, manualBuild], { timeout: 45000 });
+}, 50000);

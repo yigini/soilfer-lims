@@ -6335,7 +6335,7 @@
       "yes": "Sim, é assim que trabalhamos",
       "chooseFirst": "Escolha primeiro quão rigoroso deve ser o controlo de qualidade. Esta página mostra depois o que essa escolha pede em cada lote.",
       "goChoose": "Ir para esse passo",
-      "fineTune": "Se o seu laboratório trabalha com outros números, altere-os aqui. Para mudar a escolha geral, volte um passo atrás.",
+      "fineTune": "Pode alterar os valores aqui ou voltar a Controlo de qualidade para escolher outra configuração.",
       "modeOff": "A verificação do controlo de qualidade está desligada.",
       "fineTuneAsk": "Se o seu laboratório trabalha com outros números, peça ao responsável do laboratório para os alterar.",
       "edit": {
@@ -6358,7 +6358,8 @@
         "cancel": "Cancelar",
         "saved": "Guardado. A lista acima mostra os seus números.",
         "open": "Usamos outros números"
-      }
+      },
+      "changePreset": "Voltar a Controlo de qualidade"
     },
     "instruments": {
       "lastCalibrated": "Última calibração a {date}",
@@ -6426,7 +6427,9 @@
       "newLink": "Criar um novo link",
       "cancelInvite": "Cancelar convite",
       "newLinkHint": "Um novo link substitui o anterior, que deixa de funcionar.",
-      "refresh": "Verificar de novo"
+      "refresh": "Verificar de novo",
+      "auditorRequired": "Depois de o responsável aprovar a amostra, outra pessoa com a função de auditor tem de dar o OK antes da emissão do relatório.",
+      "auditorJob": "Auditor"
     },
     "connections": {
       "explain": "O KoboToolbox é uma aplicação de telemóvel que alguns projetos usam para registar amostras no campo. Se a usa, as amostras podem chegar sozinhas à receção.",
@@ -6526,7 +6529,7 @@
         "short": "Equipa",
         "question": "Quem trabalha no seu laboratório?",
         "why": "Adicione cada pessoa e o que faz. Cada um tem o seu próprio acesso.",
-        "skipNote": "Ninguém pode verificar e assinar resultados até ser adicionado um gestor de laboratório."
+        "skipNote": "Adicione os membros necessários à equipa antes de abrir o laboratório."
       },
       "connections": {
         "short": "Amostras de campo",
@@ -6723,14 +6726,17 @@
       "record": "Usar esta leitura",
       "tryAgain": "Altere uma leitura e verifique de novo para ver o que acontece. Nada disto é guardado.",
       "real": "as leituras são escritas na bancada ou carregadas de um ficheiro do instrumento, e o sistema verifica todas as amostras de controlo de qualidade da mesma forma.",
-      "censoredPair": "As duas leituras estão abaixo do que o método consegue medir, por isso não há diferença para verificar."
+      "censoredPair": "As duas leituras estão abaixo do que o método consegue medir, por isso não há diferença para verificar.",
+      "invalidSingle": "Introduza um número para a amostra.",
+      "checkFirst": "Verifique ambas as leituras para continuar.",
+      "retry": "Experimente outro par de leituras e verifique novamente. O par tem de passar no controlo para continuar."
     },
     "review": {
       "body": "Antes de um certificado sair, alguém autorizado a assinar vê os resultados junto com o seu controlo de qualidade e assina.",
       "managers": "{count, plural, one {1 pessoa pode} other {# pessoas podem}} assinar no seu laboratório.",
       "technicians": "{count, plural, one {1 técnico pode} other {# técnicos podem}} introduzir resultados.",
       "reception": "{count, plural, one {1 pessoa pode} other {# pessoas podem}} receber amostras na receção.",
-      "managerToo": "Um responsável de laboratório também pode receber amostras e introduzir resultados, por isso um laboratório pequeno pode começar com uma só pessoa.",
+      "managerToo": "O responsável do laboratório também pode receber amostras e introduzir resultados.",
       "real": "quem assina vê cada resultado ao lado do seu controlo de qualidade antes de assinar."
     },
     "certificate": {
@@ -6740,7 +6746,9 @@
       "result": "Resultado",
       "method": "Método",
       "noLogo": "O seu laboratório ainda não tem logótipo. Pode adicionar um no primeiro passo da configuração.",
-      "real": "o certificado é um PDF com o seu próprio número, todos os resultados da amostra e o nome de quem assinou."
+      "real": "o certificado é um PDF com o seu próprio número, todos os resultados da amostra e o nome de quem assinou.",
+      "audited": "Neste exemplo, suponha que o responsável aprovou a amostra e o auditor deu o OK.",
+      "example": "Este exemplo mostra a primeira leitura. No trabalho real, o revisor seleciona o valor a comunicar de acordo com as regras do laboratório."
     },
     "noLab": "Abra a amostra de treino a partir da configuração de um laboratório.",
     "error": "Não foi possível carregar a amostra de treino. Tente novamente.",
