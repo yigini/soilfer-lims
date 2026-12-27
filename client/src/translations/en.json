@@ -6079,6 +6079,8 @@
     "operatingSpectrometer": "Operating Spectrometer (Required)",
     "verifiedSpectrometer": "-- Select Verified Spectrometer --",
     "verifiedSelected": "✓ Verified instrument selected",
+    "noSpectrometer": "No spectrometer is in service for this lab. Add one in Equipment, or ask your manager.",
+    "reviewInstrument": "Instrument: {name}",
     "qualifiedHint": "Spectrometer must be active and qualified in the equipment register.",
     "modalityMethod": "Modality & Acquisition Method",
     "resetDefault": "Reset to Default ({{modality}})",

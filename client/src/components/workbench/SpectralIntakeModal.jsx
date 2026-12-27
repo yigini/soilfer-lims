@@ -19,6 +19,18 @@ import {
  * 3. Confirm Import (replicate verification, QC warning acknowledgment)
  * 4. Durable Import Receipt (actual committed record IDs & updated queue status)
  */
+// UX-002: only spectrometers (or instruments the register calls OTHER) can take a scan.
+// A pH meter, balance or oven is never offered, and nothing is picked unless it fits.
+const NOT_SPECTRAL_TYPES = ['BALANCE', 'PH_METER', 'EC_METER', 'OVEN', 'SHAKER', 'AUTO_ANALYZER'];
+const spectralCapable = asset => Boolean(asset) && !NOT_SPECTRAL_TYPES.includes(asset.assetType);
+function pickSpectrometer(list, targetModality) {
+    const usable = (list || []).filter(spectralCapable);
+    const byName = usable.find(e => targetModality === 'MIR'
+        ? /mir|ftir|alpha|tensor|vertex/i.test(e.name + (e.model || ''))
+        : /nir|mpa|tango/i.test(e.name + (e.model || '')));
+    return byName || (usable.length === 1 ? usable[0] : null);
+}
+
 export default function SpectralIntakeModal({
     isOpen,
     onClose,
@@ -59,12 +71,9 @@ export default function SpectralIntakeModal({
     useEffect(() => {
         const loadEquipment = async () => {
             if (eligibleEquipment && eligibleEquipment.length > 0) {
-                setInstruments(eligibleEquipment);
-                const match = eligibleEquipment.find(e =>
-                    effectiveTargetModality === 'MIR'
-                        ? /mir|ftir|alpha|tensor|vertex/i.test(e.name + (e.model || ''))
-                        : /nir|mpa|tango/i.test(e.name + (e.model || ''))
-                ) || eligibleEquipment[0];
+                const list = eligibleEquipment.filter(spectralCapable);
+                setInstruments(list);
+                const match = pickSpectrometer(list, effectiveTargetModality);
                 if (match && !selectedInstrument) setSelectedInstrument(match.id);
                 return;
             }
@@ -77,15 +86,10 @@ export default function SpectralIntakeModal({
                     const allAssets = res.data?.data || res.data || [];
                     list = allAssets.filter(a => a.assetType === 'SPECTROMETER' || /spectrometer|ftir/i.test(a.name));
                 }
+                list = Array.isArray(list) ? list.filter(spectralCapable) : [];
                 setInstruments(list);
-                if (list.length > 0) {
-                    const match = list.find(e =>
-                        effectiveTargetModality === 'MIR'
-                            ? /mir|ftir|alpha|tensor|vertex/i.test(e.name + (e.model || ''))
-                            : /nir|mpa|tango/i.test(e.name + (e.model || ''))
-                    ) || list[0];
-                    if (match && !selectedInstrument) setSelectedInstrument(match.id);
-                }
+                const match = pickSpectrometer(list, effectiveTargetModality);
+                if (match && !selectedInstrument) setSelectedInstrument(match.id);
             } catch (err) {
                 console.warn('[SpectralIntake] Failed to fetch equipment:', err.message);
             }
@@ -470,8 +474,9 @@ export default function SpectralIntakeModal({
                                             </option>
                                         ))}
                                     </select>
-                                    <span className="text-[10px] text-sf-muted mt-1 block">
-                                        {selectedInstrument ? t('spectralUi.verifiedSelected') : t('spectralUi.qualifiedHint')}
+                                    <span className="text-[10px] text-sf-muted mt-1 block" data-testid="spectral-instrument-hint">
+                                        {instruments.length === 0 ? t('spectralUi.noSpectrometer')
+                                            : selectedInstrument ? t('spectralUi.verifiedSelected') : t('spectralUi.qualifiedHint')}
                                     </span>
                                 </div>
 
@@ -731,6 +736,9 @@ export default function SpectralIntakeModal({
                         <div className="flex flex-col gap-4">
                             <div className="p-3.5 rounded-lg border border-blue-500/20 bg-blue-500/10 text-blue-800 dark:text-blue-200 text-xs leading-relaxed">
                                 {t('spectralUi.commitDescription', { count: eligibleItems.length })}
+                            </div>
+                            <div className="text-xs text-sf-text" data-testid="spectral-review-instrument">
+                                {t('spectralUi.reviewInstrument', { name: instruments.find(eq => eq.id === selectedInstrument)?.name || '—' })}
                             </div>
 
                             <div className="border border-sf-divider rounded-lg divide-y divide-sf-divider max-h-60 overflow-y-auto bg-sf-surface">

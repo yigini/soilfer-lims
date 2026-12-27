@@ -796,13 +796,30 @@ exports.commitBatch = async (req, res) => {
 
         const eqAsset = await prisma.equipmentAsset.findUnique({
             where: { id: effectiveEquipmentId },
-            select: { id: true, status: true, labId: true, name: true, qcLimits: true }
+            select: { id: true, status: true, labId: true, name: true, qcLimits: true, assetType: true }
         });
         if (!eqAsset || eqAsset.status !== 'IN_SERVICE') {
             return res.status(400).json({
                 error: 'EQUIPMENT_NOT_IN_SERVICE',
                 message: `The selected spectrometer (${effectiveEquipmentId}) is not in service.`
             });
+        }
+        // UX-002: in service is not enough. The instrument must belong to the lab and be able to take a scan.
+        {
+            const { equipmentUnsuitableReason } = require('../services/equipmentSuitabilityService');
+            const scanLab = manifest.labId || null;
+            const codes = [...new Set((manifest.items || []).map(item => item.modality).filter(Boolean).map(mod => `SPEC_${String(mod).toUpperCase()}`))];
+            let reason = scanLab && eqAsset.labId !== scanLab ? 'INSTRUMENT_LAB_MISMATCH' : null;
+            for (const analysisCode of (codes.length ? codes : ['SPEC_NIR'])) {
+                if (reason) break;
+                reason = await equipmentUnsuitableReason(prisma, { labId: scanLab || eqAsset.labId, analysisCode, asset: eqAsset });
+            }
+            if (reason) {
+                return res.status(400).json({
+                    error: 'EQUIPMENT_NOT_SUITABLE', reason,
+                    message: `${eqAsset.name || 'The selected instrument'} cannot be used for a spectral scan. Choose a spectrometer.`
+                });
+            }
         }
 
         const canAutoApprove = autoApprove && user && ['SUPER_ADMIN', 'LAB_MANAGER'].includes(user.role);

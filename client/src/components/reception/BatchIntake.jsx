@@ -12,6 +12,7 @@ import useIntakeRules, { intakeRulesErrorText } from './useIntakeRules';
 import ManifestImportModal from './ManifestImportModal';
 import AwaitingArrivalPicker from './AwaitingArrivalPicker';
 import { receptionDepth, formatDepthLabel } from '../../utils/sampleDepth';
+import { toLocalDateTimeInput, localDateTimeInputToIso } from '../../utils/localDateTime';
 import { LAND_USE_VALUES, landUseLabelKey, bagSampling, setBagSamplingField } from '../../utils/bagSampling';
 import LabelPrintDialog from '../common/LabelPrintDialog';
 import { playSuccessChime, playErrorBuzz } from '../../utils/audioCues';
@@ -32,7 +33,7 @@ const BatchIntake = ({
     const [consignment, setConsignment] = useState({
         deliveryNoteRef: '',
         deliveredBy: '',
-        deliveredAt: new Date().toISOString().slice(0, 16),
+        deliveredAt: toLocalDateTimeInput(),
         declaredExpectedCount: '',
         notes: '',
         submitterName: '',
@@ -417,7 +418,7 @@ const BatchIntake = ({
                 consignment: {
                     deliveryNoteRef: consignment.deliveryNoteRef.trim() || null,
                     deliveredBy: consignment.deliveredBy.trim() || null,
-                    deliveredAt: consignment.deliveredAt || null,
+                    deliveredAt: localDateTimeInputToIso(consignment.deliveredAt),
                     ...(consignment.declaredExpectedCount.trim() ? { declaredExpectedCount: Number(consignment.declaredExpectedCount) } : {}),
                     notes: consignment.notes.trim() || null,
                     submitterName: consignment.submitterName.trim() || null,

@@ -803,6 +803,17 @@ exports.batchSave = async (req, res) => {
             assets.forEach(a => assetMap[a.id] = a);
         }
 
+        // UX-001: a value pasted or typed inside one run names that run. Only that run's
+        // own sample positions take it, and only while the run is still open or running.
+        const runIds = [...new Set(entries.map(e => e.batchId).filter(id => typeof id === 'string' && id))];
+        const runMembers = new Map();
+        if (runIds.length) {
+            const runs = await prisma.batch.findMany({ where: { id: { in: runIds } }, select: { id: true, status: true,
+                positions: { where: { kind: 'SAMPLE' }, select: { workItems: { select: { workItemId: true } } } } } });
+            for (const run of runs) runMembers.set(run.id, { open: ['OPEN', 'RUNNING'].includes(run.status),
+                ids: new Set(run.positions.flatMap(position => position.workItems.map(link => link.workItemId))) });
+        }
+
         const results = [];
         const errors = [];
         // Collect operations per work‐item keyed by workItemId for sequential $transaction
@@ -817,6 +828,18 @@ exports.batchSave = async (req, res) => {
             if (!item) {
                 errors.push({ workItemId: entry.workItemId, error: 'Work item not found' });
                 continue;
+            }
+
+            if (entry.batchId !== undefined && entry.batchId !== null) {
+                const run = runMembers.get(entry.batchId);
+                if (!run || !run.ids.has(item.id)) {
+                    errors.push({ workItemId: entry.workItemId, code: 'NOT_IN_RUN', error: 'This sample is not in the selected run.' });
+                    continue;
+                }
+                if (!run.open) {
+                    errors.push({ workItemId: entry.workItemId, code: 'RUN_CLOSED', error: 'The selected run is no longer open for readings.' });
+                    continue;
+                }
             }
 
             // Permission check

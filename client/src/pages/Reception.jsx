@@ -23,6 +23,7 @@ import KeyboardShortcutsModal from '../components/reception/KeyboardShortcutsMod
 import LabelPrintDialog from '../components/common/LabelPrintDialog';
 import QRScanner from '../components/common/QRScanner';
 import { receptionDepth } from '../utils/sampleDepth';
+import { toLocalDateTimeInput, localDateTimeInputToIso } from '../utils/localDateTime';
 import InfoTooltip from '../components/common/InfoTooltip';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
 import { playSuccessChime, playErrorBuzz, playNoticeChime, isAudioEnabled, setAudioEnabled } from '../utils/audioCues';
@@ -162,7 +163,7 @@ const Reception = ({ workRef }) => {
     const [branding, setBranding] = useState(null);
 
     // Stage E: Structured Chain of Custody & Handover (RC-19)
-    const [custodyHandoverAt, setCustodyHandoverAt] = useState(() => new Date().toISOString().slice(0, 16));
+    const [custodyHandoverAt, setCustodyHandoverAt] = useState(() => toLocalDateTimeInput());
     const [custodyCarrierName, setCustodyCarrierName] = useState('');
     const [custodyTrackingNumber, setCustodyTrackingNumber] = useState('');
     const [custodySenderSignature, setCustodySenderSignature] = useState('');
@@ -503,7 +504,7 @@ const Reception = ({ workRef }) => {
         setTimeout(() => scanInputRef.current?.focus(), 50);
         setJustification('');
         setIntakeNotes('');
-        setCustodyHandoverAt(new Date().toISOString().slice(0, 16));
+        setCustodyHandoverAt(toLocalDateTimeInput());
         setCustodyCarrierName('');
         setCustodyTrackingNumber('');
         setCustodySenderSignature('');
@@ -761,7 +762,7 @@ const Reception = ({ workRef }) => {
         setCustodyCarrierName('');
         setCustodyTrackingNumber('');
         setCustodySenderSignature('');
-        setCustodyHandoverAt(new Date().toISOString().slice(0, 16));
+        setCustodyHandoverAt(toLocalDateTimeInput());
         setCustodyCounterSigned(true);
         setSampling({
             date: '',
@@ -911,7 +912,7 @@ const Reception = ({ workRef }) => {
                             if (found.custodySenderSignature || coc.senderSignature) setCustodySenderSignature(found.custodySenderSignature || coc.senderSignature);
                             if (found.custodyHandoverAt || coc.date) {
                                 const dt = new Date(found.custodyHandoverAt || coc.date);
-                                if (!isNaN(dt.getTime())) setCustodyHandoverAt(dt.toISOString().slice(0, 16));
+                                if (!isNaN(dt.getTime())) setCustodyHandoverAt(toLocalDateTimeInput(dt));
                             }
 
                             // Analysis group, additions, removals, justification
@@ -1387,14 +1388,14 @@ const Reception = ({ workRef }) => {
             ...(needsReceivingLab && { assignedLab: selectedReceivingLab }),
 
             // Stage E: Chain of Custody (RC-19)
-            custodyHandoverAt: custodyHandoverAt ? new Date(custodyHandoverAt).toISOString() : new Date().toISOString(),
+            custodyHandoverAt: localDateTimeInputToIso(custodyHandoverAt) || new Date().toISOString(),
             custodyCarrierName: custodyCarrierName.trim() || null,
             custodyTrackingNumber: custodyTrackingNumber.trim() || null,
             custodySenderSignature: custodySenderSignature.trim() || null,
             coc: {
                 deliveredBy: custodyCarrierName.trim() || null,
                 receivedBy: user.username,
-                date: custodyHandoverAt ? new Date(custodyHandoverAt).toISOString() : new Date().toISOString(),
+                date: localDateTimeInputToIso(custodyHandoverAt) || new Date().toISOString(),
                 trackingNumber: custodyTrackingNumber.trim() || null,
                 senderSignature: custodySenderSignature.trim() || null,
                 counterSigned: custodyCounterSigned
