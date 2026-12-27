@@ -8,6 +8,7 @@
  */
 const lifecycleStage = require('./sampleLifecycleStage');
 const sampleHolds = require('./sampleHoldService');
+const sampleFacts = require('./sampleListFacts');
 
 const asList = value => {
     if (value === undefined || value === null || value === '') return '';
@@ -20,20 +21,37 @@ const asList = value => {
 // (a long "not in" list would pass SQLite's limit on query parameters).
 const MAX_WITHHELD_IDS = 5000;
 
-// The pass is kept until the database changes. data_version moves when another connection writes;
-// total_changes() when this one does (the app writes through one connection). Any write at all starts
-// a new pass, and so does an hour without one, as a safety net.
+// The pass is kept until the samples change. With the Samples page facts installed
+// (sampleListFacts.js) the key is the facts version plus the state of the open holds, so writes to
+// other tables (a Kobo sync's lastSyncAt, audit logs) keep it. Without them, data_version moves when
+// another connection writes and total_changes() when this one does (the app writes through one
+// connection), so any write at all starts a new pass. An hour without one also does, as a safety net.
 let scanCache = null;
 const SCAN_MAX_AGE_MS = 60 * 60 * 1000;
 function clearScanCache() { scanCache = null; }
 
 async function scanSamples(prisma) {
-    const [version] = await prisma.$queryRawUnsafe('SELECT (SELECT data_version FROM pragma_data_version) AS v, total_changes() AS c');
-    const key = `${version.v}:${version.c}`;
+    const useFacts = await sampleFacts.factsReady(prisma);
+    const [version] = useFacts
+        ? await prisma.$queryRawUnsafe(`SELECT (SELECT "value" FROM "SampleListFactCounter" WHERE id = 'samples') AS v,
+            (SELECT count(*) || ':' || ifnull(sum("resolvedAt" IS NULL), 0) || ':' || ifnull(max("raisedAt"), '') || ':' || ifnull(max("resolvedAt"), '')
+             FROM "SampleHold") AS c`)
+        : await prisma.$queryRawUnsafe('SELECT (SELECT data_version FROM pragma_data_version) AS v, total_changes() AS c');
+    const key = `${useFacts ? 'facts' : 'db'}:${version.v}:${version.c}`;
     if (scanCache && scanCache.key === key && Date.now() - scanCache.at < SCAN_MAX_AGE_MS) return scanCache.result;
-    const result = await readSamples(prisma);
+    const result = useFacts ? await readFacts(prisma) : await readSamples(prisma);
     scanCache = { key, at: Date.now(), result };
     return result;
+}
+
+function collect(rows) {
+    const heldIds = [], withheldIds = [], order = new Map();
+    rows.forEach((row, index) => {
+        order.set(row.id, index);
+        if (Number(row.held)) heldIds.push(row.id);
+        if (Number(row.withheld)) withheldIds.push(row.id);
+    });
+    return { heldIds, withheldIds, order };
 }
 
 /**
@@ -44,17 +62,22 @@ async function scanSamples(prisma) {
  */
 async function readSamples(prisma) {
     const kvs = require('./koboValidationSync');
-    const rows = await prisma.$queryRawUnsafe(`SELECT s."id" AS id,
+    return collect(await prisma.$queryRawUnsafe(`SELECT s."id" AS id,
         CASE WHEN ${sampleHolds.heldSql('s')} THEN 1 ELSE 0 END AS held,
         CASE WHEN s."status" = 'EXPECTED' AND s."metadata" LIKE '%"${kvs.WITHHELD_KEY}"%' THEN 1 ELSE 0 END AS withheld
-        FROM "Sample" s ORDER BY s."updatedAt" DESC`);
-    const heldIds = [], withheldIds = [], order = new Map();
-    rows.forEach((row, index) => {
-        order.set(row.id, index);
-        if (Number(row.held)) heldIds.push(row.id);
-        if (Number(row.withheld)) withheldIds.push(row.id);
-    });
-    return { heldIds, withheldIds, order };
+        FROM "Sample" s ORDER BY s."updatedAt" DESC, s."id"`));
+}
+
+/**
+ * The same pass from the Samples page facts: the triggers keep legacyHeld (heldSql without the
+ * SampleHold table) and withheld for each sample, so only the small table and the open holds are read.
+ */
+async function readFacts(prisma) {
+    return collect(await prisma.$queryRawUnsafe(`SELECT f."sampleId" AS id,
+        CASE WHEN f."legacyHeld" = 1 OR EXISTS (SELECT 1 FROM "SampleHold" hold WHERE hold."sampleId" = f."sampleId" AND hold."resolvedAt" IS NULL)
+            THEN 1 ELSE 0 END AS held,
+        f."withheld" AS withheld
+        FROM "SampleListFact" f WHERE f."deleted" = 0 ORDER BY f."updatedAt" DESC, f."sampleId"`));
 }
 
 /**
@@ -192,4 +215,4 @@ async function build(prisma, user, query = {}, options = {}) {
     return { baseWhere, where, heldIds, koboCheckIds, heldCountWhere, koboCheckCountWhere, order: scan ? scan.order : null };
 }
 
-module.exports = { build, asList, scanSamples, clearScanCache, MAX_WITHHELD_IDS };
+module.exports = { build, asList, scanSamples, readSamples, readFacts, clearScanCache, MAX_WITHHELD_IDS };

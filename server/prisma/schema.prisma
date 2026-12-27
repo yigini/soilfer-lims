@@ -2416,3 +2416,22 @@ model LabelPrintEvent {
   @@index([sampleId])
   @@index([containerId])
 }
+
+// Samples page speed (27 Dec 2026): small facts about each sample, kept by database triggers
+// (scripts/install_sample_list_facts.js), so the list and the Kobo check never read the large
+// metadata columns to learn what changed. version comes from SampleListFactCounter and grows on
+// every insert, update or delete of a sample; a deleted sample keeps its row with deleted = 1.
+model SampleListFact {
+  sampleId   String    @id
+  version    Int
+  updatedAt  DateTime?
+  legacyHeld Int       @default(0)
+  withheld   Int       @default(0)
+  deleted    Int       @default(0)
+  @@index([version])
+}
+
+model SampleListFactCounter {
+  id    String @id
+  value Int
+}

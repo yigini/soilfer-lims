@@ -222,6 +222,8 @@ run_startup_installers() {
     node scripts/install_label_print_events.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
     node scripts/install_sample_custody.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
     node scripts/install_signin_protection.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
+    echo "📦 Installing the Samples page facts (filled in once for existing samples)..."
+    node scripts/install_sample_list_facts.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
     echo "📦 Adding the SoilFER analysis catalogue update (#527)..."
     node scripts/install_catalogue_527.js --db "${DATABASE_PATH:-$DB_FILE}" --apply
 }

@@ -301,6 +301,7 @@ function ensureDatabaseSchemaInstalled(dbPath, serverDir, env, needsPush = false
     runNodeScript(serverDir, 'scripts/install_label_print_events.js', ['--db', dbPath, '--apply'], env);
     runNodeScript(serverDir, 'scripts/install_sample_custody.js', ['--db', dbPath, '--apply'], env);
     runNodeScript(serverDir, 'scripts/install_signin_protection.js', ['--db', dbPath, '--apply'], env);
+    runNodeScript(serverDir, 'scripts/install_sample_list_facts.js', ['--db', dbPath, '--apply'], env);
 }
 
 async function ensurePublishedHelpInDatabase(prisma) {

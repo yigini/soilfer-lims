@@ -121,6 +121,9 @@ try {
     const signInReadyBegan = beginReadinessStage();
     const signInReady = require('./scripts/install_signin_protection').assertSignInStartupReady(dbPath, startupContext);
     console.log(JSON.stringify({event:'SIGNIN_STARTUP_READY',...signInReady, ...readinessTelemetry(signInReadyBegan)}));
+    const factsReadyBegan = beginReadinessStage();
+    const factsReady = require('./scripts/install_sample_list_facts').assertSampleListFactsStartupReady(dbPath, startupContext);
+    console.log(JSON.stringify({event:'SAMPLE_LIST_FACTS_STARTUP_READY',...factsReady, ...readinessTelemetry(factsReadyBegan)}));
 } catch (error) {
     console.error(JSON.stringify({ error: error.code || 'WORKFLOW_STARTUP_REFUSED', message: error.message,
         nextStep: error.code?.startsWith('QC_GATE_SCOPE_') ? 'Keep the lab stopped and follow docs/audit/2.4-qc-gate.md.'

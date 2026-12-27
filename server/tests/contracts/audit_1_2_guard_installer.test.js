@@ -479,7 +479,15 @@ test('a complete guarded database passes the read-only gate, listens and answers
     expect(fingerprint(fixture.file)).toBe(beforeSignIn);
     expect(require('../../scripts/install_signin_protection').installSignInProtection({dbPath:fixture.file,apply:true}))
         .toMatchObject({classification:'COMPLETE_338',mode:'APPLIED'});
+    const beforeFacts=fingerprint(fixture.file), missingFacts=await realStartup(fixture.file,false);
+    expect(missingFacts.code).toBe(1); expect(JSON.parse(missingFacts.stderr).error).toBe('SAMPLE_LIST_FACTS_STARTUP_REQUIRED');
+    expect(missingFacts.stdout).not.toMatch(/Enterprise Server running on|\[PRISMA\]|SCHEDULER/);
+    expect(fingerprint(fixture.file)).toBe(beforeFacts);
+    expect(require('../../scripts/install_sample_list_facts').installSampleListFacts({dbPath:fixture.file,apply:true}))
+        .toMatchObject({classification:'COMPLETE_SAMPLE_LIST_FACTS',mode:'APPLIED'});
     const child = await realStartup(fixture.file, true);
+    const factsReady=JSON.parse(child.stdout.split('\n').find(line=>line.startsWith('{"event":"SAMPLE_LIST_FACTS_STARTUP_READY"')));
+    expect(factsReady).toMatchObject({classification:'COMPLETE_SAMPLE_LIST_FACTS',totalChanges:0});
     const signInReady=JSON.parse(child.stdout.split('\n').find(line=>line.startsWith('{"event":"SIGNIN_STARTUP_READY"')));
     expect(signInReady).toMatchObject({classification:'COMPLETE_338',totalChanges:0});
     expect(child.stdout.indexOf('SIGNIN_STARTUP_READY')).toBeLessThan(child.stdout.indexOf('Enterprise Server running on'));
