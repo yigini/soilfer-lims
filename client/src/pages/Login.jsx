@@ -7,6 +7,8 @@ import clsx from 'clsx';
 import axios from 'axios';
 import useBrandingContact from '../hooks/useBrandingContact';
 
+const recoveryFocus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sf-text';
+
 const Login = () => {
     const contactEmail = useBrandingContact();
     const [username, setUsername] = useState('');
@@ -274,7 +276,7 @@ const Login = () => {
                                         event.currentTarget.focus();
                                         recoveryDialog.current.showModal();
                                     }}
-                                    className="text-xs font-bold text-sf-text underline focus-visible:outline-2"
+                                    className={clsx('text-xs font-bold text-sf-text underline', recoveryFocus)}
                                 >
                                     {t('login.forgotPassword')}
                                 </button>
@@ -297,7 +299,7 @@ const Login = () => {
                                     type="button"
                                     aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-sf-muted hover:text-sf-text rounded-lg focus-visible:outline-2 focus-visible:outline-sf-primary"
+                                    className={clsx('absolute inset-y-0 right-0 pr-4 flex items-center text-sf-muted hover:text-sf-text rounded-lg', recoveryFocus)}
                                 >
                                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
@@ -346,7 +348,7 @@ const Login = () => {
                             {' · '}v{__APP_VERSION__}{' · '}build {__BUILD_DATE__}
                         </p>
                         {contactEmail && <div className="mt-3">
-                            <a href={`mailto:${contactEmail}`} className="text-[11px] font-bold text-sf-text underline focus-visible:outline-2">
+                            <a href={`mailto:${contactEmail}`} className={clsx('text-[11px] font-bold text-sf-text underline', recoveryFocus)}>
                                 {t('login.support')}: {contactEmail}
                             </a>
                         </div>}
@@ -373,9 +375,9 @@ const Login = () => {
                 <p className="mt-1 text-sm">{t('login.staffInstructions')}</p>
                 <h3 className="mt-5 font-bold">{t('login.managers')}</h3>
                 <p className="mt-1 text-sm">{t('login.managerInstructions')}</p>
-                {contactEmail && <a href={`mailto:${contactEmail}`} className="mt-2 inline-block break-all text-sm font-bold underline">{contactEmail}</a>}
+                {contactEmail && <a href={`mailto:${contactEmail}`} className={clsx('mt-2 inline-block break-all text-sm font-bold text-sf-text underline', recoveryFocus)}>{contactEmail}</a>}
                 <form method="dialog" className="mt-6">
-                    <button className="w-full rounded-2xl bg-sf-primary py-3 font-bold text-sf-on-primary hover:bg-sf-primary-hover">
+                    <button className={clsx('w-full rounded-2xl bg-sf-primary py-3 font-bold text-sf-on-primary hover:bg-sf-primary-hover', recoveryFocus)}>
                         {t('login.close')}
                     </button>
                 </form>

@@ -22,8 +22,8 @@ afterAll(async () => {
     await require('../../prisma').$disconnect();
 });
 
-async function phone(locale) {
-    const page = await browser.newPage({ locale, viewport: { width: 360, height: 740 }, baseURL: origin });
+async function phone(locale, options = {}) {
+    const page = await browser.newPage({ locale, viewport: { width: 360, height: 740 }, baseURL: origin, ...options });
     await page.route('**/*', route => new URL(route.request().url()).origin === origin
         ? route.continue() : route.abort());
     return page;
@@ -60,16 +60,66 @@ test('scripts and public translations negotiate gzip and leave the offline help 
     expect(guides.headers['content-encoding']).toBeUndefined();
 });
 
-test.each(locales)('%s recovery and password visibility work by keyboard with the language request pending', async locale => {
-    const page = await phone(locale);
+// WCAG relative luminance of the opaque sRGB colours rendered by Chromium.
+function contrast(foreground, background) {
+    const luminance = colour => {
+        const [, r, g, b] = colour.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+        const linear = [r, g, b].map(c => c / 255)
+            .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const a = luminance(foreground), b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+async function checkFocus(control, { text = false } = {}) {
+    expect(await control.isVisible()).toBe(true);
+    const focus = await control.evaluate(el => {
+        const css = getComputedStyle(el);
+        // The offset outline sits on the surrounding page or dialog surface.
+        let parent = el.parentElement;
+        while (getComputedStyle(parent).backgroundColor === 'rgba(0, 0, 0, 0)') parent = parent.parentElement;
+        const surfaces = [getComputedStyle(parent).backgroundColor];
+        // The toggle also overlaps the password input.
+        if (el.previousElementSibling?.matches('#password')) {
+            surfaces.push(getComputedStyle(el.previousElementSibling).backgroundColor);
+        }
+        return {
+            visible: el.matches(':focus-visible'), surfaces, colour: css.color,
+            outline: css.outlineColor, style: css.outlineStyle,
+            width: parseFloat(css.outlineWidth), offset: parseFloat(css.outlineOffset)
+        };
+    });
+    expect(focus.visible).toBe(true);
+    for (const surface of focus.surfaces) {
+        expect(contrast(focus.outline, surface)).toBeGreaterThanOrEqual(3);
+    }
+    expect(focus.style).toBe('solid');
+    expect(focus.width).toBeGreaterThanOrEqual(2);
+    expect(focus.offset).toBeGreaterThanOrEqual(2);
+    if (text) expect(contrast(focus.colour, focus.surfaces[0])).toBeGreaterThanOrEqual(4.5);
+}
+
+const keyboardCases = locales.flatMap(locale => ['light', 'dark'].map(mode => [locale, mode]));
+test.each(keyboardCases)('%s %s recovery and password visibility work by keyboard with the language request pending', async (locale, mode) => {
+    const page = await phone(locale, { isMobile: true, hasTouch: true, colorScheme: mode });
     const copy = require('../../../client/src/translations/' + locale + '.json').login;
     try {
         let pending;
+        await page.addInitScript(mode => sessionStorage.setItem('soilfer.appearance.session.v2',
+            JSON.stringify({ subjectId: 'anonymous', themeId: 'soilfer-classic', mode })), mode);
+        await page.route('/api/public/branding', route => route.fulfill({ json: {
+            branding: { contactEmail: 'support@example.org' }
+        } }));
         await page.route(bootstrap, route => { pending = route; });
         await page.goto('/login', { waitUntil: 'domcontentloaded' });
+        const support = page.getByRole('link', { name: copy.support });
+        await support.waitFor();
+        expect(await page.locator('html').getAttribute('data-appearance')).toBe(mode);
         await page.locator('#username').fill('reader');
         await page.keyboard.press('Tab');
-        expect(await page.locator(':focus').innerText()).toBe(copy.forgotPassword);
+        const recovery = page.getByRole('button', { name: copy.forgotPassword });
+        await checkFocus(recovery, { text: true });
         await page.keyboard.press('Enter');
         const dialog = page.getByRole('dialog', { name: copy.resetTitle });
         await dialog.waitFor();
@@ -78,22 +128,29 @@ test.each(locales)('%s recovery and password visibility work by keyboard with th
         await pending.fulfill({ json: { languages: [{ code: 'en', name: 'English' }], brandingDefaultLanguage: 'en' } });
         await page.getByText(copy.updatingLanguages).waitFor({ state: 'hidden' });
         expect(await page.locator('html').getAttribute('lang')).toBe(locale);
-        for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+        await checkFocus(dialog.getByRole('link'), { text: true });
+        await page.keyboard.press('Tab');
+        await checkFocus(dialog.getByRole('button', { name: copy.close }));
+        for (const key of ['Tab', 'Shift+Tab', 'Shift+Tab']) {
             await page.keyboard.press(key);
             expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
         }
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'hidden' });
-        await page.getByRole('button', { name: copy.forgotPassword }).and(page.locator(':focus')).waitFor();
+        await recovery.and(page.locator(':focus')).waitFor();
         await page.keyboard.press('Tab');
         expect(await page.locator('#password').evaluate(el => el === document.activeElement)).toBe(true);
         await page.keyboard.press('Tab');
         expect(await page.locator(':focus').getAttribute('aria-label')).toBe(copy.showPassword);
+        await checkFocus(page.getByRole('button', { name: copy.showPassword }));
         await page.keyboard.press('Enter');
         expect(await page.locator('#password').getAttribute('type')).toBe('text');
         expect(await page.locator(':focus').getAttribute('aria-label')).toBe(copy.hidePassword);
         await page.keyboard.press('Space');
         expect(await page.locator('#password').getAttribute('type')).toBe('password');
+        await page.keyboard.press('Tab'); // Sign in
+        await page.keyboard.press('Tab');
+        await checkFocus(support, { text: true });
     } finally { await page.close(); }
 });
 
