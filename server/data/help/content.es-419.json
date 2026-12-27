@@ -5000,8 +5000,8 @@
       "id": "review-report",
       "category": "review",
       "kind": "guide",
-      "title": "Generar. Verificar el informe de resultados actual",
-      "summary": "Genere, previsualice y emita un Certificado de análisis oficial en PDF dentro de Informes.",
+      "title": "De la aprobación de la muestra a la emisión del certificado de análisis",
+      "summary": "El auditor registra su decisión cuando es obligatoria. El responsable del laboratorio emite el certificado desde la ficha de la muestra aprobada. El menú Informes muestra solo los informes ya emitidos.",
       "roles": [
         "LAB_MANAGER",
         "AUDIT_USER",
@@ -5013,73 +5013,79 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "En la versión sencilla, consulte Visto bueno del auditor después de la aprobación del responsable. Si el paso está activado, espere el visto bueno. Si hay un rechazo, resuelva el motivo y vuelva a solicitarlo. Abra Informes para verificar los identificadores, los métodos, las unidades y el estado de emisión.",
+      "quick": "Tras el Visto bueno del auditor, si es obligatorio, el responsable del laboratorio sigue la ruta Muestras → muestra aprobada → pestaña Reports → Authorize & release report. Para consultar un certificado emitido, abra Informes en el menú lateral.",
       "before": [
-        "Confirme que la muestra haya completado Aprobaciones finales y muestre el estado Aprobado.",
-        "Verifique que el logotipo, el texto de encabezado y los cargos firmantes de su laboratorio estén configurados en Laboratorios."
+        "Confirme que el responsable ha aprobado la muestra y que se han aceptado todos los resultados necesarios.",
+        "En la versión sencilla, consulte Políticas para saber si se requiere un auditor distinto. La versión completa no incluye este paso."
       ],
       "sections": [
         {
           "title": "Procedimiento paso a paso",
           "steps": [
             {
-              "action": "En la versión sencilla, consulte Visto bueno del auditor después de la aprobación del responsable. Si el paso está activado, espere el visto bueno. Si hay un rechazo, resuelva el motivo y vuelva a solicitarlo.",
-              "expected": "Las muestras de Listas para el informe pueden avanzar. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado. La versión completa no tiene este paso."
+              "action": "En la versión sencilla, si este paso es obligatorio, el auditor abre Visto bueno del auditor tras la aprobación del responsable. Revisa los resultados y elige Sí o explica el motivo del No.",
+              "expected": "Con el Sí, la muestra pasa a Listas para el informe. El responsable aún debe emitir el certificado. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado."
             },
             {
-              "action": "Haga clic en Informes en el menú lateral para abrir Informes de resultados y filtre por muestras en estado Aprobado listas para reportar.",
-              "expected": "Verá todas las muestras aprobadas y el estado actual de sus informes."
+              "action": "El responsable del laboratorio abre Muestras, selecciona la muestra con el estado Aprobado y abre la pestaña Reports de la ficha.",
+              "expected": "En Analytical Report Releases comprueba el identificador, los resultados aceptados y las condiciones de emisión."
             },
             {
-              "action": "Seleccione la muestra, elija el idioma del informe si es necesario y previsualice el Certificado de análisis.",
-              "expected": "La vista previa muestra los identificadores de la muestra, las notas de condición de recepción, los Valores reportados aprobados, las unidades, los nombres de los métodos y cualquier indicador de Predicho o salvedad."
+              "action": "El responsable del laboratorio selecciona Authorize & release report y confirma la emisión.",
+              "expected": "Para el primer certificado aparecen el estado Report v1 Released y el botón View Report v1."
             },
             {
-              "action": "Emita el informe. Descargue el Certificado de análisis en PDF.",
-              "expected": "El informe se publica con el estado Actual, un número de informe único, un código QR de verificación y los resultados bloqueados."
+              "action": "Abra View Report v1, verifique los métodos, las unidades, los resultados y los controles de calidad y seleccione Imprimir / Guardar en PDF.",
+              "expected": "La opción Informes del menú lateral muestra solo los informes ya emitidos. Puede consultar una versión o gestionar sus enlaces de uso compartido."
             }
           ]
         }
       ],
       "fields": [
         [
-          "Certificado de análisis",
-          "Informe oficial de resultados de laboratorio en PDF generado en Informes",
-          "Incluye la identidad institucional del laboratorio, la procedencia de la muestra, las referencias de métodos, las unidades y el enlace de verificación QR."
+          "Pestaña Reports",
+          "Ficha de la muestra aprobada",
+          "El responsable comprueba aquí las condiciones y emite el certificado."
         ],
         [
-          "Actuales",
-          "Indicador de estado de la revisión activa del informe publicado",
-          "Indica cuál es el informe oficial válido para clientes y auditores."
+          "Informes en el menú lateral",
+          "Lista de informes emitidos",
+          "Busque el certificado por identificador de muestra para consultarlo o gestionar sus enlaces."
         ],
         [
-          "Valor final del informe",
-          "Valor oficial aprobado impreso en el Certificado de análisis",
-          "Se bloquea al aprobarse. Así, los informes, las exportaciones CSV y los flujos de datos muestren siempre exactamente el mismo número."
+          "View Report v1",
+          "Primera versión emitida",
+          "Verifique el identificador y la versión antes de imprimir o compartir el certificado."
         ]
       ],
-      "example": "En Informes, seleccione la muestra Aprobada DEMO-26-000142, previsualice el Certificado de análisis para verificar sus 6 parámetros de fertilidad y la clase textural Franca, y emita el informe RPT-DEMO-2026-00042 (Actual).",
-      "success": "Se emite un Certificado de análisis oficial en PDF a prueba de alteraciones, listo para compartir con el cliente.",
-      "nextActor": "Gerente de Laboratorio o Cliente / Gerente de Proyecto",
+      "example": "Tras el Sí del auditor para DEMO-26-000142, el responsable abre la ficha en Muestras y emite el certificado en la pestaña Reports. La versión emitida aparece entonces en Informes en el menú lateral.",
+      "success": "La ficha de la muestra indica la versión emitida y permite consultar el certificado.",
+      "nextActor": "El responsable del laboratorio emite el informe y verifica la versión emitida antes de compartirla.",
       "problems": [
         {
-          "symptom": "Una muestra se analizó en el mesón, pero no se puede seleccionar para un Certificado de análisis final en Informes.",
-          "why": "La muestra aún no ha completado la etapa 1 (Revisar envíos) ni la etapa 2 (Aprobaciones finales) en Lista de tareas.",
-          "action": "Abra Lista de tareas, complete Revisar envíos y Aprobaciones finales para la muestra y luego regrese a Informes."
+          "symptom": "Una muestra aprobada no aparece en la lista de informes.",
+          "why": "La opción Informes del menú lateral muestra solo los informes ya emitidos.",
+          "action": "El responsable abre la ficha en Muestras y comprueba la pestaña Reports."
+        },
+        {
+          "symptom": "La emisión está bloqueada.",
+          "why": "Puede faltar una revisión, un justificante o el visto bueno obligatorio del auditor.",
+          "action": "Lea el mensaje. Si el auditor ha rechazado la muestra, el responsable revisa el motivo con el analista y vuelve a pedir el visto bueno. Una nueva aprobación requiere una nueva decisión."
         }
       ],
       "sources": [
-        "client/src/pages/ManagerQueue.jsx",
-        "client/src/components/sample/SubmissionPanel.jsx",
-        "client/src/pages/ResultReports.jsx"
+        "client/src/pages/AuditorOk.jsx",
+        "client/src/pages/SampleDetail.jsx",
+        "client/src/pages/ResultReports.jsx",
+        "client/src/components/report/ReportViewer.jsx"
       ],
       "steps": [
-        "En la versión sencilla, consulte Visto bueno del auditor después de la aprobación del responsable. Si el paso está activado, espere el visto bueno. Si hay un rechazo, resuelva el motivo y vuelva a solicitarlo. (Esperado: Las muestras de Listas para el informe pueden avanzar. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado. La versión completa no tiene este paso.)",
-        "Haga clic en Informes en el menú lateral para abrir Informes de resultados y filtre por muestras en estado Aprobado listas para reportar. (Esperado: Verá todas las muestras aprobadas y el estado actual de sus informes.)",
-        "Seleccione la muestra, elija el idioma del informe si es necesario y previsualice el Certificado de análisis. (Esperado: La vista previa muestra los identificadores de la muestra, las notas de condición de recepción, los Valores reportados aprobados, las unidades, los nombres de los métodos y cualquier indicador de Predicho o salvedad.)",
-        "Emita el informe. Descargue el Certificado de análisis en PDF. (Esperado: El informe se publica con el estado Actual, un número de informe único, un código QR de verificación y los resultados bloqueados.)"
+        "En la versión sencilla, si este paso es obligatorio, el auditor abre Visto bueno del auditor tras la aprobación del responsable. Revisa los resultados y elige Sí o explica el motivo del No. Con el Sí, la muestra pasa a Listas para el informe. El responsable aún debe emitir el certificado. Si el paso está desactivado, la aprobación del responsable es definitiva y el certificado indica que no fue auditado.",
+        "El responsable del laboratorio abre Muestras, selecciona la muestra con el estado Aprobado y abre la pestaña Reports de la ficha. En Analytical Report Releases comprueba el identificador, los resultados aceptados y las condiciones de emisión.",
+        "El responsable del laboratorio selecciona Authorize & release report y confirma la emisión. Para el primer certificado aparecen el estado Report v1 Released y el botón View Report v1.",
+        "Abra View Report v1, verifique los métodos, las unidades, los resultados y los controles de calidad y seleccione Imprimir / Guardar en PDF. La opción Informes del menú lateral muestra solo los informes ya emitidos. Puede consultar una versión o gestionar sus enlaces de uso compartido."
       ],
-      "caution": "Una vez emitido un Certificado de análisis, los campos y resultados de la muestra se bloquean automáticamente. Cualquier cambio posterior requiere una modificación formal del informe.",
+      "caution": "La versión emitida queda bloqueada. Para corregirla, siga el procedimiento formal de modificación.",
       "related": [
         "start-first-login",
         "quality-support"

@@ -5000,8 +5000,8 @@
       "id": "review-report",
       "category": "review",
       "kind": "guide",
-      "title": "Gerar e verificar o relatório de resultados atual",
-      "summary": "Gere, pré-visualize e emita um Certificado de análise oficial em PDF em Relatórios.",
+      "title": "Da aprovação da amostra à emissão do certificado de análise",
+      "summary": "O auditor regista a decisão quando exigida. O responsável do laboratório emite o certificado na ficha da amostra aprovada. O menu Relatórios mostra apenas os relatórios já emitidos.",
       "roles": [
         "LAB_MANAGER",
         "AUDIT_USER",
@@ -5013,73 +5013,79 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "Na versão simples, consulte OK do auditor após a aprovação do responsável. Se o passo estiver ativo, aguarde o OK. Em caso de recusa, resolva o motivo e peça outra verificação. Abra Relatórios para verificar identificadores, métodos, unidades e estado de emissão.",
+      "quick": "Após o OK do auditor, quando exigido, o responsável do laboratório segue Amostras → amostra aprovada → separador Reports → Authorize & release report. Para consultar um certificado emitido, abra Relatórios no menu lateral.",
       "before": [
-        "Confirme que a amostra concluiu Aprovações finais e apresenta o estado Aprovado.",
-        "Verifique que o logótipo do seu laboratório, o texto do cabeçalho e os cargos dos signatários estão configurados em Gestão de laboratório."
+        "Confirme que o responsável aprovou a amostra e que todos os resultados exigidos foram aceites.",
+        "Na versão simples, consulte as Políticas para saber se é necessário outro utilizador como auditor. A versão completa não tem este passo."
       ],
       "sections": [
         {
           "title": "Procedimento passo a passo",
           "steps": [
             {
-              "action": "Na versão simples, consulte OK do auditor após a aprovação do responsável. Se o passo estiver ativo, aguarde o OK. Em caso de recusa, resolva o motivo e peça outra verificação.",
-              "expected": "As amostras em Prontas para o relatório podem avançar. Com o passo desligado, a aprovação do responsável é final e o certificado indica que não foi auditado. A versão completa não tem este passo."
+              "action": "Na versão simples, quando exigido, o auditor abre OK do auditor após a aprovação do responsável. Verifica os resultados e escolhe Sim ou indica o motivo do Não.",
+              "expected": "Com o Sim, a amostra passa para Prontas para o relatório. O responsável ainda tem de emitir o certificado. Com o passo desligado, a aprovação do responsável é final e o certificado indica que não foi auditado."
             },
             {
-              "action": "Clique em Relatórios no menu lateral e filtre por amostras com estado Aprovado prontas para emissão de relatório.",
-              "expected": "Vê todas as amostras aprovadas e o respetivo estado atual do relatório."
+              "action": "O responsável do laboratório abre Amostras, seleciona a amostra com o estado Aprovado e abre o separador Reports da ficha.",
+              "expected": "Em Analytical Report Releases, verifica o identificador, os resultados aceites e as condições de emissão."
             },
             {
-              "action": "Selecione a amostra, escolha o idioma do relatório se necessário e pré-visualize o Certificado de análise.",
-              "expected": "A pré-visualização apresenta os identificadores da amostra, notas de condição na receção, valores reportados aprovados, unidades, nomes dos métodos e quaisquer selos de valor Previsto ou ressalvas."
+              "action": "O responsável do laboratório seleciona Authorize & release report e confirma a emissão.",
+              "expected": "Para o primeiro certificado, aparecem a indicação Report v1 Released e o botão View Report v1."
             },
             {
-              "action": "Emita o relatório e descarregue o Certificado de análise em PDF.",
-              "expected": "O relatório é publicado com o estado Atuais, um número de relatório único, um código QR de verificação e resultados bloqueados."
+              "action": "Abra View Report v1, verifique os métodos, as unidades, os resultados e os controlos de qualidade e selecione Imprimir / Guardar em PDF.",
+              "expected": "A opção Relatórios do menu lateral mostra apenas os relatórios já emitidos. Pode consultar uma versão ou gerir as ligações de partilha."
             }
           ]
         }
       ],
       "fields": [
         [
-          "Certificado de análise",
-          "Relatório oficial de resultados laboratoriais em PDF gerado em Relatórios",
-          "Inclui identificação do laboratório, proveniência da amostra, referências de métodos, unidades e ligação QR de verificação."
+          "Separador Reports",
+          "Ficha da amostra aprovada",
+          "O responsável verifica as condições e emite o certificado neste separador."
         ],
         [
-          "Atuais",
-          "Selo de estado da revisão ativa publicada do relatório",
-          "Indica o relatório oficial válido para clientes e auditores."
+          "Relatórios no menu lateral",
+          "Lista de relatórios emitidos",
+          "Procure o certificado pelo identificador da amostra para o consultar ou gerir a partilha."
         ],
         [
-          "Valor final do relatório",
-          "Valor oficial aprovado impresso no Certificado de análise",
-          "Bloqueado no momento da aprovação para que relatórios, exportações CSV e transmissões de dados mostrem sempre exatamente o mesmo número."
+          "View Report v1",
+          "Primeira versão emitida",
+          "Verifique o identificador e a versão antes de imprimir ou partilhar."
         ]
       ],
-      "example": "Em Relatórios, selecione a amostra aprovada DEMO-26-000142, pré-visualize o Certificado de análise para verificar os seus 6 parâmetros de fertilidade e a classe textural Franca, e emita o relatório RPT-DEMO-2026-00042 (Atuais).",
-      "success": "Um Certificado de análise oficial em PDF, protegido contra adulteração, é emitido e fica pronto a partilhar com o cliente.",
-      "nextActor": "Gerente de Laboratório ou Cliente / Gerente de Projetos",
+      "example": "Após o Sim do auditor para DEMO-26-000142, o responsável abre a ficha em Amostras e emite o certificado no separador Reports. A versão emitida passa a aparecer em Relatórios no menu lateral.",
+      "success": "A ficha da amostra indica a versão emitida e permite consultar o certificado.",
+      "nextActor": "O responsável do laboratório emite o relatório e verifica a versão emitida antes de a partilhar.",
       "problems": [
         {
-          "symptom": "Uma amostra foi analisada na bancada, mas não pode ser selecionada para emitir um Certificado de análise final em Relatórios.",
-          "why": "A amostra ainda não concluiu a Etapa 1 (Revisar envios) e a Etapa 2 (Aprovações finais) na Lista de tarefas.",
-          "action": "Abra a Lista de tarefas, conclua Revisar envios e Aprovações finais para a amostra e depois regresse a Relatórios."
+          "symptom": "Uma amostra aprovada não aparece na lista de relatórios.",
+          "why": "A opção Relatórios do menu lateral mostra apenas os relatórios já emitidos.",
+          "action": "O responsável abre a ficha em Amostras e verifica o separador Reports."
+        },
+        {
+          "symptom": "A emissão está bloqueada.",
+          "why": "Pode faltar uma revisão, uma prova ou o OK obrigatório do auditor.",
+          "action": "Leia a mensagem. Em caso de recusa, o responsável analisa o motivo com o analista e volta a pedir o OK ao auditor. Uma nova aprovação exige uma nova decisão."
         }
       ],
       "sources": [
-        "client/src/pages/ManagerQueue.jsx",
-        "client/src/components/sample/SubmissionPanel.jsx",
-        "client/src/pages/ResultReports.jsx"
+        "client/src/pages/AuditorOk.jsx",
+        "client/src/pages/SampleDetail.jsx",
+        "client/src/pages/ResultReports.jsx",
+        "client/src/components/report/ReportViewer.jsx"
       ],
       "steps": [
-        "Na versão simples, consulte OK do auditor após a aprovação do responsável. Se o passo estiver ativo, aguarde o OK. Em caso de recusa, resolva o motivo e peça outra verificação. (Esperado: As amostras em Prontas para o relatório podem avançar. Com o passo desligado, a aprovação do responsável é final e o certificado indica que não foi auditado. A versão completa não tem este passo.)",
-        "Clique em Relatórios no menu lateral e filtre por amostras com estado Aprovado prontas para emissão de relatório. (Esperado: Vê todas as amostras aprovadas e o respetivo estado atual do relatório.)",
-        "Selecione a amostra, escolha o idioma do relatório se necessário e pré-visualize o Certificado de análise. (Esperado: A pré-visualização apresenta os identificadores da amostra, notas de condição na receção, valores reportados aprovados, unidades, nomes dos métodos e quaisquer selos de valor Previsto ou ressalvas.)",
-        "Emita o relatório e descarregue o Certificado de análise em PDF. (Esperado: O relatório é publicado com o estado Atuais, um número de relatório único, um código QR de verificação e resultados bloqueados.)"
+        "Na versão simples, quando exigido, o auditor abre OK do auditor após a aprovação do responsável. Verifica os resultados e escolhe Sim ou indica o motivo do Não. Com o Sim, a amostra passa para Prontas para o relatório. O responsável ainda tem de emitir o certificado. Com o passo desligado, a aprovação do responsável é final e o certificado indica que não foi auditado.",
+        "O responsável do laboratório abre Amostras, seleciona a amostra com o estado Aprovado e abre o separador Reports da ficha. Em Analytical Report Releases, verifica o identificador, os resultados aceites e as condições de emissão.",
+        "O responsável do laboratório seleciona Authorize & release report e confirma a emissão. Para o primeiro certificado, aparecem a indicação Report v1 Released e o botão View Report v1.",
+        "Abra View Report v1, verifique os métodos, as unidades, os resultados e os controlos de qualidade e selecione Imprimir / Guardar em PDF. A opção Relatórios do menu lateral mostra apenas os relatórios já emitidos. Pode consultar uma versão ou gerir as ligações de partilha."
       ],
-      "caution": "Assim que um Certificado de análise é emitido, os campos e resultados da amostra ficam bloqueados automaticamente. Qualquer alteração posterior exige uma emenda formal ao relatório.",
+      "caution": "A versão emitida fica bloqueada. Para fazer correções, siga o procedimento formal de alteração.",
       "related": [
         "start-first-login",
         "quality-support"

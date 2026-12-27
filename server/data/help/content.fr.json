@@ -5000,8 +5000,8 @@
       "id": "review-report",
       "category": "review",
       "kind": "guide",
-      "title": "Générer et vérifier le rapport de résultats actuel",
-      "summary": "Générer, prévisualiser et émettre un Certificat d’analyse officiel en PDF dans Rapports.",
+      "title": "De l’approbation de l’échantillon à la publication du certificat d’analyse",
+      "summary": "L’auditeur rend sa décision si elle est requise. Le responsable du laboratoire publie le certificat depuis la fiche de l’échantillon approuvé. Le menu Rapports affiche uniquement les rapports déjà publiés.",
       "roles": [
         "LAB_MANAGER",
         "AUDIT_USER",
@@ -5013,73 +5013,79 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "En version simple, consultez Accord de l'auditeur après l’approbation du responsable. Si cette étape est activée, attendez l’accord de l’auditeur. En cas de refus, traitez le motif et redemandez son accord. Ouvrez Rapports pour vérifier les identifiants, les méthodes, les unités et l’état de publication.",
+      "quick": "Après l’éventuel Accord de l'auditeur, le responsable du laboratoire suit Échantillons → échantillon approuvé → onglet Reports → Authorize & release report. Pour retrouver un certificat publié, ouvrez Rapports dans le menu latéral.",
       "before": [
-        "Vérifiez que l’échantillon a franchi l’étape Approbations finales et affiche le statut Approuvé.",
-        "Assurez-vous que le logo, l’en-tête et les titres des signataires de votre laboratoire sont configurés dans Gestion de laboratoire."
+        "Vérifiez que le responsable a approuvé l’échantillon et que tous les résultats requis sont acceptés.",
+        "En version simple, vérifiez dans Politiques si un auditeur distinct doit donner son accord. Cette étape ne concerne pas la version complète."
       ],
       "sections": [
         {
           "title": "Procédure étape par étape",
           "steps": [
             {
-              "action": "En version simple, consultez Accord de l'auditeur après l’approbation du responsable. Si cette étape est activée, attendez l’accord de l’auditeur. En cas de refus, traitez le motif et redemandez son accord.",
-              "expected": "Les échantillons sous Prêts pour le rapport peuvent être publiés. Si cette étape est désactivée, l’approbation du responsable est définitive et le certificat indique qu’il n’a pas été audité. Cette étape ne concerne pas la version complète."
+              "action": "En version simple, si cette étape est requise, l’auditeur ouvre Accord de l'auditeur après l’approbation du responsable. Il vérifie les résultats et choisit Oui ou justifie son Non.",
+              "expected": "Oui place l’échantillon dans Prêts pour le rapport. Le responsable doit encore publier le certificat. Si cette étape est désactivée, l’approbation du responsable est définitive et le certificat indique qu’il n’a pas été audité."
             },
             {
-              "action": "Cliquez sur Rapports dans le menu latéral et filtrez sur les échantillons au statut Approuvé prêts pour l’édition du rapport.",
-              "expected": "Vous voyez tous les échantillons approuvés ainsi que l’état actuel de leur rapport."
+              "action": "Le responsable du laboratoire ouvre Échantillons, sélectionne l’échantillon au statut Approuvé et ouvre l’onglet Reports de sa fiche.",
+              "expected": "Dans Analytical Report Releases, il vérifie l’identifiant, les résultats acceptés et les conditions de publication."
             },
             {
-              "action": "Sélectionnez l’échantillon, choisissez la langue du rapport si nécessaire et prévisualisez le Certificat d’analyse.",
-              "expected": "L’aperçu affiche les identifiants de l’échantillon, les notes d’état à la réception, les Valeurs rapportées approuvées, les unités, les noms de méthodes et tout badge Prédit ou de réserve."
+              "action": "Le responsable du laboratoire sélectionne Authorize & release report et confirme la publication.",
+              "expected": "Pour le premier certificat, la mention Report v1 Released et le bouton View Report v1 apparaissent."
             },
             {
-              "action": "Émettez le rapport. Téléchargez le Certificat d’analyse en PDF.",
-              "expected": "Le rapport est publié avec le statut Actuel, un numéro de rapport unique, un code QR de vérification et des résultats verrouillés."
+              "action": "Ouvrez View Report v1, vérifiez les méthodes, les unités, les résultats et les contrôles qualité, puis sélectionnez Imprimer / Enregistrer en PDF.",
+              "expected": "La rubrique Rapports du menu latéral affiche uniquement les rapports déjà publiés. Vous pouvez y consulter une version ou gérer ses liens de partage."
             }
           ]
         }
       ],
       "fields": [
         [
-          "Certificat d’analyse",
-          "Rapport officiel de résultats du laboratoire en PDF généré dans Rapports",
-          "Comprend l’identité visuelle du laboratoire, l’origine de l’échantillon, les références de méthodes, les unités et le lien QR de vérification."
+          "Onglet Reports",
+          "Fiche de l’échantillon approuvé",
+          "Le responsable y vérifie les conditions et publie le certificat."
         ],
         [
-          "Actuelles",
-          "Badge de statut de la révision active du rapport publié",
-          "Indique la version officielle valide du rapport pour les clients et les auditeurs."
+          "Rapports dans le menu latéral",
+          "Liste des rapports publiés",
+          "Recherchez le certificat par identifiant de l’échantillon pour le consulter ou gérer son partage."
         ],
         [
-          "Valeur finale du rapport",
-          "Valeur officielle approuvée imprimée sur le Certificat d’analyse",
-          "Verrouillée lors de l’approbation afin que les rapports, les exports CSV et les flux de données affichent toujours exactement le même chiffre."
+          "View Report v1",
+          "Première version publiée",
+          "Vérifiez l’identifiant et la version avant d’imprimer ou de partager le certificat."
         ]
       ],
-      "example": "Dans Rapports, sélectionnez l’échantillon approuvé DEMO-26-000142, prévisualisez le Certificat d’analyse pour vérifier ses 6 paramètres de fertilité et sa classe texturale Limoneuse. Émettez le rapport RPT-DEMO-2026-00042 (Actuel).",
-      "success": "Un Certificat d’analyse PDF officiel et infalsifiable est émis et prêt à être partagé avec le client.",
-      "nextActor": "Responsable de Laboratoire ou Client / Chef de Projet",
+      "example": "Après le Oui de l’auditeur pour DEMO-26-000142, le responsable ouvre la fiche dans Échantillons et publie le certificat dans l’onglet Reports. La version publiée apparaît ensuite dans Rapports du menu latéral.",
+      "success": "La fiche indique la version publiée et permet de consulter son certificat.",
+      "nextActor": "Le responsable du laboratoire publie le rapport et vérifie la version publiée avant de la partager.",
       "problems": [
         {
-          "symptom": "Un échantillon a été analysé à la paillasse, mais il ne peut pas être sélectionné pour éditer un Certificat d’analyse final dans Rapports.",
-          "why": "L’échantillon n’a pas encore franchi le niveau 1 (Examiner les soumissions) et le niveau 2 (Approbations finales) dans Liste de tâches.",
-          "action": "Ouvrez Liste de tâches, terminez Examiner les soumissions et Approbations finales pour l’échantillon. Revenez dans Rapports."
+          "symptom": "Un échantillon approuvé est absent de la liste des rapports.",
+          "why": "La rubrique Rapports du menu latéral affiche uniquement les rapports déjà publiés.",
+          "action": "Le responsable ouvre la fiche dans Échantillons et vérifie l’onglet Reports."
+        },
+        {
+          "symptom": "La publication est bloquée.",
+          "why": "Une vérification, un justificatif ou l’accord requis de l’auditeur peut manquer.",
+          "action": "Consultez le message. En cas de refus, le responsable examine le motif avec l’analyste et sollicite à nouveau l’auditeur. Toute nouvelle approbation exige une nouvelle décision."
         }
       ],
       "sources": [
-        "client/src/pages/ManagerQueue.jsx",
-        "client/src/components/sample/SubmissionPanel.jsx",
-        "client/src/pages/ResultReports.jsx"
+        "client/src/pages/AuditorOk.jsx",
+        "client/src/pages/SampleDetail.jsx",
+        "client/src/pages/ResultReports.jsx",
+        "client/src/components/report/ReportViewer.jsx"
       ],
       "steps": [
-        "En version simple, consultez Accord de l'auditeur après l’approbation du responsable. Si cette étape est activée, attendez l’accord de l’auditeur. En cas de refus, traitez le motif et redemandez son accord. (Attendu : Les échantillons sous Prêts pour le rapport peuvent être publiés. Si cette étape est désactivée, l’approbation du responsable est définitive et le certificat indique qu’il n’a pas été audité. Cette étape ne concerne pas la version complète.)",
-        "Cliquez sur Rapports dans le menu latéral et filtrez sur les échantillons au statut Approuvé prêts pour l’édition du rapport. (Attendu : Vous voyez tous les échantillons approuvés ainsi que l’état actuel de leur rapport.)",
-        "Sélectionnez l’échantillon, choisissez la langue du rapport si nécessaire et prévisualisez le Certificat d’analyse. (Attendu : L’aperçu affiche les identifiants de l’échantillon, les notes d’état à la réception, les Valeurs rapportées approuvées, les unités, les noms de méthodes et tout badge Prédit ou de réserve.)",
-        "Émettez le rapport. Téléchargez le Certificat d’analyse en PDF. (Attendu : Le rapport est publié avec le statut Actuel, un numéro de rapport unique, un code QR de vérification et des résultats verrouillés.)"
+        "En version simple, si cette étape est requise, l’auditeur ouvre Accord de l'auditeur après l’approbation du responsable. Il vérifie les résultats et choisit Oui ou justifie son Non. Oui place l’échantillon dans Prêts pour le rapport. Le responsable doit encore publier le certificat. Si cette étape est désactivée, l’approbation du responsable est définitive et le certificat indique qu’il n’a pas été audité.",
+        "Le responsable du laboratoire ouvre Échantillons, sélectionne l’échantillon au statut Approuvé et ouvre l’onglet Reports de sa fiche. Dans Analytical Report Releases, il vérifie l’identifiant, les résultats acceptés et les conditions de publication.",
+        "Le responsable du laboratoire sélectionne Authorize & release report et confirme la publication. Pour le premier certificat, la mention Report v1 Released et le bouton View Report v1 apparaissent.",
+        "Ouvrez View Report v1, vérifiez les méthodes, les unités, les résultats et les contrôles qualité, puis sélectionnez Imprimer / Enregistrer en PDF. La rubrique Rapports du menu latéral affiche uniquement les rapports déjà publiés. Vous pouvez y consulter une version ou gérer ses liens de partage."
       ],
-      "caution": "Une fois un Certificat d’analyse émis, les champs et les résultats de l’échantillon sont automatiquement verrouillés : toute modification ultérieure exige une procédure formelle d’amendement de rapport.",
+      "caution": "La version publiée est verrouillée. Pour la corriger, suivez la procédure officielle de modification.",
       "related": [
         "start-first-login",
         "quality-support"
