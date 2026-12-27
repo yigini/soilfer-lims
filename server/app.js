@@ -21,6 +21,7 @@ const httpSecurity = readHttpSecurityConfig();
 
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const adminRoutes = require('./routes/adminRoutes');
@@ -1009,6 +1010,7 @@ app.use('/uploads', uploadMediaRoutes.files);
 // ─── Production / Standalone: Serve React client ───
 if (process.env.NODE_ENV === 'production' || process.env.SERVE_CLIENT === 'true') {
     const clientDist = path.join(__dirname, '..', 'client', 'dist');
+    app.use('/assets', compression());
     app.use(express.static(clientDist));
 
     // SPA fallback: all non-API routes serve index.html

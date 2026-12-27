@@ -923,6 +923,18 @@
     "password": "Password",
     "signin": "Sign In",
     "error": "Invalid credentials",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": "Forgot password?",
+    "resetTitle": "Reset your password",
+    "staff": "Technicians and staff",
+    "staffInstructions": "Ask your laboratory manager to reset your access in the management console.",
+    "managers": "Managers and administrators",
+    "managerInstructions": "Contact your system administrator through your usual support channel.",
+    "close": "Close",
+    "support": "Support",
+    "updatingLanguages": "Updating languages…",
+    "offlineLanguages": "Using built-in translations.",
     "firstRun": {
       "title": "Welcome. This is a new installation.",
       "signIn": "Sign in with the username \"{username}\" and the one-time password made during installation.",
@@ -3086,6 +3098,7 @@
     }
   },
   "help": {
+    "noGuides": "No published guides are available for this role.",
     "help": "Help",
     "centre": "Help Centre",
     "faq": "Common Questions (FAQs)",

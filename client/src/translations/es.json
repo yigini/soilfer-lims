@@ -923,6 +923,18 @@
     "password": "Contraseña",
     "signin": "Iniciar sesión",
     "error": "Credenciales inválidas",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "forgotPassword": "¿Has olvidado tu contraseña?",
+    "resetTitle": "Restablecer tu contraseña",
+    "staff": "Técnicos y personal",
+    "staffInstructions": "Pide al responsable del laboratorio que restablezca tu acceso en la consola de gestión.",
+    "managers": "Responsables y administradores",
+    "managerInstructions": "Contacta con el administrador del sistema por el canal de asistencia habitual.",
+    "close": "Cerrar",
+    "support": "Asistencia",
+    "updatingLanguages": "Actualizando idiomas…",
+    "offlineLanguages": "Se usan las traducciones integradas.",
     "firstRun": {
       "title": "Bienvenido. Esta es una instalación nueva.",
       "signIn": "Inicie sesión con el nombre de usuario \"{username}\" y la contraseña de un solo uso creada durante la instalación.",
@@ -3086,6 +3098,7 @@
     }
   },
   "help": {
+    "noGuides": "No hay guías publicadas para este rol.",
     "help": "Ayuda",
     "centre": "Centro de ayuda",
     "faq": "Preguntas frecuentes (FAQ)",

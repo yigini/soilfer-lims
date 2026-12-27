@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -12,7 +12,7 @@ const Login = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [showForgotPassword, setShowForgotPassword] = useState(false);
+    const recoveryDialog = useRef(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const bgImages = [
@@ -32,7 +32,7 @@ const Login = () => {
 
     const navigate = useNavigate();
     const { login } = useAuth();
-    const { t, locale, changeLanguage, availableLanguages } = useLanguage();
+    const { t, locale, changeLanguage, availableLanguages, languageStatus, reloadLanguages } = useLanguage();
 
     const languages = availableLanguages || [
         { code: 'en', name: 'English' },
@@ -269,10 +269,14 @@ const Login = () => {
                                 </label>
                                 <button
                                     type="button"
-                                    onClick={() => setShowForgotPassword(true)}
-                                    className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline transition-colors"
+                                    aria-haspopup="dialog"
+                                    onClick={event => {
+                                        event.currentTarget.focus();
+                                        recoveryDialog.current.showModal();
+                                    }}
+                                    className="text-xs font-bold text-sf-text underline focus-visible:outline-2"
                                 >
-                                    Forgot password?
+                                    {t('login.forgotPassword')}
                                 </button>
                             </div>
                             <div className="relative group">
@@ -291,8 +295,9 @@ const Login = () => {
                                 />
                                 <button
                                     type="button"
+                                    aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-sf-muted hover:text-sf-text focus:outline-none"
+                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-sf-muted hover:text-sf-text rounded-lg focus-visible:outline-2 focus-visible:outline-sf-primary"
                                 >
                                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
@@ -324,6 +329,16 @@ const Login = () => {
                         </div>
                     </form>
 
+                    <div role="status" className="mt-3 text-center text-xs text-sf-muted">
+                        {languageStatus === 'loading' && t('login.updatingLanguages')}
+                        {languageStatus === 'failed' && <>
+                            {t('login.offlineLanguages')}{' '}
+                            <button type="button" className="text-sf-text underline" onClick={reloadLanguages}>
+                                {t('common.retry')}
+                            </button>
+                        </>}
+                    </div>
+
                     <div className="mt-10 pt-6 border-t border-sf-divider text-center">
                         <p className="text-sf-muted text-[11px] font-medium tracking-wide inline-flex items-center gap-1.5 justify-center">
                             <img src="/assets/img/soilfer-logo.png" alt="SoilFER" className="h-4 w-auto object-contain inline-block" />
@@ -331,50 +346,40 @@ const Login = () => {
                             {' · '}v{__APP_VERSION__}{' · '}build {__BUILD_DATE__}
                         </p>
                         {contactEmail && <div className="mt-3">
-                            <a href={`mailto:${contactEmail}`} className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline transition-colors">
-                                Support: {contactEmail}
+                            <a href={`mailto:${contactEmail}`} className="text-[11px] font-bold text-sf-text underline focus-visible:outline-2">
+                                {t('login.support')}: {contactEmail}
                             </a>
                         </div>}
                     </div>
                 </div>
             </div>
 
-            {/* Forgot Password Modal */}
-            {showForgotPassword && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 text-left font-sans">
-                    <div className="bg-sf-surface rounded-3xl shadow-2xl max-w-md w-full p-8 animate-in fade-in zoom-in-95 duration-200 border border-sf-divider">
-                        <div className="text-center mb-8">
-                            <div className="w-20 h-20 bg-sf-primary/10 text-sf-primary rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
-                                <Lock size={40} />
-                            </div>
-                            <h3 className="text-2xl font-black text-sf-text leading-tight">Password Reset Instructions</h3>
-                            <p className="text-sf-muted mt-2 font-medium">Internal Security Protocol</p>
-                        </div>
-
-                        <div className="space-y-6 mb-8 text-sm text-sf-text text-left">
-                            <div className="p-5 bg-sf-raised/50 rounded-2xl border border-sf-divider shadow-sm relative overflow-hidden">
-                                <div className="absolute top-0 left-0 w-1.5 h-full bg-sf-primary"></div>
-                                <h4 className="font-bold text-sf-text mb-2 underline decoration-sf-primary/30">Technicians & Staff</h4>
-                                <p className="leading-relaxed text-sf-muted">Contact your <span className="text-sf-primary font-bold">Laboratory Manager</span> to reset your access directly from the management console.</p>
-                            </div>
-
-                            <div className="p-5 bg-sf-raised/50 rounded-2xl border border-sf-divider shadow-sm relative overflow-hidden">
-                                <div className="absolute top-0 left-0 w-1.5 h-full bg-amber-500"></div>
-                                <h4 className="font-bold text-sf-text mb-2 underline decoration-amber-500/30">Managers & Admins</h4>
-                                <p className="leading-relaxed text-sf-muted">Contact your system administrator through your organization's usual support channel.</p>
-                                {contactEmail && <a href={`mailto:${contactEmail}`} className="text-sf-primary font-black mt-2 inline-block hover:underline">{contactEmail}</a>}
-                            </div>
-                        </div>
-
-                        <button
-                            onClick={() => setShowForgotPassword(false)}
-                            className="w-full py-4 bg-sf-primary hover:bg-sf-primary-hover text-sf-on-primary rounded-2xl font-bold transition-all shadow-lg active:scale-95 shadow-sf-primary/20"
-                        >
-                            Understood
-                        </button>
-                    </div>
-                </div>
-            )}
+            <dialog
+                ref={recoveryDialog}
+                aria-labelledby="recovery-title"
+                onKeyDown={event => {
+                    if (event.key !== 'Tab') return;
+                    const actions = event.currentTarget.querySelectorAll('a, button');
+                    const first = actions[0], last = actions[actions.length - 1];
+                    if (event.target === (event.shiftKey ? first : last)) {
+                        event.preventDefault();
+                        (event.shiftKey ? last : first).focus();
+                    }
+                }}
+                className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border border-sf-divider bg-sf-surface p-6 text-sf-text shadow-2xl backdrop:bg-black/60"
+            >
+                <h2 id="recovery-title" className="text-xl font-bold">{t('login.resetTitle')}</h2>
+                <h3 className="mt-5 font-bold">{t('login.staff')}</h3>
+                <p className="mt-1 text-sm">{t('login.staffInstructions')}</p>
+                <h3 className="mt-5 font-bold">{t('login.managers')}</h3>
+                <p className="mt-1 text-sm">{t('login.managerInstructions')}</p>
+                {contactEmail && <a href={`mailto:${contactEmail}`} className="mt-2 inline-block break-all text-sm font-bold underline">{contactEmail}</a>}
+                <form method="dialog" className="mt-6">
+                    <button className="w-full rounded-2xl bg-sf-primary py-3 font-bold text-sf-on-primary hover:bg-sf-primary-hover">
+                        {t('login.close')}
+                    </button>
+                </form>
+            </dialog>
         </div>
     );
 };
