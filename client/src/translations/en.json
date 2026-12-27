@@ -4521,7 +4521,11 @@
   },
   "reportRelease": {
     "awaitingAuditor": "Awaiting the auditor's OK",
-    "auditorSaidNo": "The auditor said no: follow it up, then ask again"
+    "auditorSaidNo": "The auditor said no: follow it up, then ask again",
+    "awaitingFinalApproval": "Waiting for final approval before release",
+    "issueAmended": "Issue amended report (replaces v{replaces}, {type})",
+    "issueAmendedTitle": "Issue amended report",
+    "issueAmendedConfirm": "Issue a new version of the certificate for this authorised amendment? The current version stays on record as replaced."
   },
   "attemptEvidence": {
     "awaitingReview": "Awaiting review",

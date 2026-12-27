@@ -4521,7 +4521,11 @@
   },
   "reportRelease": {
     "awaitingAuditor": "En attente de l'accord de l'auditeur",
-    "auditorSaidNo": "L'auditeur a dit non : faites le suivi, puis redemandez"
+    "auditorSaidNo": "L'auditeur a dit non : faites le suivi, puis redemandez",
+    "awaitingFinalApproval": "En attente de l’approbation finale avant diffusion",
+    "issueAmended": "Émettre le rapport modifié (remplace v{replaces}, {type})",
+    "issueAmendedTitle": "Émettre le rapport modifié",
+    "issueAmendedConfirm": "Émettre une nouvelle version du certificat pour cette modification autorisée ? La version actuelle reste archivée comme remplacée."
   },
   "attemptEvidence": {
     "awaitingReview": "En attente de vérification",

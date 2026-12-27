@@ -4521,7 +4521,11 @@
   },
   "reportRelease": {
     "awaitingAuditor": "Aguardando o OK do auditor",
-    "auditorSaidNo": "O auditor disse não: acompanhe e peça novamente"
+    "auditorSaidNo": "O auditor disse não: acompanhe e peça novamente",
+    "awaitingFinalApproval": "A aguardar a aprovação final antes da emissão",
+    "issueAmended": "Emitir relatório alterado (substitui v{replaces}, {type})",
+    "issueAmendedTitle": "Emitir relatório alterado",
+    "issueAmendedConfirm": "Emitir uma nova versão do certificado para esta alteração autorizada? A versão atual fica registada como substituída."
   },
   "attemptEvidence": {
     "awaitingReview": "Aguardando revisão",
