@@ -6333,7 +6333,7 @@
       "yes": "Yes, that's how we work",
       "chooseFirst": "First choose how strict quality control should be. This page then shows what that choice asks for in every batch.",
       "goChoose": "Go to that step",
-      "fineTune": "If your lab works with different numbers, change them here. To change the overall choice, go back one step.",
+      "fineTune": "You can change individual numbers here or return to Quality control to choose a different preset.",
       "modeOff": "Quality control checking is switched off.",
       "fineTuneAsk": "If your lab works with different numbers, ask your lab manager to change them.",
       "edit": {
@@ -6356,7 +6356,8 @@
         "cancel": "Cancel",
         "saved": "Saved. The list above shows your numbers.",
         "open": "We use different numbers"
-      }
+      },
+      "changePreset": "Return to Quality control"
     },
     "instruments": {
       "lastCalibrated": "Last calibrated {date}",
@@ -6424,7 +6425,9 @@
       "newLink": "Make a new link",
       "cancelInvite": "Cancel invitation",
       "newLinkHint": "A new link replaces the old one, which stops working.",
-      "refresh": "Check again"
+      "refresh": "Check again",
+      "auditorRequired": "After the manager approves the sample, a separate auditor must give the OK before a report can be issued.",
+      "auditorJob": "Auditor"
     },
     "connections": {
       "explain": "KoboToolbox is a phone app some projects use to record samples in the field. If you use it, the samples can arrive at reception by themselves.",
@@ -6524,7 +6527,7 @@
         "short": "Team",
         "question": "Who works in your lab?",
         "why": "Add each person and what they do. Everyone gets their own login.",
-        "skipNote": "Nobody can check and sign results until a lab manager is added."
+        "skipNote": "Add the required team members before opening the lab."
       },
       "connections": {
         "short": "Field samples",
@@ -6721,14 +6724,17 @@
       "record": "Use this reading",
       "tryAgain": "Change a reading and check again to see what happens. None of this is saved.",
       "real": "readings are typed at the bench or loaded from an instrument file, and the system checks every quality control sample the same way.",
-      "censoredPair": "Both readings are below what the method can measure, so there is no difference to check."
+      "censoredPair": "Both readings are below what the method can measure, so there is no difference to check.",
+      "invalidSingle": "Enter a number for the sample.",
+      "checkFirst": "Check both readings to continue.",
+      "retry": "Try another pair of practice readings and check again. The pair must pass before you can continue."
     },
     "review": {
       "body": "Before a certificate goes out, someone who is allowed to sign looks at the results together with their quality control, and signs.",
       "managers": "{count, plural, one {1 person} other {# people}} in your lab can sign.",
       "technicians": "{count, plural, one {1 technician} other {# technicians}} can enter results.",
       "reception": "{count, plural, one {1 person} other {# people}} at reception can receive samples.",
-      "managerToo": "A lab manager can also receive samples and enter results, so a small lab can start with one person.",
+      "managerToo": "A lab manager can also receive samples and enter results.",
       "real": "the signer sees every result next to its quality control before signing."
     },
     "certificate": {
@@ -6738,7 +6744,9 @@
       "result": "Result",
       "method": "Method",
       "noLogo": "Your lab has no logo yet. You can add one on the first setup step.",
-      "real": "the certificate is a PDF with its own number, all the results of the sample and the name of the person who signed."
+      "real": "the certificate is a PDF with its own number, all the results of the sample and the name of the person who signed.",
+      "audited": "For this example, assume the manager approved the sample and the auditor gave the OK.",
+      "example": "This example shows the first reading. In real work the reviewer selects the reported value under your lab’s rules."
     },
     "noLab": "Open the practice sample from the setup of a lab.",
     "error": "We couldn't load the practice sample. Please try again.",

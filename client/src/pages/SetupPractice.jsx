@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import numberParse from '@lims/number-parse';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -106,18 +107,41 @@ function consequenceText(result, t) {
     return t('setupPractice.results.failAdvice', 'The duplicate fails. In real work this would be recorded as advice and would not stop you.');
 }
 
+// The check endpoint owns the verdict and the active QC mode. A previous
+// verdict never applies to edited readings, a different analysis or a failed request.
+function canContinue(result) {
+    if (!result) return false;
+    if (result.status === 'PASS' || result.status === 'NONE') return true;
+    return result.status === 'FAIL' && result.criterion !== 'NOT_A_NUMBER'
+        && ['REQUIRED_WARN', 'ADVISORY', 'OFF'].includes(result.qcMode);
+}
+
 function Results({ kit, labId, state, setState, t }) {
     const analysis = kit.analyses.find(row => row.code === state.analysisCode) || kit.analyses[0];
     const withDuplicate = kit.batch.duplicateEvery > 0;
     const [busy, setBusy] = useState(false), [failed, setFailed] = useState('');
-    const change = patch => setState({ ...state, ...patch, result: null });
+    const change = patch => {
+        setFailed('');
+        setState({ ...state, ...patch, result: null });
+    };
     const check = async event => {
         event.preventDefault();
-        if (!withDuplicate) { setState({ ...state, result: { status: 'NONE' } }); return; }
-        setBusy(true); setFailed('');
+        if (!withDuplicate) {
+            if (!numberParse.parseNumber(state.first, kit.numberFormat).valid) {
+                setFailed(t('setupPractice.results.invalidSingle', 'Enter a number for the sample.'));
+                return;
+            }
+            setState({ ...state, result: { status: 'NONE' } });
+            return;
+        }
+        const pending = { ...state, result: null };
+        setState(pending);
+        setFailed('');
+        setBusy(true);
         try {
             const res = await axios.post(`/api/labs/${encodeURIComponent(labId)}/setup/practice/check`, { analysisCode: analysis.code, first: state.first, second: state.second });
-            setState({ ...state, analysisCode: analysis.code, result: res.data });
+            // The learner may have gone back and entered another pair while waiting.
+            setState(current => current === pending ? { ...current, analysisCode: analysis.code, result: res.data } : current);
         } catch {
             setFailed(t('setupPractice.results.error', "We couldn't check these readings. Please try again."));
         } finally { setBusy(false); }
@@ -132,7 +156,7 @@ function Results({ kit, labId, state, setState, t }) {
             {kit.analyses.length > 1 && (
                 <label className="block space-y-1">
                     <span className="block font-semibold">{t('setupPractice.results.analysis', 'Analysis')}</span>
-                    <select className={inputClass} value={analysis.code} onChange={e => change({ analysisCode: e.target.value })}>
+                    <select className={inputClass} disabled={busy} value={analysis.code} onChange={e => change({ analysisCode: e.target.value })}>
                         {kit.analyses.map(row => <option key={row.code} value={row.code}>{row.name}</option>)}
                     </select>
                 </label>
@@ -141,12 +165,12 @@ function Results({ kit, labId, state, setState, t }) {
             <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block space-y-1">
                     <span className="block font-semibold">{t('setupPractice.results.first', 'Reading of the sample')}{analysis.unit ? ` (${analysis.unit})` : ''}</span>
-                    <input className={inputClass} inputMode="decimal" required maxLength={40} value={state.first} onChange={e => change({ first: e.target.value })} />
+                    <input className={inputClass} disabled={busy} inputMode="decimal" required maxLength={40} value={state.first} onChange={e => change({ first: e.target.value })} />
                 </label>
                 {withDuplicate && (
                     <label className="block space-y-1">
                         <span className="block font-semibold">{t('setupPractice.results.second', 'Reading of the duplicate')}{analysis.unit ? ` (${analysis.unit})` : ''}</span>
-                        <input className={inputClass} inputMode="decimal" required maxLength={40} value={state.second} onChange={e => change({ second: e.target.value })} />
+                        <input className={inputClass} disabled={busy} inputMode="decimal" required maxLength={40} value={state.second} onChange={e => change({ second: e.target.value })} />
                     </label>
                 )}
             </div>
@@ -154,11 +178,16 @@ function Results({ kit, labId, state, setState, t }) {
                 {busy ? t('setupPractice.results.checking', 'Checking…') : withDuplicate ? t('setupPractice.results.check', 'Check these readings') : t('setupPractice.results.record', 'Use this reading')}
             </button>
             {failed && <p role="alert" className="text-red-700">{failed}</p>}
+            {withDuplicate && !result && !busy && !failed && (
+                <p className="text-xs text-sf-muted">{t('setupPractice.results.checkFirst', 'Check both readings to continue.')}</p>
+            )}
             {result && result.status !== 'NONE' && (
                 <div role="status" data-testid="practice-outcome" className={`rounded-lg border p-3 space-y-1 ${tone}`}>
                     <p className="font-semibold">{outcomeText(result, kit, t)}</p>
                     <p>{consequenceText(result, t)}</p>
-                    <p className="text-xs">{t('setupPractice.results.tryAgain', 'Change a reading and check again to see what happens. None of this is saved.')}</p>
+                    <p className="text-xs">{!canContinue(result) && result.qcMode === 'REQUIRED_BLOCKING'
+                        ? t('setupPractice.results.retry', 'Try another pair of practice readings and check again. The pair must pass before you can continue.')
+                        : t('setupPractice.results.tryAgain', 'Change a reading and check again to see what happens. None of this is saved.')}</p>
                 </div>
             )}
             <RealWork t={t}>{t('setupPractice.results.real', 'readings are typed at the bench or loaded from an instrument file, and the system checks every quality control sample the same way.')}</RealWork>
@@ -176,7 +205,10 @@ function Review({ kit, t }) {
                 <li>{t('setupPractice.review.technicians', { count: people.technicians }, '{count, plural, one {1 technician} other {# technicians}} can enter results.')}</li>
                 <li>{t('setupPractice.review.reception', { count: people.reception }, '{count, plural, one {1 person} other {# people}} at reception can receive samples.')}</li>
             </ul>
-            <p className="text-sf-muted">{t('setupPractice.review.managerToo', 'A lab manager can also receive samples and enter results, so a small lab can start with one person.')}</p>
+            <p className="text-sf-muted">{t('setupPractice.review.managerToo', 'A lab manager can also receive samples and enter results.')}</p>
+            {kit.mode === 'SIMPLE' && <p className="font-semibold">{kit.auditorRequired
+                ? t('setupWizard.team.auditorRequired', 'After the manager approves the sample, a separate auditor must give the OK before a report can be issued.')
+                : t('auditorOk.stepOff', "Your lab works without the auditor's OK. The manager's approval is final, and each certificate says it was not audited.")}</p>}
             <RealWork t={t}>{t('setupPractice.review.real', 'the signer sees every result next to its quality control before signing.')}</RealWork>
         </div>
     );
@@ -187,7 +219,10 @@ function Certificate({ kit, state, t }) {
     const reading = state.result && state.result.value1 !== null && state.result.value1 !== undefined ? number(state.result.value1, kit) : state.first;
     return (
         <div className="space-y-4 text-sm">
-            <p>{t('setupPractice.certificate.body', 'Once the results are signed, the system makes the certificate. With your lab details it would look like this:')}</p>
+            <p>{kit.auditorRequired
+                ? t('setupPractice.certificate.audited', 'For this example, assume the manager approved the sample and the auditor gave the OK.')
+                : t('setupPractice.certificate.body', 'Once the results are signed, the system makes the certificate. With your lab details it would look like this:')}</p>
+            {kit.batch.duplicateEvery > 0 && <p className="text-sf-muted">{t('setupPractice.certificate.example', 'This example shows the first reading. In real work the reviewer selects the reported value under your lab’s rules.')}</p>}
             <div className="relative rounded-lg border border-sf-divider p-5 space-y-3 overflow-hidden" data-testid="practice-certificate">
                 <p aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center text-4xl font-black uppercase tracking-widest text-gray-200 dark:text-white/10 -rotate-12">
                     {t('setupPractice.practiceOnly', 'Practice only')}
@@ -305,7 +340,7 @@ export default function SetupPractice() {
                                 <ArrowLeft size={16} aria-hidden="true" />{t('setupPractice.back', 'Back')}
                             </button>
                         ) : <span />}
-                        <button type="button" className={primaryButton} onClick={() => (index === STAGES.length - 1 ? setFinished(true) : setIndex(index + 1))}>
+                        <button type="button" className={primaryButton} disabled={stage === 'results' && !canContinue(state.result)} onClick={() => (index === STAGES.length - 1 ? setFinished(true) : setIndex(index + 1))}>
                             {index === STAGES.length - 1 ? t('setupPractice.finish', 'Finish practice') : t('setupPractice.next', 'Next')}
                             <ArrowRight size={16} aria-hidden="true" />
                         </button>
