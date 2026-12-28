@@ -46,8 +46,7 @@ async function resolvedOccurrenceKeys(db) {
 /** Occurrence keys of field records held hidden on a sample of the project (not the samples' own records). */
 async function hiddenOccurrenceKeys(db, projectCode) {
     if (!projectCode) return new Set();
-    const { rows } = await check.checkProject(db, { projectCode });
-    return new Set(rows.filter(r => r.hidden).map(r => r.key));
+    return new Set((await check.hiddenRecords(db, { projectCode })).map(r => r.key));
 }
 
 /** Throws when a sample's own Kobo record still needs checking and the project blocks reception for it. */

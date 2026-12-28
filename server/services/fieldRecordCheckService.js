@@ -395,25 +395,41 @@ function summarize(rows) {
 }
 
 /** Read the project's Kobo samples page by page and keep only the small record rows. */
-async function loadRecords(prisma, { projectCode, labId }) {
-    // Samples withheld because their Kobo record is On hold / Not approved are not checked.
-    const where = { projectCode, status: { not: 'CANCELLED' }, AND: [require('./koboValidationSync').notWithheldWhere()] };
-    if (labId) where.assignedLab = labId;
-    const records = [];
-    let cursor;
+async function loadRecords(prisma, { projectCode, labId, hiddenOnly = false }) {
+    // Samples withheld because their Kobo record is On hold / Not approved are not checked
+    // (the same test as koboValidationSync.notWithheldWhere).
+    const { WITHHELD_KEY } = require('./koboValidationSync');
+    // Pages follow the table's own order (rowid), so each page is read in one stretch; paging by
+    // sample ID read every row through the ID index, one table lookup at a time (27 Dec 2026: about
+    // 8 s of the 16 s Kobo check on the live server). The records are put back in sample ID order below.
+    const sql = `SELECT rowid AS "rowid", "id", "originalId", "status", "metadata" FROM "Sample"
+        WHERE rowid > ? AND "projectCode" = ? AND "status" <> 'CANCELLED'
+        AND ("status" <> 'EXPECTED' OR "metadata" IS NULL OR "metadata" NOT LIKE '%"${WITHHELD_KEY}"%')
+        ${labId ? 'AND "assignedLab" = ?' : ''}
+        ${hiddenOnly ? `AND ("metadata" LIKE '%"intraSubDuplicates"%' OR "metadata" LIKE '%"conflictingSubmissions"%')` : ''}
+        ORDER BY rowid LIMIT ${PAGE}`;
+    const samples = [];
+    let after = 0;
     for (;;) {
-        const page = await prisma.sample.findMany({
-            where,
-            select: { id: true, originalId: true, status: true, metadata: true },
-            orderBy: { id: 'asc' },
-            take: PAGE,
-            ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {})
-        });
-        for (const sample of page) records.push(...recordsFromSample(sample));
+        const page = await prisma.$queryRawUnsafe(sql, after, projectCode, ...(labId ? [labId] : []));
+        for (const row of page) samples.push({ id: row.id, records: recordsFromSample(row) });
         if (page.length < PAGE) break;
-        cursor = page[page.length - 1].id;
+        after = page[page.length - 1].rowid;
+        // Let other requests in between pages: the whole check takes seconds on a large lab.
+        await new Promise(resolve => setImmediate(resolve));
     }
-    return records;
+    samples.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const records = samples.flatMap(sample => sample.records);
+    return hiddenOnly ? records.filter(record => record.hidden) : records;
+}
+
+/**
+ * The field records held hidden inside a project's samples (same ID twice in a submission, or a
+ * conflicting submission). Only samples whose metadata lists such records are read, and no flags
+ * are worked out: each Kobo sync asks for these, and the whole check took seconds on a large lab.
+ */
+async function hiddenRecords(prisma, { projectCode }) {
+    return loadRecords(prisma, { projectCode, hiddenOnly: true });
 }
 
 /** Every Kobo field record of a project (optionally one lab), flagged with the project's ID rules. */
@@ -429,21 +445,40 @@ async function checkProject(prisma, { projectCode, labId, project } = {}) {
 }
 
 // Samples (in any project with a Kobo connection) whose Kobo record still needs checking, for the
-// samples list (Attention column, filter and count). Kept for a few seconds: the list asks often.
+// samples list (Attention column, filter and count). The check reads every Kobo record, which takes
+// seconds on a large lab, so the list does not wait for it: a result up to 2 min old is used as it is;
+// an older one (up to 10 min) is used while a fresh check runs in the background. A Kobo sync that
+// brings new or changed records marks it old (markNeedsCheckStale). Fixing a record clears it
+// (clearNeedsCheckCache), so the next list waits for a fresh check.
 let needsCheckCache = null;
-const NEEDS_CHECK_TTL_MS = 15000;
+const NEEDS_CHECK_TTL_MS = 2 * 60 * 1000;
+const NEEDS_CHECK_STALE_MS = 10 * 60 * 1000;
 let needsCheckRun = null, needsCheckGeneration = 0;
 function clearNeedsCheckCache() { needsCheckCache = null; needsCheckRun = null; needsCheckGeneration++; }
-async function sampleIdsNeedingCheck(prisma) {
-    if (needsCheckCache && Date.now() - needsCheckCache.at < NEEDS_CHECK_TTL_MS) return needsCheckCache.ids;
+let needsCheckMarks = 0;
+function markNeedsCheckStale() {
+    needsCheckMarks++;
+    // Still shown while the fresh check runs (it is old, not gone).
+    if (needsCheckCache) needsCheckCache.at = Math.min(needsCheckCache.at, Date.now() - NEEDS_CHECK_TTL_MS);
+}
+function startNeedsCheck(prisma) {
     // Several people opening the Samples page at once share one check instead of each running it.
     if (needsCheckRun) return needsCheckRun;
     const run = computeSampleIdsNeedingCheck(prisma).finally(() => { if (needsCheckRun === run) needsCheckRun = null; });
     needsCheckRun = run;
     return run;
 }
+async function sampleIdsNeedingCheck(prisma) {
+    const age = needsCheckCache ? Date.now() - needsCheckCache.at : Infinity;
+    if (age < NEEDS_CHECK_TTL_MS) return needsCheckCache.ids;
+    if (age < NEEDS_CHECK_STALE_MS) {
+        startNeedsCheck(prisma).catch(error => console.error('[SAMPLES] Kobo check refresh failed:', error.message));
+        return needsCheckCache.ids;
+    }
+    return startNeedsCheck(prisma);
+}
 async function computeSampleIdsNeedingCheck(prisma) {
-    const generation = needsCheckGeneration;
+    const generation = needsCheckGeneration, marks = needsCheckMarks;
     const configs = await prisma.koboConfig.findMany({ where: { projectCode: { not: null } }, select: { projectCode: true } });
     const ids = new Set();
     for (const code of [...new Set(configs.map(c => c.projectCode).filter(Boolean))]) {
@@ -453,8 +488,9 @@ async function computeSampleIdsNeedingCheck(prisma) {
         for (const row of rows) if (row.needsChecking && (row.sampleId || row.hostSampleId)) ids.add(row.sampleId || row.hostSampleId);
     }
     // A record fixed while this check ran makes its result out of date: it is returned but not kept.
-    if (generation === needsCheckGeneration) needsCheckCache = { at: Date.now(), ids: [...ids] };
+    // Records synced while it ran: kept, but already old, so the next list checks again.
+    if (generation === needsCheckGeneration) needsCheckCache = { at: marks === needsCheckMarks ? Date.now() : Date.now() - NEEDS_CHECK_TTL_MS, ids: [...ids] };
     return [...ids];
 }
 
-module.exports = { sampleIdsNeedingCheck, clearNeedsCheckCache, FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };
+module.exports = { sampleIdsNeedingCheck, clearNeedsCheckCache, markNeedsCheckStale, hiddenRecords, FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };

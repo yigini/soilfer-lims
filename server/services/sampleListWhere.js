@@ -16,7 +16,53 @@ const asList = value => {
     return String(value);
 };
 
-async function build(prisma, user, query = {}) {
+// Above this many withheld samples the list filters them with the metadata text search again
+// (a long "not in" list would pass SQLite's limit on query parameters).
+const MAX_WITHHELD_IDS = 5000;
+
+// The pass is kept until the database changes. data_version moves when another connection writes;
+// total_changes() when this one does (the app writes through one connection). Any write at all starts
+// a new pass, and so does an hour without one, as a safety net.
+let scanCache = null;
+const SCAN_MAX_AGE_MS = 60 * 60 * 1000;
+function clearScanCache() { scanCache = null; }
+
+async function scanSamples(prisma) {
+    const [version] = await prisma.$queryRawUnsafe('SELECT (SELECT data_version FROM pragma_data_version) AS v, total_changes() AS c');
+    const key = `${version.v}:${version.c}`;
+    if (scanCache && scanCache.key === key && Date.now() - scanCache.at < SCAN_MAX_AGE_MS) return scanCache.result;
+    const result = await readSamples(prisma);
+    scanCache = { key, at: Date.now(), result };
+    return result;
+}
+
+/**
+ * One pass over every sample: which are held, which Expected samples are withheld (Kobo record On hold /
+ * Not approved), and the order of last change. The list's counts and groups then filter on sample IDs
+ * and never read the large metadata columns again: each read of those columns is a pass over the whole
+ * table, and the list used to make about nine of them (26-27 Dec 2026: 14-44 s on 41,500 samples).
+ */
+async function readSamples(prisma) {
+    const kvs = require('./koboValidationSync');
+    const rows = await prisma.$queryRawUnsafe(`SELECT s."id" AS id,
+        CASE WHEN ${sampleHolds.heldSql('s')} THEN 1 ELSE 0 END AS held,
+        CASE WHEN s."status" = 'EXPECTED' AND s."metadata" LIKE '%"${kvs.WITHHELD_KEY}"%' THEN 1 ELSE 0 END AS withheld
+        FROM "Sample" s ORDER BY s."updatedAt" DESC`);
+    const heldIds = [], withheldIds = [], order = new Map();
+    rows.forEach((row, index) => {
+        order.set(row.id, index);
+        if (Number(row.held)) heldIds.push(row.id);
+        if (Number(row.withheld)) withheldIds.push(row.id);
+    });
+    return { heldIds, withheldIds, order };
+}
+
+/**
+ * `options.scan` (the samples list): read the large columns once, in scanSamples, and filter the
+ * withheld samples by ID. The CSV export keeps the plain text filter.
+ */
+async function build(prisma, user, query = {}, options = {}) {
+    const scan = options.scan ? await scanSamples(prisma) : null;
     const qView = query.view;
     const qStatus = asList(query.status);
     const qSearch = query.search;
@@ -84,7 +130,12 @@ async function build(prisma, user, query = {}) {
     }
 
     // Expected samples withheld because their Kobo record is On hold / Not approved only show in the registry.
-    if (qView !== 'registry') baseWhere.AND = [...(baseWhere.AND || []), require('./koboValidationSync').notWithheldWhere()];
+    if (qView !== 'registry') {
+        const withheldFilter = !scan || scan.withheldIds.length > MAX_WITHHELD_IDS
+            ? require('./koboValidationSync').notWithheldWhere()
+            : scan.withheldIds.length ? { id: { notIn: scan.withheldIds } } : null;
+        if (withheldFilter) baseWhere.AND = [...(baseWhere.AND || []), withheldFilter];
+    }
 
     let where = { ...baseWhere };
 
@@ -124,7 +175,8 @@ async function build(prisma, user, query = {}) {
     // #574: samples with an open hold (for example duplicate Kobo IDs) are counted, can be
     // filtered on their own, and come first in attention order. heldSql also reads the old
     // Kobo marker in metadata, so it agrees with the "held" flag on each row.
-    const heldIds = (await prisma.$queryRawUnsafe(`SELECT s."id" AS id FROM "Sample" s WHERE ${sampleHolds.heldSql('s')}`)).map(row => row.id);
+    const heldIds = scan ? scan.heldIds
+        : (await prisma.$queryRawUnsafe(`SELECT s."id" AS id FROM "Sample" s WHERE ${sampleHolds.heldSql('s')}`)).map(row => row.id);
     const heldOnly = ['1', 'true', 'yes'].includes(String(query.held || '').toLowerCase());
     const heldCountWhere = { AND: [where, { id: { in: heldIds } }] };
     if (heldOnly) where = heldCountWhere;
@@ -137,7 +189,7 @@ async function build(prisma, user, query = {}) {
     if (koboCheckOnly) where = koboCheckCountWhere;
 
 
-    return { baseWhere, where, heldIds, koboCheckIds, heldCountWhere, koboCheckCountWhere };
+    return { baseWhere, where, heldIds, koboCheckIds, heldCountWhere, koboCheckCountWhere, order: scan ? scan.order : null };
 }
 
-module.exports = { build, asList };
+module.exports = { build, asList, scanSamples, clearScanCache, MAX_WITHHELD_IDS };

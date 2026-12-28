@@ -42,3 +42,34 @@ describe('Kobo check with many records', () => {
         expect(b.idFlags).toEqual([FLAGS.SITES_SWAPPED]);
     });
 });
+
+describe('Kobo check flags for the Samples list', () => {
+    const { sampleIdsNeedingCheck, clearNeedsCheckCache, markNeedsCheckStale } = require('../../services/fieldRecordCheckService');
+    test('the list never waits for a refresh it can serve from the last check; a Kobo sync marks it old', async () => {
+        let runs = 0, release;
+        const fakePrisma = { koboConfig: { findMany: async () => { runs++; if (release) await release; return []; } }, project: { findFirst: async () => null } };
+        clearNeedsCheckCache();
+        const first = await sampleIdsNeedingCheck(fakePrisma);
+        expect(runs).toBe(1);
+        expect(await sampleIdsNeedingCheck(fakePrisma)).toEqual(first);
+        expect(runs).toBe(1);
+        // A sync brought new records: the old flags are still served at once, and a fresh check starts.
+        let open; release = new Promise(resolve => { open = resolve; });
+        markNeedsCheckStale();
+        expect(await sampleIdsNeedingCheck(fakePrisma)).toEqual(first);
+        expect(runs).toBe(2);
+        // Others opening the page meanwhile share that one check.
+        expect(await sampleIdsNeedingCheck(fakePrisma)).toEqual(first);
+        expect(runs).toBe(2);
+        open(); release = null;
+        await new Promise(resolve => setImmediate(resolve));
+        // The fresh result is kept: the next lists use it without another check.
+        await sampleIdsNeedingCheck(fakePrisma);
+        await sampleIdsNeedingCheck(fakePrisma);
+        expect(runs).toBe(2);
+        // Fixing a record clears the flags: the next list waits for a fresh check.
+        clearNeedsCheckCache();
+        await sampleIdsNeedingCheck(fakePrisma);
+        expect(runs).toBe(3);
+    });
+});
