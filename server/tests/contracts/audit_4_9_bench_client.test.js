@@ -178,6 +178,7 @@ describe('bench translations after loading stored languages (#393)', () => {
     test.each(locales)('%s keeps bundled bench labels on bootstrap and admin fallback', async locale => {
         global.sessionStorage = dom.window.sessionStorage;
         localStorage.setItem('locale', locale);
+        localStorage.setItem('token', 'signed-in-language-fallback');
         sessionStorage.clear();
         try {
             for (const useFallback of [false, true]) {

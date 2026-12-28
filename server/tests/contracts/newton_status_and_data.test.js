@@ -165,7 +165,7 @@ describe('Newton: statuses and data (#548 #559 #564 #565 #566)', () => {
         const translations = ['en', 'fr', 'es', 'es-419', 'pt'].map(lang => require(`../../../client/src/translations/${lang}.json`));
         for (const dictionary of translations) {
             expect(Object.keys(dictionary.attemptEvidence)).toEqual(expect.arrayContaining(['awaitingReview', 'decisionBy', 'referenceCheck']));
-            expect(Object.keys(dictionary.reportRelease)).toEqual(['awaitingAuditor', 'auditorSaidNo']);
+            expect(Object.keys(dictionary.reportRelease)).toEqual(['awaitingAuditor', 'auditorSaidNo', 'awaitingFinalApproval', 'issueAmended', 'issueAmendedTitle', 'issueAmendedConfirm']);
             expect(dictionary.intakeRules.depthReversed).toBeTruthy();
         }
     });

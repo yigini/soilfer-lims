@@ -55,8 +55,8 @@ const AuditLogs = () => {
     };
 
     return (
-        <div className="p-8 max-w-7xl mx-auto space-y-6">
-            <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+            <header className="flex flex-col xl:flex-row justify-between xl:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-sf-text flex items-center gap-3">
                         <LayoutList size={32} className="text-indigo-600" />
@@ -65,14 +65,15 @@ const AuditLogs = () => {
                     <p className="text-gray-500 mt-1">{t('auditSection.subtitle', 'Full history of system events, actions, and user activities.')}</p>
                 </div>
 
-                <div className="flex items-center gap-4 w-full md:w-auto">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:shrink-0">
                     {/* Tabs */}
-                    <div className="flex bg-gray-100 p-1 rounded-lg">
+                    <div className="flex flex-wrap bg-gray-100 p-1 rounded-lg">
                         {['ALL', 'OPERATIONAL', 'SYSTEM'].map(tab => (
                             <button
                                 key={tab}
                                 onClick={() => setCategory(tab)}
-                                className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${category === tab
+                                aria-pressed={category === tab}
+                                className={`flex-auto min-h-11 px-2 sm:px-4 py-2 text-sm font-medium rounded-md transition-all ${category === tab
                                         ? 'bg-white text-indigo-600 shadow-sm'
                                         : 'text-gray-500 hover:text-gray-700'
                                     }`}
@@ -83,21 +84,23 @@ const AuditLogs = () => {
                     </div>
 
                     {/* Search */}
-                    <div className="bg-white p-2 rounded-lg border shadow-sm flex items-center gap-2 flex-1 md:w-64">
+                    <div className="bg-sf-surface p-2 rounded-lg border shadow-sm flex items-center gap-2 min-h-11 focus-within:ring-2 focus-within:ring-sf-primary sm:flex-auto sm:w-64">
                         <Search size={18} className="text-gray-400" />
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder={t('auditSection.searchLogs', 'Search logs...')}
-                            className="outline-none text-sm w-full"
+                            aria-label={t('auditSection.searchLogs', 'Search logs...')}
+                            className="outline-none text-sm w-full min-w-0 bg-transparent"
                         />
                     </div>
                 </div>
             </header>
 
             <div className="bg-sf-surface rounded-xl shadow-sm border border-sf-divider overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sf-primary"
+                    role="region" aria-label={t('auditSection.title', 'System Audit Logs')} tabIndex={0}>
                     <table className="w-full text-left">
                         <thead className="bg-sf-canvas/50 border-b border-sf-divider">
                             <tr>
@@ -183,22 +186,24 @@ const AuditLogs = () => {
                 </div>
 
                 {/* Pagination */}
-                <div className="px-6 py-4 border-t border-sf-divider flex items-center justify-between">
+                <div className="p-3 sm:px-6 sm:py-4 border-t border-sf-divider flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-gray-500">
                         {t('adminDetails.auditPage', { page: meta.page, pages: meta.totalPages, count: meta.total })}
                     </span>
                     <div className="flex gap-2">
                         <button
                             disabled={meta.page === 1}
+                            aria-label={t('common.previous', 'Previous')}
                             onClick={() => fetchLogs(meta.page - 1)}
-                            className="p-2 border rounded hover:bg-gray-50 disabled:opacity-50"
+                            className="p-3 border rounded hover:bg-sf-hover disabled:opacity-50"
                         >
                             <ArrowLeft size={16} />
                         </button>
                         <button
-                            disabled={meta.page === meta.totalPages}
+                            disabled={meta.page >= meta.totalPages}
+                            aria-label={t('common.next', 'Next')}
                             onClick={() => fetchLogs(meta.page + 1)}
-                            className="p-2 border rounded hover:bg-gray-50 disabled:opacity-50"
+                            className="p-3 border rounded hover:bg-sf-hover disabled:opacity-50"
                         >
                             <ArrowRight size={16} />
                         </button>

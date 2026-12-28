@@ -23,6 +23,7 @@ import KeyboardShortcutsModal from '../components/reception/KeyboardShortcutsMod
 import LabelPrintDialog from '../components/common/LabelPrintDialog';
 import QRScanner from '../components/common/QRScanner';
 import { receptionDepth } from '../utils/sampleDepth';
+import { toLocalDateTimeInput, localDateTimeInputToIso } from '../utils/localDateTime';
 import InfoTooltip from '../components/common/InfoTooltip';
 import SampleHoldsPanel from '../components/sample/SampleHoldsPanel';
 import { playSuccessChime, playErrorBuzz, playNoticeChime, isAudioEnabled, setAudioEnabled } from '../utils/audioCues';
@@ -33,6 +34,11 @@ import { parseCoordinates } from '../utils/mapConfig';
 import { analysisMatches } from '../utils/analysisSearch';
 import useLabNames from '../hooks/useLabNames';
 
+
+// UX-015: which phone step shows each required field, so a refusal opens the right one.
+const VALIDATION_STEPS = { receivedMass: 'condition', massDeficit: 'condition', compliance: 'condition', ncReason: 'condition',
+    analyses: 'analyses', justification: 'analyses' };
+const validationStep = key => VALIDATION_STEPS[key] || 'identify';
 
 const Reception = ({ workRef }) => {
     const labName = useLabNames();
@@ -162,11 +168,10 @@ const Reception = ({ workRef }) => {
     const [branding, setBranding] = useState(null);
 
     // Stage E: Structured Chain of Custody & Handover (RC-19)
-    const [custodyHandoverAt, setCustodyHandoverAt] = useState(() => new Date().toISOString().slice(0, 16));
+    const [custodyHandoverAt, setCustodyHandoverAt] = useState(() => toLocalDateTimeInput());
     const [custodyCarrierName, setCustodyCarrierName] = useState('');
     const [custodyTrackingNumber, setCustodyTrackingNumber] = useState('');
     const [custodySenderSignature, setCustodySenderSignature] = useState('');
-    const [custodyCounterSigned, setCustodyCounterSigned] = useState(true);
 
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState(null);
@@ -503,11 +508,10 @@ const Reception = ({ workRef }) => {
         setTimeout(() => scanInputRef.current?.focus(), 50);
         setJustification('');
         setIntakeNotes('');
-        setCustodyHandoverAt(new Date().toISOString().slice(0, 16));
+        setCustodyHandoverAt(toLocalDateTimeInput());
         setCustodyCarrierName('');
         setCustodyTrackingNumber('');
         setCustodySenderSignature('');
-        setCustodyCounterSigned(true);
         setResultQrUrl('');
 
         // Stage A
@@ -761,8 +765,7 @@ const Reception = ({ workRef }) => {
         setCustodyCarrierName('');
         setCustodyTrackingNumber('');
         setCustodySenderSignature('');
-        setCustodyHandoverAt(new Date().toISOString().slice(0, 16));
-        setCustodyCounterSigned(true);
+        setCustodyHandoverAt(toLocalDateTimeInput());
         setSampling({
             date: '',
             depth: '',
@@ -911,7 +914,7 @@ const Reception = ({ workRef }) => {
                             if (found.custodySenderSignature || coc.senderSignature) setCustodySenderSignature(found.custodySenderSignature || coc.senderSignature);
                             if (found.custodyHandoverAt || coc.date) {
                                 const dt = new Date(found.custodyHandoverAt || coc.date);
-                                if (!isNaN(dt.getTime())) setCustodyHandoverAt(dt.toISOString().slice(0, 16));
+                                if (!isNaN(dt.getTime())) setCustodyHandoverAt(toLocalDateTimeInput(dt));
                             }
 
                             // Analysis group, additions, removals, justification
@@ -962,8 +965,9 @@ const Reception = ({ workRef }) => {
                         }));
                     }
 
-                    // Auto-apply project bundle if none selected
-                    if (!selectedGroup) {
+                    // UX-015: the lookup cleared the bundle above, so the project's default always comes back
+                    // for a bag with no saved order (the old check read the value from before that clear).
+                    {
                         const pId = found.projectId || currentProject;
                         const proj = availableProjects.find(p => p.id === pId || p.code === pId);
                         if (proj?.defaultAnalysisBundle) setSelectedGroup(proj.defaultAnalysisBundle);
@@ -988,7 +992,7 @@ const Reception = ({ workRef }) => {
                     }
 
                     // Also auto-apply bundle for project samples caught in non-project mode
-                    if (!selectedGroup && found.projectId) {
+                    if (found.projectId) {
                         const proj = availableProjects.find(p => p.id === found.projectId || p.code === found.projectId);
                         if (proj?.defaultAnalysisBundle) setSelectedGroup(proj.defaultAnalysisBundle);
                     }
@@ -1185,6 +1189,14 @@ const Reception = ({ workRef }) => {
         ? Math.round((totalRequiredMass - parsedReceivedMass) * 10) / 10
         : 0;
     const isMassDeficient = parsedReceivedMass > 0 && massDeficit > 0;
+    const goToMassAcknowledgement = () => {
+        setMobileStep('condition');
+        setTimeout(() => {
+            const target = document.querySelector('[data-field-key="massDeficit"]');
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target?.focus?.();
+        }, 0);
+    };
 
     // --- RC-03: PHOTO UPLOAD HANDLERS ---
     const handlePhotoUpload = async (e) => {
@@ -1357,11 +1369,16 @@ const Reception = ({ workRef }) => {
                 playErrorBuzz();
                 setValidationErrors(errors);
                 const firstErrorKey = errors[0].key;
-                const targetElement = document.querySelector(`[data-field-key="${firstErrorKey}"]`) || document.querySelector(`[name="${firstErrorKey}"]`);
-                if (targetElement) {
-                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    targetElement.focus?.();
-                }
+                // UX-015: on a phone, open the step that holds the first problem (the mass acknowledgement
+                // sits on Condition), then take the clerk straight to it.
+                setMobileStep(validationStep(firstErrorKey));
+                setTimeout(() => {
+                    const targetElement = document.querySelector(`[data-field-key="${firstErrorKey}"]`) || document.querySelector(`[name="${firstErrorKey}"]`);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        targetElement.focus?.();
+                    }
+                }, 0);
                 showDialog({
                     type: 'error',
                     title: 'Missing Required Fields',
@@ -1387,17 +1404,18 @@ const Reception = ({ workRef }) => {
             ...(needsReceivingLab && { assignedLab: selectedReceivingLab }),
 
             // Stage E: Chain of Custody (RC-19)
-            custodyHandoverAt: custodyHandoverAt ? new Date(custodyHandoverAt).toISOString() : new Date().toISOString(),
+            custodyHandoverAt: localDateTimeInputToIso(custodyHandoverAt) || new Date().toISOString(),
             custodyCarrierName: custodyCarrierName.trim() || null,
             custodyTrackingNumber: custodyTrackingNumber.trim() || null,
             custodySenderSignature: custodySenderSignature.trim() || null,
             coc: {
                 deliveredBy: custodyCarrierName.trim() || null,
                 receivedBy: user.username,
-                date: custodyHandoverAt ? new Date(custodyHandoverAt).toISOString() : new Date().toISOString(),
+                date: localDateTimeInputToIso(custodyHandoverAt) || new Date().toISOString(),
                 trackingNumber: custodyTrackingNumber.trim() || null,
                 senderSignature: custodySenderSignature.trim() || null,
-                counterSigned: custodyCounterSigned
+                // UX-008: completing intake is the signed-in officer's acknowledgement.
+                counterSigned: true
             },
 
             analysisGroupIds: selectedGroup ? [selectedGroup] : [],
@@ -2034,8 +2052,9 @@ const Reception = ({ workRef }) => {
                                             <h3 className="font-bold text-sf-text flex items-center gap-2 text-sm">
                                                 <MapPin size={16} /> Location Preview
                                             </h3>
-                                            {resolvedCoordinates && (
-                                                <span className="text-[11px] font-mono text-sf-muted">
+                                            {/* UX-028: only real numbers are shown; a missing point is explained by the map below. */}
+                                            {Number.isFinite(parseFloat(resolvedCoordinates?.lat)) && Number.isFinite(parseFloat(resolvedCoordinates?.lng)) && (
+                                                <span className="text-[11px] font-mono text-sf-muted" data-testid="location-preview-coordinates">
                                                     {parseFloat(resolvedCoordinates.lat).toFixed(4)}&deg;, {parseFloat(resolvedCoordinates.lng).toFixed(4)}&deg;
                                                 </span>
                                             )}
@@ -2170,6 +2189,17 @@ const Reception = ({ workRef }) => {
                             )}
                         </div>
 
+                        {/* UX-015: the chosen analyses need more soil than arrived. Say so here, not two steps later. */}
+                        {isMassDeficient && !massWarningAcknowledged && (
+                            <div className="mt-3 p-3 rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-2" role="alert" data-testid="analyses-mass-deficit">
+                                <span>{t('receptionDesk.massDeficitAfterAnalyses', { deficit: massDeficit, required: totalRequiredMass })}</span>
+                                <button type="button" onClick={goToMassAcknowledgement} data-testid="go-to-mass-acknowledgement"
+                                    className="px-2 py-1 rounded-lg border border-amber-500 font-bold hover:bg-amber-100 dark:hover:bg-amber-900/40">
+                                    {t('receptionDesk.goToMassAcknowledgement')}
+                                </button>
+                            </div>
+                        )}
+
                         {/* Mobile Step 3 Navigation */}
                         <div className="md:hidden pt-4 flex gap-3">
                             <button
@@ -2181,7 +2211,7 @@ const Reception = ({ workRef }) => {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setMobileStep('receipt')}
+                                onClick={() => (isMassDeficient && !massWarningAcknowledged ? goToMassAcknowledgement() : setMobileStep('receipt'))}
                                 className="flex-1 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow transition-all flex items-center justify-center gap-2 touch-target"
                             >
                                 <span>Next: Custody & Submit</span>
@@ -2284,6 +2314,7 @@ const Reception = ({ workRef }) => {
                                                 <label className="flex items-center gap-2 pt-1 cursor-pointer">
                                                     <input
                                                         type="checkbox"
+                                                        data-field-key="massDeficit"
                                                         checked={massWarningAcknowledged}
                                                         onChange={(e) => setMassWarningAcknowledged(e.target.checked)}
                                                         className="w-4 h-4 rounded text-amber-600 accent-amber-600"
@@ -2548,15 +2579,9 @@ const Reception = ({ workRef }) => {
                                         <div className="text-[11px] text-sf-muted">{t('custody.acknowledgement', 'Authenticated acknowledgement')}</div>
                                     </div>
                                 </div>
-                                <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-sf-text">
-                                    <input
-                                        type="checkbox"
-                                        checked={custodyCounterSigned}
-                                        onChange={e => setCustodyCounterSigned(e.target.checked)}
-                                        className="rounded border-sf-divider text-indigo-600 focus:ring-indigo-500 h-4 w-4"
-                                    />
-                                    <span>Officer Sign-Off Confirmed</span>
-                                </label>
+                                <p className="text-xs text-sf-text sm:max-w-xs" data-testid="intake-acknowledgement-note">
+                                    {t('receptionDesk.submitAcknowledges')}
+                                </p>
                             </div>
 
                             <div>

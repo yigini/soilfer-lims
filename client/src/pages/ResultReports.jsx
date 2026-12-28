@@ -40,6 +40,7 @@ const ResultReports = ({
     const [shareLinks, setShareLinks] = useState([]);
     const [shareLoading, setShareLoading] = useState(false);
     const [expiryDays, setExpiryDays] = useState(30);
+    const [createdLink, setCreatedLink] = useState(null); // { url, copied } for the link just made
 
     const requestIdRef = useRef(0);
     const abortControllerRef = useRef(null);
@@ -161,6 +162,7 @@ const ResultReports = ({
 
     const openShareModal = async (reportId) => {
         setShareModal(reportId);
+        setCreatedLink(null);
         setShareLoading(true);
         try {
             const res = await axios.get(`/api/reports/${reportId}/links`);
@@ -175,21 +177,32 @@ const ResultReports = ({
     const createShareLink = async () => {
         if (!shareModal) return;
         setShareLoading(true);
+        setCreatedLink(null);
+        let res;
         try {
-            const res = await axios.post(`/api/reports/${shareModal}/share`, { expiresInDays: expiryDays });
-            // Copy to clipboard
-            if (res.data.publicUrl) {
-                await navigator.clipboard.writeText(res.data.publicUrl);
-                showDialog({ type: 'success', title: 'Link Created', message: `Public link copied to clipboard!\n\nExpires: ${res.data.expiresAt ? new Date(res.data.expiresAt).toLocaleDateString() : 'Never'}` });
-            }
-            // Refresh links
+            res = await axios.post(`/api/reports/${shareModal}/share`, { expiresInDays: expiryDays });
+        } catch (e) {
+            showDialog({ type: 'error', title: t('common.error', 'Error'), message: e.response?.data?.error || t('resultReports.shareLinkFailed', 'Failed to create share link') });
+            setShareLoading(false);
+            return;
+        }
+        // UX-006: the link exists now. Copying it is a separate step: browsers block the clipboard on a
+        // lab network without HTTPS, so a copy failure is not a failed link. The link stays on screen.
+        const url = res.data?.publicUrl || null;
+        let copied = false;
+        if (url) {
+            try {
+                if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+                await navigator.clipboard.writeText(url);
+                copied = true;
+            } catch { copied = false; }
+            setCreatedLink({ url, copied });
+        }
+        try {
             const linksRes = await axios.get(`/api/reports/${shareModal}/links`);
             setShareLinks(linksRes.data || []);
-        } catch (e) {
-            showDialog({ type: 'error', title: 'Error', message: e.response?.data?.error || 'Failed to create share link' });
-        } finally {
-            setShareLoading(false);
-        }
+        } catch { /* the new link is already shown above */ }
+        setShareLoading(false);
     };
 
     const revokeLink = async (linkId) => {
@@ -457,6 +470,22 @@ const ResultReports = ({
                                     </button>
                                 </div>
                             </div>
+
+                            {createdLink && (
+                                <div data-testid="share-link-created" role="status" className="p-4 rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-900/10 dark:border-emerald-800 space-y-2">
+                                    <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                                        {createdLink.copied ? t('resultReports.shareLinkCopied', 'Link created and copied.') : t('resultReports.shareLinkCopyByHand', 'Link created. Copy it from the box below.')}
+                                    </p>
+                                    <input
+                                        data-testid="share-link-url"
+                                        readOnly
+                                        value={createdLink.url}
+                                        onFocus={event => event.target.select()}
+                                        aria-label={t('resultReports.shareLinkUrl', 'Public link')}
+                                        className="w-full border border-sf-divider rounded-lg px-3 py-2 text-xs font-mono bg-sf-surface text-sf-text"
+                                    />
+                                </div>
+                            )}
 
                             {/* Existing links */}
                             <div>

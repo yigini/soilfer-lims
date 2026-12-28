@@ -9,6 +9,7 @@ import { canSelectInstrument } from './entryReadiness';
 import RunHeader from './RunHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import useSimpleLab from '../../context/useSimpleLab';
+import { itemMissingFields } from './preparationRequired';
 
 /**
  * WorkbenchInspector
@@ -105,7 +106,10 @@ export default function WorkbenchInspector({
             <div className="p-3 rounded-lg border border-sf-divider bg-sf-inset">
                 <span className="text-[10px] uppercase font-bold text-sf-muted block mb-1.5 tracking-wider">{t("workbenchUi.executionReadiness")}</span>
                 <div className="flex items-center gap-1.5 mb-1">
-                    {readiness?.isReady ? (
+                    {readiness?.isReady && itemMissingFields(selectedItem).length > 0 ? (
+                        <span data-testid="inspector-record-incomplete" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--sf-warning-bg)] text-[var(--sf-warning)] border border-[var(--sf-warning)]/20">
+                            <AlertTriangle size={11} /> {t("workbenchUi.recordIncomplete")}</span>
+                    ) : readiness?.isReady ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--sf-success-bg)] text-[var(--sf-success)] border border-[var(--sf-success)]/20">
                             <CheckCircle2 size={11} /> {t("workbenchUi.readyToRecord")}</span>
                     ) : (

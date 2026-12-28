@@ -34,7 +34,7 @@ async function mount(file, props, locale, named = null, axios = { get: jest.fn(a
                 if (name === '@lims/soil-calculation') return require('../../../shared/soilCalculation');
                 if (name === '@lims/delimited-text') return require('../../../shared/delimitedText');
                 if (name.endsWith('.json')) return load(path.resolve(path.dirname(filename), name));
-                if (/soilCalculations|qcWorksheetNavigation|useRealtimeData|spectralWorkflowRequest/.test(name))
+                if (/soilCalculations|qcWorksheetNavigation|useRealtimeData|spectralWorkflowRequest|preparationRequired/.test(name))
                     return load(path.resolve(path.dirname(filename), name + '.js'));
                 if (name === './PreparationRecordFields') return load(path.resolve(path.dirname(filename), name + '.jsx'));
                 return () => null;

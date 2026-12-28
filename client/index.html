@@ -16,11 +16,18 @@
     <title>SoilFER LIMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link id="inter-font" media="print" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 </head>
 
 <body>
-    <div id="root"></div>
+    <div id="root">
+        <main style="margin:15vh auto;text-align:center;font:1rem system-ui;color:#173f32">
+            <h1>SoilFER LIMS</h1>
+            <p role="status">Loading…</p>
+            <progress aria-label="Loading"></progress>
+            <p><a href="">Retry</a></p>
+        </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
 </body>
 

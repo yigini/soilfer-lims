@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const prisma = require('../prisma');
+const rootClient = require('../prisma');
 
 const sha256 = (data) => crypto.createHash('sha256').update(typeof data === 'string' ? data : JSON.stringify(data)).digest('hex');
 
@@ -16,7 +16,7 @@ const EXPLICIT_PUBLIC_ARTICLE_IDS = new Set([
     'manage-language'
 ]);
 
-async function seedHelpContent() {
+async function seedHelpContent(prisma = rootClient) {
     console.log('[HELP_SEED] Starting help content seeding from server/data/help/...');
     const helpDataDir = path.resolve(__dirname, '../data/help');
     const contentEnFile = path.join(helpDataDir, 'content.en.json');
@@ -225,7 +225,7 @@ if (require.main === module) {
             process.exit(1);
         })
         .finally(async () => {
-            await prisma.$disconnect();
+            await rootClient.$disconnect();
         });
 }
 

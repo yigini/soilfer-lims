@@ -18,6 +18,7 @@ const path = require('path');
 const cp = require('child_process');
 const net = require('net');
 const os = require('os');
+const { readSnapshot } = require('./readiness_snapshot.cjs');
 
 // Compare the predecessor's exact fields while separately checking #207's two
 // declared additions. A whole SELECT * comparison cannot span additive DDL.
@@ -165,7 +166,7 @@ function registerVolume(vol) {
 // #199 pins6091161064/6091749172: verify the actual image's shipped
 // installer, including row/source receipts, without pre-seeding startup.
 function inspectCalculationInstallation(volume, expectedInstalled, expectedDeferred) {
-    const output = cp.execFileSync('docker', ['run', '--rm', '-v', `${volume}:/app/server/prisma`,
+    return readSnapshot('docker', ['run', '--rm', '-v', `${volume}:/app/server/prisma`,
         IMAGE_TAG, 'node', '-e',
         `const fs=require('node:fs'),crypto=require('node:crypto'),Database=require('better-sqlite3');
          const file='/app/server/prisma/dev.db',installer=require('./scripts/install_calculation_templates');
@@ -185,8 +186,7 @@ function inspectCalculationInstallation(volume, expectedInstalled, expectedDefer
              schema:db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all(),
              rows:Object.fromEntries(tables.filter(r=>!excluded.has(r.name)).map(({name})=>[name,db.prepare('SELECT * FROM "'+name+'" ORDER BY rowid').all()])),
              receipts:db.prepare('SELECT * FROM _schema_migrations ORDER BY id').all()}));
-         }finally{db.close();}`], { encoding: 'utf8' }).trim();
-    return JSON.parse(output);
+         }finally{db.close();}`]);
 }
 
 // The fresh install must hold exactly the checked-in catalogue, as counted by its own metadata.
@@ -533,7 +533,7 @@ async function runSuite() {
     // Catalogue arrival makes the eleven deferred references installable. The
     // next shipped entrypoint must add only those references and their receipts.
     loadEmptyCalculationCatalogue(legacyCatalogueVolume);
-    const loadedCatalogue = cp.execFileSync('docker', ['run', '--rm', '-v', `${legacyCatalogueVolume}:/app/server/prisma`, IMAGE_TAG, 'node', '-e',
+    const beforeCatalogueRestart = readSnapshot('docker', ['run', '--rm', '-v', `${legacyCatalogueVolume}:/app/server/prisma`, IMAGE_TAG, 'node', '-e',
         `const Database=require('better-sqlite3'),installer=require('./scripts/install_calculation_templates'),file='/app/server/prisma/dev.db';
          const plan=installer.installCalculationTemplates({dbPath:file});
          if(plan.ready||plan.classification!=='COMPLETE'||plan.plannedReferenceInsertCount!==11||plan.references.deferredReferenceCount!==0||plan.totalChanges!==0)
@@ -544,8 +544,7 @@ async function runSuite() {
            console.log(JSON.stringify({plan,schema:db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all(),
              rows:Object.fromEntries(tables.filter(r=>!excluded.has(r.name)).map(({name})=>[name,db.prepare('SELECT * FROM "'+name+'" ORDER BY rowid').all()])),
              receipts:db.prepare('SELECT * FROM _schema_migrations ORDER BY id').all()}));
-         }finally{db.close();}`], { encoding: 'utf8' }).trim();
-    const beforeCatalogueRestart = JSON.parse(loadedCatalogue);
+         }finally{db.close();}`]);
     const catalogueContainer = registerContainer(`lims_199_catalogue_${TS}`), cataloguePort = await getFreePort();
     cp.execFileSync('docker', ['run', '-d', '--name', catalogueContainer, '-p', `127.0.0.1:${cataloguePort}:3000`,
         '-v', `${legacyCatalogueVolume}:/app/server/prisma`, '-e', 'DEPLOYMENT_MODE=local', '-e', 'PORT=3000', '-e', 'NODE_ENV=production',
@@ -1065,8 +1064,7 @@ async function runSuite() {
             throw new Error(`Real supported baseline commit ${BASELINE_COMMIT} is not available in git repository! Cannot synthesize baseline.`);
         }
         const tarPath = path.join(tmpDir, 'baseline.tar');
-        const tarBuf = cp.execFileSync('git', ['archive', '--format=tar', BASELINE_COMMIT]);
-        fs.writeFileSync(tarPath, tarBuf);
+        cp.execFileSync('git', ['archive', '--format=tar', '--output', tarPath, BASELINE_COMMIT]);
         cp.execFileSync('tar', ['-xf', tarPath, '-C', baselineTreeDir]);
         cp.execFileSync('docker', ['build', '-t', BASELINE_IMAGE_TAG, baselineTreeDir], { stdio: 'inherit' });
         baselineImageId = cp.execFileSync('docker', ['inspect', BASELINE_IMAGE_TAG, '--format', '{{.Id}}'], { encoding: 'utf8' }).trim();
@@ -1444,7 +1442,7 @@ async function runSuite() {
     // #199 pin6090475511: this copy still has no calculation tables. Exercise
     // the shipped default entrypoint, rather than preinstalling its successor.
     loadEmptyCalculationCatalogue(repeatProofVolume);
-    const calculationBeforeOutput = cp.execFileSync('docker', ['run', '--rm',
+    const calculationBefore = readSnapshot('docker', ['run', '--rm',
         '-v', `${repeatProofVolume}:/owned-199`, IMAGE_TAG, 'node', '-e',
         `const fs=require('node:fs'),crypto=require('node:crypto'),Database=require('better-sqlite3');
          const dbPath='/owned-199/dev.db',before=crypto.createHash('sha256').update(fs.readFileSync(dbPath)).digest('hex');
@@ -1464,12 +1462,11 @@ async function runSuite() {
              rows:Object.fromEntries(tables.map(name=>[name,db.prepare('SELECT * FROM "'+name+'" ORDER BY rowid').all()])),
              receipts:db.prepare('SELECT * FROM _schema_migrations ORDER BY id').all()}));
          }finally{db.close();}`
-    ], { encoding: 'utf8' }).trim();
-    const calculationBefore = JSON.parse(calculationBeforeOutput);
+    ]);
     // #210 uses this same owned predecessor and the actual shipped default
     // entrypoint. Keep #199's PRE_199 proof intact: neither successor is
     // preinstalled by this rehearsal.
-    const amendmentBeforeOutput=cp.execFileSync('docker',['run','--rm',
+    const amendmentBefore = readSnapshot('docker', ['run','--rm',
         '-v',`${repeatProofVolume}:/owned-210`,IMAGE_TAG,'node','-e',
         `const fs=require('node:fs'),crypto=require('node:crypto'),Database=require('better-sqlite3');
          const dbPath='/owned-210/dev.db',hash=()=>crypto.createHash('sha256').update(fs.readFileSync(dbPath)).digest('hex');
@@ -1483,8 +1480,7 @@ async function runSuite() {
            console.log(JSON.stringify({dry,columns,rows:Object.fromEntries(names.map(name=>[name,db.prepare('SELECT * FROM '+quote(name)+' ORDER BY rowid').all()])),
              receipts:db.prepare('SELECT * FROM _schema_migrations ORDER BY id').all()}));
          }finally{db.close();}`
-    ],{encoding:'utf8'}).trim();
-    const amendmentBefore=JSON.parse(amendmentBeforeOutput);
+    ]);
     if (amendmentBefore.columns.OrderLine.includes('workItemId')) throw Error('209 default-entrypoint predecessor already contains its new link');
     const policyBeforeOutput=cp.execFileSync('docker',['run','--rm',
         '-v',`${repeatProofVolume}:/owned-policy`,IMAGE_TAG,'node','-e',
@@ -1553,7 +1549,7 @@ async function runSuite() {
          console.log(JSON.stringify({ready,again,impact,dbWalShmPreserved:true,secondaryInspectionsOnRetainedSnapshot:true}));`
     ], { encoding:'utf8' }).trim();
     const orderAfter = JSON.parse(orderAfterOutput);
-    const calculationAfterOutput = cp.execFileSync('docker', ['run', '--rm',
+    const calculationAfter = readSnapshot('docker', ['run', '--rm',
         '-v', `${repeatProofVolume}:/owned-199`, IMAGE_TAG, 'node', '-e',
         `const fs=require('node:fs'),crypto=require('node:crypto'),Database=require('better-sqlite3');
          const dbPath='/owned-199/dev.db',installer=require('./scripts/install_calculation_templates');
@@ -1600,8 +1596,7 @@ async function runSuite() {
              rows:Object.fromEntries(tables.map(name=>[name,db.prepare('SELECT * FROM "'+name+'" ORDER BY rowid').all()])),
              receipts:db.prepare('SELECT * FROM _schema_migrations ORDER BY id').all()}));
          }finally{db.close();}`
-    ], { encoding: 'utf8' }).trim();
-    const calculationAfter = JSON.parse(calculationAfterOutput);
+    ]);
     assertCalculationPredecessorPreserved(calculationBefore, calculationAfter);
     console.log('  ✓ calculation-default-entrypoint-pre199: PRE_199 → shipped default docker-entrypoint.sh → COMPLETE; inactive references 11, activations/backfill 0; retained evidence preserved; direct installer-module repeat NO_OP writes 0');
     console.log(JSON.stringify({calculationEntrypointProof:{scenario:'calculation-default-entrypoint-pre199',repeatInvocation:'direct installer module (not a second entrypoint run)',dry:calculationBefore.dry,ready:calculationAfter.ready,
@@ -1610,7 +1605,7 @@ async function runSuite() {
         !calculationStartupLog.includes('"previousClassification": "PRE_210"')||!calculationStartupLog.includes('AMENDMENT_STARTUP_READY'))
         throw Error('210 default-entrypoint installation proof missing');
     fs.writeFileSync(path.join(tmpDir,'210-default-entrypoint.log'),calculationStartupLog);
-    const amendmentAfterOutput=cp.execFileSync('docker',['run','--rm',
+    const amendmentAfter = readSnapshot('docker', ['run','--rm',
         '-v',`${repeatProofVolume}:/owned-210`,IMAGE_TAG,'node','-e',
         `const fs=require('node:fs'),crypto=require('node:crypto'),Database=require('better-sqlite3');
          const dbPath='/owned-210/dev.db',installer=require('./scripts/install_sample_amendment_authorisation');
@@ -1629,8 +1624,7 @@ async function runSuite() {
            console.log(JSON.stringify({ready,again,noOpBytesPreserved:true,rows:Object.fromEntries(names.map(name=>[name,db.prepare('SELECT * FROM "'+name+'" ORDER BY rowid').all()])),
              receipts:db.prepare('SELECT * FROM _schema_migrations ORDER BY id').all()}));
          }finally{db.close();}`
-    ],{encoding:'utf8'}).trim();
-    const amendmentAfter=JSON.parse(amendmentAfterOutput);
+    ]);
     for(const [table,rows]of Object.entries(amendmentBefore.rows)){
         const projected=amendmentAfter.rows[table].filter(row=>table!=='_schema_migrations'||amendmentBefore.receipts.some(receipt=>receipt.id===row.id))
             .map(row=>Object.fromEntries(amendmentBefore.columns[table].map(column=>[column,row[column]])));

@@ -5,7 +5,7 @@ import frTranslations from '../translations/fr.json';
 import esTranslations from '../translations/es.json';
 import es419Translations from '../translations/es-419.json';
 import ptTranslations from '../translations/pt.json';
-import { resolveLocale, CANONICAL_LOCALES, getLocaleMetadata } from '../lib/localeResolver';
+import { resolveLocale, matchSupportedLocale, getLocaleMetadata } from '../lib/localeResolver';
 import { formatMessage, parseLaboratoryNumber } from '../utils/messageFormatter';
 
 const LanguageContext = createContext();
@@ -81,7 +81,7 @@ function mergeLocales(entries) {
 export const LanguageProvider = ({ children }) => {
     const [locale, setLocale] = useState(getInitialLocale);
     const [translations, setTranslations] = useState(DEFAULT_TRANSLATIONS);
-    const [loading, setLoading] = useState(true);
+    const [languageStatus, setLanguageStatus] = useState('loading');
     const [availableLanguages, setAvailableLanguages] = useState(DEFAULT_LANG_LIST);
 
     // Sync html attributes and axios header on locale change
@@ -100,9 +100,11 @@ export const LanguageProvider = ({ children }) => {
     }, []);
 
     const fetchLanguages = async () => {
+        setLanguageStatus('loading');
+        const initialToken = localStorage.getItem('token');
         try {
             // Public bootstrap for pre-auth screens
-            const res = await axios.get('/api/public/i18n/bootstrap');
+            const res = await axios.get('/api/public/i18n/bootstrap', { timeout: 60000 });
             const { languages = [], translations: payload = {}, brandingDefaultLanguage } = res.data || {};
 
             if (languages.length > 0) {
@@ -110,14 +112,23 @@ export const LanguageProvider = ({ children }) => {
                 const hasSessionOverride = typeof window !== 'undefined' && sessionStorage.getItem('soilfer_locale_override');
                 const hasStoredLocale = typeof window !== 'undefined' && localStorage.getItem('locale');
                 if (!hasSessionOverride && !hasStoredLocale && brandingDefaultLanguage) {
-                    const resolvedDefault = resolveLocale({ rawInput: brandingDefaultLanguage });
-                    setLocale(resolvedDefault);
+                    // A late default must not change a supported browser language mid-entry.
+                    setLocale(resolveLocale({
+                        acceptLanguage: matchSupportedLocale(navigator.language),
+                        globalDefault: brandingDefaultLanguage
+                    }));
                 }
             }
 
             setTranslations(mergeLocales(Object.entries(payload)));
+            setLanguageStatus('ready');
         } catch (e) {
-            // Fallback to admin endpoint when authenticated (post-login refresh)
+            // A public request must never start an anonymous admin request or
+            // inherit a session established while the catalogue was loading.
+            if (!initialToken || initialToken !== localStorage.getItem('token')) {
+                setLanguageStatus('failed');
+                return;
+            }
             try {
                 const adminRes = await axios.get('/api/admin/languages');
                 const langList = adminRes.data?.data || adminRes.data || [];
@@ -125,13 +136,13 @@ export const LanguageProvider = ({ children }) => {
                     setAvailableLanguages(langList.map(l => ({ code: l.code, name: l.name, isDefault: l.isDefault })));
                 }
                 setTranslations(mergeLocales(langList.map(l => [l.code, l.translations])));
+                setLanguageStatus('ready');
             } catch (inner) {
+                setLanguageStatus('failed');
                 if (inner.response?.status !== 401) {
                     console.warn('Could not load languages from backend, using defaults', inner.message);
                 }
             }
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -194,11 +205,12 @@ export const LanguageProvider = ({ children }) => {
             t,
             changeLanguage,
             reloadLanguages: fetchLanguages,
+            languageStatus,
             availableLanguages,
             parseNumber: parseLaboratoryNumber,
             localeMeta
         }}>
-            {loading ? <div className="h-screen flex items-center justify-center text-sf-muted font-medium">Loading LIMS...</div> : children}
+            {children}
         </LanguageContext.Provider>
     );
 };

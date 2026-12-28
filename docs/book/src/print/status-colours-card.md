@@ -1,3 +1,5 @@
+<div class="print-card">
+
 # Bench Card: Status Colours & Badges
 
 > *Pin this A4 card next to any shared workstation. It shows what every status badge means at a glance.*
@@ -10,16 +12,16 @@
 
 | On-Screen Badge | Colour | What It Means | Who Acts Next |
 | :--- | :--- | :--- | :--- |
-| **Expected** | Grey / Blue | Registered from a manifest or KoboToolbox; physical bag has not arrived yet. | **Sample Reception Officer** |
-| **Received** / **Accepted** | Blue / Teal | Bag inspected and accepted at reception; barcode label ready. | **Laboratory Technician** (drying & prep) |
-| **Drying** / **Prepared** / **Processing** | Amber / Blue | In drying, sieving, or active bench testing. | **Laboratory Technician** |
-| **Pending** / **In Progress** | Grey / Blue | Test is in the technician's queue (**My Work** / **Workbench**). | **Laboratory Technician** |
-| **Submitted** / **Review Pending** | Purple / Indigo | Bench run is submitted and waiting for review in **Manager Task List**. | **Laboratory Manager** |
-| **Returned** / **Redo** | Amber / Orange | Reviewer returned the test for a repeat run or check. | **Laboratory Technician** |
-| **On Hold** / **Blocked** | Amber / Red | Paused due to a paperwork hold, unfinished preparation step, or failed QC. | **Laboratory Manager** / **Laboratory Technician** |
-| **Approved** | Green | Reviewed and approved; ready for **Certificate of Analysis** PDF in **Reports**. | **Laboratory Manager** |
-| **Rejected (problem recorded)** | Red | Rejected at intake (for example, damaged or leaking bag). | **Laboratory Manager** |
-| **Archived** / **Disposed** | Slate / Grey | Stored in archive after reporting, or safely discarded after retention expired. | Complete |
+| **Expected** | Grey / Blue | Manifest or KoboToolbox record. Bag not yet received. | Reception officer |
+| **Received** / **Accepted** | Blue / Teal | Check the bag and prepare its barcode label. | Technician (drying and preparation) |
+| **Drying** / **Prepared** / **Processing** | Amber / Blue | The sample is being prepared or tested. | Technician |
+| **Pending** / **In Progress** | Grey / Blue | Find the test in **My Work** or **Workbench**. | Technician |
+| **Submitted** / **Review Pending** | Purple / Indigo | Review the submitted run in **Manager Task List**. | Lab manager |
+| **Returned** / **Redo** | Amber / Orange | Read the reviewer’s note and repeat the test. | Technician |
+| **On Hold** / **Blocked** | Amber / Red | Check the hold, preparation steps and QC. | Manager or technician |
+| **Approved** | Green | Check **Auditor's OK** if required in Simple, then issue the certificate in **Reports**. | Manager or auditor |
+| **Rejected (problem recorded)** | Red | Intake declined, for example due to a leaking bag. | Lab manager |
+| **Archived** / **Disposed** | Slate / Grey | Stored for retention or discarded after retention. | Complete |
 
 ---
 
@@ -27,10 +29,12 @@
 
 | On-Screen Badge | Colour | What It Means |
 | :--- | :--- | :--- |
-| **In Service** & **Ready / Calibrated** | Green | Instrument is working and within its calibration due date; ready for bench runs. |
-| **Calibration Expiring Soon** | Amber | Instrument can still be used today, but schedule a **Calibration** soon. |
-| **Calibration Overdue / Blocked** | Red | Calibration due date has passed; log a fresh **Calibration** or **Verification** in **Equipment** before use. |
-| **Active** *(Reference lot)* | Green | **Certified reference material (CRM)** (official standard soil with a certified value) or **Laboratory reference material (LRM)** (your lab's own in-house check soil) lot is ready and valid for batch QC. |
-| **Expiring soon** / **Quarantined** / **Expired** | Amber / Red | Reference lot or reagent needs replacement or cannot be placed in a new batch. |
+| **In Service** & **Ready / Calibrated** | Green | The instrument is working and within its calibration period. |
+| **Calibration Expiring Soon** | Amber | The instrument is usable today. Schedule calibration soon. |
+| **Calibration Overdue / Blocked** | Red | Record a new **Calibration** or **Verification** in **Equipment** before use. |
+| **Active** (reference lot) | Green | The certified reference material (CRM) or in-house control soil (LRM) is ready for batch QC. |
+| **Expiring soon** / **Quarantined** / **Expired** | Amber / Red | Check expiry and release status before using the lot or reagent. Replace unusable stock. |
 
 {{#include ../_includes/pilot-support.md}}
+
+</div>

@@ -2,7 +2,7 @@
   "status": "AUDITED_V2_ROUTE_REGISTRY",
   "source": "client/src/App.jsx",
   "baseline": "6915824",
-  "routeCount": 42,
+  "routeCount": 46,
   "routes": [
     {
       "route": "/login",
@@ -643,6 +643,28 @@
       "articleIds": [
         "admin-help",
         "admin-support"
+      ],
+      "auth": "authenticated",
+      "currentPermission": null,
+      "currentRole": null,
+      "publicationRule": "Approved audience/lab/release-filtered revision only"
+    },
+    {
+      "route": "/auditor-ok",
+      "canonical": "/auditor-ok",
+      "articleIds": [
+        "review-report"
+      ],
+      "auth": "authenticated",
+      "currentPermission": null,
+      "currentRole": null,
+      "publicationRule": "Approved audience/lab/release-filtered revision only"
+    },
+    {
+      "route": "/shared-workbench",
+      "canonical": "/shared-workbench",
+      "articleIds": [
+        "bench-find"
       ],
       "auth": "authenticated",
       "currentPermission": null,

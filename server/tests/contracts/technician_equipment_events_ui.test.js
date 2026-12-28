@@ -29,6 +29,9 @@ const submit = async () => flush(() => document.querySelector('form').dispatchEv
 async function mount(file, props = {}, { locale = 'en', selected = 'default', asset = meter } = {}) {
     t = localeTranslator(locale); currentProps = props;
     dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/' });
+    // jsdom does not implement the dialog top layer. Chromium tests actual hit targets.
+    dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; };
     global.window = dom.window; global.document = dom.window.document; global.navigator = dom.window.navigator;
     global.IS_REACT_ACT_ENVIRONMENT = true;
     axios = { get: jest.fn(async () => ({ data: asset })), post: jest.fn(async () => ({ data: {} })), patch: jest.fn(async () => ({ data: {} })) };
@@ -100,6 +103,39 @@ test('manager calibration keeps its legacy fields, type and payload', async () =
     await change(document.querySelectorAll('input[type="date"]')[1], '2099-01-01'); await submit();
     expect(axios.post).toHaveBeenCalledWith('/api/equipment/events', { equipmentId: meter.id, eventType: 'CALIBRATION',
         summary: 'Practice calibration', performedDate: new Date().toISOString().slice(0, 10), details: 'Practice evidence', outcome: 'PASS', nextDueDate: '2099-01-01' });
+});
+
+test.each(['cancel', 'failed request', 'saved event'])('manager gets a clean form in the same drawer after %s', async previous => {
+    await mount('EquipmentDetailDrawer.jsx', { show: true, assetId: meter.id, canManage: true });
+    await click(button('Calibration Task'));
+    const summary = () => document.querySelector('input[required]:not([type="date"])');
+    const dates = () => [...document.querySelectorAll('input[type=date]')];
+    await change(summary(), 'Discard this certificate');
+    await change(document.querySelector('textarea'), 'Old notes');
+    await change(dates()[0], '2025-01-02');
+    await change(dates()[1], '2026-01-02');
+    await click(button('FAIL'));
+    if (previous === 'failed request') {
+        axios.post.mockRejectedValueOnce({ response: { data: { message: 'Rejected certificate' } } });
+        await submit();
+        expect(document.querySelector('[role=alert]').textContent).toContain('Rejected certificate');
+        expect(summary().value).toBe('Discard this certificate');
+    }
+    if (previous === 'saved event') await submit();
+    else await click(button(t('common.cancel')));
+    expect(document.querySelector('form')).toBeNull();
+
+    await click(button('Log Maintenance'));
+    expect(summary().value).toBe('');
+    expect(document.querySelector('textarea').value).toBe('');
+    expect(dates()[0].value).toBe(new Date().toISOString().slice(0, 10));
+    expect(document.querySelector('button[type=submit]').disabled).toBe(true);
+    expect(document.querySelector('[role=alert]')).toBeNull();
+    await change(summary(), 'New event');
+    await submit();
+    expect(axios.post).toHaveBeenLastCalledWith('/api/equipment/events', expect.objectContaining({
+        summary: 'New event', eventType: 'MAINTENANCE', outcome: 'PASS', details: '', nextDueDate: ''
+    }));
 });
 
 test.each(locales)('%s: technician drawer opens the real log form without asset-management actions', async locale => {

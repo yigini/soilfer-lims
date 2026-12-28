@@ -1,39 +1,45 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useLayoutEffect, useRef } from 'react';
 import axios from 'axios';
 import technicianEventTypes from '../../../../shared/technicianEquipmentEventTypes.json';
 import { useLanguage } from '../../context/LanguageContext';
-import { X, ClipboardCheck, Wrench, ShieldAlert, CheckCircle, XCircle, AlertTriangle, Calendar, Info, RefreshCw } from 'lucide-react';
+import { X, ClipboardCheck, Wrench, ShieldAlert, CheckCircle, XCircle, AlertTriangle, Calendar, RefreshCw } from 'lucide-react';
 
 const LogEventModal = ({ show, onClose, asset, eventType, onSuccess, canManage = false, canLog = false }) => {
+    if (!show || !asset || (!canManage && !canLog)) return null;
+
+    // Keep an event draft only for the lifetime of this task, never the drawer.
+    const type = canManage ? eventType || 'CALIBRATION'
+        : technicianEventTypes.includes(eventType) ? eventType : technicianEventTypes[0];
+    return <EventForm key={`${asset.id}:${type}`} asset={asset} eventType={type} canManage={canManage}
+        onSuccess={onSuccess} onClose={onClose} />;
+};
+
+const EventForm = ({ asset, eventType, canManage, onSuccess, onClose }) => {
     const { t } = useLanguage();
+    const dialogRef = useRef(null);
     const todayStr = new Date().toISOString().split('T')[0];
 
     const [form, setForm] = useState({
-        eventType: canManage ? eventType || 'CALIBRATION' : technicianEventTypes.includes(eventType) ? eventType : technicianEventTypes[0],
+        eventType,
         summary: '',
         performedDate: todayStr,
         details: '',
-        outcome: 'PASS',
+        outcome: !canManage && eventType.endsWith('_FAILED') ? 'FAIL' : 'PASS',
         nextDueDate: '',
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
 
-    // Sync eventType when the prop changes
-    useEffect(() => {
-        if (show) {
-            const selectedType = canManage ? eventType || 'CALIBRATION'
-                : technicianEventTypes.includes(eventType) ? eventType : technicianEventTypes[0];
-            setForm(prev => ({ ...prev, eventType: selectedType,
-                outcome: !canManage ? selectedType.endsWith('_FAILED') ? 'FAIL' : 'PASS' : prev.outcome,
-                performedDate: prev.performedDate || todayStr }));
-        }
-    }, [eventType, todayStr, show, canManage]);
-
-    if (!show || !asset || (!canManage && !canLog)) return null;
+    // Native modality keeps the event form above the drawer and phone navigation.
+    useLayoutEffect(() => {
+        const dialog = dialogRef.current;
+        dialog.showModal();
+        return () => dialog.close();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (saving || !form.summary.trim()) return;
         setSaving(true);
         setError('');
 
@@ -56,20 +62,24 @@ const LogEventModal = ({ show, onClose, asset, eventType, onSuccess, canManage =
     const isScheduleSensitive = isCalibration || isVerification;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={onClose}>
-            <div className="bg-sf-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden font-sans" onClick={e => e.stopPropagation()}>
+        <dialog ref={dialogRef} aria-labelledby="equipment-event-heading"
+            className="fixed inset-0 !m-auto w-[calc(100%-1rem)] max-w-md max-h-none p-0 border-0 rounded-2xl bg-sf-surface text-sf-text shadow-2xl overflow-hidden font-sans backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+            onCancel={e => { e.preventDefault(); if (!saving) onClose(); }}
+            onClick={e => {
+                e.stopPropagation();
+                if (e.target === e.currentTarget && !saving) onClose();
+            }}>
+            <form onSubmit={handleSubmit} className="flex flex-col max-h-[calc(100dvh-1rem)]">
                 {/* Header */}
-                <div className="px-6 py-4 border-b dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 flex justify-between items-center">
+                <div className="shrink-0 px-4 sm:px-6 py-3 border-b dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 flex justify-between items-center">
                     <div className="flex items-center gap-2">
                         {isCalibration ? <ClipboardCheck className="text-blue-600" size={20} /> : <Wrench className="text-indigo-600" size={20} />}
-                        <h3 className="text-lg font-bold text-sf-text">{t('equipment.logEvent', 'Log Event')}</h3>
+                        <h3 id="equipment-event-heading" className="text-lg font-bold text-sf-text">{t('equipment.logEvent', 'Log Event')}</h3>
                     </div>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={20} /></button>
+                    <button type="button" onClick={onClose} disabled={saving} aria-label={t('common.close')} className="p-2 text-sf-muted"><X size={20} /></button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    {error && <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm flex items-center gap-2"><ShieldAlert size={14} /> {error}</div>}
-
+                <div className="min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-4">
                     <div className="p-3 rounded-xl bg-sf-canvas/40 border dark:border-gray-700 text-xs">
                         <div className="text-gray-400 mb-1">{t('equipment.assetName', 'Target Instrument')}</div>
                         <div className="font-bold text-sf-text">{asset.name} <span className="font-mono ml-2 text-blue-600">{asset.internalAssetTag}</span></div>
@@ -78,7 +88,7 @@ const LogEventModal = ({ show, onClose, asset, eventType, onSuccess, canManage =
                     {/* Event Type Selector */}
                     <div>
                         <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{t('equipment.eventType', 'Event Type')} *</label>
-                        {canManage ? <div className="grid grid-cols-3 gap-2">
+                        {canManage ? <div className="grid grid-cols-3 gap-2 [overflow-wrap:anywhere]">
                             <button
                                 type="button"
                                 onClick={() => setForm({ ...form, eventType: 'CALIBRATION' })}
@@ -120,7 +130,7 @@ const LogEventModal = ({ show, onClose, asset, eventType, onSuccess, canManage =
                         />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{t('equipment.performedDate', 'Date Performed')} *</label>
                             <div className="relative">
@@ -205,6 +215,10 @@ const LogEventModal = ({ show, onClose, asset, eventType, onSuccess, canManage =
                     </div>
 
                     {!canManage && <p className="text-sm">{t('equipment.recordedOutcome')}: {t(`equipment.eventOutcomes.${form.outcome}`)}</p>}
+                </div>
+
+                <div className="shrink-0 border-t border-sf-divider px-4 sm:px-6 py-3 space-y-2">
+                    {error && <div role="alert" className="max-h-[20dvh] overflow-y-auto break-words p-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm flex items-center gap-2"><ShieldAlert size={14} /> {error}</div>}
                     {form.outcome === 'FAIL' && isScheduleSensitive && (
                         <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs flex items-start gap-2 border border-red-100 dark:border-red-900/40">
                             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
@@ -212,20 +226,20 @@ const LogEventModal = ({ show, onClose, asset, eventType, onSuccess, canManage =
                         </div>
                     )}
 
-                    <div className="flex justify-end gap-3 pt-4">
-                        <button type="button" onClick={onClose} className="px-4 py-2 font-bold text-gray-500 hover:text-gray-700">{t('common.cancel', 'Cancel')}</button>
+                    <div className="flex justify-end gap-3">
+                        <button type="button" onClick={onClose} disabled={saving} className="px-4 py-2 font-bold text-gray-500 hover:text-gray-700">{t('common.cancel', 'Cancel')}</button>
                         <button
                             type="submit"
-                            disabled={saving || !form.summary}
+                            disabled={saving || !form.summary.trim()}
                             className="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2 transition-all active:scale-95"
                         >
                             {saving ? <RefreshCw size={16} className="animate-spin" /> : <ClipboardCheck size={16} />}
                             {t('common.save', 'Save Record')}
                         </button>
                     </div>
-                </form>
-            </div>
-        </div>
+                </div>
+            </form>
+        </dialog>
     );
 };
 

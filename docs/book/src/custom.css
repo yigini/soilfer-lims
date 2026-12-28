@@ -60,3 +60,67 @@ a[href^="http"]::after {
         display: none !important;
     }
 }
+
+/* Only the six individual cards use this compact A4 layout. */
+@media print {
+    .print-card {
+        font: 10.5pt/1.26 Arial, sans-serif;
+        color: #172f27;
+    }
+
+    .print-card h1 {
+        font-size: 17pt;
+        margin: 0 0 0.5em;
+    }
+
+    .print-card h2 {
+        font-size: 12.5pt;
+        margin: 0.8em 0 0.35em;
+    }
+
+    .print-card blockquote {
+        margin: 0.4em 0;
+        padding: 0 0.7em;
+    }
+
+    .print-card hr {
+        display: none;
+    }
+
+    .print-card p, .print-card ol, .print-card ul, .print-card table {
+        margin: 0.45em 0;
+        line-height: inherit;
+    }
+
+    .print-card ol, .print-card ul {
+        padding-left: 1.65em;
+    }
+
+    .print-card li {
+        margin-bottom: 0.35em;
+    }
+
+    .print-card table {
+        display: table;
+        font-size: 9.5pt;
+        overflow-wrap: normal;
+    }
+
+    .print-card th, .print-card td {
+        padding: 0.22em 0.4em;
+        border: 1px solid #87978f;
+        vertical-align: top;
+    }
+
+    .print-card th {
+        background: #e6eee9;
+        color: #172f27;
+    }
+
+    .print-card img {
+        display: block;
+        max-width: 100%;
+        max-height: 48mm;
+        margin: 0 auto;
+    }
+}

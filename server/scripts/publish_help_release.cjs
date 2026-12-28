@@ -1,13 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const prisma = require('../prisma');
+const rootClient = require('../prisma');
 
 const sha256 = (data) => crypto.createHash('sha256').update(typeof data === 'string' ? data : JSON.stringify(data)).digest('hex');
 
 const LOCALES = ['en', 'es', 'es-419', 'fr', 'pt'];
 
 async function publishHelpRelease(options = {}) {
+    const prisma = options.transaction || rootClient;
     const isDryRun = !!options.dryRun;
     console.log(`[HELP_RELEASE] Starting Help Knowledge Base Release publication (dryRun: ${isDryRun})...`);
 
@@ -121,7 +122,7 @@ async function publishHelpRelease(options = {}) {
 
         if (!isDryRun) {
             // Transactionally supersede older publications and set new current publication
-            await prisma.$transaction(async (tx) => {
+            const publishArticle = async (tx) => {
                 await tx.helpPublication.updateMany({
                     where: { articleId: art.id, isCurrent: true },
                     data: { isCurrent: false }
@@ -137,7 +138,9 @@ async function publishHelpRelease(options = {}) {
                         isCurrent: true
                     }
                 });
-            });
+            };
+            if (options.transaction) await publishArticle(prisma);
+            else await prisma.$transaction(publishArticle);
         }
 
         releaseManifestItems.push({
@@ -165,7 +168,7 @@ async function publishHelpRelease(options = {}) {
     };
 
     const manifestPath = path.join(helpDataDir, 'RELEASE_MANIFEST_v1.json');
-    if (!isDryRun) {
+    if (!isDryRun && options.writeManifest !== false) {
         fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
         console.log(`[HELP_RELEASE] Release manifest written to ${manifestPath}`);
     }

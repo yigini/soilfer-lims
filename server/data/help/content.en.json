@@ -2801,7 +2801,7 @@
         "my-work"
       ],
       "minutes": 3,
-      "quick": "Open My Work or Workbench, select your method in the worksheet selector, and check the status and assignment filters to see which samples are ready to test today.",
+      "quick": "In Simple, open Shared workbench. The manager selects Pass for an accepted test and an analyst selects Take. In Full, open My Work or Workbench.",
       "before": [
         "Check the top bar to confirm your active laboratory name.",
         "Clear any old search text or project filter from your previous session."
@@ -2811,8 +2811,8 @@
           "title": "Step-by-step procedure",
           "steps": [
             {
-              "action": "Click My Work or Workbench in the side menu and check the queue tabs and method selector.",
-              "expected": "You see the preparation tasks and analytical tests assigned to you or open for your bench team."
+              "action": "In Simple, open Shared workbench. The manager selects Pass for an accepted test and an analyst selects Take. In Full, open My Work or Workbench.",
+              "expected": "In Simple, the test belongs to the analyst who took it. The method and batch instructions below apply to Full."
             },
             {
               "action": "Filter by analysis method (such as pH, Olsen P, or organic carbon) to group all ready samples for one instrument run.",
@@ -2859,7 +2859,7 @@
         "client/src/components/workbench/ReviewSubmissionView.jsx"
       ],
       "steps": [
-        "Click My Work or Workbench in the side menu and check the queue tabs and method selector. (Expected: You see the preparation tasks and analytical tests assigned to you or open for your bench team.)",
+        "In Simple, open Shared workbench. The manager selects Pass for an accepted test and an analyst selects Take. In Full, open My Work or Workbench. (Expected: In Simple, the test belongs to the analyst who took it. The method and batch instructions below apply to Full.)",
         "Filter by analysis method (such as pH, Olsen P, or organic carbon) to group all ready samples for one instrument run. (Expected: The worksheet lists all samples for that method along with their preparation readiness and priority.)",
         "Check the status badge on each row—work on rows that are ready or Returned for re-test, and leave blocked rows until their drying or sieving gate is finished. (Expected: You start your analytical run with samples that are physically prepared and ready at the bench.)"
       ],
@@ -5000,8 +5000,8 @@
       "id": "review-report",
       "category": "review",
       "kind": "guide",
-      "title": "Generate and verify the current result report",
-      "summary": "Generate, preview, and issue an official PDF Certificate of Analysis in Reports.",
+      "title": "From sample approval to an issued Certificate of Analysis",
+      "summary": "The auditor records a decision when required. The lab manager releases the certificate from the approved sample. The Reports sidebar page only lists issued reports.",
       "roles": [
         "LAB_MANAGER",
         "AUDIT_USER",
@@ -5013,68 +5013,79 @@
         "result-reports"
       ],
       "minutes": 3,
-      "quick": "Open Reports (Result Reports), select an Approved sample or project batch, preview the Certificate of Analysis to verify the methods, units, derived values, and any condition notes, and issue the official Current report.",
+      "quick": "After any required Auditor's OK, the lab manager opens Samples → approved sample → Reports tab → Authorize & release report. Use Reports in the sidebar to find an issued certificate.",
       "before": [
-        "Confirm the sample has completed Final Approvals and shows status Approved.",
-        "Check that your laboratory's logo, header text, and signatory titles are configured in Laboratories."
+        "Check that the lab manager has approved the sample and all required results are accepted.",
+        "In Simple, open Policies to check whether a separate auditor is required. Full has no auditor step."
       ],
       "sections": [
         {
           "title": "Step-by-step procedure",
           "steps": [
             {
-              "action": "Click Reports in the side menu to open Result Reports and filter for Approved samples ready for reporting.",
-              "expected": "You see all approved samples and their current report status."
+              "action": "In Simple, when required, the auditor opens Auditor's OK after the manager approves the sample. Review the results and select Yes or give a reason for No.",
+              "expected": "Yes moves the sample to Ready to report. The lab manager still needs to release the certificate. If the step is off, manager approval is final and the certificate says it was not audited."
             },
             {
-              "action": "Select the sample, choose the report language if needed, and preview the Certificate of Analysis.",
-              "expected": "The preview displays the sample identifiers, reception condition notes, approved Final report values, units, method names, and any Predicted or caveat badges."
+              "action": "The lab manager opens Samples, selects the sample marked Approved and opens its Reports tab.",
+              "expected": "Check the sample ID, accepted results and release readiness under Analytical Report Releases."
             },
             {
-              "action": "Issue the report and download the PDF Certificate of Analysis.",
-              "expected": "The report is published with status Current, a unique report number, a verification QR code, and locked results."
+              "action": "The lab manager selects Authorize & release report and confirms the release.",
+              "expected": "The first certificate shows Report v1 Released and View Report v1 becomes available."
+            },
+            {
+              "action": "Open View Report v1, check the methods, units, results and quality controls, then select Print / Save as PDF.",
+              "expected": "The Reports page in the sidebar only lists issued reports. Use it to view an existing version or manage its share links."
             }
           ]
         }
       ],
       "fields": [
         [
-          "Certificate of Analysis",
-          "Official laboratory result report PDF generated in Reports",
-          "Includes lab branding, sample provenance, method references, units, and QR verification link."
+          "Reports tab",
+          "On the approved sample",
+          "The lab manager checks readiness and releases the certificate here."
         ],
         [
-          "Current",
-          "Status badge of the active published report revision",
-          "Indicates the valid official report for clients and auditors."
+          "Reports in the sidebar",
+          "Result Reports",
+          "Find an issued certificate by sample ID to view it or manage sharing."
         ],
         [
-          "Final report value",
-          "Official approved value printed on the Certificate of Analysis",
-          "Locked at approval so reports, CSV exports, and data feeds always show the exact same number."
+          "View Report v1",
+          "First released version",
+          "Check the sample ID and version before printing or sharing."
         ]
       ],
-      "example": "In Reports, select Approved sample DEMO-26-000142, preview the Certificate of Analysis to check its 6 fertility parameters and Loam texture class, and issue report RPT-DEMO-2026-00042 (Current).",
-      "success": "An official, tamper-evident PDF Certificate of Analysis is issued and ready to share with the client.",
-      "nextActor": "Laboratory Manager or Client / Project Manager",
+      "example": "After the auditor selects Yes for DEMO-26-000142, the lab manager opens that sample in Samples and releases its certificate on the Reports tab. The issued version then appears in Reports in the sidebar.",
+      "success": "The sample shows the released version and its certificate opens for review.",
+      "nextActor": "The lab manager releases the report and checks the issued version before sharing it.",
       "problems": [
         {
-          "symptom": "A sample was tested at the bench, but it cannot be selected for a final Certificate of Analysis in Reports.",
-          "why": "The sample has not completed Stage 1 (Review Submissions) and Stage 2 (Final Approvals) in Manager Task List yet.",
-          "action": "Open Manager Task List, complete Review Submissions and Final Approvals for the sample, and then return to Reports."
+          "symptom": "An approved sample is missing from the list in Reports.",
+          "why": "The Reports page in the sidebar only lists issued reports.",
+          "action": "The lab manager opens the approved sample in Samples and checks the Reports tab."
+        },
+        {
+          "symptom": "Release is blocked.",
+          "why": "A review, supporting evidence or the required auditor decision may be missing.",
+          "action": "Check the release message. If the auditor refused, the manager follows up with the analyst and asks the auditor again. A new approval requires a new decision."
         }
       ],
       "sources": [
-        "client/src/pages/ManagerQueue.jsx",
-        "client/src/components/sample/SubmissionPanel.jsx",
-        "client/src/pages/ResultReports.jsx"
+        "client/src/pages/AuditorOk.jsx",
+        "client/src/pages/SampleDetail.jsx",
+        "client/src/pages/ResultReports.jsx",
+        "client/src/components/report/ReportViewer.jsx"
       ],
       "steps": [
-        "Click Reports in the side menu to open Result Reports and filter for Approved samples ready for reporting. (Expected: You see all approved samples and their current report status.)",
-        "Select the sample, choose the report language if needed, and preview the Certificate of Analysis. (Expected: The preview displays the sample identifiers, reception condition notes, approved Final report values, units, method names, and any Predicted or caveat badges.)",
-        "Issue the report and download the PDF Certificate of Analysis. (Expected: The report is published with status Current, a unique report number, a verification QR code, and locked results.)"
+        "In Simple, when required, the auditor opens Auditor's OK after the manager approves the sample. Review the results and select Yes or give a reason for No. Yes moves the sample to Ready to report. The lab manager still needs to release the certificate. If the step is off, manager approval is final and the certificate says it was not audited.",
+        "The lab manager opens Samples, selects the sample marked Approved and opens its Reports tab. Check the sample ID, accepted results and release readiness under Analytical Report Releases.",
+        "The lab manager selects Authorize & release report and confirms the release. The first certificate shows Report v1 Released and View Report v1 becomes available.",
+        "Open View Report v1, check the methods, units, results and quality controls, then select Print / Save as PDF. The Reports page in the sidebar only lists issued reports. Use it to view an existing version or manage its share links."
       ],
-      "caution": "Once a Certificate of Analysis is issued, sample fields and results lock automatically—any later change requires a formal report amendment.",
+      "caution": "A released version is locked. Use the formal amendment process for corrections.",
       "related": [
         "start-first-login",
         "quality-support"
@@ -7526,11 +7537,15 @@
               "expected": "The wizard starts on the welcome screen. Choose I'll do this later or Leave setup and go to the dashboard to leave it for this sign-in session."
             },
             {
+              "action": "Choose Simple version or Full version. In Simple, check Policies before inviting staff. When the auditor step is on, invite a separate auditor at Team.",
+              "expected": "The manager approves the sample. With the auditor step on, the auditor must agree before release. With it off, approval is final and the certificate says it was not audited."
+            },
+            {
               "action": "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later.",
               "expected": "Each answer saves through the normal screens, with a reason recorded for rule changes."
             },
             {
-              "action": "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step.",
+              "action": "On Labels, print and scan the test label if you use a printer. At Ready, use Go to this step for anything still required.",
               "expected": "Open the lab becomes available. Items that can wait stay on your dashboard until they are done."
             }
           ]
@@ -7556,8 +7571,9 @@
       ],
       "steps": [
         "If setup still blocks the first real sample, the wizard opens automatically for a laboratory manager on sign-in. To return to it from the dashboard, click Continue setup. (Expected: The wizard starts on the welcome screen. Choose I'll do this later or Leave setup and go to the dashboard to leave it for this sign-in session.)",
+        "Choose Simple version or Full version. In Simple, check Policies before inviting staff. When the auditor step is on, invite a separate auditor at Team. (Expected: The manager approves the sample. With the auditor step on, the auditor must agree before release. With it off, approval is final and the certificate says it was not audited.)",
         "Answer each question: your lab, how careful the system should be (Relaxed, Strict or Just keep track), your test groups, batch checks, instruments, check soils and team. Most answers are filled in; if they look right, press Next. Use Skip for now to come back later. (Expected: Each answer saves through the normal screens, with a reason recorded for rule changes.)",
-        "On Try it, click Print the test label and scan it back. On the last step, fix anything under To do before the first real sample with Go to this step. (Expected: Open the lab becomes available. Items that can wait stay on your dashboard until they are done.)"
+        "On Labels, print and scan the test label if you use a printer. At Ready, use Go to this step for anything still required. (Expected: Open the lab becomes available. Items that can wait stay on your dashboard until they are done.)"
       ],
       "caution": "The wizard does not lock anything and you can change every answer later. Changing how careful the system should be changes what happens when a batch check fails, so agree it with your quality person.",
       "related": [

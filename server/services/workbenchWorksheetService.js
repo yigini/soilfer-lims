@@ -1,4 +1,5 @@
 const PDFDocument = require('pdfkit');
+const { FONTS, registerPdfFonts } = require('./pdfFonts');
 const JsBarcode = require('jsbarcode');
 const { hasPermission } = require('../config/roles');
 const { readQcRun } = require('./qcRunViewService');
@@ -99,6 +100,7 @@ function renderWorksheet(model, locale = 'en') {
     return new Promise((resolve, reject) => {
         const doc = new PDFDocument({ size: 'A4', margins: { top: 18, left: 18, right: 18, bottom: 18 },
             bufferPages: true, info: { Title: `${text.title} - ${model.runId}`, Author: model.lab } });
+        registerPdfFonts(doc);
         const chunks = [];
         doc.on('data', chunk => chunks.push(chunk));
         doc.on('error', reject);
@@ -109,24 +111,24 @@ function renderWorksheet(model, locale = 'en') {
             const footerTop = doc.page.height - 61;
             let y, pageNumber = 0;
             const line = value => {
-                doc.font('Helvetica').fontSize(8.5).fillColor('#172b35');
+                doc.font(FONTS.regular).fontSize(8.5).fillColor('#172b35');
                 const height = doc.heightOfString(value, { width });
                 doc.text(value, left, y, { width }); y += height + 2;
             };
             const header = () => {
                 pageNumber++;
                 y = 18;
-                doc.font('Helvetica-Bold').fontSize(15).fillColor('#172b35').text(text.title, left, y, { width }); y += 21;
+                doc.font(FONTS.bold).fontSize(15).fillColor('#172b35').text(text.title, left, y, { width }); y += 21;
                 line(`${text.run}: ${model.runId} | ${text.lab}: ${model.lab}`);
                 line(`${text.analyte}: ${model.analysisCode} - ${model.analysisName} | ${text.method}: ${model.method ? `${model.method.name} / ${model.method.standard || ''} / v${model.method.version ?? text.unknown}` : text.unknown}`);
                 line(`${text.instrument}: ${model.instrument || text.unknown} | ${text.analyst}: ${model.analyst || text.unknown} | ${text.started}: ${model.startedAt ? new Date(model.startedAt).toISOString() : text.notStarted}`);
                 line(`${text.templateAtPrint}: ${model.template ? `${model.template.name} v${model.template.version}` : text.noTemplate}`);
-                doc.font('Helvetica').fontSize(7).fillColor('#374151');
+                doc.font(FONTS.regular).fontSize(7).fillColor('#374151');
                 const noticeHeight = doc.heightOfString(text.blankNotice, { width });
                 doc.text(text.blankNotice, left, y, { width }); y += noticeHeight + 5;
                 const headings = [text.position, text.identity, ...model.columns.map(column => `${column.label || text.rawObservation}${column.unit ? ` (${column.unit})` : ''}`)];
                 const widths = [positionWidth, identityWidth, ...model.columns.map(() => rawWidth)];
-                doc.font('Helvetica-Bold').fontSize(7);
+                doc.font(FONTS.bold).fontSize(7);
                 const headingHeight = Math.max(24, ...headings.map((value, index) => doc.heightOfString(value, { width: widths[index] - 6 }) + 6));
                 if (y + headingHeight + 24 > footerTop) throw fail(422, 'WORKSHEET_LAYOUT_TOO_LARGE');
                 doc.rect(left, y, width, headingHeight).fill('#e5ece9');
@@ -137,14 +139,14 @@ function renderWorksheet(model, locale = 'en') {
             const footer = () => {
                 const top = doc.page.height - 43;
                 doc.strokeColor('#374151').lineWidth(0.6).moveTo(left, top).lineTo(left + 210, top).moveTo(left + 290, top).lineTo(left + width, top).stroke();
-                doc.font('Helvetica').fontSize(8).fillColor('#172b35').text(text.analystSignature, left, top + 3, { width: 210 });
+                doc.font(FONTS.regular).fontSize(8).fillColor('#172b35').text(text.analystSignature, left, top + 3, { width: 210 });
                 doc.text(text.reviewerSignature, left + 290, top + 3, { width: width - 290 });
                 doc.fontSize(6.5).text(`${model.generatedAt} | ${text.page} ${pageNumber}`, left, top + 17, { width });
             };
             header();
             for (const row of model.rows) {
                 const qcLabel = `${text.kinds[row.kind] || row.kind}${row.parentPosition ? ` | ${text.duplicateOf} ${row.parentPosition}` : ''}${row.lot ? ` | ${text.lot}: ${row.lot}` : ''}`;
-                doc.font('Helvetica-Bold').fontSize(11);
+                doc.font(FONTS.bold).fontSize(11);
                 const height = row.kind === 'SAMPLE' ? 24 : Math.max(24, doc.heightOfString(qcLabel, { width: identityWidth - 8 }) + 6);
                 if (y + height > footerTop) { footer(); doc.addPage(); header(); }
                 if (y + height > footerTop) throw fail(422, 'WORKSHEET_LAYOUT_TOO_LARGE');
@@ -153,18 +155,18 @@ function renderWorksheet(model, locale = 'en') {
                 doc.moveTo(x, y).lineTo(x, y + height).stroke();
                 x += identityWidth; doc.moveTo(x, y).lineTo(x, y + height).stroke();
                 for (let index = 1; index < model.columns.length; index++) doc.moveTo(x + index * rawWidth, y).lineTo(x + index * rawWidth, y + height).stroke();
-                doc.font('Helvetica-Bold').fontSize(12).fillColor('#172b35').text(String(row.position), left + 3, y + 5, { width: positionWidth - 6 });
+                doc.font(FONTS.bold).fontSize(12).fillColor('#172b35').text(String(row.position), left + 3, y + 5, { width: positionWidth - 6 });
                 const identityX = left + positionWidth;
                 if (row.kind === 'SAMPLE' && row.barcode) {
                     const moduleWidth = 0.19 * 72 / 25.4;
                     const start = identityX + (identityWidth - row.barcode.modules * moduleWidth) / 2 + 10 * moduleWidth;
                     doc.fillColor('#000000');
                     for (let bit = 0; bit < row.barcode.bits.length; bit++) if (row.barcode.bits[bit] === '1') doc.rect(start + bit * moduleWidth, y + 1, moduleWidth, 14.5).fill();
-                    doc.font('Helvetica').fontSize(6.5).text(row.code, identityX + 3, y + 16, { width: identityWidth - 6, align: 'center' });
+                    doc.font(FONTS.regular).fontSize(6.5).text(row.code, identityX + 3, y + 16, { width: identityWidth - 6, align: 'center' });
                 } else if (row.kind === 'SAMPLE') {
-                    doc.font('Helvetica-Bold').fontSize(9).fillColor('#172b35').text(text.codeNeedsReview, identityX + 4, y + 6, { width: identityWidth - 8 });
+                    doc.font(FONTS.bold).fontSize(9).fillColor('#172b35').text(text.codeNeedsReview, identityX + 4, y + 6, { width: identityWidth - 8 });
                 } else {
-                    doc.font('Helvetica-Bold').fontSize(11).fillColor('#172b35').text(qcLabel, identityX + 4, y + 3, { width: identityWidth - 8 });
+                    doc.font(FONTS.bold).fontSize(11).fillColor('#172b35').text(qcLabel, identityX + 4, y + 3, { width: identityWidth - 8 });
                 }
                 // Raw-data cells deliberately remain empty, including QC rows.
                 y += height;

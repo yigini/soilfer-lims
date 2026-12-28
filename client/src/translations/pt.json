@@ -923,6 +923,18 @@
     "password": "Senha",
     "signin": "Entrar",
     "error": "Credenciais inválidas",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "forgotPassword": "Esqueceu a senha?",
+    "resetTitle": "Redefinir sua senha",
+    "staff": "Técnicos e equipe",
+    "staffInstructions": "Peça ao gerente do laboratório para redefinir seu acesso no painel de gestão.",
+    "managers": "Gerentes e administradores",
+    "managerInstructions": "Entre em contato com o administrador do sistema pelo canal de suporte habitual.",
+    "close": "Fechar",
+    "support": "Suporte",
+    "updatingLanguages": "Atualizando idiomas…",
+    "offlineLanguages": "Usando as traduções integradas.",
     "firstRun": {
       "title": "Bem-vindo. Esta é uma instalação nova.",
       "signIn": "Entre com o nome de utilizador \"{username}\" e a palavra-passe de utilização única criada durante a instalação.",
@@ -3086,6 +3098,7 @@
     }
   },
   "help": {
+    "noGuides": "Nenhum guia publicado está disponível para esta função.",
     "help": "Ajuda",
     "centre": "Centro de Ajuda",
     "faq": "Perguntas Frequentes (FAQ)",
@@ -3467,6 +3480,10 @@
     "colActions": "Ações",
     "activeLinks": "{count} ativas",
     "noLinks": "Sem ligações",
+    "shareLinkFailed": "Não foi possível criar o link de partilha",
+    "shareLinkCopied": "Link criado e copiado.",
+    "shareLinkCopyByHand": "Link criado. Copie-o da caixa abaixo.",
+    "shareLinkUrl": "Link público",
     "viewReport": "Ver relatório",
     "shareReport": "Partilhar relatório",
     "printPdf": "Imprimir / Guardar em PDF",
@@ -4508,7 +4525,11 @@
   },
   "reportRelease": {
     "awaitingAuditor": "Aguardando o OK do auditor",
-    "auditorSaidNo": "O auditor disse não: acompanhe e peça novamente"
+    "auditorSaidNo": "O auditor disse não: acompanhe e peça novamente",
+    "awaitingFinalApproval": "A aguardar a aprovação final antes da emissão",
+    "issueAmended": "Emitir relatório alterado (substitui v{replaces}, {type})",
+    "issueAmendedTitle": "Emitir relatório alterado",
+    "issueAmendedConfirm": "Emitir uma nova versão do certificado para esta alteração autorizada? A versão atual fica registada como substituída."
   },
   "attemptEvidence": {
     "awaitingReview": "Aguardando revisão",
@@ -5517,6 +5538,9 @@
     "immutableHandover": "RC-19 Entrega imutável",
     "handoverTime": "Data e hora da entrega",
     "handoverHelp": "Entrega física (diferente da hora do registro)",
+    "massDeficitAfterAnalyses": "Estas análises precisam de {required} g, mas faltam {deficit} g. Confirme a falta em Condição, ou altere as análises.",
+    "goToMassAcknowledgement": "Ir para a verificação da massa",
+    "submitAcknowledges": "Ao concluir a receção, confirma com a sua conta que recebeu estas amostras.",
     "carrier": "Transportador ou responsável pela entrega",
     "carrierPlaceholder": "Mensageiro, motorista, extensionista ou cliente",
     "tracking": "Nº do conhecimento de transporte, rastreio ou nota de entrega",
@@ -5579,6 +5603,10 @@
     "editException": "Editar ou registrar exceção",
     "remove": "Remover",
     "ready": "Pronto para receber {count, plural, one {# amostra} other {# amostras}} nesta remessa.",
+    "scannedCount": "{count} lida(s)",
+    "checksPendingShort": "{count, plural, one {# verificação} other {# verificações}} por responder",
+    "scannedChecksPending": "{count, plural, one {# amostra lida} other {# amostras lidas}} · {checks, plural, one {# verificação da caixa} other {# verificações da caixa}} ainda por responder",
+    "answerChecks": "Responda {count, plural, one {à verificação} other {às # verificações}} da caixa abaixo antes de a receber.",
     "submit": "Enviar remessa ({count, plural, one {# amostra} other {# amostras}})",
     "noSamples": "Leia ou importe pelo menos uma amostra.",
     "alreadyScanned": "A amostra “{id}” já foi digitalizada neste lote.",
@@ -5859,6 +5887,7 @@
     "selectedSample": "Amostra selecionada",
     "fieldID2": "ID de campo:",
     "readyToRecord": "Pronto para registar",
+    "recordIncomplete": "Preencher o registo",
     "prerequisiteTrail": "Percurso dos pré-requisitos",
     "receptionIntake": "Receção da amostra:",
     "accepted2": "✓ Aceite",
@@ -6030,6 +6059,8 @@
     "confirmedBy": "Confirmado por {{actor}} · {{date}}",
     "checklistComplete": "Lista de verificação operacional concluída",
     "checklistCount": "Lista de verificação: {{count}}/{{total}} confirmados",
+    "recordFieldsMissing": "Ainda por preencher: {fields}",
+    "recordFieldsCount": "{count, plural, one {# campo} other {# campos}} ainda por preencher",
     "checklist": {
       "DRYING0": "Identidade da amostra e rótulo do recipiente verificados",
       "DRYING1": "Secagem concluída de acordo com o procedimento de laboratório aplicável",
@@ -6079,6 +6110,8 @@
     "operatingSpectrometer": "Espectrómetro utilizado (obrigatório)",
     "verifiedSpectrometer": "-- Selecionar espectrómetro verificado --",
     "verifiedSelected": "✓ Instrumento verificado selecionado",
+    "noSpectrometer": "Nenhum espectrómetro está em serviço neste laboratório. Adicione um em Equipamentos ou fale com o seu responsável.",
+    "reviewInstrument": "Instrumento: {name}",
     "qualifiedHint": "O espectrómetro deve estar ativo e qualificado no registo de equipamentos.",
     "modalityMethod": "Modalidade e método de aquisição",
     "resetDefault": "Repor predefinição ({{modality}})",
@@ -6333,7 +6366,7 @@
       "yes": "Sim, é assim que trabalhamos",
       "chooseFirst": "Escolha primeiro quão rigoroso deve ser o controlo de qualidade. Esta página mostra depois o que essa escolha pede em cada lote.",
       "goChoose": "Ir para esse passo",
-      "fineTune": "Se o seu laboratório trabalha com outros números, altere-os aqui. Para mudar a escolha geral, volte um passo atrás.",
+      "fineTune": "Pode alterar os valores aqui ou voltar a Controlo de qualidade para escolher outra configuração.",
       "modeOff": "A verificação do controlo de qualidade está desligada.",
       "fineTuneAsk": "Se o seu laboratório trabalha com outros números, peça ao responsável do laboratório para os alterar.",
       "edit": {
@@ -6356,7 +6389,8 @@
         "cancel": "Cancelar",
         "saved": "Guardado. A lista acima mostra os seus números.",
         "open": "Usamos outros números"
-      }
+      },
+      "changePreset": "Voltar a Controlo de qualidade"
     },
     "instruments": {
       "lastCalibrated": "Última calibração a {date}",
@@ -6424,7 +6458,9 @@
       "newLink": "Criar um novo link",
       "cancelInvite": "Cancelar convite",
       "newLinkHint": "Um novo link substitui o anterior, que deixa de funcionar.",
-      "refresh": "Verificar de novo"
+      "refresh": "Verificar de novo",
+      "auditorRequired": "Depois de o responsável aprovar a amostra, outra pessoa com a função de auditor tem de dar o OK antes da emissão do relatório.",
+      "auditorJob": "Auditor"
     },
     "connections": {
       "explain": "O KoboToolbox é uma aplicação de telemóvel que alguns projetos usam para registar amostras no campo. Se a usa, as amostras podem chegar sozinhas à receção.",
@@ -6524,7 +6560,7 @@
         "short": "Equipa",
         "question": "Quem trabalha no seu laboratório?",
         "why": "Adicione cada pessoa e o que faz. Cada um tem o seu próprio acesso.",
-        "skipNote": "Ninguém pode verificar e assinar resultados até ser adicionado um gestor de laboratório."
+        "skipNote": "Adicione os membros necessários à equipa antes de abrir o laboratório."
       },
       "connections": {
         "short": "Amostras de campo",
@@ -6721,14 +6757,17 @@
       "record": "Usar esta leitura",
       "tryAgain": "Altere uma leitura e verifique de novo para ver o que acontece. Nada disto é guardado.",
       "real": "as leituras são escritas na bancada ou carregadas de um ficheiro do instrumento, e o sistema verifica todas as amostras de controlo de qualidade da mesma forma.",
-      "censoredPair": "As duas leituras estão abaixo do que o método consegue medir, por isso não há diferença para verificar."
+      "censoredPair": "As duas leituras estão abaixo do que o método consegue medir, por isso não há diferença para verificar.",
+      "invalidSingle": "Introduza um número para a amostra.",
+      "checkFirst": "Verifique ambas as leituras para continuar.",
+      "retry": "Experimente outro par de leituras e verifique novamente. O par tem de passar no controlo para continuar."
     },
     "review": {
       "body": "Antes de um certificado sair, alguém autorizado a assinar vê os resultados junto com o seu controlo de qualidade e assina.",
       "managers": "{count, plural, one {1 pessoa pode} other {# pessoas podem}} assinar no seu laboratório.",
       "technicians": "{count, plural, one {1 técnico pode} other {# técnicos podem}} introduzir resultados.",
       "reception": "{count, plural, one {1 pessoa pode} other {# pessoas podem}} receber amostras na receção.",
-      "managerToo": "Um responsável de laboratório também pode receber amostras e introduzir resultados, por isso um laboratório pequeno pode começar com uma só pessoa.",
+      "managerToo": "O responsável do laboratório também pode receber amostras e introduzir resultados.",
       "real": "quem assina vê cada resultado ao lado do seu controlo de qualidade antes de assinar."
     },
     "certificate": {
@@ -6738,7 +6777,9 @@
       "result": "Resultado",
       "method": "Método",
       "noLogo": "O seu laboratório ainda não tem logótipo. Pode adicionar um no primeiro passo da configuração.",
-      "real": "o certificado é um PDF com o seu próprio número, todos os resultados da amostra e o nome de quem assinou."
+      "real": "o certificado é um PDF com o seu próprio número, todos os resultados da amostra e o nome de quem assinou.",
+      "audited": "Neste exemplo, suponha que o responsável aprovou a amostra e o auditor deu o OK.",
+      "example": "Este exemplo mostra a primeira leitura. No trabalho real, o revisor seleciona o valor a comunicar de acordo com as regras do laboratório."
     },
     "noLab": "Abra a amostra de treino a partir da configuração de um laboratório.",
     "error": "Não foi possível carregar a amostra de treino. Tente novamente.",

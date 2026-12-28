@@ -6,6 +6,7 @@
  */
 
 const PDFDocument = require('pdfkit');
+const { FONTS, registerPdfFonts } = require('./pdfFonts');
 const { displayResult, resultNotes, displayUncertainty } = require('./reportContentDisplay');
 const { iso } = require('./reportContentEvidence');
 const { calculateUsdaTexture, evaluateCnRatio, evaluateCecAndBases } = require('../utils/soilCalculations');
@@ -44,6 +45,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     Keywords: 'SoilFER, Soil Analysis, LIMS, Certificate of Analysis'
                 }
             });
+            registerPdfFonts(doc);
             const locale = ['en', 'es', 'es-419', 'fr', 'pt'].includes(reportContent.meta?.locale) ? reportContent.meta.locale : 'en';
             const labels = require(`../locales/${locale}.json`).resultReports;
             const evidenceText = describeReportEvidence(reportContent.evidence, locale);
@@ -89,22 +91,22 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
             // Title inside banner
             doc.fillColor('#FFFFFF')
-                .font('Helvetica-Bold')
+                .font(FONTS.bold)
                 .fontSize(10)
                 .text(v2 ? v2.header.title : 'FOOD AND AGRICULTURE ORGANIZATION OF THE UNITED NATIONS', startX + 14, currentY + 10, { width: 340, ...(v2 && { height: 26, ellipsis: true }) });
 
-            if (!v2 || v2.header.subtitle) doc.font('Helvetica')
+            if (!v2 || v2.header.subtitle) doc.font(FONTS.regular)
                 .fontSize(8.5)
                 .fillColor('#93C5FD')
                 .text(v2 ? v2.header.subtitle : 'Global Soil Doctors Programme · SoilFER Laboratory Network', startX + 14, currentY + 38, { width: 340, ...(v2 && { lineBreak: false, ellipsis: true }) });
 
             // Report Meta Badge (Right side of banner)
             doc.fillColor('#FFFFFF')
-                .font('Helvetica-Bold')
+                .font(FONTS.bold)
                 .fontSize(9.5)
                 .text(number, startX + 360, currentY + 11, { width: 150, align: 'right' });
 
-            doc.font('Helvetica')
+            doc.font(FONTS.regular)
                 .fontSize(8)
                 .fillColor('#E0E7FF')
                 .text(`${T('issueDate', 'Issue Date')}: ${issuedDate}`, startX + 360, currentY + 25, { width: 150, align: 'right' })
@@ -112,28 +114,28 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
             currentY += 60;
             if (status === 'SUPERSEDED') {
-                doc.fillColor('#B91C1C').font('Helvetica-Bold').fontSize(10)
+                doc.fillColor('#B91C1C').font(FONTS.bold).fontSize(10)
                     .text(`${labels.superseded} – ${labels.see} ${publication.replacementNumber || labels.notRecorded}`, startX, currentY, { width: pageWidth });
                 currentY = doc.y + 10;
             }
             if (status === 'WITHDRAWN') {
-                doc.fillColor('#B91C1C').font('Helvetica-Bold').fontSize(10)
+                doc.fillColor('#B91C1C').font(FONTS.bold).fontSize(10)
                     .text(labels.withdrawnPendingAmendment.replace('{{amendmentId}}', publication.withdrawal.amendmentId), startX, currentY, { width: pageWidth });
                 currentY = doc.y + 10;
             }
             const amendment = reportContent.amendment;
             if (amendment?.statement) {
                 // #211: the statement, marks and removals were frozen at generation.
-                doc.fillColor('#B45309').font('Helvetica-Bold').fontSize(9)
+                doc.fillColor('#B45309').font(FONTS.bold).fontSize(9)
                     .text(amendment.statement, startX, currentY, { width: pageWidth });
-                doc.fillColor(cGray).font('Helvetica').fontSize(7.5)
+                doc.fillColor(cGray).font(FONTS.regular).fontSize(7.5)
                     .text(`${labels.amendmentChangedMark} ${labels.amendmentChangedLegend}  ${labels.amendmentAddedMark} ${labels.amendmentAddedLegend}`, startX, doc.y + 2, { width: pageWidth });
                 if (amendment.removed?.length) doc.text(`${labels.amendmentRemoved}: ${amendment.removed.map(row =>
                     [row.name, row.basis, [row.value, row.unit].filter(Boolean).join(' ')].filter(Boolean).join(' ')).join('; ')}`,
                 startX, doc.y + 2, { width: pageWidth });
                 currentY = doc.y + 10;
             } else if (reportContent.publication?.replacesReportNumber) {
-                doc.fillColor(cGray).font('Helvetica').fontSize(8)
+                doc.fillColor(cGray).font(FONTS.regular).fontSize(8)
                     .text(`${labels.replaces} ${reportContent.publication.replacesReportNumber}`, startX, currentY, { width: pageWidth });
                 currentY = doc.y + 10;
             }
@@ -142,11 +144,11 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // 2. DOCUMENT TITLE
             // =========================================================================
             doc.fillColor(cDark)
-                .font('Helvetica-Bold')
+                .font(FONTS.bold)
                 .fontSize(15)
                 .text(T('certificateTitle', 'CERTIFICATE OF SOIL ANALYSIS'), startX, currentY);
 
-            doc.font('Helvetica-Oblique')
+            doc.font(FONTS.italic)
                 .fontSize(8)
                 .fillColor(cGray)
                 .text(T('certificateSubtitle', 'Analytical report based on laboratory SOPs and harmonized soil testing guidelines.'), startX, currentY + 18);
@@ -164,17 +166,17 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             
             // Header bar
             doc.rect(startX, currentY, colWidth, 18).fill('#E2E8F0');
-            doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
+            doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8.5)
                 .text(T('testingLaboratory', 'TESTING LABORATORY'), startX + 8, currentY + 5);
 
             const lab = reportContent.lab || {};
             const sample = reportContent.sample || {};
             const client = reportContent.client || {};
 
-            doc.fillColor(cDark).font('Helvetica-Bold').fontSize(9)
+            doc.fillColor(cDark).font(FONTS.bold).fontSize(9)
                 .text(lab.name || T('laboratory', 'National Soil Testing Laboratory'), startX + 8, currentY + 24, { width: colWidth - 16, ellipsis: true });
 
-            doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+            doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray)
                 .text(`${T('labCode', 'Lab Code')}: ${lab.code || labels.notRecorded}`, startX + 8, currentY + 40)
                 .text(`${T('address', 'Address')}: ${lab.address || labels.notRecorded}${lab.city ? ', ' + lab.city : ''}`, startX + 8, currentY + 52)
                 .text(`${T('email', 'Email')}: ${lab.email || labels.notRecorded} | ${v2 ? v2.text.phone : 'Tel'}: ${lab.phone || labels.notRecorded}`, startX + 8, currentY + 64);
@@ -185,45 +187,43 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
             // Header bar
             doc.rect(rightX, currentY, colWidth, 18).fill('#E2E8F0');
-            doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
+            doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8.5)
                 .text(T('sampleIdentification', 'SAMPLE PROVENANCE & IDENTIFICATION'), rightX + 8, currentY + 5);
 
             const sampleDepth = v2 ? v2.sampling.depthText : sample.depthTop != null && sample.depthBottom != null
                 ? `${sample.depthTop} - ${sample.depthBottom} cm` 
                 : labels.notRecorded;
 
-            doc.fillColor(cDark).font('Helvetica-Bold').fontSize(8)
-                .text(`${T('laboratoryId', 'Laboratory ID')}:`, rightX + 8, currentY + 24)
-                .text(`${T('originalId', 'Original / Field ID')}:`, rightX + 8, currentY + 36)
-                .text(`${T('projectCountry', 'Project / Country')}:`, rightX + 8, currentY + 48)
-                .text(`${T('clientSubmitter', 'Client / Submitter')}:`, rightX + 8, currentY + 60)
-                .text(`${T('depthHorizon', 'Sampling Depth / Horiz')}:`, rightX + 8, currentY + 72)
-                .text(`${T('receiptDate', 'Date Received / Accepted')}:`, rightX + 8, currentY + 84)
-                .text(labels.approvedAt + ':', rightX + 8, currentY + 96);
+            const provenanceLabels = [`${T('laboratoryId', 'Laboratory ID')}:`, `${T('originalId', 'Original / Field ID')}:`, `${T('projectCountry', 'Project / Country')}:`,
+                `${T('clientSubmitter', 'Client / Submitter')}:`, `${T('depthHorizon', 'Sampling Depth / Horiz')}:`, `${T('receiptDate', 'Date Received / Accepted')}:`, labels.approvedAt + ':'];
+            doc.fillColor(cDark).font(FONTS.bold).fontSize(8);
+            // Values start after the longest label (French and Spanish labels are long), within limits.
+            const valueOffset = Math.min(Math.max(110, 8 + Math.max(...provenanceLabels.map(label => doc.widthOfString(label))) + 6), Math.round(colWidth * 0.6));
+            provenanceLabels.forEach((label, index) => doc.text(label, rightX + 8, currentY + 24 + index * 12, { width: valueOffset - 12, lineBreak: false }));
 
-            doc.font('Helvetica').fontSize(8).fillColor(cDark)
-                .text(sample.labId || sample.id || 'N/A', rightX + 110, currentY + 24)
-                .text(sample.originalId || 'N/A', rightX + 110, currentY + 36)
+            doc.font(FONTS.regular).fontSize(8).fillColor(cDark)
+                .text(sample.labId || sample.id || 'N/A', rightX + valueOffset, currentY + 24)
+                .text(sample.originalId || 'N/A', rightX + valueOffset, currentY + 36)
                 .text(v2 ? `${sample.projectCode || reportContent.project?.code || labels.notRecorded} (${presentation.location.country || sample.countryName || labels.notRecorded})`
-                    : `${sample.projectCode || reportContent.project?.code || 'SOILFER'} (${presentation?.location.country || sample.countryName || 'Regional'})`, rightX + 110, currentY + 48, v2 ? { width: colWidth - 118, ellipsis: true } : undefined)
+                    : `${sample.projectCode || reportContent.project?.code || 'SOILFER'} (${presentation?.location.country || sample.countryName || 'Regional'})`, rightX + valueOffset, currentY + 48, v2 ? { width: colWidth - valueOffset - 8, ellipsis: true } : undefined)
                 .text(v2 ? `${client.fullName || client.organization || reportContent.project?.client || sample.clientName || labels.notRecorded}`
-                    : `${client.name || sample.clientName || 'General Intake'}`, rightX + 110, currentY + 60, { width: colWidth - 118, ellipsis: true })
-                .text(`${sampleDepth} ${sample.horizon ? `[${sample.horizon}]` : ''}`, rightX + 110, currentY + 72)
-                .text(v2?.dates?.receipt || iso(sample.receptionDate)?.split('T')[0] || labels.notRecorded, rightX + 110, currentY + 84)
-                .text(iso(reportContent.signedBy?.date)?.split('T')[0] || labels.notRecorded, rightX + 110, currentY + 96);
+                    : `${client.name || sample.clientName || 'General Intake'}`, rightX + valueOffset, currentY + 60, { width: colWidth - valueOffset - 8, ellipsis: true })
+                .text(`${sampleDepth} ${sample.horizon ? `[${sample.horizon}]` : ''}`, rightX + valueOffset, currentY + 72)
+                .text(v2?.dates?.receipt || iso(sample.receptionDate)?.split('T')[0] || labels.notRecorded, rightX + valueOffset, currentY + 84)
+                .text(iso(reportContent.signedBy?.date)?.split('T')[0] || labels.notRecorded, rightX + valueOffset, currentY + 96);
 
             currentY += boxHeight + 12;
 
             // =========================================================================
             // 4. OPERATIONAL GATES & PREPARATION VERIFICATION BAR
             // =========================================================================
-            doc.font('Helvetica').fontSize(8);
+            doc.font(FONTS.regular).fontSize(8);
             const preparationHeight = doc.heightOfString(preparationStatement, { width: pageWidth - 20 }) + 26;
             doc.rect(startX, currentY, pageWidth, preparationHeight).fillAndStroke(cLightBg, cBorder);
-            doc.fillColor(cSuccessText).font('Helvetica-Bold').fontSize(8)
+            doc.fillColor(cSuccessText).font(FONTS.bold).fontSize(8)
                 .text(labels.preparationRecords, startX + 10, currentY + 7);
 
-            doc.font('Helvetica').fontSize(8).fillColor(cSuccessText)
+            doc.font(FONTS.regular).fontSize(8).fillColor(cSuccessText)
                 .text(preparationStatement, startX + 10, currentY + 20, { width: pageWidth - 20 });
 
             currentY += preparationHeight + 8;
@@ -246,13 +246,13 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             ].join('\n');
             const bottomMargin = doc.page.margins.bottom;
             doc.page.margins.bottom = 92;
-            doc.font('Helvetica').fontSize(7.5).fillColor(cGray).text(sampleText, startX, currentY, { width: pageWidth });
+            doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray).text(sampleText, startX, currentY, { width: pageWidth });
             currentY = doc.y + 10; doc.page.margins.bottom = bottomMargin;
 
             // =========================================================================
             // 5. TEST RESULTS TABLE (Categorized)
             // =========================================================================
-            doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(11)
+            doc.fillColor(cPrimary).font(FONTS.bold).fontSize(11)
                 .text(T('resultsHeading', 'ANALYTICAL DETERMINATIONS & TEST RESULTS'), startX, currentY);
             currentY += 16;
 
@@ -265,7 +265,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
 
             // Table Header Row
             doc.rect(startX, currentY, pageWidth, 18).fill('#1E293B');
-            doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(8)
+            doc.fillColor('#FFFFFF').font(FONTS.bold).fontSize(8)
                 .text(v2 ? v2.text.parameter.toUpperCase() : 'PARAMETER / DETERMINATION', col1 + 6, currentY + 5)
                 .text(v2 ? v2.text.methodStandard.toUpperCase() : 'METHOD / STANDARD', col2 + 4, currentY + 5)
                 .text(v2 ? v2.text.result.toUpperCase() : 'RESULT', col3 + 4, currentY + 5, { width: 60, align: 'right' })
@@ -291,16 +291,16 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 }
 
                 doc.rect(startX, currentY, pageWidth, 14).fill('#E2E8F0');
-                doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8)
+                doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8)
                     .text(presentation?.groupNames[groupIndex] || group.categoryName || 'Standard Chemical Determinations', startX + 6, currentY + 3);
                 currentY += 15;
 
                 (group.items || []).forEach(item => {
                     const notReportable=item.reportedMode==='NOT_REPORTABLE';
                     const valueText=notReportable ? require('../locales/'+locale+'.json').reportedValue.notReportable : displayResult(item, labels);
-                    const valueHeight=doc.font('Helvetica-Bold').fontSize(8).heightOfString(valueText,{width:60});
+                    const valueHeight=doc.font(FONTS.bold).fontSize(8).heightOfString(valueText,{width:60});
                     const uncertaintyText = v2 ? (v2.showUncertainty ? item.certificateUncertaintyText || '—' : '') : displayUncertainty(item, labels);
-                    const uncertaintyHeight = doc.font('Helvetica').fontSize(7.5).heightOfString(uncertaintyText, { width: 100 });
+                    const uncertaintyHeight = doc.font(FONTS.regular).fontSize(7.5).heightOfString(uncertaintyText, { width: 100 });
                     const rowHeight=Math.max(16,valueHeight+8,uncertaintyHeight+8);
                     // Keep the opinion frozen in the report payload. Historical
                     // payloads without it retain the existing interpretation formatter.
@@ -311,7 +311,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                         presentation ? { ...labels, qcFlags: presentation.resultFlagsLabel } : labels),
                         notReportable || v2 ? null : `${labels.interpretation}: ${interpretation || labels.notStated}`
                     ].filter(Boolean).join('\n');
-                    const noteHeight=noteText ? doc.font('Helvetica').fontSize(7.5).heightOfString(noteText,{width:pageWidth-12})+8 : 0;
+                    const noteHeight=noteText ? doc.font(FONTS.regular).fontSize(7.5).heightOfString(noteText,{width:pageWidth-12})+8 : 0;
                     // Keep short explanations with their row. Long explanations
                     // flow across pages, reserving the publication footer.
                     const fitsWholePage=rowHeight+noteHeight <= 710;
@@ -332,27 +332,27 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     if (paramUpper === 'SOC') socVal = Number(item.value);
                     if (paramUpper === 'TN') tnVal = Number(item.value);
 
-                    doc.fillColor(cDark).font('Helvetica-Bold').fontSize(7.5)
+                    doc.fillColor(cDark).font(FONTS.bold).fontSize(7.5)
                         .text(`${item.amendmentChange === 'CHANGED' ? labels.amendmentChangedMark + ' '
                             : item.amendmentChange === 'ADDED' ? labels.amendmentAddedMark + ' ' : ''}${item.name || item.param}${v2 && item.accreditationMark ? ' ' + item.accreditationMark : ''}`,
                         col1 + 6, currentY + 4, { width: 145, ellipsis: true });
 
-                    doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+                    doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray)
                         .text(presentation ? item.certificateMethodText || presentation.methodNotRecorded : item.method || item.standard || labels.methodNotRecorded, col2 + 4, currentY + 4, { width: 120, ellipsis: true });
 
-                    doc.font('Helvetica-Bold').fontSize(8).fillColor(cDark)
+                    doc.font(FONTS.bold).fontSize(8).fillColor(cDark)
                         .text(valueText,col3+4,currentY+4,{width:60,align:'right'});
 
-                    doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+                    doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray)
                         .text(item.unit || '', col4 + 4, currentY + 4);
 
-                    if (uncertaintyText) doc.font('Helvetica').fontSize(7.5).fillColor(cDark)
+                    if (uncertaintyText) doc.font(FONTS.regular).fontSize(7.5).fillColor(cDark)
                         .text(uncertaintyText, col5 + 4, currentY + 4, { width: 100 });
 
                     if(noteText) {
                         const bottomMargin=doc.page.margins.bottom;
                         doc.page.margins.bottom=92;
-                        doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+                        doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray)
                             .text(noteText,startX+6,currentY+rowHeight+4,{width:pageWidth-12});
                         currentY=doc.y+4;
                         doc.page.margins.bottom=bottomMargin;
@@ -362,7 +362,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 // #478: the texture class sits under the fractions it comes from.
                 if (v2?.texture && (group.items || []).some(item => item.param === 'CLAY')) {
                     const textureText = [v2.texture.usda, v2.texture.fao, v2.texture.note].filter(Boolean).join('\n');
-                    const height = doc.font('Helvetica-Bold').fontSize(8).heightOfString(textureText, { width: pageWidth - 12 }) + 8;
+                    const height = doc.font(FONTS.bold).fontSize(8).heightOfString(textureText, { width: pageWidth - 12 }) + 8;
                     if (currentY + height > 750) { doc.addPage(); currentY = 40; }
                     doc.fillColor(cDark).text(textureText, startX + 6, currentY + 4, { width: pageWidth - 12 });
                     currentY = doc.y + 6;
@@ -370,7 +370,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             });
             if (v2?.accreditation?.claim) {
                 const accreditationText = [v2.accreditation.statement, v2.accreditation.legend].filter(Boolean).join(' ');
-                const height = doc.font('Helvetica').fontSize(7.5).heightOfString(accreditationText, { width: pageWidth }) + 8;
+                const height = doc.font(FONTS.regular).fontSize(7.5).heightOfString(accreditationText, { width: pageWidth }) + 8;
                 if (currentY + height > 750) { doc.addPage(); currentY = 40; }
                 doc.fillColor(cPrimary).text(accreditationText, startX, currentY + 4, { width: pageWidth });
                 currentY = doc.y + 4;
@@ -379,39 +379,39 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // Spectra have no value to print: the section says what was recorded and approved.
             if (v2?.spectroscopy) {
                 const spectra = v2.spectroscopy, xs = [6, 200, 300, 405, 480], widths = [188, 94, 99, 70, 40];
-                const height = (value, width, font = 'Helvetica') => doc.font(font).fontSize(7.5).heightOfString(value, { width });
-                const rows = spectra.rows.map(row => ({ ...row, nameHeight: height(row.name, widths[0], 'Helvetica-Bold'),
-                    height: Math.max(height(row.name, widths[0], 'Helvetica-Bold') + height(row.method, widths[0]),
+                const height = (value, width, font = FONTS.regular) => doc.font(font).fontSize(7.5).heightOfString(value, { width });
+                const rows = spectra.rows.map(row => ({ ...row, nameHeight: height(row.name, widths[0], FONTS.bold),
+                    height: Math.max(height(row.name, widths[0], FONTS.bold) + height(row.method, widths[0]),
                         ...row.cells.map((cell, index) => height(cell, widths[index + 1]))) + 8 }));
-                const headHeight = Math.max(...spectra.columns.map((column, index) => height(column, widths[index], 'Helvetica-Bold'))) + 6;
+                const headHeight = Math.max(...spectra.columns.map((column, index) => height(column, widths[index], FONTS.bold))) + 6;
                 // The note never stands alone on the next page: it moves with the last row.
                 const noteHeight = height(spectra.note, pageWidth - 12) + 8;
                 rows.at(-1).keepWith = noteHeight;
                 currentY += 6;
                 if (currentY + 15 + headHeight + rows[0].height + (rows[0].keepWith || 0) > 750) { doc.addPage(); currentY = 40; }
                 doc.rect(startX, currentY, pageWidth, 14).fill('#E2E8F0');
-                doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8).text(spectra.heading, startX + 6, currentY + 3);
+                doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8).text(spectra.heading, startX + 6, currentY + 3);
                 currentY += 15;
-                spectra.columns.forEach((column, index) => doc.fillColor(cGray).font('Helvetica-Bold').fontSize(7.5)
+                spectra.columns.forEach((column, index) => doc.fillColor(cGray).font(FONTS.bold).fontSize(7.5)
                     .text(column, startX + xs[index], currentY + 3, { width: widths[index] }));
                 currentY += headHeight;
                 for (const row of rows) {
                     if (currentY + row.height + (row.keepWith || 0) > 750) { doc.addPage(); currentY = 40; }
                     doc.rect(startX, currentY, pageWidth, row.height).fillAndStroke('#FFFFFF', cBorder);
-                    doc.fillColor(cDark).font('Helvetica-Bold').fontSize(7.5).text(row.name, startX + xs[0], currentY + 4, { width: widths[0] });
-                    doc.fillColor(cGray).font('Helvetica').fontSize(7.5).text(row.method, startX + xs[0], currentY + 4 + row.nameHeight, { width: widths[0] });
+                    doc.fillColor(cDark).font(FONTS.bold).fontSize(7.5).text(row.name, startX + xs[0], currentY + 4, { width: widths[0] });
+                    doc.fillColor(cGray).font(FONTS.regular).fontSize(7.5).text(row.method, startX + xs[0], currentY + 4 + row.nameHeight, { width: widths[0] });
                     row.cells.forEach((cell, index) => doc.fillColor(cDark).text(cell, startX + xs[index + 1], currentY + 4, { width: widths[index + 1] }));
                     currentY += row.height;
                     rowCount++;
                 }
-                doc.fillColor(cGray).font('Helvetica').fontSize(7.5).text(spectra.note, startX + 6, currentY + 4, { width: pageWidth - 12 });
+                doc.fillColor(cGray).font(FONTS.regular).fontSize(7.5).text(spectra.note, startX + 6, currentY + 4, { width: pageWidth - 12 });
                 currentY += noteHeight;
             }
 
             // If no result groups, output placeholder table row
             if (rowCount === 0) {
                 doc.rect(startX, currentY, pageWidth, 20).fillAndStroke('#FFFFFF', cBorder);
-                doc.fillColor(cGray).font('Helvetica-Oblique').fontSize(8)
+                doc.fillColor(cGray).font(FONTS.italic).fontSize(8)
                     .text('Analytical determinations in progress. Official data will populate upon final validation.', startX + 10, currentY + 6);
                 currentY += 24;
             }
@@ -425,12 +425,12 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     `${method.methodVersion != null ? ` · v${method.methodVersion}` : ''}` +
                     `${method.standard ? ` · ${method.standard}` : ''}` +
                     `${method.reference?.citation ? ` · ${method.reference.citation}` : ''}`).join('\n');
-                const height = doc.font('Helvetica').fontSize(7.5).heightOfString(methodText, { width: pageWidth });
+                const height = doc.font(FONTS.regular).fontSize(7.5).heightOfString(methodText, { width: pageWidth });
                 if (currentY + Math.min(height + 24, 710) > 750) { doc.addPage(); currentY = 40; }
-                doc.font('Helvetica-Bold').fontSize(8).fillColor(cPrimary).text(labels.methodReferences, startX, currentY);
+                doc.font(FONTS.bold).fontSize(8).fillColor(cPrimary).text(labels.methodReferences, startX, currentY);
                 const bottomMargin = doc.page.margins.bottom;
                 doc.page.margins.bottom = 92;
-                doc.font('Helvetica').fontSize(7.5).fillColor(cGray).text(methodText, startX, doc.y + 4, { width: pageWidth });
+                doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray).text(methodText, startX, doc.y + 4, { width: pageWidth });
                 currentY = doc.y + 12; doc.page.margins.bottom = bottomMargin;
             }
 
@@ -447,7 +447,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 }
 
                 doc.rect(startX, currentY, pageWidth, 44).fillAndStroke('#F0FDF4', '#86EFAC');
-                doc.fillColor(cSecondary).font('Helvetica-Bold').fontSize(8.5)
+                doc.fillColor(cSecondary).font(FONTS.bold).fontSize(8.5)
                     .text('SOIL METROLOGY & DERIVED CLASSIFICATION', startX + 8, currentY + 6);
 
                 let evalText = '';
@@ -462,7 +462,7 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                     }
                 }
 
-                doc.font('Helvetica').fontSize(7.5).fillColor(cDark)
+                doc.font(FONTS.regular).fontSize(7.5).fillColor(cDark)
                     .text(evalText, startX + 8, currentY + 20, { width: pageWidth - 16 });
 
                 currentY += 52;
@@ -471,12 +471,12 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // #478: opinions and interpretation, apart from the results and outside accreditation.
             if (v2?.opinion?.length) {
                 const opinionText = v2.opinion.map(row => `${row.name}: ${row.label}${row.advice ? ` – ${row.advice}` : ''}`).join('\n');
-                const height = doc.font('Helvetica').fontSize(7.5).heightOfString(opinionText, { width: pageWidth }) + 24;
+                const height = doc.font(FONTS.regular).fontSize(7.5).heightOfString(opinionText, { width: pageWidth }) + 24;
                 if (currentY + Math.min(height, 710) > 750) { doc.addPage(); currentY = 40; }
-                doc.font('Helvetica-Bold').fontSize(8).fillColor(cPrimary).text(v2.text.opinionHeading, startX, currentY, { width: pageWidth });
+                doc.font(FONTS.bold).fontSize(8).fillColor(cPrimary).text(v2.text.opinionHeading, startX, currentY, { width: pageWidth });
                 const bottomMargin = doc.page.margins.bottom;
                 doc.page.margins.bottom = 92;
-                doc.font('Helvetica').fontSize(7.5).fillColor(cGray).text(opinionText, startX, doc.y + 4, { width: pageWidth });
+                doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray).text(opinionText, startX, doc.y + 4, { width: pageWidth });
                 currentY = doc.y + 12; doc.page.margins.bottom = bottomMargin;
             }
 
@@ -485,14 +485,14 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             // =========================================================================
             if (presentation?.approvalPasses?.length > 1) {
                 if (currentY > 710) { doc.addPage(); currentY = 40; }
-                doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
+                doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8.5)
                     .text(presentation.approvalPassesTitle, startX, currentY, { width: pageWidth });
                 currentY = doc.y + 6;
                 const bottomMargin = doc.page.margins.bottom;
                 doc.page.margins.bottom = 92;
                 for (const pass of presentation.approvalPasses) {
                     const text = `${pass.label}: ${pass.text}`;
-                    const height = doc.font('Helvetica').fontSize(7.5).heightOfString(text, { width: pageWidth });
+                    const height = doc.font(FONTS.regular).fontSize(7.5).heightOfString(text, { width: pageWidth });
                     if (currentY + Math.min(height, 710) > 750) { doc.addPage(); currentY = 40; }
                     doc.fillColor(cDark).text(text, startX, currentY, { width: pageWidth });
                     currentY = doc.y + 6;
@@ -504,22 +504,22 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 currentY = 40;
             }
 
-            doc.font('Helvetica').fontSize(7.5);
+            doc.font(FONTS.regular).fontSize(7.5);
             const qcHeight = doc.heightOfString(qcStatement, { width: 320 });
             const signedBy = reportContent.signedBy || {};
             const issuer = reportContent.publication?.issuer || {};
             const signatureRows = [
-                { text: presentation ? presentation.approvalName : signedBy.username && signedBy.date ? signedBy.name || signedBy.username : labels.approvalNotRecorded, font: 'Helvetica-Bold', size: 9 },
-                { text: `${labels.approvalRole}: ${presentation ? presentation.approvalRole : signedBy.title || labels.notRecorded}`, font: 'Helvetica', size: 7.5 },
-                { text: `${labels.approvedAt}: ${iso(signedBy.date) || labels.notRecorded}`, font: 'Helvetica', size: 7.5 },
-                { text: `${labels.issuedBy}: ${presentation ? presentation.issuerName : issuer.name || issuer.username || labels.notRecorded}`, font: 'Helvetica-Bold', size: 8, gapBefore: 10 },
-                { text: `${labels.issuerRole}: ${presentation ? presentation.issuerRole : issuer.role || labels.notRecorded}`, font: 'Helvetica', size: 7.5 },
-                { text: `${labels.issuedAt}: ${iso(issuedAt) || labels.notRecorded}`, font: 'Helvetica', size: 7.5 }
+                { text: presentation ? presentation.approvalName : signedBy.username && signedBy.date ? signedBy.name || signedBy.username : labels.approvalNotRecorded, font: FONTS.bold, size: 9 },
+                { text: `${labels.approvalRole}: ${presentation ? presentation.approvalRole : signedBy.title || labels.notRecorded}`, font: FONTS.regular, size: 7.5 },
+                { text: `${labels.approvedAt}: ${iso(signedBy.date) || labels.notRecorded}`, font: FONTS.regular, size: 7.5 },
+                { text: `${labels.issuedBy}: ${presentation ? presentation.issuerName : issuer.name || issuer.username || labels.notRecorded}`, font: FONTS.bold, size: 8, gapBefore: 10 },
+                { text: `${labels.issuerRole}: ${presentation ? presentation.issuerRole : issuer.role || labels.notRecorded}`, font: FONTS.regular, size: 7.5 },
+                { text: `${labels.issuedAt}: ${iso(issuedAt) || labels.notRecorded}`, font: FONTS.regular, size: 7.5 }
             ];
             // A translated heading can wrap; start the rows below it.
             const approvalHeading = T('approvalRecord', 'ELECTRONIC APPROVAL RECORD');
             const approvalHeadingWidth = pageWidth - 350;
-            let signatureEnd = v2 ? Math.max(24, 12 + doc.font('Helvetica-Bold').fontSize(8.5).heightOfString(approvalHeading, { width: approvalHeadingWidth })) : 24;
+            let signatureEnd = v2 ? Math.max(24, 12 + doc.font(FONTS.bold).fontSize(8.5).heightOfString(approvalHeading, { width: approvalHeadingWidth })) : 24;
             for (const row of signatureRows) {
                 signatureEnd += row.gapBefore || 0;
                 row.offset = signatureEnd;
@@ -530,24 +530,24 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
             doc.rect(startX, currentY, pageWidth, endorseHeight).fillAndStroke(cLightBg, cBorder);
 
             // Left side: QA Statement
-            doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
+            doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8.5)
                 .text(T('qualityAssurance', 'QUALITY ASSURANCE & DATA INTEGRITY'), startX + 10, currentY + 8);
 
-            if (v2) doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+            if (v2) doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray)
                 .text(qcStatement, startX + 10, currentY + 22, { width: 320 })
                 .text(`• ${v2.text.disclaimerShort}`, startX + 10, currentY + qcHeight + 30, { width: 320 });
-            else doc.font('Helvetica').fontSize(7.5).fillColor(cGray)
+            else doc.font(FONTS.regular).fontSize(7.5).fillColor(cGray)
                 .text(qcStatement, startX + 10, currentY + 22, { width: 320 })
                 .text('• Metrological traceability: Calibrated instruments and analytical grade reagents referenced against recognized calibration standards.', startX + 10, currentY + qcHeight + 30, { width: 320 })
                 .text('• Disclaimer: This certificate relates solely to the sample as received and tested.', startX + 10, currentY + qcHeight + 52, { width: 320 });
 
             // Right side: Authorization / Signature
             const sigX = startX + 340;
-            doc.fillColor(cPrimary).font('Helvetica-Bold').fontSize(8.5)
+            doc.fillColor(cPrimary).font(FONTS.bold).fontSize(8.5)
                 .text(approvalHeading, sigX, currentY + 8, v2 ? { width: approvalHeadingWidth } : undefined);
 
             for (const row of signatureRows) {
-                doc.font(row.font).fontSize(row.size).fillColor(row.font === 'Helvetica-Bold' ? cDark : cGray)
+                doc.font(row.font).fontSize(row.size).fillColor(row.font === FONTS.bold ? cDark : cGray)
                     .text(row.text, sigX, currentY + row.offset, { width: 160 });
             }
 
@@ -564,17 +564,17 @@ function generateReportPdfBuffer(reportContent, publication = {}) {
                 const bottomMargin = doc.page.margins.bottom;
                 doc.page.margins.bottom = 0;
                 if (status === 'SUPERSEDED') {
-                    doc.fillColor('#B91C1C').font('Helvetica-Bold').fontSize(8)
+                    doc.fillColor('#B91C1C').font(FONTS.bold).fontSize(8)
                         .text(`${labels.superseded} - ${labels.see} ${publication.replacementNumber || labels.notRecorded}`, startX, 787, { width: pageWidth, lineBreak: false });
                 }
                 if (status === 'WITHDRAWN') {
-                    doc.fillColor('#B91C1C').font('Helvetica-Bold').fontSize(8)
+                    doc.fillColor('#B91C1C').font(FONTS.bold).fontSize(8)
                         .text(labels.withdrawnPendingAmendment.replace('{{amendmentId}}', publication.withdrawal.amendmentId), startX, 787, { width: pageWidth, lineBreak: false });
                 }
                 doc.rect(36, 805, pageWidth, 0.5).fill(cBorder);
 
                 doc.fillColor(cGray)
-                    .font('Helvetica')
+                    .font(FONTS.regular)
                     .fontSize(7)
                     .text(v2 ? v2.header.title : 'FAO SoilFER Programme · Soil Laboratory Quality Information System', 36, 810, { lineBreak: false, ...(v2 && { width: 200, ellipsis: true }) })
                     .text(`${T('certificateNo', 'Certificate No')}: ${number}`, 240, 810, { width: 235, align: 'center', lineBreak: false })

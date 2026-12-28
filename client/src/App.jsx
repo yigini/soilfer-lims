@@ -27,11 +27,11 @@ import {
     Loader2
 } from 'lucide-react';
 
-// Core immediate pages
+// Sign-in is available before the authenticated screens load.
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Samples from './pages/Samples';
-import SampleDetail from './pages/SampleDetail';
+const Dashboard = React.lazy(() => import('./pages/Dashboard'));
+const Samples = React.lazy(() => import('./pages/Samples'));
+const SampleDetail = React.lazy(() => import('./pages/SampleDetail'));
 import { buildNavItems, isNavItemActive } from './navigationConfig';
 import { useLabMode } from './context/LabModeContext';
 

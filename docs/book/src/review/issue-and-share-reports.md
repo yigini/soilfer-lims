@@ -12,6 +12,7 @@ Release an official Certificate of Analysis for an **Approved** sample, print or
 
 - Sign in with a **Laboratory Manager** account on the **Sign in to SoilFER LIMS** screen.
 - Make sure the sample shows status **Approved** and all required tests are **Accepted**.
+- In **Simple**, check **Auditor's OK**. When enabled, a separate auditor must accept the sample after the manager approves it. If the auditor refuses, review the reason with the analyst and ask the auditor again. A new approval requires a new decision. If the lab has switched this step off in **Policies**, the manager's approval is final and the certificate says it was not audited.
 
 ---
 

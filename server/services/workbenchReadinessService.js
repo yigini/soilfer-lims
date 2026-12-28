@@ -180,7 +180,10 @@ async function eligibleEquipmentForItem(db, item, labId, options = {}) {
         where: { ...(requirement.eligibleIds.length ? { id: { in: requirement.eligibleIds } } : {}), labId, status: 'IN_SERVICE' },
         include: { qualification: true }, orderBy: { name: 'asc' }
     }) : [];
-    const views = await Promise.all(assets.map(asset => require('./equipmentQualificationService').equipmentView(asset, { db, ...options })));
+    // UX-002/UX-009: without the lab's own links, only instrument types that can do this job are offered.
+    const { typeFitsJob } = require('./equipmentSuitabilityService');
+    const offered = requirement.eligibleIds.length ? assets : assets.filter(asset => typeFitsJob(item.analysis, asset.assetType));
+    const views = await Promise.all(offered.map(asset => require('./equipmentQualificationService').equipmentView(asset, { db, ...options })));
     return { requirement, eligibleEquipment: views.map(asset => ({ id: asset.id, labId: asset.labId, name: asset.name,
         assetType: asset.assetType, status: asset.status, criticality: asset.criticality,
         calibrationStatus: asset.qualification?.calibrationStatus || 'NOT_CONFIGURED',

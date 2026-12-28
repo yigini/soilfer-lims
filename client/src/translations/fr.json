@@ -923,6 +923,18 @@
     "password": "Mot de passe",
     "signin": "Se connecter",
     "error": "Identifiants invalides",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetTitle": "Réinitialiser votre mot de passe",
+    "staff": "Techniciens et personnel",
+    "staffInstructions": "Demandez au responsable du laboratoire de réinitialiser votre accès dans la console de gestion.",
+    "managers": "Responsables et administrateurs",
+    "managerInstructions": "Contactez votre administrateur système par votre canal d’assistance habituel.",
+    "close": "Fermer",
+    "support": "Assistance",
+    "updatingLanguages": "Mise à jour des langues…",
+    "offlineLanguages": "Les traductions intégrées sont utilisées.",
     "firstRun": {
       "title": "Bienvenue. Ceci est une nouvelle installation.",
       "signIn": "Connectez-vous avec le nom d'utilisateur « {username} » et le mot de passe à usage unique créé pendant l'installation.",
@@ -3086,6 +3098,7 @@
     }
   },
   "help": {
+    "noGuides": "Aucun guide publié n’est disponible pour ce rôle.",
     "help": "Aide",
     "centre": "Centre d'aide",
     "faq": "Foire aux questions (FAQ)",
@@ -3467,6 +3480,10 @@
     "colActions": "Actions",
     "activeLinks": "{count} actifs",
     "noLinks": "Aucun lien",
+    "shareLinkFailed": "Le lien de partage n’a pas pu être créé",
+    "shareLinkCopied": "Lien créé et copié.",
+    "shareLinkCopyByHand": "Lien créé. Copiez-le depuis la case ci-dessous.",
+    "shareLinkUrl": "Lien public",
     "viewReport": "Consulter le rapport",
     "shareReport": "Partager le rapport",
     "printPdf": "Imprimer / Enregistrer en PDF",
@@ -4508,7 +4525,11 @@
   },
   "reportRelease": {
     "awaitingAuditor": "En attente de l'accord de l'auditeur",
-    "auditorSaidNo": "L'auditeur a dit non : faites le suivi, puis redemandez"
+    "auditorSaidNo": "L'auditeur a dit non : faites le suivi, puis redemandez",
+    "awaitingFinalApproval": "En attente de l’approbation finale avant diffusion",
+    "issueAmended": "Émettre le rapport modifié (remplace v{replaces}, {type})",
+    "issueAmendedTitle": "Émettre le rapport modifié",
+    "issueAmendedConfirm": "Émettre une nouvelle version du certificat pour cette modification autorisée ? La version actuelle reste archivée comme remplacée."
   },
   "attemptEvidence": {
     "awaitingReview": "En attente de vérification",
@@ -5517,6 +5538,9 @@
     "immutableHandover": "RC-19 Remise non modifiable",
     "handoverTime": "Date et heure de remise",
     "handoverHelp": "Remise physique (distincte de l’heure de saisie)",
+    "massDeficitAfterAnalyses": "Ces analyses demandent {required} g, mais il manque {deficit} g. Confirmez le manque dans État de l’échantillon, ou modifiez les analyses.",
+    "goToMassAcknowledgement": "Aller au contrôle de masse",
+    "submitAcknowledges": "En terminant la réception, vous confirmez, sous votre compte, avoir reçu ces échantillons.",
     "carrier": "Transporteur ou personne ayant livré",
     "carrierPlaceholder": "Coursier, chauffeur, conseiller agricole ou client",
     "tracking": "N° de bordereau, de suivi ou de bon de livraison",
@@ -5579,6 +5603,10 @@
     "editException": "Modifier ou enregistrer une exception",
     "remove": "Retirer",
     "ready": "Prêt à réceptionner {count, plural, one {# échantillon} other {# échantillons}} dans ce lot.",
+    "scannedCount": "{count} scanné(s)",
+    "checksPendingShort": "{count, plural, one {# contrôle} other {# contrôles}} à remplir",
+    "scannedChecksPending": "{count, plural, one {# échantillon scanné} other {# échantillons scannés}} · {checks, plural, one {# contrôle de la boîte} other {# contrôles de la boîte}} encore à remplir",
+    "answerChecks": "Remplissez {count, plural, one {le contrôle} other {les # contrôles}} de la boîte ci-dessous avant de la réceptionner.",
     "submit": "Soumettre le lot ({count, plural, one {# échantillon} other {# échantillons}})",
     "noSamples": "Scannez ou importez au moins un échantillon.",
     "alreadyScanned": "L’échantillon « {id} » a déjà été scanné dans ce lot.",
@@ -5859,6 +5887,7 @@
     "selectedSample": "Échantillon sélectionné",
     "fieldID2": "Identifiant terrain :",
     "readyToRecord": "Prêt à enregistrer",
+    "recordIncomplete": "Remplir la fiche",
     "prerequisiteTrail": "Parcours des prérequis",
     "receptionIntake": "Réception de l'échantillon :",
     "accepted2": "✓ Accepté",
@@ -6030,6 +6059,8 @@
     "confirmedBy": "Confirmé par {{actor}} · {{date}}",
     "checklistComplete": "Liste de contrôle opérationnelle complète",
     "checklistCount": "Liste de contrôle : {{count}}/{{total}} confirmés",
+    "recordFieldsMissing": "Encore à remplir : {fields}",
+    "recordFieldsCount": "{count, plural, one {# champ} other {# champs}} encore à remplir",
     "checklist": {
       "DRYING0": "Identité de l’échantillon et étiquette du contenant vérifiées",
       "DRYING1": "Séchage terminé selon la procédure de laboratoire applicable",
@@ -6079,6 +6110,8 @@
     "operatingSpectrometer": "Spectromètre utilisé (obligatoire)",
     "verifiedSpectrometer": "-- Choisir un spectromètre vérifié --",
     "verifiedSelected": "✓ Instrument vérifié sélectionné",
+    "noSpectrometer": "Aucun spectromètre n’est en service dans ce laboratoire. Ajoutez-en un dans Équipements ou demandez à votre responsable.",
+    "reviewInstrument": "Instrument : {name}",
     "qualifiedHint": "Le spectromètre doit être actif et qualifié dans le registre des équipements.",
     "modalityMethod": "Modalité et méthode d’acquisition",
     "resetDefault": "Rétablir la valeur par défaut ({{modality}})",
@@ -6333,7 +6366,7 @@
       "yes": "Oui, c'est comme ça que nous travaillons",
       "chooseFirst": "Choisissez d'abord le niveau d'exigence du contrôle qualité. Cette page montre ensuite ce que ce choix demande dans chaque lot.",
       "goChoose": "Aller à cette étape",
-      "fineTune": "Si votre laboratoire travaille avec d'autres chiffres, modifiez-les ici. Pour changer le choix général, revenez une étape en arrière.",
+      "fineTune": "Vous pouvez modifier les valeurs ici ou revenir à Contrôle qualité pour changer de profil.",
       "modeOff": "La vérification du contrôle qualité est désactivée.",
       "fineTuneAsk": "Si votre laboratoire travaille avec d'autres chiffres, demandez au responsable du laboratoire de les modifier.",
       "edit": {
@@ -6356,7 +6389,8 @@
         "cancel": "Annuler",
         "saved": "Enregistré. La liste ci-dessus montre vos chiffres.",
         "open": "Nous utilisons d'autres chiffres"
-      }
+      },
+      "changePreset": "Revenir à Contrôle qualité"
     },
     "instruments": {
       "lastCalibrated": "Dernier étalonnage le {date}",
@@ -6424,7 +6458,9 @@
       "newLink": "Créer un nouveau lien",
       "cancelInvite": "Annuler l'invitation",
       "newLinkHint": "Un nouveau lien remplace l'ancien, qui ne fonctionne plus.",
-      "refresh": "Vérifier à nouveau"
+      "refresh": "Vérifier à nouveau",
+      "auditorRequired": "Une fois l’échantillon approuvé par le responsable, une autre personne ayant le rôle d’auditeur doit donner son accord avant l’émission du rapport.",
+      "auditorJob": "Auditeur"
     },
     "connections": {
       "explain": "KoboToolbox est une application mobile que certains projets utilisent pour enregistrer les échantillons sur le terrain. Si vous l'utilisez, les échantillons peuvent arriver d'eux-mêmes à la réception.",
@@ -6524,7 +6560,7 @@
         "short": "Équipe",
         "question": "Qui travaille dans votre laboratoire ?",
         "why": "Ajoutez chaque personne et ce qu'elle fait. Chacun a son propre identifiant.",
-        "skipNote": "Personne ne peut vérifier et signer les résultats tant qu'un responsable de laboratoire n'est pas ajouté."
+        "skipNote": "Ajoutez les membres requis de l’équipe avant d’ouvrir le laboratoire."
       },
       "connections": {
         "short": "Échantillons de terrain",
@@ -6721,14 +6757,17 @@
       "record": "Utiliser cette lecture",
       "tryAgain": "Modifiez une lecture et vérifiez de nouveau pour voir ce qui se passe. Rien de tout cela n'est enregistré.",
       "real": "les lectures sont saisies à la paillasse ou chargées depuis un fichier d'instrument, et le système vérifie chaque échantillon de contrôle qualité de la même façon.",
-      "censoredPair": "Les deux lectures sont en dessous de ce que la méthode peut mesurer, il n'y a donc pas de différence à vérifier."
+      "censoredPair": "Les deux lectures sont en dessous de ce que la méthode peut mesurer, il n'y a donc pas de différence à vérifier.",
+      "invalidSingle": "Saisissez un nombre pour l’échantillon.",
+      "checkFirst": "Vérifiez les deux lectures pour continuer.",
+      "retry": "Essayez une autre paire de lectures et vérifiez à nouveau. La paire doit réussir le contrôle pour continuer."
     },
     "review": {
       "body": "Avant qu'un certificat ne sorte, une personne autorisée à signer regarde les résultats avec leur contrôle qualité, puis signe.",
       "managers": "{count, plural, one {1 personne peut} other {# personnes peuvent}} signer dans votre laboratoire.",
       "technicians": "{count, plural, one {1 technicien peut} other {# techniciens peuvent}} saisir des résultats.",
       "reception": "{count, plural, one {1 personne peut} other {# personnes peuvent}} recevoir des échantillons à la réception.",
-      "managerToo": "Un responsable de laboratoire peut aussi recevoir des échantillons et saisir des résultats, un petit laboratoire peut donc commencer avec une seule personne.",
+      "managerToo": "Le responsable du laboratoire peut aussi recevoir les échantillons et saisir les résultats.",
       "real": "la personne qui signe voit chaque résultat à côté de son contrôle qualité avant de signer."
     },
     "certificate": {
@@ -6738,7 +6777,9 @@
       "result": "Résultat",
       "method": "Méthode",
       "noLogo": "Votre laboratoire n'a pas encore de logo. Vous pouvez en ajouter un à la première étape de la configuration.",
-      "real": "le certificat est un PDF avec son propre numéro, tous les résultats de l'échantillon et le nom de la personne qui a signé."
+      "real": "le certificat est un PDF avec son propre numéro, tous les résultats de l'échantillon et le nom de la personne qui a signé.",
+      "audited": "Dans cet exemple, supposons que le responsable ait approuvé l’échantillon et que l’auditeur ait donné son accord.",
+      "example": "Cet exemple montre la première lecture. En situation réelle, la personne chargée de la vérification sélectionne la valeur à publier selon les règles du laboratoire."
     },
     "noLab": "Ouvrez l'échantillon d'essai depuis la configuration d'un laboratoire.",
     "error": "Nous n'avons pas pu charger l'échantillon d'essai. Veuillez réessayer.",

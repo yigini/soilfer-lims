@@ -30,18 +30,20 @@ const change = async (node, value) => {
 const modal = () => [...document.querySelectorAll('div.fixed')].find(node => node.querySelector('h3'));
 const createFields = () => [...modal().querySelectorAll('input')];
 const defaultForm = { name: '', itemType: 'REAGENT', unitOfMeasure: 'mL', shortCode: '', grade: '', hazardClass: '', reorderPoint: 0 };
-async function mount(locale = 'en', canManage = true) {
+async function mount(locale = 'en', canManage = true, overrides = {}) {
+    const active = { ...item, ...overrides.item };
+    const available = { ...lot, ...overrides.lot };
     t = localeTranslator(locale);
     dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/' });
     global.window = dom.window; global.document = dom.window.document; global.navigator = dom.window.navigator;
     global.IS_REACT_ACT_ENVIRONMENT = true;
     axios = {
         get: jest.fn(async url => {
-            if (url === '/api/inventory/items') return { data: [item, { ...item, id: 'inactive-item', name: 'Inactive buffer', isActive: false }] };
+            if (url === '/api/inventory/items') return { data: [active, { ...item, id: 'inactive-item', name: 'Inactive buffer', isActive: false }] };
             if (url === '/api/inventory/locations') return { data: [{ id: 'demo-shelf', name: 'Demo shelf' }] };
             if (url === '/api/inventory/alerts') return { data: { counts: { total: 0 }, alerts: [] } };
-            if (url.startsWith('/api/inventory/fefo/')) return { data: [lot] };
-            if (url === '/api/inventory/items/' + item.id) return { data: { ...item, lots: [lot,
+            if (url.startsWith('/api/inventory/fefo/')) return { data: [available] };
+            if (url === '/api/inventory/items/' + item.id) return { data: { ...active, lots: [available,
                 { ...lot, id: 'quarantined-lot', lotNumber: 'QUARANTINED-LOT', status: 'QUARANTINED' }] } };
             throw Error('Unexpected inventory GET: ' + url);
         }),
@@ -52,7 +54,7 @@ async function mount(locale = 'en', canManage = true) {
         if (name === 'react') return React;
         if (name === 'axios') return axios;
         if (name === 'lucide-react') return new Proxy({}, { get: () => () => null });
-        if (name.includes('LanguageContext')) return { useLanguage: () => ({ t, language: locale }) };
+        if (name.includes('LanguageContext')) return { useLanguage: () => ({ t, locale }) };
         if (name.includes('AuthContext')) return { useAuth: () => ({ user: { role: 'LAB_MANAGER' },
             hasPermission: permission => permission === 'MANAGE_INVENTORY' ? canManage : true }) };
         if (name.includes('DialogContext')) return { useDialog: () => ({ showDialog: jest.fn() }) };
@@ -153,6 +155,35 @@ test.each(locales)('%s: Receive Stock renders all three steps and sends the unch
     await click(button(t('inventory.dialogs.receiveStock')));
     expect(modal().querySelector('select').value).toBe('');
     expect(modal().textContent).toContain(t('inventory.dialogs.step', { step: 1, total: 3 }));
+});
+
+test.each(locales)('%s: a 40 mL remainder in litres agrees across list, drawer, lot and FEFO', async locale => {
+    const balance = 1.5 - 1.46;
+    const displayed = new Intl.NumberFormat(locale).format(0.04);
+    await mount(locale, true, {
+        item: { usableStock: balance, unitOfMeasure: 'L' }, lot: { currentQuantity: balance, unitOfMeasure: 'L' }
+    });
+    const row = document.querySelector('tbody tr');
+    expect(row.cells[2].querySelector('span').textContent).toBe(displayed);
+    await click(row.querySelector('[title$="(FEFO)"]'));
+    expect(modal().textContent).toContain(displayed + ' L');
+    await click(button(t('common.cancel'), modal()));
+    await click(row);
+    const drawer = modal();
+    expect(drawer.querySelector('tbody tr').cells[2].textContent).toContain(displayed + ' L');
+    expect(drawer.querySelector('.text-2xl').textContent).toBe(displayed);
+    expect(drawer.textContent).not.toContain(String(balance));
+});
+
+test.each([
+    [0, false, '0'], [0.0000000123, false, '0.0000000123'], [null, false, '—'],
+    [0.1 + 0.2, true, '≥ 0.3']
+])('stock %s retains small values, missing counts and subtotal markers', async (value, subtotal, expected) => {
+    await mount('en', true, { item: { usableStock: value, isUsableStockSubtotal: subtotal }, lot: { currentQuantity: value } });
+    const row = document.querySelector('tbody tr');
+    expect(row.cells[2].querySelector('span').textContent).toBe(expected);
+    await click(row);
+    expect(modal().querySelector('.text-2xl').textContent).toBe(expected);
 });
 
 test.each(locales)('%s: Quick Consume renders its own translated scope and preserves the consume payload', async locale => {

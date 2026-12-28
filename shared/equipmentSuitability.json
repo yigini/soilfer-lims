@@ -1,0 +1,34 @@
+{
+  "_comment": "Instrument types that can do each job when the lab has not linked its own instruments to it (UX-002, UX-009). A lab's own link list in Equipment always wins. Types outside importColumns.json assetTypes are not judged.",
+  "jobs": {
+    "SPECTRAL": [
+      "SPECTROMETER",
+      "OTHER"
+    ],
+    "DRYING": [
+      "OVEN",
+      "BALANCE",
+      "OTHER"
+    ],
+    "SIEVING": [
+      "SHAKER",
+      "BALANCE",
+      "OTHER"
+    ],
+    "GRINDING": [
+      "SHAKER",
+      "BALANCE",
+      "OTHER"
+    ],
+    "SPLITTING": [
+      "SHAKER",
+      "BALANCE",
+      "OTHER"
+    ],
+    "PREPARATION": [
+      "SHAKER",
+      "BALANCE",
+      "OTHER"
+    ]
+  }
+}

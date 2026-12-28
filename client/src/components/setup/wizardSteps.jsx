@@ -687,7 +687,7 @@ function QcStep({ labId, readiness, reload, t, onNext, goToStep, onDirty }) {
     const [policy, setPolicy] = useState(null), [failed, setFailed] = useState(''), [editing, setEditing] = useState(false), [saved, setSaved] = useState(false);
     const load = useCallback(() => axios.get(`/api/labs/${encodeURIComponent(labId)}/policies`).then(res => setPolicy(res.data)).catch(err => setFailed(apiError(t, err))), [labId, t]);
     useEffect(() => { if (chosen) load(); }, [chosen, load]);
-    // Nothing to confirm until the lab has made its own choice in the step before.
+    // Nothing to confirm until the lab has made its own choice on the Quality control step.
     if (!chosen) {
         return (
             <div className="space-y-3 text-sm">
@@ -724,11 +724,12 @@ function QcStep({ labId, readiness, reload, t, onNext, goToStep, onDirty }) {
             ) : (
                 <>
                     <p className="text-xs text-sf-muted">{policy.canEdit
-                        ? t('setupWizard.qc.fineTune', 'If your lab works with different numbers, change them here. To change the overall choice, go back one step.')
+                        ? t('setupWizard.qc.fineTune', 'You can change individual numbers here or return to Quality control to choose a different preset.')
                         : t('setupWizard.qc.fineTuneAsk', 'If your lab works with different numbers, ask your lab manager to change them.')}</p>
                     <div className="flex flex-wrap gap-3">
                         <button type="button" className={primaryButton} onClick={() => onNext?.()}>{t('setupWizard.qc.yes', "Yes, that's how we work")}</button>
                         {policy.canEdit && <button type="button" className={secondaryButton} onClick={() => { setSaved(false); setEditing(true); }}>{t('setupWizard.qc.edit.open', 'We use different numbers')}</button>}
+                        {policy.canEdit && <button type="button" className={secondaryButton} onClick={() => goToStep('rules')}>{t('setupWizard.qc.changePreset', 'Return to Quality control')}</button>}
                     </div>
                 </>
             )}
@@ -995,6 +996,16 @@ const JOB_WORDS = {
 // #508: how often the team step looks again while someone still has to open their link.
 const TEAM_REFRESH_MS = 20000;
 
+// The readiness service includes PERSON_AUDITS only when the step is
+// required, even if an auditor has already joined.
+function SimpleReportStep({ readiness, t }) {
+    if (readiness.mode !== 'SIMPLE') return null;
+    const required = readiness.steps.some(step => step.checks.some(row => row.code === 'PERSON_AUDITS'));
+    return <p className="text-sm font-semibold">{required
+        ? t('setupWizard.team.auditorRequired', 'After the manager approves the sample, a separate auditor must give the OK before a report can be issued.')
+        : t('auditorOk.stepOff', "Your lab works without the auditor's OK. The manager's approval is final, and each certificate says it was not audited.")}</p>;
+}
+
 function TeamStep({ labId, readiness, reload, t, onDirty }) {
     const [staff, setStaff] = useState([]), [roles, setRoles] = useState([]), [invited, setInvited] = useState([]);
     const [pending, setPending] = useState([]), [refreshing, setRefreshing] = useState(false), [busyInvite, setBusyInvite] = useState('');
@@ -1069,7 +1080,9 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
             setForm(current => ({ ...current, role: current.role || first }));
         }).catch(() => {});
     }, [labId, simple]);
-    const jobWord = role => t(`setupWizard.team.jobs.${role}`, JOB_WORDS[role] || role);
+    const jobWord = role => simple && role === 'AUDIT_USER'
+        ? t('setupWizard.team.auditorJob', 'Auditor')
+        : t(`setupWizard.team.jobs.${role}`, JOB_WORDS[role] || role);
     const change = next => { setForm(next); onDirty?.(Boolean(next.name.trim() || next.email.trim())); };
     const invite = async event => {
         event.preventDefault();
@@ -1090,6 +1103,7 @@ function TeamStep({ labId, readiness, reload, t, onDirty }) {
     };
     return (
         <div className="space-y-4">
+            <SimpleReportStep readiness={readiness} t={t} />
             {(staff.length > 0 || pending.length > 0) && (
                 <ul className="divide-y divide-sf-divider border border-sf-divider rounded-md" data-testid="team-list">
                     {staff.filter(person => person.isActive).map(person => (
@@ -1277,6 +1291,7 @@ function ReadyStep({ labId, readiness, reload, t }) {
             )}
             <p role="status" className={`border rounded-lg p-4 font-semibold ${tone}`}>{resultSentence(t, readiness)}</p>
             <SwitchOn readiness={readiness} t={t} />
+            <SimpleReportStep readiness={readiness} t={t} />
             <div className="rounded-lg border border-sf-divider p-4 space-y-2 text-sm print:hidden" data-testid="wizard-practice">
                 <p className="font-semibold">{t('setupWizard.ready.practiceTitle', 'Want to see it work first?')}</p>
                 <p>{t('setupWizard.ready.practiceBody', 'Walk one pretend sample from reception to a certificate, with your own analyses and quality control numbers. It takes about five minutes and nothing is saved.')}</p>
@@ -1289,8 +1304,15 @@ function ReadyStep({ labId, readiness, reload, t }) {
                         {blocks.map(row => (
                             <li key={`${row.code}-${row.params?.analysisCode || ''}`} className="flex items-start gap-2 text-sm">
                                 <Circle size={18} className="text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                                <span className="flex-1">{checkText(t, row)}</span>
-                                <Link to={link(row)} className="text-blue-700 font-semibold hover:underline shrink-0">{t('setupWizard.ready.goThere', 'Go to this step')}</Link>
+                                <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-start">
+                                    <span className="flex-1">{checkText(t, row)}</span>
+                                    <div className="flex flex-wrap gap-x-4 gap-y-2 font-semibold text-blue-700">
+                                        <Link to={link(row)} className="hover:underline">{t('setupWizard.ready.goThere', 'Go to this step')}</Link>
+                                        {row.code === 'PERSON_AUDITS' && (
+                                            <Link to={`/lab-policies?labId=${encodeURIComponent(labId)}`} className="hover:underline">{t('policies.title', 'Policies')}</Link>
+                                        )}
+                                    </div>
+                                </div>
                             </li>
                         ))}
                     </ul>
@@ -1332,7 +1354,7 @@ export const WIZARD_STEPS = [
     { key: 'referenceSoils', readinessKey: 'referenceSoils', short: 'Control samples', question: 'Do you have a control sample?', why: 'Your batches use it to show that the results are right.', Component: ReferenceSoilsStep,
         skipNote: 'Batches for these analyses will stop at quality control until the values are entered. If you have no control sample yet, go back and choose Relaxed.' },
     { key: 'team', readinessKey: 'team', short: 'Team', question: 'Who works in your lab?', why: 'Add each person and what they do. Everyone gets their own login.', Component: TeamStep,
-        skipNote: 'Nobody can check and sign results until a lab manager is added.' },
+        skipNote: 'Add the required team members before opening the lab.' },
     { key: 'connections', readinessKey: 'connections', short: 'Field samples', question: 'Do you collect samples with KoboToolbox?', why: 'Only some labs use this.', Component: ConnectionsStep, answerIsEnough: true },
     { key: 'tryIt', readinessKey: 'tryIt', short: 'Labels', question: 'Does your label printer work?', why: 'Print one test label and scan it back. If that works, your printer and scanner are ready.', Component: TryItStep },
     { key: 'ready', short: 'Ready', question: 'Is your lab ready?', why: 'Here is what is done and what is left.', Component: ReadyStep, skippable: false }

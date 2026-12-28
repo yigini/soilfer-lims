@@ -131,7 +131,7 @@ function buildProfiles({ samples, reported, analyses, methods, groups = [], labN
                 'Results accepted': entries.some(entry => entry.result?.historical) ? '' : `${accepted}/${entries.length}`
             };
             for (const entry of entries) row[entry.code] = entry.result ? valueOf(entry.result) : '';
-            return { sampleId: sample.id, labId: text(sample.labId), originalId: text(sample.originalId), values: row };
+            return { sampleId: sample.id, labId: text(sample.labId), originalId: text(sample.originalId), projectCode: text(sample.projectCode), values: row };
         });
         return { id: profile.key, name, sheetName: sheetSafe(name), groupId: group?.id || null, sampleCount: rows.length, columns, rows };
     });

@@ -38,6 +38,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import helpClientService from '../../services/helpClientService';
 import clsx from 'clsx';
+import { useBrandingLinks } from '../../hooks/useBrandingContact';
 import useLabNames from '../../hooks/useLabNames';
 
 const ROLE_DEFINITIONS = [
@@ -70,6 +71,7 @@ const TOPIC_ICONS = {
 
 export const HelpCentre = () => {
     const labName = useLabNames();
+    const { manualUrl } = useBrandingLinks();
     const { t, locale } = useLanguage();
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -112,6 +114,7 @@ export const HelpCentre = () => {
     useEffect(() => {
         let isMounted = true;
         setLoading(true);
+        setAllArticles([]);
 
         Promise.all([
             helpClientService.getTopics({ locale, user }),
@@ -225,12 +228,11 @@ export const HelpCentre = () => {
         return ROLE_DEFINITIONS.find(r => r.id === selectedRole) || ROLE_DEFINITIONS[0];
     }, [selectedRole]);
 
+    const published = id => allArticles.some(article => article.id === id);
+
     // Primary tasks for current role
     const roleTasks = useMemo(() => {
-        return activeRoleDef.tasks.map(id => {
-            const art = allArticles.find(a => a.id === id);
-            return art || { id, title: id.replace(/-/g, ' '), summary: 'Detailed task procedure.' };
-        });
+        return activeRoleDef.tasks.map(id => allArticles.find(a => a.id === id)).filter(Boolean);
     }, [activeRoleDef, allArticles]);
 
     // Filtered articles for library
@@ -342,6 +344,17 @@ export const HelpCentre = () => {
     const renderHomeView = () => {
         const leadTask = roleTasks[0];
         const secondaryTasks = roleTasks.slice(1);
+        if (!leadTask) {
+            return (
+                <div className="space-y-4 rounded-2xl border border-sf-divider bg-sf-surface p-6 text-sf-text">
+                    <p>{t('help.noGuides')}</p>
+                    {manualUrl && <a href={manualUrl} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 font-bold underline">
+                        <BookOpen size={16} />{t('help.drawer.openManual')}
+                    </a>}
+                </div>
+            );
+        }
 
         return (
             <div className="space-y-8 animate-fadeIn">
@@ -491,7 +504,7 @@ export const HelpCentre = () => {
                             { step: 'Record & submit', id: 'bench-batch' },
                             { step: 'Review', id: 'review-submission' },
                             { step: 'Release report', id: 'review-report' }
-                        ].map((node, n) => (
+                        ].filter(node => published(node.id)).map((node, n) => (
                             <React.Fragment key={node.id}>
                                 {n > 0 && <span className="text-sf-muted shrink-0">→</span>}
                                 <Link
@@ -668,13 +681,13 @@ export const HelpCentre = () => {
                                 <span className="font-semibold text-sf-text">{outcome.owner}</span>
                             </div>
                             <div className="pt-2">
-                                <Link
+                                {published(outcome.guide) && <Link
                                     to={`/help/articles/${outcome.guide}`}
                                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sf-primary text-white font-bold text-xs hover:bg-sf-primary/90 transition-colors shadow-sm"
                                 >
                                     <span>Open the detailed instructions</span>
                                     <ArrowRight size={14} />
-                                </Link>
+                                </Link>}
                             </div>
                         </div>
                     )}
@@ -774,13 +787,13 @@ export const HelpCentre = () => {
                                         <span className="text-[11px] font-semibold text-sf-muted">{st.role}</span>
                                     </div>
                                 </div>
-                                <Link
+                                {published(st.id) && <Link
                                     to={`/help/articles/${st.id}`}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sf-divider bg-sf-inset hover:bg-sf-hover text-xs font-bold text-sf-text transition-colors"
                                 >
                                     <span>Read guide</span>
                                     <ExternalLink size={12} />
-                                </Link>
+                                </Link>}
                             </div>
                             <p className="text-xs text-sf-muted leading-relaxed pl-11">
                                 {st.summary}
@@ -889,12 +902,12 @@ export const HelpCentre = () => {
                                     <HelpCircle size={15} className="text-sf-primary shrink-0" />
                                     <span>{faq.question}</span>
                                 </h3>
-                                <Link
+                                {published(faq.articleId) && <Link
                                     to={`/help/articles/${faq.articleId}`}
                                     className="text-xs font-bold text-sf-primary hover:underline shrink-0"
                                 >
                                     Read guide →
-                                </Link>
+                                </Link>}
                             </div>
                             <div className="pl-6 space-y-1.5 text-xs text-sf-muted">
                                 <p><strong className="text-sf-text">Why it happens: </strong>{faq.cause}</p>
