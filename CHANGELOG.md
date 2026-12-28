@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.29.0] - 2026-12-28
+
+### Changed
+- Samples page: reads the large `metadata` columns once per change instead of nine times per list load, cutting warm Expected Arrivals list loads from ~29 s to ~3 s on projects with ~41,000 Kobo records (#641).
+- Public assets and bootstrap payloads are compressed (`gzip`), and the sign-in form remains usable while language packs refresh (#647).
+
+### Fixed
+- Full UX audit fixes (29 findings across #642, #644–#650):
+  - Lab records and workflows: fixed wrong lab records across intake, analysis, and review (UX-001, 002, 003, 009, 018) (#642).
+  - Equipment and inventory: Save and Cancel actions stay reachable above the phone bottom bar, cancelled values stay cleared, and small stock balances (e.g., 0.04 L) display consistently in totals and lots (UX-005, 011, 012) (#644).
+  - Setup, practice and print cards: failed Strict duplicates stop the practice certificate, staffing guidance follows the auditor setting, each card prints on one A4 sheet, and the QC link returns to the right step (UX-024, 025, 027, 029) (#645).
+  - Phone navigation and controls: audit search, pagination, column choices, and export controls fit on a phone, and the More menu matches desktop role/version rules including Policies (UX-021, 022, 026) (#646).
+  - Sign-in and first-run help: password recovery works by keyboard and fresh installs serve the recommended Help guide (UX-019, 020, 023) (#647).
+  - Reception and drying: fixed reception handover time and drying workflow issues (UX-008, 015, 016, 017, 028) (#648).
+  - Report release: fixed report release workflow issues (UX-004, 013, 014) (#649).
+  - Certificate PDF, share link and export search: fixed chemical formula formatting (e.g. H₂O / Ca²⁺) in certificate PDFs, share links, and export search (UX-006, 007, 010) (#650).
+
 ## [1.28.2] - 2026-12-27
 
 ### Fixed
