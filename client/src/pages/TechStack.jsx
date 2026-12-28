@@ -83,6 +83,17 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.29.0',
+        date: 'December 28, 2026',
+        tag: 'Samples page speed & 29 UX audit fixes across mobile, reception, certificates and sign-in',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Samples page reads large metadata columns once per change instead of nine times per list load, making Expected Arrivals much faster on large Kobo projects (#641).',
+            'Public assets and bootstrap data are gzip-compressed, sign-in stays usable while language packs load, keyboard password recovery works, and fresh installs serve the recommended Help guide (#647).',
+            'Fixed all 29 UX audit findings across lab records (#642), mobile equipment/inventory & small stock balances (#644), Strict practice checks / auditor staffing / A4 print cards (#645), phone navigation & controls (#646), reception & drying (#648), report release (#649), and certificate PDF formulas / share links / export search (#650).'
+        ]
+    },
+    {
         version: 'v1.28.2',
         date: 'December 27, 2026',
         tag: 'Samples page performance fix for large Kobo projects',
