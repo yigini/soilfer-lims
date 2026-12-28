@@ -432,12 +432,114 @@ async function hiddenRecords(prisma, { projectCode }) {
     return loadRecords(prisma, { projectCode, hiddenOnly: true });
 }
 
+// Kobo records kept between checks (Samples page facts installed, see sampleListFacts.js): the
+// checked fields of every Kobo record, and the facts version they were read at. Each check
+// re-reads only the samples changed since then, instead of the metadata of every sample (27 Dec 2026:
+// about 15 s of work on the live server every couple of minutes). Used by the background check of the
+// samples list only; the Kobo check page and the fixes still read the database themselves.
+const RECORD_REREAD_LIMIT = 5000;
+let recordCache = null, recordCacheRun = null;
+// Only the fields checkRecords and the list need are kept, and repeated words (depths, statuses,
+// photo questions) are stored once: the full records of a large lab took about 250 MB of the
+// server's ~384 MB heap on a copy of the live data (audit of #643, run 3).
+const NONE = Object.freeze([]);
+const words = new Map();
+const word = value => {
+    if (typeof value !== 'string') return value ?? null;
+    let kept = words.get(value);
+    if (kept === undefined) { kept = value; if (words.size < 50000) words.set(value, value); }
+    return kept;
+};
+function checkFields(record) {
+    return {
+        id: record.id,
+        key: record.key,
+        hidden: record.hidden,
+        sampleId: record.sampleId,
+        hostSampleId: record.hostSampleId,
+        sampleStatus: word(record.sampleStatus),
+        fieldSampleId: record.fieldSampleId,
+        siteId: record.siteId,
+        depth: word(record.depth),
+        depthEvidence: record.depthEvidence ? { collected: record.depthEvidence.collected } : null,
+        confirmedFlags: record.confirmedFlags?.length ? record.confirmedFlags.map(word) : NONE,
+        koboEdit: record.koboEdit?.changes?.length ? { changes: record.koboEdit.changes.map(change => ({ field: word(change.field), to: change.to })) } : null,
+        photos: record.photos?.length ? photoList(record.photos) : NONE
+    };
+}
+// Most records carry the same few photo questions: each distinct list is kept once.
+const photoLists = new Map();
+function photoList(photos) {
+    const list = photos.map(photo => ({ category: word(photo.category), question: word(photo.question) }));
+    const id = JSON.stringify(list.map(photo => [photo.category, photo.question]));
+    let kept = photoLists.get(id);
+    if (!kept) { kept = Object.freeze(list.map(photo => Object.freeze(photo))); if (photoLists.size < 20000) photoLists.set(id, kept); }
+    return kept;
+}
+function cacheRow(samples, row) {
+    const records = recordsFromSample(row);
+    if (records.length) samples.set(row.id, { projectCode: word(row.projectCode), status: word(row.status), withheld: Number(row.withheld) === 1, records: records.map(checkFields) });
+    else samples.delete(row.id);
+}
+async function readAllRecords(prisma, version) {
+    const { WITHHELD_KEY } = require('./koboValidationSync');
+    const samples = new Map(), sql = `SELECT rowid AS "rowid", "id", "originalId", "status", "metadata", "projectCode",
+        CASE WHEN "status" = 'EXPECTED' AND "metadata" LIKE '%"${WITHHELD_KEY}"%' THEN 1 ELSE 0 END AS "withheld"
+        FROM "Sample" WHERE rowid > ? AND "metadata" LIKE '%"kobo_id"%' ORDER BY rowid LIMIT ${PAGE}`;
+    let after = 0;
+    for (;;) {
+        const page = await prisma.$queryRawUnsafe(sql, after);
+        for (const row of page) cacheRow(samples, row);
+        if (page.length < PAGE) break;
+        after = page[page.length - 1].rowid;
+        await new Promise(resolve => setImmediate(resolve));
+    }
+    return { version, samples };
+}
+async function refreshRecordCache(prisma) {
+    const facts = require('./sampleListFacts');
+    // The version is read first: a sample changed while the records are read gets a newer one and is read again next time.
+    const version = await facts.currentVersion(prisma);
+    if (recordCache && recordCache.version === version) return recordCache;
+    const changed = recordCache ? await facts.changedSince(prisma, recordCache.version) : null;
+    if (!changed || changed.length > RECORD_REREAD_LIMIT) return (recordCache = await readAllRecords(prisma, version));
+    const samples = new Map(recordCache.samples);
+    for (const { id, deleted } of changed) if (deleted) samples.delete(id);
+    const ids = changed.filter(change => !change.deleted).map(change => change.id);
+    const { WITHHELD_KEY } = require('./koboValidationSync');
+    for (let i = 0; i < ids.length; i += PAGE) {
+        const chunk = ids.slice(i, i + PAGE), found = new Set();
+        const sql = `SELECT "id", "originalId", "status", "metadata", "projectCode",
+            CASE WHEN "status" = 'EXPECTED' AND "metadata" LIKE '%"${WITHHELD_KEY}"%' THEN 1 ELSE 0 END AS "withheld"
+            FROM "Sample" WHERE "id" IN (${chunk.map(() => '?').join(',')})`;
+        for (const row of await prisma.$queryRawUnsafe(sql, ...chunk)) { found.add(row.id); cacheRow(samples, row); }
+        for (const id of chunk) if (!found.has(id)) samples.delete(id);
+        await new Promise(resolve => setImmediate(resolve));
+    }
+    return (recordCache = { version, samples });
+}
+/**
+ * The cached records of a project, filtered and ordered as loadRecords does, holding only the fields
+ * checkRecords reads: its flags and needsChecking are the same, the other page fields are left out.
+ * null when the facts are not installed.
+ */
+async function cachedRecords(prisma) {
+    if (!(await require('./sampleListFacts').factsReady(prisma))) return null;
+    if (!recordCacheRun) recordCacheRun = refreshRecordCache(prisma).finally(() => { recordCacheRun = null; });
+    const { samples } = await recordCacheRun;
+    return projectCode => [...samples.entries()]
+        .filter(([, entry]) => entry.projectCode === projectCode && entry.status !== 'CANCELLED' && !entry.withheld)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .flatMap(([, entry]) => entry.records);
+}
+function clearRecordCache() { recordCache = null; }
+
 /** Every Kobo field record of a project (optionally one lab), flagged with the project's ID rules. */
-async function checkProject(prisma, { projectCode, labId, project } = {}) {
+async function checkProject(prisma, { projectCode, labId, project, records } = {}) {
     if (!projectCode) throw Object.assign(new Error('projectCode is required'), { statusCode: 400, code: 'PROJECT_REQUIRED' });
     const proj = project || await prisma.project.findFirst({ where: { code: projectCode } });
     const rules = fieldIdRulesFor(proj);
-    const rows = checkRecords(await loadRecords(prisma, { projectCode, labId }), rules);
+    const rows = checkRecords(records || await loadRecords(prisma, { projectCode, labId }), rules);
     // #585: records with an ID error (or no sample of their own yet) come first, then photo warnings, then clean ones.
     const rank = row => (row.hidden || row.idFlags.length ? 0 : row.flags.length ? 1 : 2);
     rows.sort((a, b) => rank(a) - rank(b) || norm(a.siteId).localeCompare(norm(b.siteId)) || norm(a.depth).localeCompare(norm(b.depth)) || a.key.localeCompare(b.key));
@@ -480,11 +582,11 @@ async function sampleIdsNeedingCheck(prisma) {
 async function computeSampleIdsNeedingCheck(prisma) {
     const generation = needsCheckGeneration, marks = needsCheckMarks;
     const configs = await prisma.koboConfig.findMany({ where: { projectCode: { not: null } }, select: { projectCode: true } });
-    const ids = new Set();
+    const ids = new Set(), cached = await cachedRecords(prisma);
     for (const code of [...new Set(configs.map(c => c.projectCode).filter(Boolean))]) {
         const project = await prisma.project.findFirst({ where: { code } });
         if (!project) continue;
-        const { rows } = await checkProject(prisma, { projectCode: code, project });
+        const { rows } = await checkProject(prisma, { projectCode: code, project, records: cached ? cached(code) : undefined });
         for (const row of rows) if (row.needsChecking && (row.sampleId || row.hostSampleId)) ids.add(row.sampleId || row.hostSampleId);
     }
     // A record fixed while this check ran makes its result out of date: it is returned but not kept.
@@ -493,4 +595,4 @@ async function computeSampleIdsNeedingCheck(prisma) {
     return [...ids];
 }
 
-module.exports = { sampleIdsNeedingCheck, clearNeedsCheckCache, markNeedsCheckStale, hiddenRecords, FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };
+module.exports = { sampleIdsNeedingCheck, clearNeedsCheckCache, cachedRecords, clearRecordCache, markNeedsCheckStale, hiddenRecords, FLAGS, FLAG_ORDER, ID_FLAGS, EVIDENCE_FLAGS, recordsFromSample, checkRecords, summarize, checkProject };

@@ -1571,15 +1571,18 @@ async function runSuite() {
          const db=new Database(dbPath,{readonly:true,fileMustExist:true});
          try { const tables=['Sample','Result','WorkAttempt','AuditLog','QcMeasurement','QcEvaluation','BatchDisposition'];
            if(db.prepare('SELECT count(*) n FROM AuthLoginState').get().n!==0)throw Error('338 startup created sign-in attempts');
+           // Samples page facts are installed after #207's snapshot: one row per sample and their own receipt.
+           if(db.prepare('SELECT count(*) n FROM SampleListFact WHERE deleted=0').get().n!==db.prepare('SELECT count(*) n FROM Sample').get().n||
+             db.prepare("SELECT count(*) n FROM _schema_migrations WHERE id='sample_list_facts'").get().n!==1)throw Error('Samples page facts are not installed by the default entrypoint');
            if(db.pragma('integrity_check',{simple:true})!=='ok'||db.pragma('foreign_key_check').length)throw Error('199 integrity differs');
            for(const table of ['CalcTemplateActivation','CalibrationCurve','CalibrationPoint','ResultCalculation'])
              if(db.prepare('SELECT count(*) n FROM "'+table+'"').get().n!==0)throw Error('199 startup activated or backfilled calculations');
            const quote=name=>'"'+name.replaceAll('"','""')+'"',originalRows={};
-           for(const {name}of db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('CustodyEvent','AuthLoginState') ORDER BY name").all()){
+           for(const {name}of db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('CustodyEvent','AuthLoginState','SampleListFact','SampleListFactCounter') ORDER BY name").all()){
              const columns=db.prepare('PRAGMA table_info('+quote(name)+')').all().map(row=>row.name)
                .filter(column=>!(name==='Sample'&&column==='retainUntil'||name==='InventoryLocation'&&column==='purpose'));
              const selected=columns.map(quote).join(','),digest=crypto.createHash('sha256');
-             for(const row of db.prepare('SELECT '+selected+' FROM '+quote(name)+(name==='_schema_migrations'?' WHERE id NOT IN (?,?)':'')+' ORDER BY '+selected).iterate(...(name==='_schema_migrations'?['207_sample_custody','338_signin_protection']:[])))digest.update(JSON.stringify(row)+'\\n');
+             for(const row of db.prepare('SELECT '+selected+' FROM '+quote(name)+(name==='_schema_migrations'?' WHERE id NOT IN (?,?,?)':'')+' ORDER BY '+selected).iterate(...(name==='_schema_migrations'?['207_sample_custody','338_signin_protection','sample_list_facts']:[])))digest.update(JSON.stringify(row)+'\\n');
              originalRows[name]=digest.digest('hex');
            }
            const names=[...tables,'_schema_migrations'];

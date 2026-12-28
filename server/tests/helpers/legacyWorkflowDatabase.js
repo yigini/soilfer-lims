@@ -277,6 +277,8 @@ function beforeGuards(options) {
             // #338 adds only this durable sign-in counter table. Keep the
             // captured SQL and every other exact historical gap unchanged.
             if (modelNames.includes('AuthLoginState')) expected.push({table:'AuthLoginState',missingTable:true});
+            // Samples page facts (27 Dec 2026) add only these two installer-owned tables.
+            if (modelNames.includes('SampleListFact')) expected.push({table:'SampleListFact',missingTable:true},{table:'SampleListFactCounter',missingTable:true});
             const order = Prisma.dmmf.datamodel.models.map(model => model.dbName || model.name);
             expected.sort((left, right) => order.indexOf(left.table) - order.indexOf(right.table));
         }

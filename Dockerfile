@@ -110,6 +110,7 @@ COPY server/prisma/migrations/20261004085500_add_lab_policy_settings/migration.s
 COPY server/prisma/migrations/20261014000100_order_revision_contract/migration.sql /app/server/.migrations-backup/209/20261014000100_order_revision_contract/migration.sql
 COPY server/prisma/migrations/20261016000100_label_print_events/migration.sql /app/server/.migrations-backup/208/20261016000100_label_print_events/migration.sql
 COPY server/prisma/migrations/20261024000100_signin_protection/migration.sql /app/server/.migrations-backup/338/20261024000100_signin_protection/migration.sql
+COPY server/prisma/migrations/20261227000100_sample_list_facts/migration.sql /app/server/.migrations-backup/sample-list-facts/20261227000100_sample_list_facts/migration.sql
 
 # Copy and set entrypoint
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh

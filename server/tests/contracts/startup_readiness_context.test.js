@@ -17,6 +17,7 @@ beforeAll(async () => {
     const fixture = await qcGateFixture({ managedStartup: true, resolvedRules: false, fixedWindowPolicy: false });
     held.push(fixture);
     require('../../scripts/install_label_print_events').installLabelPrintEvents({ dbPath: fixture.file, apply: true });
+    require('../../scripts/install_sample_list_facts').installSampleListFacts({ dbPath: fixture.file, apply: true });
     await fixture.db.$disconnect();
     fixtureFile = fixture.file;
 });
@@ -133,8 +134,8 @@ function changeOwned(file, change) {
     } finally { db.close(); }
 }
 
-test('all 31 startup reports equal the legacy default path; one physical integrity/FK check and one retained policy snapshot', () => {
-    expect(stages).toHaveLength(31);
+test('all 32 startup reports equal the legacy default path; one physical integrity/FK check and one retained policy snapshot', () => {
+    expect(stages).toHaveLength(32);
     const file = cloneFixture(), before = triples(file);
     const old = startup(file), current = startup(file, { shared: true });
     expect(current.outcomes).toEqual(old.outcomes);
