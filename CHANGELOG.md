@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.29.1] - 2026-12-28
+
+### Fixed
+- Samples page: the list opens in about 4 seconds on large projects, including the first open after the server has been idle. It reads a small summary table that the database keeps up to date, instead of every sample's field data (#643).
+  - The first start after this update takes about a minute longer while the summary table is filled, once.
+
 ## [1.29.0] - 2026-12-28
 
 ### Changed

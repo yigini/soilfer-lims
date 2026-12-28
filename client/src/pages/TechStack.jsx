@@ -83,6 +83,15 @@ const techStack = [
 
 const changelog = [
     {
+        version: 'v1.29.1',
+        date: 'December 28, 2026',
+        tag: 'Samples page summary table for fast first-open performance',
+        badgeColor: 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        changes: [
+            'Samples page opens in about 4 seconds on large projects, including the first open after the server has been idle, by reading a small trigger-maintained summary table instead of every sample\'s field data (#643).'
+        ]
+    },
+    {
         version: 'v1.29.0',
         date: 'December 28, 2026',
         tag: 'Samples page speed & 29 UX audit fixes across mobile, reception, certificates and sign-in',
