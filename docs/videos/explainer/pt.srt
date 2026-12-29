@@ -1,0 +1,188 @@
+1
+00:00:03,000 --> 00:00:07,980
+Com o SoilFER LIMS, podemos
+acompanhar a amostra
+
+2
+00:00:08,000 --> 00:00:12,980
+desde a parcela onde foi
+recolhida até ao relatório final.
+
+3
+00:00:13,000 --> 00:00:17,980
+Chegam dois sacos juntos. Uma
+das etiquetas está solta.
+
+4
+00:00:18,000 --> 00:00:22,980
+Você ainda sabe a que parcela
+corresponde cada resultado?
+
+5
+00:00:23,000 --> 00:00:27,980
+Separe esse saco. Confira a
+ficha com a equipe de campo.
+
+6
+00:00:28,000 --> 00:00:32,980
+Um palpite aqui pode levar
+um erro ao certificado.
+
+7
+00:00:33,000 --> 00:00:37,980
+Um sistema de gestão de informações
+do laboratório liga os registros.
+
+8
+00:00:38,000 --> 00:00:42,980
+Resultados aprovados podem alimentar
+o sistema nacional de solos.
+
+9
+00:00:43,000 --> 00:00:47,980
+Antes de receber a caixa, confira
+as fichas do KoboToolbox.
+
+10
+00:00:48,000 --> 00:00:52,980
+Procure códigos repetidos. Compare
+os sacos com a lista.
+
+11
+00:00:53,000 --> 00:00:57,980
+Vamos usar vários sacos de teste.
+Primeiro, imprima a etiqueta.
+
+12
+00:00:58,000 --> 00:01:02,980
+Mantenha o código na secagem,
+moagem e peneiramento do solo.
+
+13
+00:01:03,000 --> 00:01:07,980
+Na bancada, registre a leitura
+na unidade prevista pelo método.
+
+14
+00:01:08,000 --> 00:01:12,980
+Confira a série com os limites
+aprovados pelo seu laboratório.
+
+15
+00:01:13,000 --> 00:01:17,980
+A gerência confere os dados
+antes de aprovar os resultados.
+
+16
+00:01:18,000 --> 00:01:22,980
+Agora compare o certificado de
+análise com o pedido original.
+
+17
+00:01:23,000 --> 00:01:27,980
+Mas o que fazer se o controle
+do instrumento falhar?
+
+18
+00:01:28,000 --> 00:01:32,980
+Retenha os resultados afetados. Aqui
+a gerência pede uma nova análise.
+
+19
+00:01:33,000 --> 00:01:37,980
+Antes de começar, decida quem
+vai executar cada tarefa.
+
+20
+00:01:38,000 --> 00:01:42,980
+O modo simples tem três perfis. O
+completo separa mais funções.
+
+21
+00:01:43,000 --> 00:01:47,980
+Defina os códigos no assistente.
+Este laboratório já pode abrir?
+
+22
+00:01:48,000 --> 00:01:52,980
+Faltam dois valores. Peça os dados
+ao responsável pela qualidade.
+
+23
+00:01:53,000 --> 00:01:57,980
+Confira as datas da última
+e da próxima calibração.
+
+24
+00:01:58,000 --> 00:02:02,980
+Compare o lote do reagente
+na tela com o do frasco.
+
+25
+00:02:03,000 --> 00:02:07,980
+Crie uma conta por pessoa, mesmo
+num computador compartilhado.
+
+26
+00:02:08,000 --> 00:02:12,980
+Assim o histórico mostra quem
+fez cada alteração no sistema.
+
+27
+00:02:13,000 --> 00:02:17,980
+Peça à equipe técnica um teste de
+restauração da cópia de segurança.
+
+28
+00:02:18,000 --> 00:02:22,980
+Experimente a amostra de treino.
+A simulação não salva dados.
+
+29
+00:02:23,000 --> 00:02:27,980
+Agora treine em um laboratório de
+teste com seu próprio equipamento.
+
+30
+00:02:28,000 --> 00:02:32,980
+Imprima uma etiqueta e leia o
+código. Abriu a ficha certa?
+
+31
+00:02:33,000 --> 00:02:37,980
+Comece com uma caixa de dez
+a vinte amostras de rotina.
+
+32
+00:02:38,000 --> 00:02:42,980
+Durante cinco dias, mantenha também
+os registros que já utiliza.
+
+33
+00:02:43,000 --> 00:02:47,980
+Compare o certificado com a
+planilha, linha por linha.
+
+34
+00:02:48,000 --> 00:02:52,980
+Se um código, valor ou unidade
+divergir, pare e investigue.
+
+35
+00:02:53,000 --> 00:02:57,980
+Os primeiros laboratórios deverão
+ser os da Tunísia e de Moçambique.
+
+36
+00:02:58,000 --> 00:03:02,980
+Poderão começar em janeiro de 2027.
+
+37
+00:03:03,000 --> 00:03:07,980
+Um laboratório ou uma rede
+pode usar este software livre.
+
+38
+00:03:08,000 --> 00:03:12,980
+Comece pelo guia da primeira
+semana no manual do usuário.

@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Leve um saco de treino
+e a ficha à recepção.
+
+2
+00:00:08,000 --> 00:00:12,980
+Este saco pertence a um levantamento.
+Escolha Amostra de projecto.
+
+3
+00:00:13,000 --> 00:00:17,980
+Compare o código do projecto
+na ficha com esta lista.
+
+4
+00:00:18,000 --> 00:00:22,980
+Dois levantamentos podem ter nomes
+parecidos. Confirme antes de avançar.
+
+5
+00:00:23,000 --> 00:00:27,980
+Leia a etiqueta do saco com o leitor
+ou introduza o código completo.
+
+6
+00:00:28,000 --> 00:00:32,980
+Neste caso, o código
+termina em zero, um, sete.
+
+7
+00:00:33,000 --> 00:00:37,980
+A pesquisa encontrou o saco,
+mas faltam as coordenadas.
+
+8
+00:00:38,000 --> 00:00:42,980
+Use o ponto de amostragem
+da ficha. Nunca o invente.
+
+9
+00:00:43,000 --> 00:00:47,980
+Escolha o pacote pedido e
+confirme as análises incluídas.
+
+10
+00:00:48,000 --> 00:00:52,980
+Pese o solo. Chega para as
+análises e para guardar uma parte?
+
+11
+00:00:53,000 --> 00:00:57,980
+Este solo desfaz-se facilmente. Registe
+que chegou seco ao laboratório.
+
+12
+00:00:58,000 --> 00:01:02,980
+Verifique o selo e a etiqueta.
+E se o saco perder solo?
+
+13
+00:01:03,000 --> 00:01:07,980
+Registe qualquer problema. Use Mark
+all OK se tudo estiver conforme.
+
+14
+00:01:08,000 --> 00:01:12,980
+Este saco está conforme. Registe
+quem o entregou e quando.
+
+15
+00:01:13,000 --> 00:01:17,980
+Confirme o seu nome e
+descreva o que observou.
+
+16
+00:01:18,000 --> 00:01:22,980
+Concluir a recepção regista que o
+laboratório assumiu a custódia.
+
+17
+00:01:23,000 --> 00:01:27,980
+Escolha o formato das etiquetas
+que colocou na impressora.
+
+18
+00:01:28,000 --> 00:01:32,980
+Imprima duas cópias, para o
+saco e o tabuleiro de secagem.
+
+19
+00:01:33,000 --> 00:01:37,980
+Seleccione Imprimir etiquetas e
+confirme a impressão na impressora.
+
+20
+00:01:38,000 --> 00:01:42,980
+Se a tinta borrar, indique o
+motivo antes de reimprimir.
+
+21
+00:01:43,000 --> 00:01:47,980
+Compare ambas as etiquetas com
+o código permanente no ecrã.
+
+22
+00:01:48,000 --> 00:01:52,980
+Etiquete o saco e o tabuleiro
+antes da próxima amostra.
+
+23
+00:01:53,000 --> 00:01:57,980
+Antes da primeira entrega, leia uma
+etiqueta de treino em Amostras.
+
+24
+00:01:58,000 --> 00:02:02,980
+Aparece a ficha certa? Confirme
+os dois códigos antes da entrega.

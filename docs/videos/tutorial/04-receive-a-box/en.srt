@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Expecting a box from the
+field? Open Sample Reception.
+
+2
+00:00:08,000 --> 00:00:12,980
+Check the Kobo records before the
+courier reaches the laboratory.
+
+3
+00:00:13,000 --> 00:00:17,980
+Two sites sharing one code? Ask the
+field coordinator to investigate.
+
+4
+00:00:18,000 --> 00:00:22,980
+Here no errors appear. Clear
+the filter to see every record.
+
+5
+00:00:23,000 --> 00:00:27,980
+Open a row and check the site
+against the field sheet.
+
+6
+00:00:28,000 --> 00:00:32,980
+Compare the depth too. One
+site can have several layers.
+
+7
+00:00:33,000 --> 00:00:37,980
+Now the box has arrived. Choose
+Project Sample and confirm the survey.
+
+8
+00:00:38,000 --> 00:00:42,980
+Select Receive a box to keep
+this project on the form.
+
+9
+00:00:43,000 --> 00:00:47,980
+Record the courier and reference. Two
+bags declared. Count them yourself.
+
+10
+00:00:48,000 --> 00:00:52,980
+Check that both bags need
+the same package of tests.
+
+11
+00:00:53,000 --> 00:00:57,980
+Inspect every seal. These
+checks cover the whole box.
+
+12
+00:00:58,000 --> 00:01:02,980
+If one bag leaks, separate
+it and record the problem.
+
+13
+00:01:03,000 --> 00:01:07,980
+Choose Add samples awaiting arrival.
+Have the delivery sheet ready.
+
+14
+00:01:08,000 --> 00:01:12,980
+Paste one code per line
+and choose Tick these.
+
+15
+00:01:13,000 --> 00:01:17,980
+Compare each selected code
+with a bag on your desk.
+
+16
+00:01:18,000 --> 00:01:22,980
+Leave out bags on hold. Both
+practice bags can proceed.
+
+17
+00:01:23,000 --> 00:01:27,980
+Both weigh six hundred grams. Apply
+shared values only when identical.
+
+18
+00:01:28,000 --> 00:01:32,980
+Use the pencil to correct any
+difference, including sampling dates.
+
+19
+00:01:33,000 --> 00:01:37,980
+Two bags, two rows, no unresolved
+warnings. Select Submit Consignment.
+
+20
+00:01:38,000 --> 00:01:42,980
+Check the receipt. Both bags were
+accepted. Neither was rejected.
+
+21
+00:01:43,000 --> 00:01:47,980
+Print the selected labels. Work
+with one bag at a time.
+
+22
+00:01:48,000 --> 00:01:52,980
+Match each field code before
+attaching the new laboratory label.
+
+23
+00:01:53,000 --> 00:01:57,980
+Try again with a practice box
+containing one damaged bag.
+
+24
+00:01:58,000 --> 00:02:02,980
+Can you account for every bag,
+including the damaged one?

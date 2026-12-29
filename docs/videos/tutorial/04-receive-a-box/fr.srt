@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Une boîte arrive du terrain ? Ouvrez
+la réception des échantillons.
+
+2
+00:00:08,000 --> 00:00:12,980
+Vérifiez les fiches Kobo avant l’arrivée
+du transporteur au laboratoire.
+
+3
+00:00:13,000 --> 00:00:17,980
+Deux sites ont le même code ?
+Prévenez le coordinateur de terrain.
+
+4
+00:00:18,000 --> 00:00:22,980
+Ici, aucune erreur. Retirez le
+filtre pour voir toutes les fiches.
+
+5
+00:00:23,000 --> 00:00:27,980
+Ouvrez une ligne et comparez
+le site à la fiche terrain.
+
+6
+00:00:28,000 --> 00:00:32,980
+Vérifiez aussi la profondeur. Un même
+site peut avoir plusieurs couches.
+
+7
+00:00:33,000 --> 00:00:37,980
+La boîte arrive. Choisissez Échantillon
+de projet et confirmez l’enquête.
+
+8
+00:00:38,000 --> 00:00:42,980
+Choisissez Réceptionner une boîte pour
+conserver le projet sur la fiche.
+
+9
+00:00:43,000 --> 00:00:47,980
+Notez le transporteur et la référence.
+Deux sacs annoncés. Recomptez-les.
+
+10
+00:00:48,000 --> 00:00:52,980
+Les deux sacs nécessitent-ils
+bien le même forfait d’analyses ?
+
+11
+00:00:53,000 --> 00:00:57,980
+Examinez chaque fermeture. Ces
+contrôles concernent toute la boîte.
+
+12
+00:00:58,000 --> 00:01:02,980
+Si un sac fuit, isolez-le
+et signalez le problème.
+
+13
+00:01:03,000 --> 00:01:07,980
+Préparez le bon. Choisissez Ajouter
+des échantillons en attente d’arrivée.
+
+14
+00:01:08,000 --> 00:01:12,980
+Collez un code par ligne et
+choisissez Cocher ceux-ci.
+
+15
+00:01:13,000 --> 00:01:17,980
+Comparez chaque code coché au
+sac correspondant devant vous.
+
+16
+00:01:18,000 --> 00:01:22,980
+Écartez les sacs bloqués. Nos
+deux sacs peuvent être ajoutés.
+
+17
+00:01:23,000 --> 00:01:27,980
+Chaque sac pèse six cents grammes.
+Appliquez les seules valeurs communes.
+
+18
+00:01:28,000 --> 00:01:32,980
+Cliquez sur le crayon pour corriger
+les écarts, même les dates.
+
+19
+00:01:33,000 --> 00:01:37,980
+Deux sacs, deux lignes, aucune
+alerte en suspens. Soumettez le lot.
+
+20
+00:01:38,000 --> 00:01:42,980
+Vérifiez le reçu. Les deux sacs
+sont acceptés, aucun rejet.
+
+21
+00:01:43,000 --> 00:01:47,980
+Imprimez les étiquettes sélectionnées.
+Traitez un seul sac à la fois.
+
+22
+00:01:48,000 --> 00:01:52,980
+Vérifiez chaque code de terrain avant
+de coller l’étiquette du laboratoire.
+
+23
+00:01:53,000 --> 00:01:57,980
+Recommencez avec une boîte
+d’exercice contenant un sac abîmé.
+
+24
+00:01:58,000 --> 00:02:02,980
+Connaissez-vous le sort de chaque
+sac, même celui qui est abîmé ?

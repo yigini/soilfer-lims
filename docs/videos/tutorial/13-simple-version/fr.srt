@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Dans la configuration, vérifiez
+que la version simple est active.
+
+2
+00:00:08,000 --> 00:00:12,980
+Prévoyez trois comptes. Un responsable,
+un analyste et un auditeur.
+
+3
+00:00:13,000 --> 00:00:17,980
+Au Poste de travail partagé, le
+responsable repère l’analyse en attente.
+
+4
+00:00:18,000 --> 00:00:22,980
+Comparez le code de l’échantillon
+et l’analyse à la demande.
+
+5
+00:00:23,000 --> 00:00:27,980
+Choisissez Passer sur cette analyse.
+Qui en est responsable maintenant ?
+
+6
+00:00:28,000 --> 00:00:32,980
+Personne encore. Tous les analystes
+peuvent voir cette analyse disponible.
+
+7
+00:00:33,000 --> 00:00:37,980
+Passez au compte de l’analyste. Retrouvez
+le même code d’échantillon.
+
+8
+00:00:38,000 --> 00:00:42,980
+Vérifiez le récipient et la
+méthode avant de choisir Prendre.
+
+9
+00:00:43,000 --> 00:00:47,980
+Regardez sous À vous. Les collègues
+voient qui a pris l’analyse.
+
+10
+00:00:48,000 --> 00:00:52,980
+Saisir les résultats ouvre la feuille.
+Laissez-la fermée pour l’instant.
+
+11
+00:00:53,000 --> 00:00:57,980
+Erreur d’analyse ? Choisissez Remettre
+avant de commencer le travail.
+
+12
+00:00:58,000 --> 00:01:02,980
+Vérifiez que Prendre réapparaît. Le
+travail commencé reste à vous.
+
+13
+00:01:03,000 --> 00:01:07,980
+Passez au compte de l’auditeur.
+Ouvrez Accord de l’auditeur.
+
+14
+00:01:08,000 --> 00:01:12,980
+Ce deuxième échantillon a déjà
+reçu l’accord du responsable.
+
+15
+00:01:13,000 --> 00:01:17,980
+Ouvrez le code pour consulter
+les résultats avant de décider.
+
+16
+00:01:18,000 --> 00:01:22,980
+Choisissez Oui si les justificatifs
+permettent de publier le rapport.
+
+17
+00:01:23,000 --> 00:01:27,980
+Ici, il faut vérifier le code
+terrain. Choisissez Non.
+
+18
+00:01:28,000 --> 00:01:32,980
+Précisez le document à vérifier. Ici,
+la fiche de terrain originale.
+
+19
+00:01:33,000 --> 00:01:37,980
+Relisez le motif et choisissez
+Dire non pour l’enregistrer.
+
+20
+00:01:38,000 --> 00:01:42,980
+Attendez la résolution du problème
+avant de choisir Oui maintenant.
+
+21
+00:01:43,000 --> 00:01:47,980
+Comme responsable, retrouvez le motif
+de l’auditeur près de l’échantillon.
+
+22
+00:01:48,000 --> 00:01:52,980
+Vérifiez la fiche avec l’analyste
+avant de demander un nouvel examen.
+
+23
+00:01:53,000 --> 00:01:57,980
+Inversez les rôles. Pouvez-vous remettre
+une analyse avant de commencer ?
+
+24
+00:01:58,000 --> 00:02:02,980
+Le responsable peut-il dire précisément
+quel document il faut vérifier ?

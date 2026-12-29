@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Un cliente solicita un certificado.
+Abre Informes en la muestra doce.
+
+2
+00:00:08,000 --> 00:00:12,980
+Se revisaron y aceptaron los diez
+resultados que se requieren.
+
+3
+00:00:13,000 --> 00:00:17,980
+Compara el código del laboratorio
+con la solicitud antes de emitirlo.
+
+4
+00:00:18,000 --> 00:00:22,980
+Revisa antes de confirmar. Esta
+versión queda registrada para siempre.
+
+5
+00:00:23,000 --> 00:00:27,980
+Registra el número del informe, el
+código de muestra y la fecha.
+
+6
+00:00:28,000 --> 00:00:32,980
+Compara valores, métodos y unidades
+con la hoja del proyecto piloto.
+
+7
+00:00:33,000 --> 00:00:37,980
+¿Quién aprobó los resultados?
+Verifica la firma y las desviaciones.
+
+8
+00:00:38,000 --> 00:00:42,980
+Utiliza el ícono de impresora para
+descargar el certificado emitido.
+
+9
+00:00:43,000 --> 00:00:47,980
+Ahora el cliente pide que se indique
+la profundidad del muestreo.
+
+10
+00:00:48,000 --> 00:00:52,980
+Elige Enmienda del informe porque
+las mediciones siguen sin cambios.
+
+11
+00:00:53,000 --> 00:00:57,980
+La ficha confirma una profundidad
+de cero a veinte centímetros.
+
+12
+00:00:58,000 --> 00:01:02,980
+Indica qué se debe aclarar y
+por qué. Envía la solicitud.
+
+13
+00:01:03,000 --> 00:01:07,980
+La solicitud queda pendiente hasta que
+otra persona autorizada la revise.
+
+14
+00:01:08,000 --> 00:01:12,980
+Otro responsable compara el texto
+propuesto con la ficha de campo.
+
+15
+00:01:13,000 --> 00:01:17,980
+Si los datos coinciden, el segundo
+responsable autoriza la solicitud.
+
+16
+00:01:18,000 --> 00:01:22,980
+Verifica ambos nombres en el
+historial. Falta emitir el informe.
+
+17
+00:01:23,000 --> 00:01:27,980
+Para ver una revisión publicada, ubica
+la muestra trece en Informes.
+
+18
+00:01:28,000 --> 00:01:32,980
+Abre la segunda versión. ¿Qué
+informe anterior identifica la nota?
+
+19
+00:01:33,000 --> 00:01:37,980
+Lee el motivo. Esta versión indica
+el horizonte del suelo muestreado.
+
+20
+00:01:38,000 --> 00:01:42,980
+Busca la primera versión entre los
+informes reemplazados para verificarlo.
+
+21
+00:01:43,000 --> 00:01:47,980
+Conserva la versión anterior para
+consultar el historial de cambios.
+
+22
+00:01:48,000 --> 00:01:52,980
+Antes de enviarlo, regresa a
+la versión publicada vigente.
+
+23
+00:01:53,000 --> 00:01:57,980
+Practica el relevo. Dale a tu
+colega solo el código de muestra.
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Puede identificar el certificado
+vigente y explicar qué cambió?

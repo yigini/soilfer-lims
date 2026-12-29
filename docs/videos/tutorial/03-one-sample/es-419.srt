@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Lleva una bolsa de práctica
+y su ficha a recepción.
+
+2
+00:00:08,000 --> 00:00:12,980
+La bolsa es de una campaña.
+Selecciona Muestra de proyecto.
+
+3
+00:00:13,000 --> 00:00:17,980
+Compara el código del proyecto
+de la ficha con esta lista.
+
+4
+00:00:18,000 --> 00:00:22,980
+Dos campañas pueden llamarse casi
+igual. Confirma antes de continuar.
+
+5
+00:00:23,000 --> 00:00:27,980
+Escanea la etiqueta de la bolsa
+o ingresa el código completo.
+
+6
+00:00:28,000 --> 00:00:32,980
+Aquí, los últimos tres
+dígitos son cero, uno, siete.
+
+7
+00:00:33,000 --> 00:00:37,980
+La búsqueda muestra la bolsa,
+pero faltan las coordenadas.
+
+8
+00:00:38,000 --> 00:00:42,980
+Usa el punto de muestreo de
+la ficha. No lo inventes.
+
+9
+00:00:43,000 --> 00:00:47,980
+Elige el paquete solicitado y
+revisa qué análisis incluye.
+
+10
+00:00:48,000 --> 00:00:52,980
+Pesa el suelo. ¿Alcanza para
+analizar y reservar una parte?
+
+11
+00:00:53,000 --> 00:00:57,980
+El suelo se desmorona fácilmente.
+Indica que llegó seco.
+
+12
+00:00:58,000 --> 00:01:02,980
+Revisa el sello y la etiqueta.
+¿La bolsa pierde tierra?
+
+13
+00:01:03,000 --> 00:01:07,980
+Registra cualquier problema. Usa
+Mark all OK si todo está bien.
+
+14
+00:01:08,000 --> 00:01:12,980
+Esta bolsa cumple los requisitos.
+Registra quién la entregó y cuándo.
+
+15
+00:01:13,000 --> 00:01:17,980
+Confirma tu nombre y describe
+lo que observaste al recibirla.
+
+16
+00:01:18,000 --> 00:01:22,980
+Completar recepción registra que
+el laboratorio asume la custodia.
+
+17
+00:01:23,000 --> 00:01:27,980
+Elige el formato de las etiquetas
+que tiene la impresora.
+
+18
+00:01:28,000 --> 00:01:32,980
+Imprime dos copias, para la
+bolsa y la bandeja de secado.
+
+19
+00:01:33,000 --> 00:01:37,980
+Elige Imprimir etiquetas y
+confirma el envío a la impresora.
+
+20
+00:01:38,000 --> 00:01:42,980
+Si la impresión sale borrosa, indica
+el motivo antes de reimprimir.
+
+21
+00:01:43,000 --> 00:01:47,980
+Compara las dos etiquetas con el
+código permanente en pantalla.
+
+22
+00:01:48,000 --> 00:01:52,980
+Etiqueta la bolsa y la bandeja
+antes de tomar otra muestra.
+
+23
+00:01:53,000 --> 00:01:57,980
+Antes de empezar, escanea una
+etiqueta de práctica en Muestras.
+
+24
+00:01:58,000 --> 00:02:02,980
+¿Aparece la ficha correcta? Verifica
+ambos códigos antes de la entrega.

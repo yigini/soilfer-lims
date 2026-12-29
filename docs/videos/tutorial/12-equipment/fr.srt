@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Avant les premiers échantillons, vérifiez
+l’étuve utilisée pour le séchage.
+
+2
+00:00:08,000 --> 00:00:12,980
+Elle est en service. Quand faut-il
+prévoir le prochain étalonnage ?
+
+3
+00:00:13,000 --> 00:00:17,980
+Exercez-vous avec un spectromètre.
+Consultez d’abord la liste du matériel.
+
+4
+00:00:18,000 --> 00:00:22,980
+Choisissez un nom connu des
+techniciens et le type d’appareil.
+
+5
+00:00:23,000 --> 00:00:27,980
+Recopiez le code figurant sur
+l’étiquette d’inventaire du laboratoire.
+
+6
+00:00:28,000 --> 00:00:32,980
+Lisez maintenant le numéro de
+série sur la plaque du fabricant.
+
+7
+00:00:33,000 --> 00:00:37,980
+Indiquez le lieu et la criticité
+selon les règles du laboratoire.
+
+8
+00:00:38,000 --> 00:00:42,980
+Retrouvez la nouvelle ligne. Il
+reste à enregistrer l’étalonnage.
+
+9
+00:00:43,000 --> 00:00:47,980
+Ouvrez la tâche d’étalonnage avec
+le certificat sous les yeux.
+
+10
+00:00:48,000 --> 00:00:52,980
+Vérifiez l’étiquette. Ce certificat
+concerne-t-il bien le bon appareil ?
+
+11
+00:00:53,000 --> 00:00:57,980
+Notez une référence de certificat que
+vos collègues pourront retrouver.
+
+12
+00:00:58,000 --> 00:01:02,980
+Recopiez la date d’étalonnage. Consultez
+le calendrier pour la prochaine.
+
+13
+00:01:03,000 --> 00:01:07,980
+Saisissez le résultat du certificat.
+Ici, le spectromètre est conforme.
+
+14
+00:01:08,000 --> 00:01:12,980
+Précisez le contrôle effectué, puis
+enregistrez la fiche d’étalonnage.
+
+15
+00:01:13,000 --> 00:01:17,980
+Retrouvez le code du matériel. Vérifiez
+le statut Prêt et Étalonné.
+
+16
+00:01:18,000 --> 00:01:22,980
+Dans Inventaire, vérifiez les stocks
+faibles et les péremptions proches.
+
+17
+00:01:23,000 --> 00:01:27,980
+Pour la solution de bicarbonate de
+sodium, choisissez Consommation rapide.
+
+18
+00:01:28,000 --> 00:01:32,980
+Comparez le lot sélectionné à celui
+du flacon avant de continuer.
+
+19
+00:01:33,000 --> 00:01:37,980
+Ce lot contient vingt-cinq litres.
+Nous avons utilisé un demi-litre.
+
+20
+00:01:38,000 --> 00:01:42,980
+Saisissez la quantité utilisée. Quel
+stock devrait rester à présent ?
+
+21
+00:01:43,000 --> 00:01:47,980
+Confirmez et vérifiez qu’il reste
+vingt-quatre litres et demi.
+
+22
+00:01:48,000 --> 00:01:52,980
+En cas d’écart, vérifiez le lot et
+l’unité avant toute nouvelle saisie.
+
+23
+00:01:53,000 --> 00:01:57,980
+Demandez à un autre responsable de
+retrouver le certificat enregistré.
+
+24
+00:01:58,000 --> 00:02:02,980
+Peut-il aussi expliquer pourquoi
+la quantité en stock a changé ?

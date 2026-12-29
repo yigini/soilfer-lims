@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Two pH readings, one report. Which
+result would you accept?
+
+2
+00:00:08,000 --> 00:00:12,980
+Start with assignment. Find the
+sample ending in zero zero five.
+
+3
+00:00:13,000 --> 00:00:17,980
+Check the request before
+assigning just the soil pH test.
+
+4
+00:00:18,000 --> 00:00:22,980
+Choose the analyst and confirm
+that one test is selected.
+
+5
+00:00:23,000 --> 00:00:27,980
+After assignment, ask the analyst
+to find it on their workbench.
+
+6
+00:00:28,000 --> 00:00:32,980
+In Review Submissions, open
+sample ten for our decision.
+
+7
+00:00:33,000 --> 00:00:37,980
+Inspect the pH entry before
+choosing either of the readings.
+
+8
+00:00:38,000 --> 00:00:42,980
+Verify the analyst, method and
+quality checks for this batch.
+
+9
+00:00:43,000 --> 00:00:47,980
+The batch passed. Why did the
+analyst repeat the measurement?
+
+10
+00:00:48,000 --> 00:00:52,980
+No cross-checks were recorded here. Look
+for the analyst’s explanation.
+
+11
+00:00:53,000 --> 00:00:57,980
+The first reading, six point
+four two, was questioned.
+
+12
+00:00:58,000 --> 00:01:02,980
+The analyst repeated the borderline
+measurement to confirm the result.
+
+13
+00:01:03,000 --> 00:01:07,980
+The second reading was six
+point four six. Pause here.
+
+14
+00:01:08,000 --> 00:01:12,980
+Which reading would you defend?
+We select the second attempt.
+
+15
+00:01:13,000 --> 00:01:17,980
+Accept Item records your
+decision for this test alone.
+
+16
+00:01:18,000 --> 00:01:22,980
+Still unsure? Return it with a
+specific question for the analyst.
+
+17
+00:01:23,000 --> 00:01:27,980
+Nine tests remain. Each
+one needs its own review.
+
+18
+00:01:28,000 --> 00:01:32,980
+For final approval, switch to
+sample twelve in Final Approvals.
+
+19
+00:01:33,000 --> 00:01:37,980
+Compare the number of ordered
+tests with the accepted results.
+
+20
+00:01:38,000 --> 00:01:42,980
+All ten match. If one were missing,
+investigate before approval.
+
+21
+00:01:43,000 --> 00:01:47,980
+Confirm preparation is complete, then
+give final approval for this sample.
+
+22
+00:01:48,000 --> 00:01:52,980
+The sample is approved. A manager
+can now release its certificate.
+
+23
+00:01:53,000 --> 00:01:57,980
+Rehearse the handover. Explain why
+you selected the second reading.
+
+24
+00:01:58,000 --> 00:02:02,980
+Ask your colleague to find
+both attempts in the record.

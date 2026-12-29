@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Before the first samples
+arrive, check the drying oven.
+
+2
+00:00:08,000 --> 00:00:12,980
+It's in service. How soon is
+its next calibration due?
+
+3
+00:00:13,000 --> 00:00:17,980
+Practise registering a spectrometer.
+Search the equipment list first.
+
+4
+00:00:18,000 --> 00:00:22,980
+Choose a name technicians recognise
+and select the instrument type.
+
+5
+00:00:23,000 --> 00:00:27,980
+Copy the asset tag from your
+laboratory's inventory label.
+
+6
+00:00:28,000 --> 00:00:32,980
+Now read the serial number
+from the manufacturer's plate.
+
+7
+00:00:33,000 --> 00:00:37,980
+Set the location and criticality
+using your laboratory's policy.
+
+8
+00:00:38,000 --> 00:00:42,980
+Find the new row. Registration alone
+leaves calibration outstanding.
+
+9
+00:00:43,000 --> 00:00:47,980
+Open Calibration Task with the
+actual certificate beside you.
+
+10
+00:00:48,000 --> 00:00:52,980
+Check the tag again. Is this
+certificate for this instrument?
+
+11
+00:00:53,000 --> 00:00:57,980
+Enter a certificate reference
+another person can look up.
+
+12
+00:00:58,000 --> 00:01:02,980
+Copy the calibration date. Use
+your schedule for the next one.
+
+13
+00:01:03,000 --> 00:01:07,980
+Record the documented outcome. Here
+the spectrometer passed its check.
+
+14
+00:01:08,000 --> 00:01:12,980
+Add what was checked, then
+save the calibration record.
+
+15
+00:01:13,000 --> 00:01:17,980
+Find the tag again. Check
+for Ready and Calibrated.
+
+16
+00:01:18,000 --> 00:01:22,980
+Next, check Inventory for low stock
+and approaching expiry dates.
+
+17
+00:01:23,000 --> 00:01:27,980
+Choose Quick Consume for the
+sodium bicarbonate solution here.
+
+18
+00:01:28,000 --> 00:01:32,980
+Compare the selected lot with
+the bottle before continuing.
+
+19
+00:01:33,000 --> 00:01:37,980
+This lot holds twenty-five
+litres. We used half a litre.
+
+20
+00:01:38,000 --> 00:01:42,980
+Enter the amount used. What
+balance do you expect?
+
+21
+00:01:43,000 --> 00:01:47,980
+Confirm and check that twenty-four
+and a half litres remain.
+
+22
+00:01:48,000 --> 00:01:52,980
+If that differs, check the lot
+and unit before another entry.
+
+23
+00:01:53,000 --> 00:01:57,980
+Ask another manager to find the
+certificate from your entry.
+
+24
+00:01:58,000 --> 00:02:02,980
+Can they also explain why
+the stock balance changed?

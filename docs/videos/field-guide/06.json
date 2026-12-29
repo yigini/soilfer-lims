@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Check a carbon run",
+    "Contrôler une série de carbone",
+    "Verificar uma série de carbono",
+    "Comprobar una serie de carbono",
+    "Verificar una serie de carbono"
+  ],
+  "role": [
+    "Laboratory technician",
+    "Technicien de laboratoire",
+    "Técnico de laboratório",
+    "Técnico de laboratorio",
+    "Técnico de laboratorio"
+  ],
+  "scenes": [
+    [
+      "runs",
+      "start",
+      [
+        "Take two practice bags. Check My runs for unfinished work.",
+        "Start a new run only if neither sample has started."
+      ],
+      [
+        "Prenez deux sacs d’exercice. Vérifiez les travaux dans Mes séries.",
+        "Ne démarrez une série que si les deux analyses restent à faire."
+      ],
+      [
+        "Pegue em dois sacos de treino. Veja as séries em curso.",
+        "Inicie uma série apenas se as duas análises estiverem por começar."
+      ],
+      [
+        "Prepara dos bolsas de práctica. Busca trabajo pendiente en Mis series.",
+        "Inicia otra serie solo si ambas muestras siguen sin analizar."
+      ],
+      [
+        "Prepara dos bolsas de práctica. Revisa las tareas pendientes en Mis series.",
+        "Inicia una serie solo si aún no analizaste ninguna muestra."
+      ]
+    ],
+    [
+      "analysis",
+      "method",
+      [
+        "Select soil organic carbon. Check both requests specify that test.",
+        "Both bags need the same method revision. Here it's Walkley Black."
+      ],
+      [
+        "Choisissez le carbone organique du sol. Vérifiez les deux demandes.",
+        "Les deux sacs exigent la même révision, ici pour Walkley Black."
+      ],
+      [
+        "Escolha carbono orgânico do solo. Confira os dois pedidos de análise.",
+        "Os dois sacos exigem a mesma revisão do método Walkley Black."
+      ],
+      [
+        "Elige carbono orgánico del suelo. Comprueba ambas solicitudes de análisis.",
+        "Ambas muestras requieren la misma revisión del método Walkley Black."
+      ],
+      [
+        "Selecciona carbono orgánico del suelo. Verifica las dos solicitudes.",
+        "Ambas muestras requieren la misma revisión del método Walkley Black."
+      ]
+    ],
+    [
+      "instrument",
+      "lot",
+      [
+        "Use Manual method here. Otherwise match the instrument actually used.",
+        "Read the reference soil lot directly from the bottle."
+      ],
+      [
+        "Ici, choisissez Méthode manuelle. Sinon, indiquez le matériel utilisé.",
+        "Lisez le numéro du lot de référence sur le flacon."
+      ],
+      [
+        "Aqui usamos Método manual. Caso contrário, indique o instrumento utilizado.",
+        "Leia o lote do solo de referência diretamente no frasco."
+      ],
+      [
+        "Aquí usamos el método manual. Si procede, indica el equipo utilizado.",
+        "Lee el lote del suelo de referencia en el frasco."
+      ],
+      [
+        "Aquí usamos el método manual. Si corresponde, indica el equipo utilizado.",
+        "Lee el lote del suelo de referencia en el frasco."
+      ]
+    ],
+    [
+      "samples",
+      "confirm",
+      [
+        "Match the labels ending in seven and eight. Count both bags.",
+        "Resolve differences before confirming. Starting locks the method and rules."
+      ],
+      [
+        "Repérez les codes finissant par sept et huit. Comptez les sacs.",
+        "Vérifiez avant de confirmer. La méthode et les règles seront figées."
+      ],
+      [
+        "Procure os códigos terminados em sete e oito. Conte os sacos.",
+        "Resolva diferenças antes de confirmar. O método e as regras ficam fixos."
+      ],
+      [
+        "Busca los códigos acabados en siete y ocho. Cuenta las bolsas.",
+        "Aclara las diferencias antes de confirmar. Se fijan método y reglas."
+      ],
+      [
+        "Busca los códigos que terminan en siete y ocho. Cuenta las bolsas.",
+        "Aclara las diferencias antes de confirmar. Se fijan método y reglas."
+      ]
+    ],
+    [
+      "header",
+      "setup",
+      [
+        "Read back the analyst, method and start time together.",
+        "Does the reference lot still match your bench sheet?"
+      ],
+      [
+        "Relisez ensemble le nom de l’analyste, la méthode et l’heure de début.",
+        "Le lot de référence correspond-il toujours à la feuille de travail ?"
+      ],
+      [
+        "Confiram juntos o analista, o método e a hora de início.",
+        "O lote de referência ainda corresponde à folha de trabalho?"
+      ],
+      [
+        "Leed juntos el analista, el método y la hora de inicio.",
+        "¿Coincide el lote de referencia con la hoja de trabajo?"
+      ],
+      [
+        "Revisen juntos el analista, el método y la hora de inicio.",
+        "¿Coincide el lote de referencia con la hoja de trabajo?"
+      ]
+    ],
+    [
+      "blank",
+      "first",
+      [
+        "Enter the blank reading. This check uses no soil.",
+        "Sample seven reads eighteen point three grams per kilogram."
+      ],
+      [
+        "Saisissez la lecture du blanc. Ce contrôle se fait sans sol.",
+        "L’échantillon sept donne dix-huit virgule trois grammes par kilogramme."
+      ],
+      [
+        "Insira a leitura do branco. Este controlo não leva solo.",
+        "A amostra sete deu dezoito vírgula três gramas por quilograma."
+      ],
+      [
+        "Anota la lectura del blanco. Este control se hace sin suelo.",
+        "La muestra siete da dieciocho coma tres gramos por kilogramo."
+      ],
+      [
+        "Ingresa la lectura del blanco. Este control se realiza sin suelo.",
+        "La muestra siete da dieciocho punto tres gramos por kilogramo."
+      ]
+    ],
+    [
+      "second",
+      "parent",
+      [
+        "Sample eight reads fourteen point eight. Both values remain drafts.",
+        "Follow the duplicate's field code back to the original sample."
+      ],
+      [
+        "Pour le huit, quatorze virgule huit. Ces valeurs restent provisoires.",
+        "Retrouvez l’échantillon initial grâce au code de terrain du duplicata."
+      ],
+      [
+        "A amostra oito deu catorze vírgula oito. São dois rascunhos.",
+        "Use o código de campo da duplicata para encontrar a amostra original."
+      ],
+      [
+        "La ocho da catorce coma ocho. Ambas lecturas siguen en borrador.",
+        "Localiza la muestra original mediante el código de campo del duplicado."
+      ],
+      [
+        "La ocho da catorce punto ocho. Ambas lecturas siguen en borrador.",
+        "Ubica la muestra original con el código de campo del duplicado."
+      ]
+    ],
+    [
+      "parent",
+      "duplicate",
+      [
+        "Enter the original measurement in the parent observation field.",
+        "Enter the independent reading from another portion of that soil."
+      ],
+      [
+        "Saisissez la mesure initiale dans le champ de l’échantillon parent.",
+        "Saisissez la mesure indépendante d’une autre prise du même sol."
+      ],
+      [
+        "Insira a medição inicial no campo de observação da amostra original.",
+        "Insira a leitura independente de outra porção do mesmo solo."
+      ],
+      [
+        "Introduce la lectura inicial en la casilla de la muestra original.",
+        "Anota la medición independiente de otra porción del mismo suelo."
+      ],
+      [
+        "Ingresa la lectura inicial en el campo de la muestra original.",
+        "Registra la lectura independiente de otra porción del mismo suelo."
+      ]
+    ],
+    [
+      "save",
+      "reference",
+      [
+        "Save these observations. Which control still needs a reading?",
+        "For the reference soil, enter what you actually measured."
+      ],
+      [
+        "Enregistrez ces observations. Quel contrôle attend encore une mesure ?",
+        "Pour le sol de référence, saisissez la valeur réellement mesurée."
+      ],
+      [
+        "Guarde estas observações. Qual dos controlos ainda precisa de uma leitura?",
+        "Para o solo de referência, indique o valor que realmente mediu."
+      ],
+      [
+        "Guarda las observaciones. ¿Qué control sigue pendiente de medir?",
+        "Para el suelo de referencia, introduce el valor que mediste."
+      ],
+      [
+        "Guarda las observaciones. ¿Qué control todavía necesita una lectura?",
+        "Para el suelo de referencia, ingresa el valor que mediste."
+      ]
+    ],
+    [
+      "reference",
+      "evaluate",
+      [
+        "The expected value is there to compare with your reading.",
+        "Evaluate quality control against the limits set by your laboratory."
+      ],
+      [
+        "La valeur attendue sert de repère pour vérifier votre lecture.",
+        "Évaluez les contrôles selon les limites fixées par votre laboratoire."
+      ],
+      [
+        "O valor esperado serve para comparar com a sua leitura.",
+        "Avalie os controlos segundo os limites definidos pelo seu laboratório."
+      ],
+      [
+        "El valor esperado sirve para compararlo con tu propia lectura.",
+        "Evalúa los controles según los límites establecidos por tu laboratorio."
+      ],
+      [
+        "El valor esperado sirve para compararlo con tu propia lectura.",
+        "Evalúa los controles según los límites establecidos por tu laboratorio."
+      ]
+    ],
+    [
+      "verdict",
+      "next",
+      [
+        "Find three passing checks. Blank, reference soil and duplicate.",
+        "Two results are ready. Recording and submitting are separate steps."
+      ],
+      [
+        "Trois contrôles conformes. Le blanc, le sol témoin et le duplicata.",
+        "Deux résultats sont prêts. Enregistrer et soumettre restent distincts."
+      ],
+      [
+        "Três controlos aprovados. O branco, o solo de referência e a duplicata.",
+        "Dois resultados prontos. Registar e submeter são duas etapas distintas."
+      ],
+      [
+        "Pasan los tres controles. Blanco, suelo de referencia y duplicado.",
+        "Hay dos resultados listos. Registrarlos y enviarlos son pasos distintos."
+      ],
+      [
+        "Pasan los tres controles. Blanco, suelo de referencia y duplicado.",
+        "Hay dos resultados listos. Registrarlos y enviarlos son pasos distintos."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Before live work, ask a colleague to trace the duplicate.",
+        "Can they find both readings and explain the verdict?"
+      ],
+      [
+        "Avant de commencer, demandez à un collègue de retrouver le duplicata.",
+        "Peut-il retrouver les deux lectures et expliquer le résultat ?"
+      ],
+      [
+        "Antes do trabalho real, peça a um colega que localize a duplicata.",
+        "Consegue encontrar as duas leituras e explicar o resultado?"
+      ],
+      [
+        "Antes del trabajo real, pide a un compañero que rastree el duplicado.",
+        "¿Puede localizar ambas lecturas y explicar el resultado del control?"
+      ],
+      [
+        "Antes de empezar, pide a un colega que rastree el duplicado.",
+        "¿Puede ubicar ambas lecturas y explicar el resultado del control?"
+      ]
+    ]
+  ]
+}

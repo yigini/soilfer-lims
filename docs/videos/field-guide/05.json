@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Check the preparation record",
+    "Vérifier la fiche de préparation",
+    "Conferir o registo de preparação",
+    "Revisar la ficha de preparación",
+    "Verificar el registro de preparación"
+  ],
+  "role": [
+    "Laboratory technicians",
+    "Techniciens de laboratoire",
+    "Técnicos de laboratório",
+    "Técnicos de laboratorio",
+    "Técnicos de laboratorio"
+  ],
+  "scenes": [
+    [
+      "bench",
+      "worksheet",
+      [
+        "Bring two practice trays and your bench notes to Workbench.",
+        "Choose Worksheet. Each tray is at a different stage."
+      ],
+      [
+        "Ouvrez le poste de travail avec deux plateaux d’exercice et vos notes.",
+        "Choisissez Feuille de travail. Chaque plateau correspond à une étape."
+      ],
+      [
+        "Abra a bancada de trabalho com dois tabuleiros e os registos.",
+        "Escolha Folha de trabalho. Cada tabuleiro está numa fase diferente."
+      ],
+      [
+        "Abre Mesa de trabajo con dos bandejas de prácticas y tus notas.",
+        "Elige Hoja de trabajo. Cada bandeja está en una fase distinta."
+      ],
+      [
+        "Abre Mesa de trabajo con dos bandejas de práctica y tus notas.",
+        "Elige Hoja de trabajo. Cada bandeja está en una etapa distinta."
+      ]
+    ],
+    [
+      "drying",
+      "identity",
+      [
+        "Under Work type, choose Sample drying for the first tray.",
+        "Find the code ending in zero, zero, two. Compare the label."
+      ],
+      [
+        "Dans Type de travail, choisissez le séchage du premier plateau.",
+        "Cherchez le code finissant par zéro, zéro, deux. Vérifiez l’étiquette."
+      ],
+      [
+        "Em Tipo de trabalho, escolha a secagem do primeiro tabuleiro.",
+        "Procure o código terminado em zero, zero, dois. Confira a etiqueta."
+      ],
+      [
+        "En Tipo de trabajo, elige el secado de la primera bandeja.",
+        "Busca el código terminado en cero, cero, dos. Comprueba la etiqueta."
+      ],
+      [
+        "En Tipo de trabajo, selecciona el secado de la primera bandeja.",
+        "Busca el código terminado en cero, cero, dos. Verifica la etiqueta."
+      ]
+    ],
+    [
+      "procedure",
+      "endpoint",
+      [
+        "Check that drying followed the procedure for the requested tests.",
+        "Has the soil reached the required endpoint? Only then tick here."
+      ],
+      [
+        "Vérifiez que le séchage respecte la procédure des analyses demandées.",
+        "Cochez ici seulement si le critère de fin de séchage est atteint."
+      ],
+      [
+        "Confirme se a secagem seguiu o procedimento das análises pedidas.",
+        "O solo atingiu o ponto de secagem exigido? Só então marque aqui."
+      ],
+      [
+        "Comprueba que el secado siga el procedimiento de los análisis solicitados.",
+        "¿Se ha alcanzado el punto de secado requerido? Entonces, marca aquí."
+      ],
+      [
+        "Verifica que el secado siga el procedimiento de los análisis solicitados.",
+        "¿Se alcanzó el punto de secado requerido? Solo entonces marca aquí."
+      ]
+    ],
+    [
+      "method",
+      "weights",
+      [
+        "Our method specifies an oven at forty degrees Celsius.",
+        "We measured thirty-eight degrees. Enter that temperature and both masses."
+      ],
+      [
+        "Notre méthode prévoit un séchage à l’étuve à quarante degrés Celsius.",
+        "On relève trente-huit degrés. Saisissez la température et les deux masses."
+      ],
+      [
+        "O método prevê uma estufa a quarenta graus Celsius.",
+        "A leitura foi de trinta e oito. Registe temperatura e massas."
+      ],
+      [
+        "El método indica secado en estufa a cuarenta grados Celsius.",
+        "Medimos treinta y ocho grados. Introduce esa temperatura y ambas masas."
+      ],
+      [
+        "El método indica secado en estufa a cuarenta grados Celsius.",
+        "Medimos treinta y ocho grados. Ingresa esa temperatura y ambas masas."
+      ]
+    ],
+    [
+      "times",
+      "confirm",
+      [
+        "Record the start and end times. Select the equipment used.",
+        "Our tray lost forty grams. Check your notes before confirming."
+      ],
+      [
+        "Notez les heures de début et de fin. Sélectionnez l’appareil utilisé.",
+        "La perte atteint quarante grammes. Vérifiez vos notes avant de confirmer."
+      ],
+      [
+        "Registe as horas de início e fim. Seleccione o equipamento utilizado.",
+        "A perda foi de quarenta gramas. Confira antes de confirmar."
+      ],
+      [
+        "Anota la hora de inicio y de fin. Selecciona el equipo.",
+        "La pérdida fue de cuarenta gramos. Revisa tus notas antes de confirmar."
+      ],
+      [
+        "Registra la hora de inicio y de fin. Selecciona el equipo.",
+        "La pérdida fue de cuarenta gramos. Revisa tus notas antes de confirmar."
+      ]
+    ],
+    [
+      "prepare",
+      "verified",
+      [
+        "Switch to Sample preparation. Take the tray ending in three.",
+        "Check its identity and make sure drying shows as completed."
+      ],
+      [
+        "Passez à la préparation. Prenez le plateau au code finissant par trois.",
+        "Vérifiez son identité et assurez-vous que le séchage figure comme terminé."
+      ],
+      [
+        "Passe à preparação. Escolha o tabuleiro cujo código termina em três.",
+        "Verifique a identidade e confirme que a secagem consta como concluída."
+      ],
+      [
+        "Pasa a preparación. Elige la bandeja cuyo código acaba en tres.",
+        "Coteja la etiqueta y comprueba que el secado figure como completado."
+      ],
+      [
+        "Pasa a preparación. Toma la bandeja cuyo código termina en tres.",
+        "Verifica la etiqueta y confirma que el secado figure como completado."
+      ]
+    ],
+    [
+      "checks",
+      "sieve",
+      [
+        "Confirm each step. Check labels on every portion you kept.",
+        "Under Sieving, enter the sieve opening and the starting mass."
+      ],
+      [
+        "Confirmez chaque étape. Vérifiez les étiquettes des portions conservées.",
+        "Sous Tamisage, indiquez l’ouverture du tamis et la masse initiale."
+      ],
+      [
+        "Confirme cada etapa. Verifique as etiquetas das porções guardadas.",
+        "Em Peneiração, registe a abertura do peneiro e a massa inicial."
+      ],
+      [
+        "Confirma cada paso. Revisa las etiquetas de las porciones conservadas.",
+        "En Tamizado, anota la abertura del tamiz y la masa inicial."
+      ],
+      [
+        "Confirma cada paso. Verifica las etiquetas de las porciones guardadas.",
+        "En Tamizado, registra la abertura del tamiz y la masa inicial."
+      ]
+    ],
+    [
+      "coarse",
+      "coarse",
+      [
+        "We retained thirty-five grams. Four hundred and fifty passed through.",
+        "Add them. Does the total match the mass before sieving?"
+      ],
+      [
+        "Trente-cinq grammes retenus, quatre cent cinquante passés au tamis.",
+        "Additionnez les deux. Retrouvez-vous la masse mesurée avant le tamisage ?"
+      ],
+      [
+        "O peneiro reteve trinta e cinco gramas. Passaram quatrocentos e cinquenta.",
+        "Some os dois valores. O total corresponde à massa inicial?"
+      ],
+      [
+        "El tamiz retuvo treinta y cinco gramos. Pasaron cuatrocientos cincuenta.",
+        "Suma ambas cantidades. ¿Coincide el total con la masa inicial?"
+      ],
+      [
+        "El tamiz retuvo treinta y cinco gramos. Pasaron cuatrocientos cincuenta.",
+        "Suma ambos valores. ¿El total coincide con la masa inicial?"
+      ]
+    ],
+    [
+      "grind",
+      "split",
+      [
+        "For grinding, weigh the portion you actually put through the mill.",
+        "Record masses before and after splitting, with times for both steps."
+      ],
+      [
+        "Pour le broyage, pesez la portion réellement introduite dans le broyeur.",
+        "Notez les masses avant et après division et les horaires des étapes."
+      ],
+      [
+        "Para a moagem, pese a porção que passou pelo moinho.",
+        "Registe as massas antes e depois do quarteamento e os horários."
+      ],
+      [
+        "Para la molienda, pesa la porción que pasó por el molino.",
+        "Anota las masas antes y después del cuarteo. Registra ambos horarios."
+      ],
+      [
+        "Para la molienda, pesa la porción que pasó por el molino.",
+        "Registra las masas antes y después del cuarteo. Anota ambos horarios."
+      ]
+    ],
+    [
+      "save",
+      "log",
+      [
+        "Check units and times, then select Confirm work is done.",
+        "Open the saved confirmation log to check your work."
+      ],
+      [
+        "Vérifiez unités et heures. Choisissez Confirmer que le travail est terminé.",
+        "Ouvrez le journal des confirmations pour vérifier votre travail."
+      ],
+      [
+        "Confira unidades e horas. Use Confirmar que o trabalho está concluído.",
+        "Abra o registo de confirmações para conferir o seu trabalho."
+      ],
+      [
+        "Revisa unidades y horas. Pulsa Confirmar que el trabajo ha terminado.",
+        "Abre el registro de confirmaciones para comprobar tu trabajo."
+      ],
+      [
+        "Verifica unidades y horas. Elige Confirmar que el trabajo terminó.",
+        "Abre el registro de confirmaciones para revisar tu trabajo."
+      ]
+    ],
+    [
+      "log",
+      "log",
+      [
+        "Before handover, compare each confirmation with your bench notes.",
+        "Missing a confirmation? Check with your manager before starting tests."
+      ],
+      [
+        "Avant le transfert, comparez chaque confirmation au cahier de laboratoire.",
+        "Une confirmation manque ? Consultez votre responsable avant les analyses."
+      ],
+      [
+        "Antes da entrega, compare cada confirmação com as suas notas.",
+        "Falta uma confirmação? Consulte o gestor antes de iniciar as análises."
+      ],
+      [
+        "Antes de la entrega, compara cada confirmación con tus apuntes.",
+        "¿Falta una confirmación? Consulta al responsable antes de hacer pruebas."
+      ],
+      [
+        "Antes de la entrega, compara cada confirmación con tus notas.",
+        "¿Falta una confirmación? Consulta al supervisor antes de hacer pruebas."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Try the mass check again with a colleague before live work.",
+        "Can you spot a missing fraction before confirming the record?"
+      ],
+      [
+        "Refaites le bilan des masses avec un collègue avant de commencer.",
+        "Saurez-vous repérer une fraction manquante avant de confirmer la fiche ?"
+      ],
+      [
+        "Antes de começar, repita o balanço de massas com um colega.",
+        "Conseguem detectar uma fracção em falta antes de confirmar o registo?"
+      ],
+      [
+        "Antes de empezar, repite el balance de masas con un compañero.",
+        "¿Detectáis si falta una fracción antes de confirmar la ficha?"
+      ],
+      [
+        "Antes de empezar, repite el balance de masas con una compañera.",
+        "¿Detectan si falta una fracción antes de confirmar el registro?"
+      ]
+    ]
+  ]
+}

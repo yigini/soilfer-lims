@@ -1,0 +1,119 @@
+1
+00:00:03,000 --> 00:00:07,980
+Antes de chegarem as primeiras amostras,
+verifique a estufa de secagem.
+
+2
+00:00:08,000 --> 00:00:12,980
+Está em serviço. Quando vence
+o prazo da próxima calibração?
+
+3
+00:00:13,000 --> 00:00:17,980
+Treine o registo de um espectrómetro.
+Consulte primeiro a lista.
+
+4
+00:00:18,000 --> 00:00:22,980
+Escolha um nome familiar aos
+técnicos e o tipo de instrumento.
+
+5
+00:00:23,000 --> 00:00:27,980
+Copie o código da etiqueta de
+património do laboratório.
+
+6
+00:00:28,000 --> 00:00:32,980
+Leia agora o número de série
+na placa do fabricante.
+
+7
+00:00:33,000 --> 00:00:37,980
+Indique o local e a criticidade
+conforme as regras do laboratório.
+
+8
+00:00:38,000 --> 00:00:42,980
+Localize a nova linha. Ainda
+falta registar a calibração.
+
+9
+00:00:43,000 --> 00:00:47,980
+Abra a tarefa de calibração
+com o certificado à mão.
+
+10
+00:00:48,000 --> 00:00:52,980
+Confira a etiqueta. Este certificado
+corresponde mesmo a este instrumento?
+
+11
+00:00:53,000 --> 00:00:57,980
+Indique uma referência que permita
+aos colegas localizar o certificado.
+
+12
+00:00:58,000 --> 00:01:02,980
+Copie a data da calibração. Consulte
+o calendário para a próxima.
+
+13
+00:01:03,000 --> 00:01:07,980
+Registe o resultado documentado. Aqui
+o espectrómetro passou no controlo.
+
+14
+00:01:08,000 --> 00:01:12,980
+Descreva o que verificou e
+guarde o registo da calibração.
+
+15
+00:01:13,000 --> 00:01:17,980
+Localize novamente o código. Confirme
+o estado Pronto e Calibrado.
+
+16
+00:01:18,000 --> 00:01:22,980
+No Inventário, confira os stocks
+baixos e os prazos de validade.
+
+17
+00:01:23,000 --> 00:01:27,980
+Na solução de bicarbonato de
+sódio, escolha Consumo rápido.
+
+18
+00:01:28,000 --> 00:01:32,980
+Compare o lote selecionado com
+o do frasco antes de continuar.
+
+19
+00:01:33,000 --> 00:01:37,980
+Este lote tem vinte e cinco
+litros. Usámos meio litro.
+
+20
+00:01:38,000 --> 00:01:42,980
+Insira a quantidade usada. Que
+saldo espera ver a seguir?
+
+21
+00:01:43,000 --> 00:01:47,980
+Confirme e verifique se restam
+vinte e quatro litros e meio.
+
+22
+00:01:48,000 --> 00:01:52,980
+Se houver diferenças, confira o lote
+e a unidade antes de prosseguir.
+
+23
+00:01:53,000 --> 00:01:57,980
+Peça a outro responsável que
+localize o certificado pelo registo.
+
+24
+00:01:58,000 --> 00:02:02,980
+Consegue também explicar a
+alteração na quantidade em stock?

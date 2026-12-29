@@ -1,0 +1,306 @@
+{
+  "title": [
+    "Has the bag arrived?",
+    "Le sac est-il arrivé ?",
+    "O saco já chegou?",
+    "¿Ha llegado la bolsa?",
+    "¿Ya llegó la bolsa?"
+  ],
+  "role": [
+    "All staff",
+    "Toute l’équipe",
+    "Toda a equipa",
+    "Todo el personal",
+    "Todo el personal"
+  ],
+  "scenes": [
+    [
+      "language",
+      "signin",
+      [
+        "A colleague asks whether a practice bag reached the laboratory.",
+        "Choose your language and sign in with your own account."
+      ],
+      [
+        "Un collègue demande si le sac d’exercice est arrivé au laboratoire.",
+        "Choisissez votre langue et connectez-vous avec votre propre compte."
+      ],
+      [
+        "Um colega pergunta se o saco de treino chegou ao laboratório.",
+        "Escolha o idioma e entre com a sua própria conta."
+      ],
+      [
+        "Un compañero pregunta si ha llegado la bolsa de prácticas.",
+        "Elige tu idioma e inicia sesión con tu propia cuenta."
+      ],
+      [
+        "Una compañera pregunta si ya llegó la bolsa de práctica.",
+        "Elige el idioma e inicia sesión con tu propia cuenta."
+      ]
+    ],
+    [
+      "account",
+      "settings",
+      [
+        "Check your name and role in the top right corner.",
+        "Open your profile menu and check the time zone too."
+      ],
+      [
+        "Vérifiez votre nom et votre rôle en haut à droite.",
+        "Ouvrez le menu du profil et vérifiez aussi le fuseau horaire."
+      ],
+      [
+        "Confirme o nome e a função no canto superior direito.",
+        "Abra o menu do perfil e confirme o fuso horário."
+      ],
+      [
+        "Comprueba tu nombre y tu función en la esquina superior derecha.",
+        "Abre el menú de tu perfil y comprueba el huso horario."
+      ],
+      [
+        "Verifica tu nombre y tu función en la esquina superior derecha.",
+        "Abre el menú de tu perfil y revisa la zona horaria."
+      ]
+    ],
+    [
+      "languages",
+      "overview",
+      [
+        "The globe lets you change languages during your shift.",
+        "This manager sees an overview of the whole laboratory."
+      ],
+      [
+        "Le globe permet de changer de langue en cours de travail.",
+        "Ce responsable voit l’activité de tout le laboratoire sur son tableau."
+      ],
+      [
+        "O globo permite mudar de idioma durante o turno.",
+        "Este gestor vê um resumo da actividade de todo o laboratório."
+      ],
+      [
+        "El globo permite cambiar de idioma durante el turno.",
+        "Este responsable tiene una visión general de todo el laboratorio."
+      ],
+      [
+        "El globo permite cambiar de idioma durante el turno.",
+        "La persona responsable ve un resumen de todo el laboratorio."
+      ]
+    ],
+    [
+      "samples",
+      "active",
+      [
+        "Choose Samples. Missing that option? Ask your manager about access.",
+        "Active Lab Work lists bags the laboratory has already received."
+      ],
+      [
+        "Ouvrez Échantillons. Si le menu manque, contactez votre responsable.",
+        "Travail de labo actif affiche les sacs que le laboratoire a reçus."
+      ],
+      [
+        "Abra Amostras. Se faltar essa opção, fale com o gestor.",
+        "O trabalho de laboratório activo mostra os sacos já recebidos."
+      ],
+      [
+        "Abre Muestras. Si falta esa opción, consulta a tu responsable.",
+        "En Muestras activas verás las bolsas que ya se han recibido."
+      ],
+      [
+        "Abre Muestras. Si falta la opción, consulta con tu supervisor.",
+        "En Muestras activas aparecen las bolsas que ya recibió el laboratorio."
+      ]
+    ],
+    [
+      "expected",
+      "expected",
+      [
+        "Expected Arrivals lists bags the field team has registered.",
+        "A field record alone cannot prove that delivery happened."
+      ],
+      [
+        "Les arrivées attendues regroupent les sacs enregistrés sur le terrain.",
+        "La fiche de terrain seule ne prouve pas la livraison."
+      ],
+      [
+        "Em Chegadas esperadas aparecem sacos registados pela equipa de campo.",
+        "O registo de campo por si só não comprova a entrega."
+      ],
+      [
+        "Muestras esperadas incluye las bolsas registradas por el equipo de campo.",
+        "El registro de campo por sí solo no acredita la entrega."
+      ],
+      [
+        "Muestras esperadas incluye las bolsas registradas por el equipo de campo.",
+        "El registro de campo por sí solo no confirma la entrega."
+      ]
+    ],
+    [
+      "collapse",
+      "expand",
+      [
+        "Need more room to compare codes? Collapse the left menu.",
+        "Select the same control again to restore the page names."
+      ],
+      [
+        "Besoin de place pour comparer les codes ? Réduisez le menu gauche.",
+        "Cliquez au même endroit pour rétablir les noms des pages."
+      ],
+      [
+        "Precisa de espaço para comparar códigos? Recolha o menu lateral.",
+        "Use o mesmo botão para voltar a ver os nomes."
+      ],
+      [
+        "¿Te falta espacio para los códigos? Pulsa Plegar a la izquierda.",
+        "Pulsa de nuevo el mismo botón para recuperar los nombres."
+      ],
+      [
+        "¿Falta espacio para comparar códigos? Selecciona Plegar en el menú lateral.",
+        "Usa el mismo botón para volver a ver los nombres."
+      ]
+    ],
+    [
+      "lookup",
+      "lookup",
+      [
+        "Copy the complete field code from your practice sheet.",
+        "With a laboratory label, you can scan the barcode instead."
+      ],
+      [
+        "Recopiez le code de terrain complet de votre fiche d’exercice.",
+        "Avec une étiquette du laboratoire, vous pouvez scanner le code-barres."
+      ],
+      [
+        "Copie o código de campo completo da ficha de treino.",
+        "Se tiver a etiqueta do laboratório, leia o código de barras."
+      ],
+      [
+        "Copia el código de campo completo de la ficha de prácticas.",
+        "Con la etiqueta del laboratorio, puedes escanear el código de barras."
+      ],
+      [
+        "Copia el código de campo completo de la ficha de práctica.",
+        "Con la etiqueta del laboratorio, puedes escanear el código de barras."
+      ]
+    ],
+    [
+      "match",
+      "record",
+      [
+        "Our field code ends in zero, zero, one. Check the project.",
+        "Open the row and compare both codes with your paperwork."
+      ],
+      [
+        "Le code finit par zéro, zéro, un. Vérifiez le projet.",
+        "Ouvrez la ligne et comparez les deux codes au bordereau."
+      ],
+      [
+        "O código termina em zero, zero, um. Confirme o projecto.",
+        "Abra a linha e compare os dois códigos com a guia."
+      ],
+      [
+        "El código termina en cero, cero, uno. Comprueba el proyecto.",
+        "Abre la fila y coteja ambos códigos con el albarán."
+      ],
+      [
+        "El código termina en cero, cero, uno. Verifica el proyecto.",
+        "Abre la fila y compara ambos códigos con la guía."
+      ]
+    ],
+    [
+      "record",
+      "help",
+      [
+        "Accepted means the laboratory has taken responsibility for this bag.",
+        "Unsure what a status means? Open Help on this page."
+      ],
+      [
+        "La mention Accepté confirme la prise en charge par le laboratoire.",
+        "Un doute sur un état ? Ouvrez l’aide de cette page."
+      ],
+      [
+        "Aceite indica que o laboratório assumiu a responsabilidade pelo saco.",
+        "Tem dúvidas sobre um estado? Abra a Ajuda nesta página."
+      ],
+      [
+        "Aceptada indica que el laboratorio se ha hecho cargo de la bolsa.",
+        "¿Dudas sobre un estado? Abre la ayuda de esta página."
+      ],
+      [
+        "Aceptada indica que el laboratorio se hizo cargo de la bolsa.",
+        "¿Tienes dudas sobre un estado? Abre la ayuda de esta página."
+      ]
+    ],
+    [
+      "guide",
+      "close",
+      [
+        "Still stuck? Note the page, sample code and exact message.",
+        "Close Help. Tell your colleague which bag the laboratory accepted."
+      ],
+      [
+        "Toujours bloqué ? Notez la page, le code et le message exact.",
+        "Fermez l’aide. Dites à votre collègue quel sac a été accepté."
+      ],
+      [
+        "Ainda tem dúvidas? Anote a página, o código e a mensagem.",
+        "Feche a Ajuda. Diga ao colega qual foi o saco aceite."
+      ],
+      [
+        "¿Sigues con dudas? Anota la página, el código y el mensaje.",
+        "Cierra la ayuda. Dile a tu compañero qué bolsa se aceptó."
+      ],
+      [
+        "¿Aún tienes dudas? Anota la página, el código y el mensaje.",
+        "Cierra la ayuda. Dile a tu compañera qué bolsa se aceptó."
+      ]
+    ],
+    [
+      "signout",
+      "signout",
+      [
+        "On a shared computer, choose your name, then Sign Out.",
+        "Your colleague should now sign in under their own name."
+      ],
+      [
+        "Sur un poste partagé, cliquez sur votre nom puis sur Déconnexion.",
+        "Votre collègue peut maintenant se connecter avec son propre compte."
+      ],
+      [
+        "Num computador partilhado, escolha o seu nome e depois Sair.",
+        "O colega pode agora entrar com a sua própria conta."
+      ],
+      [
+        "En un equipo compartido, pulsa tu nombre y luego Cerrar sesión.",
+        "Tu compañero ya puede entrar con su propia cuenta."
+      ],
+      [
+        "En un equipo compartido, selecciona tu nombre y luego Cerrar sesión.",
+        "Tu compañera ya puede ingresar con su propia cuenta."
+      ]
+    ],
+    [
+      "recap",
+      "recap",
+      [
+        "Before live work, practise with another bag and a colleague.",
+        "Can you both find the same codes and confirm receipt?"
+      ],
+      [
+        "Avant de commencer, refaites l’exercice avec un collègue et un autre sac.",
+        "Vos codes concordent-ils ? Pouvez-vous tous deux confirmer la réception ?"
+      ],
+      [
+        "Antes do trabalho real, pratique com outro saco e um colega.",
+        "Conseguem encontrar os mesmos códigos e confirmar a recepção?"
+      ],
+      [
+        "Antes de empezar, practica con otra bolsa y un compañero.",
+        "¿Encontráis los mismos códigos y podéis confirmar la recepción?"
+      ],
+      [
+        "Antes de empezar, practica con otra bolsa y una compañera.",
+        "¿Encuentran los mismos códigos y pueden confirmar la recepción?"
+      ]
+    ]
+  ]
+}
